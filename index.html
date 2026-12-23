@@ -237,6 +237,28 @@ h1,h2,h3,h4{font-family:'Fraunces',serif;}
 .an-track{grid-column:1/-1;height:5px;background:var(--line-soft);border-radius:3px;overflow:hidden;}
 .an-fill{height:100%;background:var(--accent);border-radius:3px;}
 .an-empty{color:var(--muted);font-size:12.5px;padding:6px 0;}
+/* month by month (admin) */
+.mm{--mm-rest:#7F858E;--mm-on:#fff;}
+html[data-theme="dark"] .mm{--mm-rest:#B0AA9E;--mm-on:#14130f;}
+.mm-key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:10px;}
+.mm-key span{display:flex;align-items:center;gap:6px;}
+.mm-key i{width:10px;height:10px;border-radius:3px;background:var(--mm-rest);}
+.mm-key i.b{background:var(--accent);}
+.mm-plot{display:flex;align-items:flex-end;justify-content:space-around;gap:8px;height:150px;border-bottom:1px solid var(--line);}
+.mm-col{flex:1;max-width:46px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;text-align:center;}
+.mm-n{font-size:13px;font-weight:700;margin-bottom:4px;font-variant-numeric:tabular-nums;}
+.mm-new{background:var(--mm-rest);border-radius:4px 4px 0 0;margin-bottom:2px;}
+.mm-ret{background:var(--accent);color:var(--mm-on);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;overflow:hidden;}
+.mm-ret.top{border-radius:4px 4px 0 0;}
+.mm-lab{display:flex;justify-content:space-around;gap:8px;margin:6px 0 14px;}
+.mm-lab span{flex:1;max-width:46px;text-align:center;font-size:12px;color:var(--muted);line-height:1.25;}
+.mm-t{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;}
+.mm-t th{font-size:11.5px;font-weight:600;color:var(--muted);text-align:right;padding:0 0 6px;border-bottom:1px solid var(--line);}
+.mm-t td{text-align:right;padding:9px 0;border-bottom:1px solid var(--line-soft);font-weight:700;vertical-align:top;}
+.mm-t th:first-child,.mm-t td:first-child{text-align:left;}
+.mm-t tr:last-child td{border-bottom:none;}
+.mm-t small{display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:1px;}
+.mm-note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px;}
 .h-status{font-size:15px;font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:2px;}
 .h-open{color:var(--accent);}.h-closed{color:var(--sunset);}.h-soon{color:#FFB84D;}
 .h-dim{color:var(--muted);font-weight:500;}
@@ -5791,15 +5813,42 @@ function anTile(l,v,d){ return `<div class="an-tile"><div class="an-tl">${l}</di
 function anPct(n,d){ return d?Math.round(n/d*100)+'%':'–'; }
 function anHourLabel(h){ return (h%12||12)+(h<12?'a':'p'); }
 
+/* Month by month: unique + returning viewers + visits (needs analytics_monthly.sql) */
+function anMonthly(d){
+  const head='<div class="an-card mm"><div class="an-ct">Month by month</div>';
+  if(!d||!d.months) return head+'<div class="an-empty">Run analytics_monthly.sql in Supabase to turn this on.</div></div>';
+  const ms=d.months, MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  if(!d.first) return head+'<div class="an-empty">No visits recorded yet.</div></div>';
+  const nm=m=>MN[+m.slice(5,7)-1], yr=m=>m.slice(0,4), n=v=>Number(v||0).toLocaleString();
+  const last=ms.length-1, today=+d.today.slice(8), partial=+d.first.slice(8)>1?d.first.slice(0,7):null;
+  const show=ms.slice(-6), mx=Math.max(...show.map(x=>x.viewers),1), H=122;
+  const bar=x=>{ const nw=x.viewers-x.returning, h=v=>Math.max(v?3:0,Math.round(v/mx*H)), rh=h(x.returning);
+    return `<div class="mm-col"><div class="mm-n">${n(x.viewers)}</div>${nw?`<div class="mm-new" style="height:${h(nw)}px"></div>`:''}${x.returning?`<div class="mm-ret${nw?'':' top'}" style="height:${rh}px">${rh>=18?n(x.returning):''}</div>`:''}</div>`; };
+  const chg=(a,b)=>{ if(!b) return a?'new':'–'; if(a===b) return 'same'; const p=(a-b)/b*100; if(p>=1000) return '▲ '+Math.round(a/b)+'×'; return p>0?'▲ '+Math.max(1,Math.round(p))+'%':'▼ '+Math.min(a?99:100,Math.max(1,Math.round(-p)))+'%'; };
+  const row=i=>{ const x=ms[i], pv=i===last?d.last_same:ms[i-1], ok=i>0&&ms[i-1].m!==partial;
+    const c=k=>`<td>${n(x[k])}<small>${ok?chg(x[k],pv[k]):'&nbsp;'}</small></td>`;
+    return `<tr><td>${nm(x.m)}<small>${i===last?'so far':x.m===partial?'from '+nm(x.m)+' '+(+d.first.slice(8)):yr(x.m)}</small></td>${c('viewers')}${c('returning')}${c('visits')}</tr>`; };
+  const pm=last>0?nm(ms[last-1].m):'', pmDays=last>0?new Date(+yr(ms[last-1].m),+ms[last-1].m.slice(5,7),0).getDate():0;
+  const cmp=last>0&&ms[last-1].m!==partial;
+  return head+`<div class="an-cs">Always shows full months. The date buttons above don't change it.</div>
+    <div class="mm-key"><span><i class="b"></i>Returning</span><span><i></i>First time</span></div>
+    <div class="mm-plot" role="img" aria-label="Unique viewers each month, split into returning and first time. The same numbers are in the table below.">${show.map(bar).join('')}</div>
+    <div class="mm-lab" aria-hidden="true">${show.map((x,i)=>`<span>${nm(x.m)}${i===show.length-1?'<br>so far':''}</span>`).join('')}</div>
+    <table class="mm-t"><thead><tr><th>Month</th><th>Unique</th><th>Returning</th><th>Visits</th></tr></thead><tbody>${ms.map((_,i)=>last-i).map(row).join('')}</tbody></table>
+    <div class="mm-note">${cmp?`${nm(ms[last].m)} isn't over, so it's compared with <span style="white-space:nowrap">${pm} 1–${Math.min(today,pmDays)}</span>. `:''}Returning means they'd already been here on an earlier day.</div></div>`;
+}
+
 async function loadAnalytics(){
   anChips();
   const st=document.getElementById('anStatus'), body=document.getElementById('anBody');
   if(!sbReady()){ st.textContent=t('loadError'); st.className='status-msg err'; return; }
   st.textContent='…'; st.className='status-msg';
-  const [{data:d,error},{data:vz,error:vzErr}]=await Promise.all([
+  const [{data:d,error},{data:vz,error:vzErr},{data:mo,error:moErr}]=await Promise.all([
     sb.rpc('analytics_admin',{p_days:anRange,p_region:anRegion}),
-    sb.rpc('analytics_visits',{p_days:anRange,p_region:anRegion})]);
+    sb.rpc('analytics_visits',{p_days:anRange,p_region:anRegion}),
+    sb.rpc('analytics_monthly',{p_months:12,p_region:anRegion})]);
   if(vzErr) console.error(vzErr);
+  if(moErr) console.error(moErr);
   if(error||!d){ console.error(error); st.textContent="Couldn't load analytics — have you run analytics_v3.sql in Supabase?"; st.className='status-msg err'; return; }
   st.textContent='';
   const lbl=anRange===1?'vs yesterday':anRange?`vs previous ${anRange} days`:'';
@@ -5816,6 +5865,7 @@ async function loadAnalytics(){
   <div class="an-tiles" style="grid-template-columns:1fr;">
     ${anTile('Restaurants posting',(P.posted||0)+' of '+(P.approved||0),'posted in the last 7 days')}
   </div>
+  ${anMonthly(mo)}
   <div class="an-card"><div class="an-ct">Not posting this week</div><div class="an-cs">${quiet.length?'Tap a number to call.':'Everyone approved has posted this week.'}</div>
     ${quiet.map(r=>`<div class="an-row"><span class="n">${esc(r.name)}${r.town?' · '+esc(r.town):''}</span><span class="v">${ago(r)}${r.phone?` · <a href="tel:${esc(r.phone)}" style="color:var(--accent);font-weight:700;">${esc(r.phone)}</a>`:''}</span></div>`).join('')}</div>
   <div class="an-card"><div class="an-ct">Visitors per day</div><div class="an-cs">Hover a bar for the count</div>
