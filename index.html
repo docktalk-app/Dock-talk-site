@@ -2826,7 +2826,7 @@ function drawFeedNow(){
       rdata.forEach(x=>{ x._hours=x.restaurants&&x.restaurants.hours_json; });
       recurringList = rdata.filter(isRecurringActive).map(rd=>({
         id:'rd-'+rd.id, rid:rd.restaurant_id, restaurant:rd.restaurants.name, town:rd.restaurants.town, slot:null, slotKeys:slotKeysOf(rd),
-        text:rd.text, until:formatTime12((rdTimesForDay(rd,(new LIDate().getDay()+6)%7)||{end:rd.end_time}).end), end_time:(rdTimesForDay(rd,(new LIDate().getDay()+6)%7)||{end:rd.end_time}).end, photo:rd.photo_url||null, created_at:null, recurring:true,
+        text:rd.text, until:formatTime12((rdTimesForDay(rd,rdLiveDay(rd))||{end:rd.end_time}).end), end_time:(rdTimesForDay(rd,rdLiveDay(rd))||{end:rd.end_time}).end, photo:rd.photo_url||null, created_at:null, recurring:true,
         title:rd.title||null, rphotos:rd.restaurants.photos||[], rhours:rd.restaurants.hours_json||null
       }));
       (rdata||[]).forEach(rd=>{
@@ -3183,9 +3183,8 @@ async function openDetail(rid){
   if(recurring) badges+=`<span class="recurring-badge">${esc(recurring[lang]||recurring.en)}</span>`;
   (rdRows||[]).forEach(x=>{ x._hours=info.hours_json; });
   if(info.off_season && rdRows) rdRows.length=0;
-  const dayIx=(new LIDate().getDay()+6)%7;
   rdChipDeals=(rdRows||[]).filter(isRecurringActive).map(rd=>{
-    const tm=rdTimesForDay(rd,dayIx)||{end:rd.end_time};
+    const tm=rdTimesForDay(rd,rdLiveDay(rd))||{end:rd.end_time};
     return { id:'rd-'+rd.id, rid, restaurant:info.name, town:info.town, slot:null, slotKeys:slotKeysOf(rd),
       text:rd.text, until:tm.end?formatTime12(tm.end):'', end_time:tm.end, photo:rd.photo_url||null, created_at:null, recurring:true,
       title:rd.title||null, rphotos:info.photos||[], rhours:info.hours_json||null };
@@ -4040,28 +4039,21 @@ function rdTimesForDay(rd,day){
   const end=rd.end_close?(hv&&hLast(hv)):rd.end_time;
   return (start&&end)?{start,end}:null;
 }
-function isRecurringActive(rd,at){
-  if(!rd || rd.enabled===false || !rd.text) return false;
-  if(rdPaused(rd)) return false;
-  if(rd.all_day||rd.start_open||rd.end_close){
-    const n0=at instanceof Date?at:new LIDate(); const d0=(n0.getDay()+6)%7;
-    if(rd.days&&rd.days.length&&!rd.days.includes(d0)) return false;
-    const tm=rdTimesForDay(rd,d0); if(!tm) return false;
-    const [a,b]=tm.start.split(':').map(Number), [c,d]=tm.end.split(':').map(Number);
-    const cur=n0.getHours()*60+n0.getMinutes(), st=a*60+b, en=c*60+d;
-    return en>st ? (cur>=st&&cur<en) : (cur>=st||cur<en);
-  }
-  if(!rd.days || !rd.days.length || !rd.start_time || !rd.end_time) return true;
-  const now=at instanceof Date?at:new LIDate();
-  const day=(now.getDay()+6)%7;
-  if(!rd.days.includes(day)) return false;
-  const [sh,sm]=rd.start_time.split(':').map(Number);
-  const [eh,em]=rd.end_time.split(':').map(Number);
-  const startMin=sh*60+sm, endMin=eh*60+em;
-  const curMin=now.getHours()*60+now.getMinutes();
-  if(endMin>startMin) return curMin>=startMin && curMin<endMin;
-  return curMin>=startMin || curMin<endMin;
+// The weekday (0 = Monday) whose run of this deal is on right now, or null. A deal from
+// 10 PM to 2 AM belongs to the evening it began: Friday's is still on at 1 AM Saturday.
+function rdLiveDay(rd,at){
+  if(!rd || rd.enabled===false || !rd.text || rdPaused(rd)) return null;
+  const now=at instanceof Date?at:new LIDate(), day=(now.getDay()+6)%7, cur=now.getHours()*60+now.getMinutes();
+  const auto=rd.all_day||rd.start_open||rd.end_close, anyDay=!rd.days||!rd.days.length;
+  if(!auto && (anyDay||!rd.start_time||!rd.end_time)) return day;
+  const on=(d,m)=>{
+    const tm=(anyDay||rd.days.includes(d))&&rdTimesForDay(rd,d); if(!tm) return false;
+    const st=dtMin(tm.start); let en=dtMin(tm.end); if(en<=st) en+=1440;
+    return m>=st && m<en;
+  };
+  return on(day,cur)?day:on((day+6)%7,cur+1440)?(day+6)%7:null;
 }
+function isRecurringActive(rd,at){ return rdLiveDay(rd,at)!==null; }
 // Minutes-until duration, formatted the way the mock shows it: "2h 10m",
 // "45m", or "2 days" once it's a full day or more out.
 function formatDurationUntil(ms){
@@ -4260,8 +4252,7 @@ function tmDealsAt(at){
   const label=tmLabelAt(at), when=`<span>${esc(t('tmAt').replace('{t}',label))}</span>`;
   const out=[];
   (tmSrc.sp||[]).forEach(s=>{ if(!specialLiveAt(s,at)) return; out.push({ id:s.id, rid:s.restaurant_id, restaurant:s.restaurants.name, town:s.restaurants.town, slot:s.slot, slotKeys:slotKeysOf(s), text:s.text, title:s.title||null, photo:s.photo_url, rphotos:s.restaurants.photos||[], rhours:s.restaurants.hours_json||null, endLabel:s.until_time?formatTime12(s.until_time):'', startHM:(s.start_time?String(s.start_time).slice(0,5):hhmmOf(new LIDate(s.created_at))), whenHTML:when }); });
-  const day=(at.getDay()+6)%7;
-  (tmSrc.rd||[]).forEach(rd=>{ if(!isRecurringActive(rd,at)) return; const tt=rdTimesForDay(rd,day);
+  (tmSrc.rd||[]).forEach(rd=>{ const day=rdLiveDay(rd,at); if(day===null) return; const tt=rdTimesForDay(rd,day);
     out.push({ id:'rd-'+rd.id, rid:rd.restaurant_id, restaurant:rd.restaurants.name, town:rd.restaurants.town, slotKeys:slotKeysOf(rd), text:rd.text, title:rd.title||null, photo:rd.photo_url||null, rphotos:rd.restaurants.photos||[], rhours:rd.restaurants.hours_json||null, recurring:true, endLabel:tt?formatTime12(tt.end):'', startHM:tt&&tt.start?String(tt.start).slice(0,5):'', whenHTML:when }); });
   let r=out;
   if(selTowns.size) r=r.filter(x=>selTowns.has(x.town));
@@ -5786,7 +5777,7 @@ async function openDealLink(kind,id){
       row._hours=R.hours_json;
       d={ id:'rd-'+row.id, rid:row.restaurant_id, restaurant:R.name, town:R.town, slot:null, text:row.text, photo:row.photo_url||null, created_at:null, recurring:true, title:row.title||null, rphotos:R.photos||[], rhours:R.hours_json||null };
       if(isRecurringActive(row)){
-        const tt=rdTimesForDay(row,(new LIDate().getDay()+6)%7)||{end:row.end_time};
+        const tt=rdTimesForDay(row,rdLiveDay(row))||{end:row.end_time};
         d.until=formatTime12(tt.end); d.end_time=tt.end;
       } else {
         const info=upcomingRecurringInfo(row,null);
