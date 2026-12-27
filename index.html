@@ -2811,6 +2811,8 @@ function drawFeedNow(){
 }
 // Full, unfiltered directory of every approved restaurant in the current
 // region — the Explore tab. Independent of the Tonight/Search feed above.
+let exploreText='', exploreRegion='', exploreAsk=0, exploreLook='';
+function exploreNow(){ return JSON.stringify([lang,exploreTown,exploreDeal,exploreOpen,[...favoritesSet]]); }
 let exploreData=[], exploreDealSet=new Set(), exploreTown='', exploreDeal=false, exploreOpen=false;
 function townRank(town,reg){ const i=((REGIONS[reg||region]||{}).towns||[]).indexOf(town); return i<0?999:i; }
 
@@ -2871,25 +2873,38 @@ function isOpenNowR(r){
 async function loadExplore(){
   const el=document.getElementById('exploreList'); if(!el) return;
   if(!sbReady()){ el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
-  el.innerHTML=`<div class="empty-feed"><div class="ef-sub">…</div></div>`;
-  const {data,error} = await sb.from('restaurants').select('*').eq('status','approved').eq('region',region).order('name');
-  if(error){ console.error(error); el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
-  exploreData=data||[];
-  exploreDealSet=new Set();
+  // Show the list we already have at once; the fresh one replaces it only where it differs.
+  const shown=exploreData.length>0 && exploreRegion===region;
+  if(!shown) el.innerHTML=`<div class="empty-feed"><div class="ef-sub">…</div></div>`;
+  else if(exploreLook===exploreNow()) setTimeout(()=>{ if(el.offsetParent) renderExplore(); },260); // the page slides in first
+  else renderExplore();
+  const ask=++exploreAsk, forRegion=region;
+  const {data,error} = await sb.from('restaurants').select('*').eq('status','approved').eq('region',forRegion).order('name');
+  if(ask!==exploreAsk) return;
+  if(error){ console.error(error); if(!shown) el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
+  const rows=data||[], deals=new Set(); // filled in here first, shown at the end
   try{
-    const ids=exploreData.map(r=>r.id);
+    const ids=rows.map(r=>r.id);
     if(ids.length){
-      const {data:sp}=await sb.from('specials').select('restaurant_id,until_time,start_time,created_at').in('restaurant_id',ids);
-      (sp||[]).forEach(x=>{ const r0=exploreData.find(r=>String(r.id)===String(x.restaurant_id)); if(r0&&r0.off_season) return; if(!isExpired(x.until_time,x.created_at) && !upcomingSpecialInfo({start_time:x.start_time,created_at:x.created_at},null)) exploreDealSet.add(x.restaurant_id); });
-      const {data:rd}=await sb.from('recurring_deals').select('*').in('restaurant_id',ids);
-      (rd||[]).forEach(x=>{ const r0=exploreData.find(r=>String(r.id)===String(x.restaurant_id)); x._hours=r0&&r0.hours_json; });
-      (rd||[]).filter(isRecurringActive).forEach(x=>{ const r0=exploreData.find(r=>String(r.id)===String(x.restaurant_id)); if(!(r0&&r0.off_season)) exploreDealSet.add(x.restaurant_id); });
+      const [{data:sp},{data:rd}]=await Promise.all([
+        sb.from('specials').select('restaurant_id,until_time,start_time,created_at').in('restaurant_id',ids),
+        sb.from('recurring_deals').select('*').in('restaurant_id',ids)]);
+      (sp||[]).forEach(x=>{ const r0=rows.find(r=>String(r.id)===String(x.restaurant_id)); if(r0&&r0.off_season) return; if(!isExpired(x.until_time,x.created_at) && !upcomingSpecialInfo({start_time:x.start_time,created_at:x.created_at},null)) deals.add(x.restaurant_id); });
+      (rd||[]).forEach(x=>{ const r0=rows.find(r=>String(r.id)===String(x.restaurant_id)); x._hours=r0&&r0.hours_json; });
+      (rd||[]).filter(isRecurringActive).forEach(x=>{ const r0=rows.find(r=>String(r.id)===String(x.restaurant_id)); if(!(r0&&r0.off_season)) deals.add(x.restaurant_id); });
     }
   }catch(e){ console.error(e); }
-  renderExplore();
+  if(ask!==exploreAsk) return;
+  const text=JSON.stringify([rows,[...deals]]);
+  if(shown && text===exploreText) return;
+  if(shown) await whenStill();
+  if(ask!==exploreAsk) return;
+  exploreText=text; exploreRegion=forRegion; exploreData=rows; exploreDealSet=deals;
+  keepPlace(renderExplore);
 }
 function renderExplore(){
   const el=document.getElementById('exploreList'); if(!el) return;
+  exploreLook=exploreNow();
   const fl=document.getElementById('exploreFilters');
   if(fl){
     fl.innerHTML=`<div class="chips-x"></div><select id="exploreTownSel"></select>`;
@@ -2911,12 +2926,12 @@ function renderExplore(){
     return;
   }
   let lastTown=null;
-  el.innerHTML=list.map(r=>{
+  patchHTML(el,list.map(r=>{
     const fav=favoritesSet.has(r.id);
-    const head=r.town!==lastTown?`<div class="x-town">${esc(r.town||'')}</div>`:''; lastTown=r.town;
+    const head=r.town!==lastTown?`<div class="x-town" data-key="town-${esc(r.town||'')}">${esc(r.town||'')}</div>`:''; lastTown=r.town;
     let hs=''; try{ if(Array.isArray(r.hours_json)&&r.hours_json.length===7){ const n=new Date(); const st=hoursStatus(r.hours_json,(n.getDay()+6)%7,n.getHours()*60+n.getMinutes()); if(st) hs=' · '+(st.c==='closed'?st.a+' · '+st.b:st.b); } }catch(e){}
     if(r.off_season){
-      return head+`<div class="os-wrap"><div class="feed-card fc-ph x-ph os-x" data-open="${r.id}" style="${phBgStyle({rphotos:r.photos,restaurant:r.name})}">
+      return head+`<div class="os-wrap" data-key="${r.id}"><div class="feed-card fc-ph x-ph os-x" data-open="${r.id}" style="${phBgStyle({rphotos:r.photos,restaurant:r.name})}">
       <div class="fc-row">
         <button class="fc-name-link" onclick="openDetail('${r.id}')">${esc(r.name)}</button>
         <button class="fav-btn${fav?' active':''}" onclick="toggleFavorite('${r.id}',event)" title="${fav?t('favoriteRemove'):t('favoriteAdd')}">${fav?'♥':'♡'}</button>
@@ -2924,14 +2939,14 @@ function renderExplore(){
       <div class="fc-meta"><span>${esc(r.town||'')}</span></div>
     </div>${osStampHTML()}<div class="os-info"><div class="os-note">${esc(r.off_season_note||t('osNote3').replace('{month}',t('osSpring')))}</div><div class="os-ping">${esc(t('osPing'))}</div></div></div>`;
     }
-    return head+`<div class="feed-card fc-ph x-ph" data-open="${r.id}" style="${phBgStyle({rphotos:r.photos,restaurant:r.name})}">
+    return head+`<div class="feed-card fc-ph x-ph" data-key="${r.id}" data-open="${r.id}" style="${phBgStyle({rphotos:r.photos,restaurant:r.name})}">
       <div class="fc-row">
         <button class="fc-name-link" onclick="openDetail('${r.id}')">${esc(r.name)}</button>
         <button class="fav-btn${fav?' active':''}" onclick="toggleFavorite('${r.id}',event)" title="${fav?t('favoriteRemove'):t('favoriteAdd')}">${fav?'♥':'♡'}</button>
       </div>
       <div class="fc-meta"><span>${esc(r.town||'')}${esc(hs)}</span></div>
     </div>`;
-  }).join('');
+  }).join(''));
 }
 
 /* ══════════ FAVORITES ══════════ */
@@ -3109,7 +3124,11 @@ function setRdHero(info,fallback){
 /* ══════════ DETAIL ══════════ */
 async function openDetail(rid){
   if(!sbReady()) return;
-  const {data:info,error} = await sb.from('restaurants').select('*').eq('id',rid).single();
+  // Asked together: one after the other, the tap felt dead for three round trips.
+  const [{data:info,error},{data:rdRows},{data:rdSpecials0}] = await Promise.all([
+    sb.from('restaurants').select('*').eq('id',rid).single(),
+    sb.from('recurring_deals').select('*').eq('restaurant_id',rid),
+    sb.from('specials').select('*').eq('restaurant_id',rid).order('created_at',{ascending:false})]);
   if(error || !info){ console.error(error); return; }
   detailR={id:rid,name:info.name,town:info.town,info}; hoursExpanded=false;
   activeIcons=new Set(); menuTab=null;
@@ -3120,7 +3139,6 @@ async function openDetail(rid){
   let badges='';
   const recurring=info.recurring||null;
   if(recurring) badges+=`<span class="recurring-badge">${esc(recurring[lang]||recurring.en)}</span>`;
-  const {data:rdRows} = await sb.from('recurring_deals').select('*').eq('restaurant_id',rid);
   (rdRows||[]).forEach(x=>{ x._hours=info.hours_json; });
   if(info.off_season && rdRows) rdRows.length=0;
   const dayIx=(new Date().getDay()+6)%7;
@@ -3133,7 +3151,6 @@ async function openDetail(rid){
   if(rdChipDeals.length) badges+=`<div class="rd-chips">${rdChipDeals.map((d,i)=>{ const h=dealHeadline(d); const sh=h.length>24?h.slice(0,23).trimEnd()+'…':h; return `<button type="button" class="rd-chip" onclick="openRdChip(${i})" aria-label="${esc(h)}"><span class="rc-dot"></span><span class="rc-t">${esc(sh)}</span><i>›</i></button>`; }).join('')}</div>`;
   if(info.off_season) badges=`<div class="os-banner"><div class="os-badge">${esc(t('osStamp'))}</div><div class="os-note">${esc(info.off_season_note||'')}</div><div class="os-ping">${esc(t('osPing'))}</div></div>`;
   document.getElementById('rdBadges').innerHTML=badges;
-  const {data:rdSpecials0} = await sb.from('specials').select('*').eq('restaurant_id',rid).order('created_at',{ascending:false});
   const rdSpecials=info.off_season?[]:rdSpecials0;
   const notExpiredSpecials=(rdSpecials||[]).filter(s=>!isExpired(s.until_time,s.created_at));
   const activeDeal=notExpiredSpecials.find(s=>!upcomingSpecialInfo(s));
