@@ -2077,6 +2077,7 @@ class LIDate extends Date{
   getMinutes(){ return this.wall().getUTCMinutes(); }
   setDate(...a){ return this.setWall(w=>w.setUTCDate(...a)); }
   setHours(...a){ return this.setWall(w=>w.setUTCHours(...a)); }
+  setMinutes(m){ return this.setTime(this.getTime()+(m-this.getMinutes())*60000); } // Long Island's minutes, also on a phone in a half-hour zone
   toDateString(){ return this.wall().toUTCString().slice(0,16); }
 }
 
@@ -2540,16 +2541,20 @@ function patchKids(el,next){
   let at=el.firstChild;
   want.forEach(w=>{
     const k=keyOf(w), old=k?have[k]:(at&&!keyOf(at)?at:null);
-    if(!old||old.nodeName!==w.nodeName){ el.insertBefore(w,at); return; }
+    if(!old||!sameBox(old,w)){ el.insertBefore(w,at); return; }
     if(old===at) at=at.nextSibling; else el.insertBefore(old,at);
     patchNode(old,w);
   });
   while(at){ const n=at.nextSibling; at.remove(); at=n; }
 }
+// A box is changed into the new one only if it is the same box: same tag, same name. The locked
+// time machine and the open one share a place in the list, and one must never be bent into the other.
+function sameBox(a,b){ return a.nodeName===b.nodeName && (a.nodeType!==1 || (a.id===b.id && a.hasAttribute('data-own')===b.hasAttribute('data-own'))); }
 function patchNode(old,w){
   if(old.isEqualNode(w)) return;
   if(old.nodeType!==1){ old.data=w.data; return; }
   if(w.hasAttribute('data-own')) return;
+  if(old.dataset.did!==w.dataset.did) old.removeAttribute('data-obs'); // another deal: counted anew when somebody sees it
   [...w.attributes].forEach(a=>{ if(old.getAttribute(a.name)!==a.value) old.setAttribute(a.name,a.value); });
   [...old.attributes].forEach(a=>{ if(!w.hasAttribute(a.name)&&a.name!=='data-obs') old.removeAttribute(a.name); });
   patchKids(old,w);
@@ -2782,7 +2787,7 @@ document.addEventListener('DOMContentLoaded', updateOfflineBar);
 // new minute, coming back to the feed) and drawn again only if a fresh answer differs,
 // so the feed is never emptied while a request is on its way.
 let feedRows=null, feedAsk=0, feedAskedAt=0, feedShown='', feedDrawnAt=0;
-function feedLook(){ return JSON.stringify([lang,region,[...selTowns],[...selSlots],showFavoritesOnly,[...favoritesSet],!!currentDiner]); }
+function feedLook(){ return JSON.stringify([lang,region,[...selTowns],[...selSlots],showFavoritesOnly,[...favoritesSet],tmUnlocked()]); }
 async function loadFeed(arriving){
   const el=document.getElementById('feed');
   if(!sbReady()){ el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
@@ -4303,7 +4308,7 @@ function renderComingUpFeed(upcomingList){
       <div class="tm-vals"><span id="tmL" data-own></span><span id="tmH" data-own></span></div>
       <div class="tm-ends"><span>${esc(t('tmNow'))}</span><span>${esc(tmLabelAt(tmDateAt(max)))}</span></div>
       <div class="tm-lab" id="tmLab" data-own></div><div id="tmBody" data-own></div>`);
-    const lo=document.getElementById('tmLo'), hi=document.getElementById('tmHi');
+    const lo=document.getElementById('tmLo'), hi=document.getElementById('tmHi'); lo.value=tmLo; hi.value=tmHi;
     lo.oninput=()=>{ if(+lo.value>+hi.value) lo.value=hi.value; tmLo=+lo.value; tmRenderBody(); };
     hi.oninput=()=>{ if(+hi.value<+lo.value) hi.value=lo.value; tmHi=+hi.value; tmRenderBody(); };
     lo.onchange=hi.onchange=()=>{ try{ trackEvent('tm_slide',{meta:{a:tmLo,b:tmHi}}); }catch(e){} };
@@ -5835,8 +5840,8 @@ function trackContext(){
     });
   },{threshold:0.6}):null;
   let scheduled=false;
-  function observeCards(){ scheduled=false; if(!io) return; document.querySelectorAll('.feed-card[data-rid]').forEach(c=>{ if(!c.dataset.obs){ c.dataset.obs='1'; io.observe(c); } }); }
-  new MutationObserver(()=>{ if(!scheduled){ scheduled=true; requestAnimationFrame(observeCards); } }).observe(document.body,{childList:true,subtree:true});
+  function observeCards(){ scheduled=false; if(!io) return; document.querySelectorAll('.feed-card[data-rid]').forEach(c=>{ if(!c.dataset.obs){ c.dataset.obs='1'; io.unobserve(c); io.observe(c); } }); }
+  new MutationObserver(()=>{ if(!scheduled){ scheduled=true; requestAnimationFrame(observeCards); } }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-did']});
 
   // ── scroll depth on the feed ──
   window.addEventListener('scroll',()=>{
