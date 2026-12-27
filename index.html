@@ -2511,15 +2511,22 @@ function addChip(parent,label,active,fn){
 /* ══════════ PHONE-SIZE PHOTOS ══════════ */
 // The photos in storage are as large as they were uploaded (one logo is 4,500 pixels wide).
 // Netlify, where this site lives, makes a smaller copy the first time it is asked and keeps
-// it. netlify.toml allows it to read our storage. If that ever fails, the originals show.
+// it. netlify.toml allows it to read our storage.
 const PHOTO_SITE=/^https?:$/.test(location.protocol)?'':'https://www.docktalk.chat'; // inside an app there is no Netlify next door
 const PHOTO_WIDE=1200, PHOTO_SMALL=600; // widest phone: 440 points at 3 pixels each
-let photoResize=true, photoTried=false;
+const photoBad=new Set(), photoAsked=new Map(); // the pictures are held on to, so the page takes the same one instead of loading it again
 function photoAt(url,width){
-  const u=String(url||''); if(!photoResize || !u.startsWith(SUPABASE_URL+'/storage/v1/object/public/')) return u;
-  const small=PHOTO_SITE+'/.netlify/images?url='+encodeURIComponent(u)+'&w='+width+'&q=85'; // at Netlify's usual 75, food looked blocky up close
-  if(!photoTried){ photoTried=true; const i=new Image(); i.onerror=()=>{ photoResize=false; if(feedRows) drawFeed(); if(exploreData.length) renderExplore(); }; i.src=small; }
+  const u=String(url||''); if(photoBad.has(u) || !u.startsWith(SUPABASE_URL+'/storage/v1/object/public/')) return u;
+  const small=PHOTO_SITE+'/.netlify/images?url='+encodeURIComponent(u).replace(/[()']/g,c=>'%'+c.charCodeAt(0).toString(16))+'&w='+width+'&q=85'; // at Netlify's usual 75, food looked blocky up close
+  if(!photoAsked.has(small)){ const i=new Image(); photoAsked.set(small,i); i.onerror=()=>{ if(navigator.onLine!==false) photoFailed(u); else photoAsked.delete(small); }; i.src=small; }
   return small;
+}
+// A small photo that doesn't come is replaced by its original everywhere it is on screen: the list, a restaurant's page, a deal's sheet.
+function photoFailed(u){
+  photoBad.add(u);
+  const of=s=>{ const m=/\/\.netlify\/images\?url=([^&"]+)&/.exec(s||''); return !!m && decodeURIComponent(m[1])===u; };
+  document.querySelectorAll('[style*=".netlify/images"]').forEach(e=>{ if(of(e.style.backgroundImage)) e.style.backgroundImage=e.style.backgroundImage.replace(/url\("[^"]*"\)/,'url("'+u.replace(/"/g,'%22')+'")'); });
+  document.querySelectorAll('img[src*=".netlify/images"]').forEach(e=>{ if(of(e.getAttribute('src'))) e.src=u; });
 }
 
 /* ══════════ CALM REDRAWS ══════════ */
