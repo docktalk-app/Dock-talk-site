@@ -33,7 +33,8 @@ function isPublicData(u){
   if(t === 'restaurants') return u.search.includes('status=eq.approved') || u.search.includes('id=eq.') || u.search.includes('id=in.');
   return false;
 }
-const isSupaImg = u => u.hostname === SUPA && u.pathname.startsWith('/storage/v1/object/public/');
+const isPhoto = u => (u.hostname === SUPA && u.pathname.startsWith('/storage/v1/object/public/'))
+  || (u.origin === location.origin && u.pathname === '/.netlify/images');
 // Fonts and libraries never change under the same name, so the copy on the phone is used first.
 const isOwnFile = u => u.origin === location.origin && /^\/(fonts|vendor)\//.test(u.pathname);
 
@@ -69,14 +70,14 @@ self.addEventListener('fetch', e => {
 
   if(req.mode === 'navigate' && u.origin === location.origin){
     e.respondWith(networkFirst(req, C_STATIC, '/index.html'));
+  } else if(isPhoto(u)){
+    e.respondWith(cacheFirst(req, C_IMG, IMG_MAX));
   } else if(isOwnFile(u)){
     e.respondWith(cacheFirst(req, C_STATIC));
   } else if(u.origin === location.origin){
     e.respondWith(networkFirst(req, C_STATIC));
   } else if(isPublicData(u)){
     e.respondWith(networkFirst(req, C_DATA));
-  } else if(isSupaImg(u)){
-    e.respondWith(cacheFirst(req, C_IMG, IMG_MAX));
   }
   // everything else (auth, favorites, admin, analytics) goes straight to the network
 });

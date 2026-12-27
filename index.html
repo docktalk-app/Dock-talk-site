@@ -2336,7 +2336,7 @@ async function loadIntroHook(forRegion, rows){
     const rs=data||[];
     const pics=rs.filter(r=>r.photos&&r.photos.length).map(r=>r.photos[r.photos.length>=4?1:0]);
     for(let i=pics.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pics[i],pics[j]]=[pics[j],pics[i]]; }
-    mos.innerHTML = pics.length>=6 ? pics.slice(0,6).map(u=>`<div style="background-image:url(&quot;${String(u).replace(/"/g,'%22').replace(/\(/g,'%28').replace(/\)/g,'%29')}&quot;)"></div>`).join('') : '';
+    mos.innerHTML = pics.length>=6 ? pics.slice(0,6).map(u=>`<div style="background-image:url(&quot;${photoAt(u,PHOTO_SMALL).replace(/"/g,'%22').replace(/\(/g,'%28').replace(/\)/g,'%29')}&quot;)"></div>`).join('') : '';
     const live=new Set(rows.filter(isRecurringActive).map(x=>x.restaurant_id)).size;
     const towns=new Set(rs.map(r=>r.town).filter(Boolean)).size;
     stats.innerHTML = rs.length ? [live?`<span><b>${live}</b> ${esc(t('introLive'))}</span>`:'', `<span><b>${rs.length}</b> ${esc(t('introRest'))}</span>`, towns>1?`<span><b>${towns}</b> ${esc(t('introTowns'))}</span>`:''].join('') : '';
@@ -2507,6 +2507,20 @@ function addChip(parent,label,active,fn){
   b.textContent=label; b.onclick=fn; parent.appendChild(b);
 }
 
+/* ══════════ PHONE-SIZE PHOTOS ══════════ */
+// The photos in storage are as large as they were uploaded (one logo is 4,500 pixels wide).
+// Netlify, where this site lives, makes a smaller copy the first time it is asked and keeps
+// it. netlify.toml allows it to read our storage. If that ever fails, the originals show.
+const PHOTO_SITE=/^https?:$/.test(location.protocol)?'':'https://www.docktalk.chat'; // inside an app there is no Netlify next door
+const PHOTO_WIDE=1200, PHOTO_SMALL=600; // widest phone: 440 points at 3 pixels each
+let photoResize=true, photoTried=false;
+function photoAt(url,width){
+  const u=String(url||''); if(!photoResize || !u.startsWith(SUPABASE_URL+'/storage/v1/object/public/')) return u;
+  const small=PHOTO_SITE+'/.netlify/images?url='+encodeURIComponent(u)+'&w='+width;
+  if(!photoTried){ photoTried=true; const i=new Image(); i.onerror=()=>{ photoResize=false; if(feedRows) drawFeed(); if(exploreData.length) renderExplore(); }; i.src=small; }
+  return small;
+}
+
 /* ══════════ CALM REDRAWS ══════════ */
 // Puts new markup on screen by changing only what is different. Swapping a whole
 // list with innerHTML makes every photo blink and lets Safari lose the reader's
@@ -2657,9 +2671,9 @@ function dealMetaHTMLSoon(s){
 // Feed shows only the headline. Deals posted before headlines existed fall back to their text, trimmed by CSS to two lines.
 function dealHeadline(d){ return (d.title&&d.title.trim()) || String(d.text||'').trim().split('\n')[0]; }
 const PH_GRAD=[['#F2683C','#FFB36B'],['#0E9A9A','#7FD6D0'],['#C9A227','#F5D76E'],['#2E8B57','#9BD6A8'],['#7A5CC9','#B9A6F0']];
-function phBgStyle(s){
+function phBgStyle(s,width=PHOTO_WIDE){
   const img=(s.rphotos&&s.rphotos[0])||s.photo||'';
-  if(img){ const u=String(img).replace(/'/g,'%27').replace(/"/g,'%22').replace(/\)/g,'%29').replace(/\(/g,'%28'); return `background-image:url(&quot;${u}&quot;)`; }
+  if(img){ const u=photoAt(img,width).replace(/'/g,'%27').replace(/"/g,'%22').replace(/\)/g,'%29').replace(/\(/g,'%28'); return `background-image:url(&quot;${u}&quot;)`; }
   let h=0; const n=String(s.restaurant||''); for(let i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))>>>0;
   const g=PH_GRAD[h%PH_GRAD.length]; return `background-image:linear-gradient(135deg,${g[0]},${g[1]})`;
 }
@@ -3160,7 +3174,7 @@ function refreshNavLogin(){
 function setRdHero(info,fallback){
   const hero=document.getElementById('rdHero'); if(!hero) return;
   const img=((info.photos||[])[0])||fallback||'';
-  if(img){ hero.style.backgroundImage='linear-gradient(to top,rgba(0,0,0,.05),rgba(0,0,0,0)),url("'+String(img).replace(/"/g,'%22')+'")'; hero.classList.add('has-photo'); }
+  if(img){ hero.style.backgroundImage='linear-gradient(to top,rgba(0,0,0,.05),rgba(0,0,0,0)),url("'+photoAt(img,PHOTO_WIDE).replace(/"/g,'%22')+'")'; hero.classList.add('has-photo'); }
   else { const m=/linear-gradient\([^"]*\)/.exec(phBgStyle({restaurant:info.name})); hero.style.backgroundImage=m?m[0]:''; hero.classList.remove('has-photo'); }
 }
 /* ══════════ DETAIL ══════════ */
@@ -3234,7 +3248,7 @@ async function openDetail(rid){
   const ph=document.getElementById('rdPhotos');
   const photos=info.photos||[];
   if(photos.length){
-    ph.innerHTML=`<div class="photo-row view-only">${photos.map(p=>`<img src="${p}" alt="${esc(info.name||'')}" onclick="openLightbox('${p}')">`).join('')}</div>`;
+    ph.innerHTML=`<div class="photo-row view-only">${photos.map(p=>`<img src="${photoAt(p,PHOTO_SMALL)}" alt="${esc(info.name||'')}" onclick="openLightbox('${p}')">`).join('')}</div>`;
   } else {
     ph.innerHTML=`<div class="photo-row"><div class="scribble-frame">${SCRIBBLES[(info.scribble??0)%SCRIBBLES.length]}</div></div>`;
   }
@@ -4269,7 +4283,7 @@ function upRowHTML(g,key,mode){
   else{ const sd=new LIDate(g.startMs); const n=new LIDate(); const today=sd.toDateString()===n.toDateString();
     top=formatTime12(hhmmOf(sd)); sub=today?t('upcomingIn').replace('{dur}',formatDurationUntil(g.startMs-n.getTime())):t('tmDayTomorrow'); }
   const more=g.deals.length>1?`<span class="mr">${esc(t('tmMore').replace('{n}',g.deals.length-1))}</span>`:'';
-  return `<div class="zu" data-key="${g.rid}"><div class="tmc"><b>${esc(top)}</b><small>${esc(sub)}</small></div><div class="feed-card zu-card" data-rid="${g.rid}" data-upg="${key}" style="${phBgStyle(d)}">${more}<div class="n">${esc(d.restaurant)}</div><div class="d">${esc(dealHeadline(d))}</div><span class="tw">${esc(d.town||'')}</span></div></div>`;
+  return `<div class="zu" data-key="${g.rid}"><div class="tmc"><b>${esc(top)}</b><small>${esc(sub)}</small></div><div class="feed-card zu-card" data-rid="${g.rid}" data-upg="${key}" style="${phBgStyle(d,PHOTO_SMALL)}">${more}<div class="n">${esc(d.restaurant)}</div><div class="d">${esc(dealHeadline(d))}</div><span class="tw">${esc(d.town||'')}</span></div></div>`;
 }
 function upGroupBy(list,startKey){
   const by={}, order=[];
@@ -5475,12 +5489,12 @@ function pvFill(d){
   { const sb_=document.getElementById('pvShare'); if(sb_) sb_.style.display=(d.id===undefined||d.id===null||d.id==='')?'none':''; }
   const heroImg=(d.rphotos&&d.rphotos[0])||d.photo||'';
   const top=document.getElementById('pvTop');
-  if(top){ if(heroImg){ const u=String(heroImg).replace(/'/g,'%27').replace(/"/g,'%22').replace(/\)/g,'%29').replace(/\(/g,'%28'); top.style.backgroundImage=`url("${u}")`; } else top.style.backgroundImage=''; }
+  if(top){ if(heroImg){ const u=photoAt(heroImg,PHOTO_WIDE).replace(/'/g,'%27').replace(/"/g,'%22').replace(/\)/g,'%29').replace(/\(/g,'%28'); top.style.backgroundImage=`url("${u}")`; } else top.style.backgroundImage=''; }
   const menuRow=document.getElementById('pvMenuRow');
   if(menuRow){
     const showMenu=!!(d.photo && d.photo!==heroImg);
     menuRow.hidden=!showMenu;
-    document.getElementById('pvThumbWrap').innerHTML = showMenu ? `<img class="pv-thumb" src="${esc(d.photo)}" alt="">` : '';
+    document.getElementById('pvThumbWrap').innerHTML = showMenu ? `<img class="pv-thumb" src="${esc(photoAt(d.photo,PHOTO_SMALL))}" alt="">` : '';
     menuRow.onclick = showMenu ? ()=>openLightbox(d.photo) : null;
   }
   { const lv=document.getElementById('pvLive'); if(lv) lv.textContent = d.whenHTML ? '' : t('pvLive'); }

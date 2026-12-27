@@ -1,0 +1,3 @@
+# Lets Netlify make phone-size copies of the restaurants' photos (see photoAt in index.html).
+[images]
+  remote_images = ['https://zqosmuwittjelbeggqdy\.supabase\.co/storage/v1/object/public/.*']
