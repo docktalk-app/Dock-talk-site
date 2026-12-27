@@ -1,17 +1,19 @@
-// Dock Talk service worker v3 — offline shell + last-seen public feed + push alerts.
+// Dock Talk service worker v4 — offline shell + last-seen public feed + push alerts.
 // Bump CACHE_VERSION to force every phone to drop old caches.
-const CACHE_VERSION = 'dt-v3';
+const CACHE_VERSION = 'dt-v4';
 const C_STATIC = CACHE_VERSION + '-static';
 const C_DATA   = CACHE_VERSION + '-data';
 const C_IMG    = CACHE_VERSION + '-img';
 const SUPA = 'zqosmuwittjelbeggqdy.supabase.co';
 const IMG_MAX = 50;
+// What the page can't open without, saved right away: the first visit after an update may be the last one with a signal.
+const LOOKS = ['/vendor/supabase-2.121.0.js', '/fonts/fonts.css', '/fonts/newsreader-latin.woff2', '/fonts/librefranklin-latin.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(C_STATIC)
       // one missing file must not break the whole install
-      .then(c => Promise.allSettled(['/', '/index.html', '/manifest.json'].map(u => c.add(u))))
+      .then(c => Promise.allSettled(['/', '/index.html', '/manifest.json', ...LOOKS].map(u => c.add(u))))
       .then(() => self.skipWaiting())
   );
 });
@@ -33,9 +35,10 @@ function isPublicData(u){
   if(t === 'restaurants') return u.search.includes('status=eq.approved') || u.search.includes('id=eq.') || u.search.includes('id=in.');
   return false;
 }
-const isSupaImg = u => u.hostname === SUPA && u.pathname.startsWith('/storage/v1/object/public/');
-const isLib = u => u.hostname === 'cdn.jsdelivr.net' && u.pathname.includes('supabase');
-const isFont = u => u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
+const isPhoto = u => (u.hostname === SUPA && u.pathname.startsWith('/storage/v1/object/public/'))
+  || (u.origin === location.origin && u.pathname === '/.netlify/images');
+// Fonts and libraries never change under the same name, so the copy on the phone is used first.
+const isOwnFile = u => u.origin === location.origin && /^\/(fonts|vendor)\//.test(u.pathname);
 
 async function trim(cache, max){
   const keys = await cache.keys();
@@ -69,14 +72,14 @@ self.addEventListener('fetch', e => {
 
   if(req.mode === 'navigate' && u.origin === location.origin){
     e.respondWith(networkFirst(req, C_STATIC, '/index.html'));
+  } else if(isPhoto(u)){
+    e.respondWith(cacheFirst(req, C_IMG, IMG_MAX));
+  } else if(isOwnFile(u)){
+    e.respondWith(cacheFirst(req, C_STATIC));
   } else if(u.origin === location.origin){
     e.respondWith(networkFirst(req, C_STATIC));
   } else if(isPublicData(u)){
     e.respondWith(networkFirst(req, C_DATA));
-  } else if(isSupaImg(u)){
-    e.respondWith(cacheFirst(req, C_IMG, IMG_MAX));
-  } else if(isLib(u) || isFont(u)){
-    e.respondWith(cacheFirst(req, C_STATIC));
   }
   // everything else (auth, favorites, admin, analytics) goes straight to the network
 });

@@ -22,9 +22,7 @@
   <link rel="shortcut icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/images/icon-180.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Libre+Franklin:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Source+Sans+3:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
 <script>try{var __m=localStorage.getItem("dt_theme")||"light";document.documentElement.setAttribute("data-theme",__m);}catch(e){document.documentElement.setAttribute("data-theme","light");}</script>
 <style>
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
@@ -46,7 +44,7 @@
 }
 html,body{min-height:100%;background:var(--sand-light);color:var(--ink);font-family:'Source Sans 3',sans-serif;-webkit-font-smoothing:antialiased;}
 
-.nav{position:sticky;top:0;z-index:100;background:rgba(255,249,236,0.95);backdrop-filter:blur(8px);
+.nav{position:sticky;top:0;z-index:100;background:rgba(255,249,236,0.95);
   border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:14px 24px;}
 .wordmark{font-family:'Fraunces',serif;font-weight:700;font-size:22px;letter-spacing:-0.3px;}
 .wordmark em{font-style:italic;font-weight:500;color:var(--sunset);}
@@ -71,8 +69,12 @@ html,body{min-height:100%;background:var(--sand-light);color:var(--ink);font-fam
 .lang-select{font-size:12.5px;font-family:inherit;font-weight:600;color:var(--ink);background:#fff;
   border:1px solid var(--line);border-radius:20px;padding:7px 10px;cursor:pointer;outline:none;}
 
-.screen{display:none;animation:fadeUp 0.22s ease;}
-.screen.active{display:block;}
+.screen{display:none;}
+.screen.active{display:block;animation:fadeUp 0.22s ease;}
+/* The pages not on screen stay laid out but undrawn, so a tap only has to show the next one. */
+@supports (content-visibility:hidden){
+  .screen:not(.active){display:block;content-visibility:hidden;visibility:hidden;position:absolute;top:0;left:0;right:0;height:0;overflow:hidden;}
+}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
 
 .intro{max-width:640px;margin:0 auto;padding:52px 24px 80px;}
@@ -979,13 +981,13 @@ html[data-theme] .btn{min-height:50px}
 html[data-theme] .lang-select{border-radius:999px!important;border-color:#E4E4E4!important;padding-left:12px;background:#F5F5F5}
 html[data-theme="light"] input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-theme="light"] select:not(.lang-select),html[data-theme="light"] textarea{border-radius:14px!important;background:#F5F5F5!important;border:1.5px solid transparent!important}
 html[data-theme] input:focus,html[data-theme] select:focus,html[data-theme] textarea:focus{border-color:var(--accent)!important;background:#fff!important;outline:none;box-shadow:0 0 0 4px rgba(200,55,45,.12)}
-html[data-theme] .fc-tag{border-radius:999px!important;background:rgba(255,255,255,.82)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-html[data-theme] .fav-btn,html[data-theme] .mdeal-arrow{border-radius:50%!important;background:rgba(255,255,255,.18)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.35)!important}
-html[data-theme] .nav{backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.06)!important}
+html[data-theme] .fc-tag{border-radius:999px!important;background:rgba(255,255,255,.92)!important}
+html[data-theme] .fav-btn,html[data-theme] .mdeal-arrow{border-radius:50%!important;background:rgba(255,255,255,.18)!important;border:1px solid rgba(255,255,255,.35)!important}
+html[data-theme] .nav{border-bottom:1px solid rgba(0,0,0,.06)!important}
 html[data-theme] .f-seg{background:#F1F1F1!important;border:none!important;padding:4px!important;gap:2px}
 html[data-theme] .f-seg button,html[data-theme] .f-seg button:first-child,html[data-theme] .f-seg button:last-child{border:none!important;border-radius:999px!important;background:transparent}
 html[data-theme] .f-seg button.on{background:#fff!important;color:var(--ink)!important;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-html[data-theme] .tabbar{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:auto!important;border-radius:24px!important;border:1px solid rgba(0,0,0,.06)!important;backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px!important}
+html[data-theme] .tabbar{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:auto!important;border-radius:24px!important;border:1px solid rgba(0,0,0,.06)!important;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px!important}
 html[data-theme] .tabbar-btn{border-radius:18px!important;padding:10px 2px!important}
 html[data-theme] .tabbar-btn.active{background:#141414;color:#fff!important}
 html[data-theme] .tabbar-btn.active:after{display:none!important}
@@ -996,13 +998,14 @@ html[data-theme] .th-seg button.on,html[data-theme] .th-seg button.active,html[d
 html[data-theme="light"] .card,html[data-theme="light"] .feed-card,html[data-theme="light"] .r-card{border-color:#E1E4E8!important}
 html[data-theme="dark"] input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-theme="dark"] select:not(.lang-select),html[data-theme="dark"] textarea{border-radius:14px!important}
 html[data-theme="dark"] .tabbar-btn.active{background:#F2F2F0!important;color:#111!important}
-html[data-theme="dark"] .nav,html[data-theme="dark"] .tabbar{background:rgba(18,20,22,.82)!important}
+html[data-theme="dark"] .nav,html[data-theme="dark"] .tabbar{background:rgb(18,20,22)!important}
 
 /* Dim background (Dec 2026) */
 html[data-theme="light"]{--sand-light:#E9EBEE;--sand:#F4F5F7;--onink:#E9EBEE}
 html[data-theme="light"] body{background:#E9EBEE!important}
 html[data-theme="light"] .card,html[data-theme="light"] .r-card{background:#F4F5F7!important}
-html[data-theme="light"] .nav,html[data-theme="light"] .tabbar{background:rgba(233,235,238,.82)!important}
+html[data-theme="light"] .nav,html[data-theme="light"] .tabbar{background:rgb(233,235,238)!important}
+html[data-theme="light"] .lang-select{border-color:#C3C7CD!important}
 html[data-theme="light"] input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-theme="light"] select:not(.lang-select),html[data-theme="light"] textarea,html[data-theme="light"] .lang-select,html[data-theme="light"] .f-seg,html[data-theme="light"] .th-seg{background:#DFE2E6!important}
 html[data-theme="light"] .f-seg button.on,html[data-theme="light"] .th-seg button.on{background:#F4F5F7!important}
 /* ═══ Tech-forward build (Dec 15): dashboard · tour · restaurant page ═══ */
@@ -1046,7 +1049,7 @@ html[data-theme] .posted-list:empty{display:none}
 html[data-theme] .posted-item{padding:13px 0}
 html[data-theme] .chk-row input{width:20px;height:20px}
 /* tour → bottom sheet */
-html[data-theme] .tour-ov{background:rgba(20,22,26,.45)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);justify-content:flex-end}
+html[data-theme] .tour-ov{background:rgba(20,22,26,.6)!important;justify-content:flex-end}
 html[data-theme] .tour-in{flex:none;padding:0 10px calc(env(safe-area-inset-bottom,0px) + 10px)!important;max-width:560px;width:100%;margin:0 auto}
 .tour-sheet{background:var(--sand);border-radius:28px;padding:20px 20px 16px;max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .tour-prog{display:flex;gap:6px;margin-bottom:16px}
@@ -1072,7 +1075,7 @@ html[data-theme] .rd-hero .page-title{color:#fff!important;font-size:34px;line-h
 html[data-theme] .rd-hero .eyebrow{display:none}
 .rd-hero .fav-btn{position:absolute!important;top:14px;right:14px;width:42px;height:42px}
 .rd-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.rd-meta span{background:rgba(255,255,255,.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;color:#fff}
+.rd-meta span{background:rgba(255,255,255,.2);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;color:#fff}
 .rd-meta .rm-open{background:#fff;color:#141414}
 .rd-meta .rm-open i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#9AA0A8;margin-right:6px;vertical-align:1px}
 .rd-meta .rm-open.rm-open:not(.rm-closed):not(.rm-soon) i{background:#2FBF71}
@@ -1850,6 +1853,7 @@ html[data-theme] .zu-day{margin-left:96px}
   </div>
 </div>
 
+<script src="/vendor/supabase-2.121.0.js"></script>
 <script>
 /* ══════════ i18n ══════════ */
 const I18N = {
@@ -2044,6 +2048,39 @@ function sbReady(){
 /* ══════════ DATA ══════════ */
 function slotLabel(i){ return t('slots')[i]; }
 
+/* ══════════ LONG ISLAND TIME ══════════ */
+// Deals run on Long Island's clock, whatever the phone in the visitor's hand says.
+// LIDate is an ordinary Date whose year, day, hour and minute are read and set in
+// New York time, summer and winter time included. Use it for anything about when a
+// deal or a kitchen is on. (If Costa Rica comes back, it needs its own zone here.)
+const LI_ZONE='America/New_York', liKnown={};
+const liParts=new Intl.DateTimeFormat('en-US',{timeZone:LI_ZONE,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'});
+function liOffset(ms){ // New York minus UTC at that moment, in ms (asked once per quarter hour, then remembered)
+  const q=Math.floor(ms/900000)*900000; if(isNaN(q)) return 0;
+  if(liKnown[q]===undefined){ const v={}; liParts.formatToParts(q).forEach(x=>{ v[x.type]=+x.value; }); liKnown[q]=Date.UTC(v.year,v.month-1,v.day,v.hour,v.minute)-q; }
+  return liKnown[q];
+}
+function liMoment(wall){ // the moment at which New York's clocks show this time
+  const before=liOffset(wall-86400000), after=liOffset(wall+86400000);
+  for(const o of [before,after]) if(liOffset(wall-o)===o) return wall-o;
+  return wall-before; // 2:30 AM on the night the clocks jump forward: read as 3:30
+}
+class LIDate extends Date{
+  constructor(...a){ if(a.length>1) super(liMoment(Date.UTC(...a))); else super(...a); }
+  wall(){ return new Date(this.getTime()+liOffset(this.getTime())); }
+  setWall(change){ const w=this.wall(); change(w); return this.setTime(liMoment(w.getTime())); }
+  getFullYear(){ return this.wall().getUTCFullYear(); }
+  getMonth(){ return this.wall().getUTCMonth(); }
+  getDate(){ return this.wall().getUTCDate(); }
+  getDay(){ return this.wall().getUTCDay(); }
+  getHours(){ return this.wall().getUTCHours(); }
+  getMinutes(){ return this.wall().getUTCMinutes(); }
+  setDate(...a){ return this.setWall(w=>w.setUTCDate(...a)); }
+  setHours(...a){ return this.setWall(w=>w.setUTCHours(...a)); }
+  setMinutes(m){ return this.setTime(this.getTime()+(m-this.getMinutes())*60000); } // Long Island's minutes, also on a phone in a half-hour zone
+  toDateString(){ return this.wall().toUTCString().slice(0,16); }
+}
+
 /* ══════════ REGION DATA (towns + copy only — specials/restaurants come from Supabase) ══════════ */
 // Regions people can currently pick. Costa Rica ('cr') and Stowe ('vt') are paused —
 // add them back here to re-enable them everywhere (their data is untouched).
@@ -2132,6 +2169,7 @@ let selTowns=new Set(), selSlots=new Set(), showFavoritesOnly=false;
 let rdChipDeals=[];
 function openRdChip(i){ const d=rdChipDeals[i]; if(!d) return; trackEvent('preview_open',{restaurant_id:d.rid}); openPreview(d,{deals:rdChipDeals,idx:i,hideGo:true}); }
 let currentRestaurant=null, detailR=null, activeIcons=new Set(), navStack=['screenIntro'], feedCache=[];
+let mdealWas={}; // mdealState as it was before the redraw under way
 let mdealState={}; // { [restaurantId]: {deals:[...], tags:[...], idx:0} } — feed cards with >1 active deal
 let isAdmin=false, adminMode=false, adminRestaurants=[];
 let dinerPreviewActive=false;
@@ -2280,7 +2318,7 @@ async function loadIntroSample(forRegion){
 
   let pool = rows.filter(isRecurringActive);
   if(!pool.length){
-    const now=new Date(); const today=(now.getDay()+6)%7; const tomorrow=(today+1)%7;
+    const now=new LIDate(); const today=(now.getDay()+6)%7; const tomorrow=(today+1)%7;
     const reasonable = rows.filter(rd => rd.enabled!==false && rd.text && rd.days && rd.days.length && (rd.days.includes(today) || rd.days.includes(tomorrow)));
     if(reasonable.length) pool=[ reasonable[Math.floor(Math.random()*reasonable.length)] ];
   }
@@ -2299,7 +2337,7 @@ async function loadIntroHook(forRegion, rows){
     const rs=data||[];
     const pics=rs.filter(r=>r.photos&&r.photos.length).map(r=>r.photos[r.photos.length>=4?1:0]);
     for(let i=pics.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pics[i],pics[j]]=[pics[j],pics[i]]; }
-    mos.innerHTML = pics.length>=6 ? pics.slice(0,6).map(u=>`<div style="background-image:url(&quot;${String(u).replace(/"/g,'%22').replace(/\(/g,'%28').replace(/\)/g,'%29')}&quot;)"></div>`).join('') : '';
+    mos.innerHTML = pics.length>=6 ? pics.slice(0,6).map(u=>`<div style="background-image:url(&quot;${photoAt(u,PHOTO_SMALL).replace(/"/g,'%22').replace(/\(/g,'%28').replace(/\)/g,'%29')}&quot;)"></div>`).join('') : '';
     const live=new Set(rows.filter(isRecurringActive).map(x=>x.restaurant_id)).size;
     const towns=new Set(rs.map(r=>r.town).filter(Boolean)).size;
     stats.innerHTML = rs.length ? [live?`<span><b>${live}</b> ${esc(t('introLive'))}</span>`:'', `<span><b>${rs.length}</b> ${esc(t('introRest'))}</span>`, towns>1?`<span><b>${towns}</b> ${esc(t('introTowns'))}</span>`:''].join('') : '';
@@ -2376,7 +2414,11 @@ function setTheme(m){
   if(L) L.classList.toggle('on', m==='light'); if(D) D.classList.toggle('on', m==='dark');
 }
 document.addEventListener('DOMContentLoaded',()=>setTheme(document.documentElement.getAttribute('data-theme')||'light'));
+const screenY={}; // how far down each screen was when the reader left it
+try{ history.scrollRestoration='manual'; }catch(e){} // goBack puts the reader back itself
 function goScreen(id,push=true){
+  try{ closePreview(); }catch(e){}
+  const leaving=document.querySelector('.screen.active'); if(leaving) screenY[leaving.id]=window.scrollY;
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   if(push){
@@ -2396,11 +2438,10 @@ function goScreen(id,push=true){
   window.scrollTo(0,0);
   try{ refreshNavLogin(); }catch(e){}
   document.getElementById('dinerPreviewBanner').style.display=(id==='screenDiner' && dinerPreviewActive)?'block':'none';
-  if(id==='screenDiner'){buildFilters();loadFeed();}
+  if(id==='screenDiner'){ if(!feedRows||feedShown!==feedLook()) buildFilters(); loadFeed(true); }
   if(id==='screenExplore'){loadExplore();}
   if(id==='screenFavorites'){loadFavoritesScreen();}
   updateDeleteCards();
-  try{ closePreview(); }catch(e){}
 }
 function goHome(){
   // Tapping the DOCK TALK wordmark always lands on the live feed, from any screen.
@@ -2417,7 +2458,10 @@ function goBack(){
     goScreen('screenIntro',false);
     return;
   }
-  if(navStack.length>1){navStack.pop();goScreen(navStack[navStack.length-1],false);}
+  if(navStack.length>1){
+    navStack.pop(); const id=navStack[navStack.length-1];
+    goScreen(id,false); window.scrollTo(0,screenY[id]||0); // back to the card they left from
+  }
 }
 
 /* ══════════ FILTERS ══════════ */
@@ -2463,6 +2507,83 @@ function addChip(parent,label,active,fn){
   b.className='filter-btn'+(active?' active':'');
   b.textContent=label; b.onclick=fn; parent.appendChild(b);
 }
+
+/* ══════════ PHONE-SIZE PHOTOS ══════════ */
+// The photos in storage are as large as they were uploaded (one logo is 4,500 pixels wide).
+// Netlify, where this site lives, makes a smaller copy the first time it is asked and keeps
+// it. netlify.toml allows it to read our storage.
+const PHOTO_SITE=/^https?:$/.test(location.protocol)?'':'https://www.docktalk.chat'; // inside an app there is no Netlify next door
+const PHOTO_WIDE=1200, PHOTO_SMALL=600; // widest phone: 440 points at 3 pixels each
+const photoBad=new Set(), photoAsked=new Map(); // the pictures are held on to, so the page takes the same one instead of loading it again
+function photoAt(url,width){
+  const u=String(url||''); if(photoBad.has(u) || !u.startsWith(SUPABASE_URL+'/storage/v1/object/public/')) return u;
+  const small=PHOTO_SITE+'/.netlify/images?url='+encodeURIComponent(u).replace(/[()']/g,c=>'%'+c.charCodeAt(0).toString(16))+'&w='+width+'&q=85'; // at Netlify's usual 75, food looked blocky up close
+  if(!photoAsked.has(small)){ const i=new Image(); photoAsked.set(small,i); i.onerror=()=>{ if(navigator.onLine!==false) photoFailed(u); else photoAsked.delete(small); }; i.src=small; }
+  return small;
+}
+// A small photo that doesn't come is replaced by its original everywhere it is on screen: the list, a restaurant's page, a deal's sheet.
+function photoFailed(u){
+  photoBad.add(u);
+  const of=s=>{ const m=/\/\.netlify\/images\?url=([^&"]+)&/.exec(s||''); return !!m && decodeURIComponent(m[1])===u; };
+  document.querySelectorAll('[style*=".netlify/images"]').forEach(e=>{ if(of(e.style.backgroundImage)) e.style.backgroundImage=e.style.backgroundImage.replace(/url\("[^"]*"\)/,'url("'+u.replace(/"/g,'%22')+'")'); });
+  document.querySelectorAll('img[src*=".netlify/images"]').forEach(e=>{ if(of(e.getAttribute('src'))) e.src=u; });
+}
+
+/* ══════════ CALM REDRAWS ══════════ */
+// Puts new markup on screen by changing only what is different. Swapping a whole
+// list with innerHTML makes every photo blink and lets Safari lose the reader's
+// place. Rows with a data-key are matched by that key; anything marked data-own is
+// drawn by its own code and left alone.
+const drawn=new WeakMap(); // the markup each list was last drawn from
+function patchHTML(el,html){
+  const last=drawn.get(el); if(last && last.html===html && last.first===el.firstChild) return; // still on screen as it is
+  const tpl=document.createElement('template'); tpl.innerHTML=html;
+  patchKids(el,tpl.content);
+  drawn.set(el,{html,first:el.firstChild});
+}
+function patchKids(el,next){
+  const want=[...next.childNodes], keyOf=n=>(n.nodeType===1&&n.dataset.key)||'';
+  const keep=new Set(want.map(keyOf).filter(Boolean)), have={};
+  [...el.children].forEach(c=>{ const k=keyOf(c); if(!k) return; if(keep.has(k)) have[k]=c; else c.remove(); });
+  let at=el.firstChild;
+  want.forEach(w=>{
+    const k=keyOf(w), old=k?have[k]:(at&&!keyOf(at)?at:null);
+    if(!old||!sameBox(old,w)){ el.insertBefore(w,at); return; }
+    if(old===at) at=at.nextSibling; else el.insertBefore(old,at);
+    patchNode(old,w);
+  });
+  while(at){ const n=at.nextSibling; at.remove(); at=n; }
+}
+// A box is changed into the new one only if it is the same box: same tag, same name. The locked
+// time machine and the open one share a place in the list, and one must never be bent into the other.
+function sameBox(a,b){ return a.nodeName===b.nodeName && (a.nodeType!==1 || (a.id===b.id && a.hasAttribute('data-own')===b.hasAttribute('data-own'))); }
+function patchNode(old,w){
+  if(old.isEqualNode(w)) return;
+  if(old.nodeType!==1){ old.data=w.data; return; }
+  if(w.hasAttribute('data-own')) return;
+  if(old.dataset.did!==w.dataset.did) old.removeAttribute('data-obs'); // another deal: counted anew when somebody sees it
+  [...w.attributes].forEach(a=>{ if(old.getAttribute(a.name)!==a.value) old.setAttribute(a.name,a.value); });
+  [...old.attributes].forEach(a=>{ if(!w.hasAttribute(a.name)&&a.name!=='data-obs') old.removeAttribute(a.name); });
+  patchKids(old,w);
+}
+// Runs a redraw and holds the card at the top of the screen exactly where it was,
+// even when a deal above it ends or a new one comes in. A reader who hasn't
+// scrolled past a card yet simply sees the new list.
+function keepPlace(redraw){
+  const nav=document.querySelector('.nav').getBoundingClientRect().bottom;
+  const cards=[...document.querySelectorAll('.screen.active .feed-card')].map(c=>({c,r:c.getBoundingClientRect()}));
+  const past=cards.length&&cards[0].r.top<nav;
+  redraw();
+  if(!past) return;
+  const mark=cards.find(x=>x.r.bottom>nav&&x.c.isConnected); if(!mark) return;
+  const moved=mark.c.getBoundingClientRect().top-mark.r.top; if(Math.abs(moved)<1) return;
+  if(document.body.classList.contains('pv-lock')){ pvScrollY+=moved; document.body.style.top=(-pvScrollY)+'px'; }
+  else window.scrollBy(0,moved);
+}
+// Resolves once the page has stopped scrolling, so a refresh never lands mid-swipe.
+let lastScrollAt=-1000;
+window.addEventListener('scroll',()=>{ lastScrollAt=performance.now(); },{passive:true});
+function whenStill(){ return new Promise(ok=>{ const look=()=>performance.now()-lastScrollAt>150?ok():setTimeout(look,80); look(); }); }
 
 /* ══════════ FEED (reads live specials from Supabase) ══════════ */
 function ago(dateStr){
@@ -2530,11 +2651,11 @@ function updateSlotHints(){ spRender('p'); spRender('rd'); }
 setTimeout(updateSlotHints,300);
 function isExpired(untilTime, createdAt){
   if(!untilTime) return false;
-  const created = new Date(createdAt);
+  const created = new LIDate(createdAt);
   const [h,m] = untilTime.split(':').map(Number);
-  const expiry = new Date(created.getFullYear(), created.getMonth(), created.getDate(), h, m, 0, 0);
+  const expiry = new LIDate(created.getFullYear(), created.getMonth(), created.getDate(), h, m, 0, 0);
   if(expiry <= created) expiry.setDate(expiry.getDate()+1);
-  return new Date() > expiry;
+  return new LIDate() > expiry;
 }
 
 function dealTagHTML(s){
@@ -2542,9 +2663,9 @@ function dealTagHTML(s){
 }
 function dealEndsAtMs(d){
   const hhmm=d.recurring?d.end_time:d.until_time; if(!hhmm) return Infinity;
-  const [h,m]=hhmm.split(':').map(Number); const now=new Date();
-  if(d.recurring){ const e=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,m,0,0); if(e<=now) e.setDate(e.getDate()+1); return e.getTime(); }
-  const c=new Date(d.created_at); const e=new Date(c.getFullYear(),c.getMonth(),c.getDate(),h,m,0,0); if(e<=c) e.setDate(e.getDate()+1); return e.getTime();
+  const [h,m]=hhmm.split(':').map(Number); const now=new LIDate();
+  if(d.recurring){ const e=new LIDate(now.getFullYear(),now.getMonth(),now.getDate(),h,m,0,0); if(e<=now) e.setDate(e.getDate()+1); return e.getTime(); }
+  const c=new LIDate(d.created_at); const e=new LIDate(c.getFullYear(),c.getMonth(),c.getDate(),h,m,0,0); if(e<=c) e.setDate(e.getDate()+1); return e.getTime();
 }
 // Minutes left if the deal ends within the hour, else null.
 function endingSoonMs(d){ const ms=dealEndsAtMs(d)-Date.now(); return (ms>0 && ms<=3600000)?ms:null; }
@@ -2562,15 +2683,15 @@ function dealMetaHTMLSoon(s){
 // Feed shows only the headline. Deals posted before headlines existed fall back to their text, trimmed by CSS to two lines.
 function dealHeadline(d){ return (d.title&&d.title.trim()) || String(d.text||'').trim().split('\n')[0]; }
 const PH_GRAD=[['#F2683C','#FFB36B'],['#0E9A9A','#7FD6D0'],['#C9A227','#F5D76E'],['#2E8B57','#9BD6A8'],['#7A5CC9','#B9A6F0']];
-function phBgStyle(s){
+function phBgStyle(s,width=PHOTO_WIDE){
   const img=(s.rphotos&&s.rphotos[0])||s.photo||'';
-  if(img){ const u=String(img).replace(/'/g,'%27').replace(/"/g,'%22').replace(/\)/g,'%29').replace(/\(/g,'%28'); return `background-image:url(&quot;${u}&quot;)`; }
+  if(img){ const u=photoAt(img,width).replace(/'/g,'%27').replace(/"/g,'%22').replace(/\)/g,'%29').replace(/\(/g,'%28'); return `background-image:url(&quot;${u}&quot;)`; }
   let h=0; const n=String(s.restaurant||''); for(let i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))>>>0;
   const g=PH_GRAD[h%PH_GRAD.length]; return `background-image:linear-gradient(135deg,${g[0]},${g[1]})`;
 }
 function renderSingleDealCardHTML(s){
   const fav=favoritesSet.has(s.rid);
-  return `<div class="feed-card fc-ph${endingSoonMs(s)!==null?' ending':''}" data-rid="${s.rid}" data-did="${s.id}" style="${phBgStyle(s)}">
+  return `<div class="feed-card fc-ph${endingSoonMs(s)!==null?' ending':''}" data-key="${s.rid}" data-rid="${s.rid}" data-did="${s.id}" style="${phBgStyle(s)}">
       <span class="fc-tag">${dealTagHTML(s)}</span>
       <div class="fc-row">
         <span class="fc-name-link">${esc(s.restaurant)}</span>
@@ -2586,17 +2707,19 @@ function renderSingleDealCardHTML(s){
 function renderMultiDealCardHTML(rid, deals){
   const fav=favoritesSet.has(rid);
   const tags = deals.map(dealTagHTML);
-  mdealState[rid] = {deals, tags, idx:0};
+  const was=mdealWas[rid], wasId=was&&was.deals[was.idx].id;
+  const idx=Math.max(0,deals.findIndex(d=>d.id===wasId)); // stay on the deal the reader had stepped to
+  mdealState[rid] = {deals, tags, idx};
   const slides = deals.map((d,i)=>`
-    <div class="mdeal-slide${i===0?' active':''}" data-idx="${i}">
+    <div class="mdeal-slide${i===idx?' active':''}" data-idx="${i}">
       <div class="fc-text fc-headline">${esc(dealHeadline(d))}</div>
       <div class="fc-meta">${dealMetaHTMLSoon(d)}</div>
     </div>`).join('');
-  const dots = deals.map((_,i)=>`<button class="mdeal-dot${i===0?' active':''}" onclick="mdealGoTo('${rid}',${i})" aria-label="Deal ${i+1}"></button>`).join('');
-  return `<div class="feed-card fc-ph mdeal-card${deals.some(d=>endingSoonMs(d)!==null)?' ending':''}" data-rid="${rid}" style="${phBgStyle(deals.find(d=>(d.rphotos&&d.rphotos[0]))||deals[0])}">
+  const dots = deals.map((_,i)=>`<button class="mdeal-dot${i===idx?' active':''}" onclick="mdealGoTo('${rid}',${i})" aria-label="Deal ${i+1}"></button>`).join('');
+  return `<div class="feed-card fc-ph mdeal-card${deals.some(d=>endingSoonMs(d)!==null)?' ending':''}" data-key="${rid}" data-rid="${rid}" style="${phBgStyle(deals.find(d=>(d.rphotos&&d.rphotos[0]))||deals[0])}">
       <div class="fc-row" style="margin-bottom:9px;">
-        <span class="fc-tag" id="mdTag-${rid}">${tags[0]}</span>
-        <span class="mdeal-count-pill" id="mdCount-${rid}">1/${deals.length}</span>
+        <span class="fc-tag" id="mdTag-${rid}">${tags[idx]}</span>
+        <span class="mdeal-count-pill" id="mdCount-${rid}">${idx+1}/${deals.length}</span>
       </div>
       <div class="fc-row">
         <span class="fc-name-link">${esc(deals[0].restaurant)}</span>
@@ -2634,7 +2757,7 @@ function renderFeedCardsInto(elId,countId,list){
   const cEl=document.getElementById(countId);
   if(cEl) cEl.textContent=list.length+' '+(list.length===1?t('specialCount'):t('specialsCount'));
   if(!list.length){
-    const hr=new Date().getHours();
+    const hr=new LIDate().getHours();
     const isLateNight = hr>=0 && hr<6;
     const title = isLateNight ? t('emptyTitleLate') : t('emptyTitle');
     const sub = isLateNight ? t('emptySubLate') : t('emptySub');
@@ -2643,17 +2766,17 @@ function renderFeedCardsInto(elId,countId,list){
   }
   // Group deals by restaurant, preserving the incoming (newest-first) order
   // at each restaurant's first appearance in the list.
-  mdealState={}; previewDeals={};
+  mdealWas=mdealState; mdealState={}; previewDeals={};
   list.forEach(s=>{ previewDeals[String(s.id)]=s; });
   const order=[]; const groups={};
   list.forEach(s=>{
     if(!groups[s.rid]){ groups[s.rid]=[]; order.push(s.rid); }
     groups[s.rid].push(s);
   });
-  el.innerHTML=order.map(rid=>{
+  patchHTML(el,order.map(rid=>{
     const deals=groups[rid];
     return deals.length>1 ? renderMultiDealCardHTML(rid,deals) : renderSingleDealCardHTML(deals[0]);
-  }).join('');
+  }).join(''));
 }
 function updateOfflineBar(){
   const off = navigator.onLine===false;
@@ -2667,26 +2790,46 @@ function updateOfflineBar(){
 window.addEventListener('offline', updateOfflineBar);
 window.addEventListener('online', ()=>{ updateOfflineBar(); const f=document.getElementById('screenDiner'); if(f && f.classList.contains('active')) loadFeed(); });
 document.addEventListener('DOMContentLoaded', updateOfflineBar);
-async function loadFeed(){
+// The last answer from the database. The list is drawn from it at once (a filter tap, a
+// new minute, coming back to the feed) and drawn again only if a fresh answer differs,
+// so the feed is never emptied while a request is on its way.
+let feedRows=null, feedAsk=0, feedAskedAt=0, feedShown='', feedDrawnAt=0;
+function feedLook(){ return JSON.stringify([lang,region,[...selTowns],[...selSlots],showFavoritesOnly,[...favoritesSet],tmUnlocked()]); }
+async function loadFeed(arriving){
   const el=document.getElementById('feed');
   if(!sbReady()){ el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
-  el.innerHTML=`<div class="empty-feed"><div class="ef-sub">…</div></div>`;
-  let query = sb.from('specials')
-    .select('*,restaurants!inner(*)')
-    .eq('restaurants.status','approved')
-    .eq('restaurants.region',region)
-    .order('created_at',{ascending:false});
-  const {data,error} = await query;
-  if(error){ console.error(error); el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
+  if(feedRows && feedRows.region!==region) feedRows=null;
+  if(!feedRows) el.innerHTML=`<div class="empty-feed"><div class="ef-sub">…</div></div>`;
+  else if(arriving && feedShown===feedLook()){ if(Date.now()-feedDrawnAt>60000) setTimeout(()=>{ if(feedRows && el.closest('.active')) drawFeed(); },260); } // the page slides in first, then its minutes catch up
+  else drawFeed();
+  feedAskedAt=Date.now();
+  const ask=++feedAsk, forRegion=region;
+  const from=table=>sb.from(table).select('*,restaurants!inner(*)').eq('restaurants.status','approved').eq('restaurants.region',forRegion);
+  const [sp,rd] = await Promise.all([from('specials').order('created_at',{ascending:false}), from('recurring_deals').order('id')]);
+  if(ask!==feedAsk) return; // a newer request is already on its way
+  if(sp.error){ console.error(sp.error); if(!feedRows) el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
+  if(rd.error) console.error(rd.error);
   if(navigator.onLine){ try{ localStorage.setItem('dt_feed_ts', String(Date.now())); }catch(e){} }
   updateOfflineBar();
+  const text=JSON.stringify([sp.data,rd.data]);
+  if(feedRows && (rd.error || feedRows.text===text)) return;
+  if(feedRows) await whenStill();
+  if(ask!==feedAsk) return;
+  feedRows={region:forRegion, text, sp:sp.data||[], rd:rd.data||[]};
+  drawFeed();
+}
+// Coming back to the page after a while (another app, a locked phone) asks for news at once.
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && Date.now()-feedAskedAt>30000 && document.getElementById('screenDiner').classList.contains('active')) loadFeed(); });
+function drawFeed(){ feedShown=feedLook(); feedDrawnAt=Date.now(); keepPlace(drawFeedNow); }
+function drawFeedNow(){
+  const data=feedRows.sp, rdata=feedRows.rd;
   // Coming Up in the Tonight feed only reaches through the end of tomorrow —
   // a deal further out than that is simply not shown at all here (it's not
   // "live" and it's past the window to be "upcoming" either), so one
   // restaurant's whole week of recurring deals doesn't pile up in the feed
   // every single day. A restaurant's own page has no such limit (see
   // openDetail below), since every one of its own deals is useful there.
-  const feedCutoff = new Date(); feedCutoff.setDate(feedCutoff.getDate()+2); feedCutoff.setHours(0,0,0,0);
+  const feedCutoff = new LIDate(); feedCutoff.setDate(feedCutoff.getDate()+2); feedCutoff.setHours(0,0,0,0);
   const notExpired=(data||[]).filter(s=>!isExpired(s.until_time,s.created_at) && !(s.restaurants&&s.restaurants.off_season));
   tmSrc={sp:notExpired, rd:[]};
   let list=notExpired.filter(s=>!upcomingSpecialInfo(s,feedCutoff)).map(s=>({
@@ -2704,16 +2847,12 @@ async function loadFeed(){
   if(showFavoritesOnly) list=list.filter(s=>favoritesSet.has(s.rid));
   let recurringList=[]; let upcomingRecurring=[];
   try{
-    const {data:rdata, error:rderr} = await sb.from('recurring_deals')
-      .select('*,restaurants!inner(*)')
-      .eq('restaurants.status','approved')
-      .eq('restaurants.region',region);
-    if(!rderr && rdata){
+    if(rdata){
       for(let i=rdata.length-1;i>=0;i--){ if(rdata[i].restaurants&&rdata[i].restaurants.off_season) rdata.splice(i,1); }
       rdata.forEach(x=>{ x._hours=x.restaurants&&x.restaurants.hours_json; });
       recurringList = rdata.filter(isRecurringActive).map(rd=>({
         id:'rd-'+rd.id, rid:rd.restaurant_id, restaurant:rd.restaurants.name, town:rd.restaurants.town, slot:null, slotKeys:slotKeysOf(rd),
-        text:rd.text, until:formatTime12((rdTimesForDay(rd,(new Date().getDay()+6)%7)||{end:rd.end_time}).end), end_time:(rdTimesForDay(rd,(new Date().getDay()+6)%7)||{end:rd.end_time}).end, photo:rd.photo_url||null, created_at:null, recurring:true,
+        text:rd.text, until:formatTime12((rdTimesForDay(rd,rdLiveDay(rd))||{end:rd.end_time}).end), end_time:(rdTimesForDay(rd,rdLiveDay(rd))||{end:rd.end_time}).end, photo:rd.photo_url||null, created_at:null, recurring:true,
         title:rd.title||null, rphotos:rd.restaurants.photos||[], rhours:rd.restaurants.hours_json||null
       }));
       (rdata||[]).forEach(rd=>{
@@ -2740,6 +2879,8 @@ async function loadFeed(){
 }
 // Full, unfiltered directory of every approved restaurant in the current
 // region — the Explore tab. Independent of the Tonight/Search feed above.
+let exploreText='', exploreRegion='', exploreAsk=0, exploreLook='', exploreDrawnAt=0;
+function exploreNow(){ return JSON.stringify([lang,exploreTown,exploreDeal,exploreOpen,[...favoritesSet]]); }
 let exploreData=[], exploreDealSet=new Set(), exploreTown='', exploreDeal=false, exploreOpen=false;
 function townRank(town,reg){ const i=((REGIONS[reg||region]||{}).towns||[]).indexOf(town); return i<0?999:i; }
 
@@ -2794,31 +2935,44 @@ function osStampHTML(){ return `<span class="os-stamp">${esc(t('osStamp'))}</spa
 function isOpenNowR(r){
   if(r&&r.off_season) return false;
   const h=r.hours_json; if(!Array.isArray(h)||h.length!==7) return false;
-  const n=new Date(); const st=hoursStatus(h,(n.getDay()+6)%7,n.getHours()*60+n.getMinutes());
+  const n=new LIDate(); const st=hoursStatus(h,(n.getDay()+6)%7,n.getHours()*60+n.getMinutes());
   return !!st && (st.c==='open'||st.c==='soon');
 }
 async function loadExplore(){
   const el=document.getElementById('exploreList'); if(!el) return;
   if(!sbReady()){ el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
-  el.innerHTML=`<div class="empty-feed"><div class="ef-sub">…</div></div>`;
-  const {data,error} = await sb.from('restaurants').select('*').eq('status','approved').eq('region',region).order('name');
-  if(error){ console.error(error); el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
-  exploreData=data||[];
-  exploreDealSet=new Set();
+  // Show the list we already have at once; the fresh one replaces it only where it differs.
+  const shown=exploreData.length>0 && exploreRegion===region;
+  if(!shown) el.innerHTML=`<div class="empty-feed"><div class="ef-sub">…</div></div>`;
+  else if(exploreLook===exploreNow()){ if(Date.now()-exploreDrawnAt>60000) setTimeout(()=>{ if(el.closest('.active')) renderExplore(); },260); } // the page slides in first
+  else renderExplore();
+  const ask=++exploreAsk, forRegion=region;
+  const {data,error} = await sb.from('restaurants').select('*').eq('status','approved').eq('region',forRegion).order('name');
+  if(ask!==exploreAsk) return;
+  if(error){ console.error(error); if(!shown) el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
+  const rows=data||[], deals=new Set(); // filled in here first, shown at the end
   try{
-    const ids=exploreData.map(r=>r.id);
+    const ids=rows.map(r=>r.id);
     if(ids.length){
-      const {data:sp}=await sb.from('specials').select('restaurant_id,until_time,start_time,created_at').in('restaurant_id',ids);
-      (sp||[]).forEach(x=>{ const r0=exploreData.find(r=>String(r.id)===String(x.restaurant_id)); if(r0&&r0.off_season) return; if(!isExpired(x.until_time,x.created_at) && !upcomingSpecialInfo({start_time:x.start_time,created_at:x.created_at},null)) exploreDealSet.add(x.restaurant_id); });
-      const {data:rd}=await sb.from('recurring_deals').select('*').in('restaurant_id',ids);
-      (rd||[]).forEach(x=>{ const r0=exploreData.find(r=>String(r.id)===String(x.restaurant_id)); x._hours=r0&&r0.hours_json; });
-      (rd||[]).filter(isRecurringActive).forEach(x=>{ const r0=exploreData.find(r=>String(r.id)===String(x.restaurant_id)); if(!(r0&&r0.off_season)) exploreDealSet.add(x.restaurant_id); });
+      const [{data:sp},{data:rd}]=await Promise.all([
+        sb.from('specials').select('restaurant_id,until_time,start_time,created_at').in('restaurant_id',ids),
+        sb.from('recurring_deals').select('*').in('restaurant_id',ids)]);
+      (sp||[]).forEach(x=>{ const r0=rows.find(r=>String(r.id)===String(x.restaurant_id)); if(r0&&r0.off_season) return; if(!isExpired(x.until_time,x.created_at) && !upcomingSpecialInfo({start_time:x.start_time,created_at:x.created_at},null)) deals.add(x.restaurant_id); });
+      (rd||[]).forEach(x=>{ const r0=rows.find(r=>String(r.id)===String(x.restaurant_id)); x._hours=r0&&r0.hours_json; });
+      (rd||[]).filter(isRecurringActive).forEach(x=>{ const r0=rows.find(r=>String(r.id)===String(x.restaurant_id)); if(!(r0&&r0.off_season)) deals.add(x.restaurant_id); });
     }
   }catch(e){ console.error(e); }
-  renderExplore();
+  if(ask!==exploreAsk) return;
+  const text=JSON.stringify([rows,[...deals]]);
+  if(shown && text===exploreText) return;
+  if(shown) await whenStill();
+  if(ask!==exploreAsk) return;
+  exploreText=text; exploreRegion=forRegion; exploreData=rows; exploreDealSet=deals;
+  keepPlace(renderExplore);
 }
 function renderExplore(){
   const el=document.getElementById('exploreList'); if(!el) return;
+  exploreLook=exploreNow(); exploreDrawnAt=Date.now();
   const fl=document.getElementById('exploreFilters');
   if(fl){
     fl.innerHTML=`<div class="chips-x"></div><select id="exploreTownSel"></select>`;
@@ -2840,12 +2994,12 @@ function renderExplore(){
     return;
   }
   let lastTown=null;
-  el.innerHTML=list.map(r=>{
+  patchHTML(el,list.map(r=>{
     const fav=favoritesSet.has(r.id);
-    const head=r.town!==lastTown?`<div class="x-town">${esc(r.town||'')}</div>`:''; lastTown=r.town;
-    let hs=''; try{ if(Array.isArray(r.hours_json)&&r.hours_json.length===7){ const n=new Date(); const st=hoursStatus(r.hours_json,(n.getDay()+6)%7,n.getHours()*60+n.getMinutes()); if(st) hs=' · '+(st.c==='closed'?st.a+' · '+st.b:st.b); } }catch(e){}
+    const head=r.town!==lastTown?`<div class="x-town" data-key="town-${esc(r.town||'')}">${esc(r.town||'')}</div>`:''; lastTown=r.town;
+    let hs=''; try{ if(Array.isArray(r.hours_json)&&r.hours_json.length===7){ const n=new LIDate(); const st=hoursStatus(r.hours_json,(n.getDay()+6)%7,n.getHours()*60+n.getMinutes()); if(st) hs=' · '+(st.c==='closed'?st.a+' · '+st.b:st.b); } }catch(e){}
     if(r.off_season){
-      return head+`<div class="os-wrap"><div class="feed-card fc-ph x-ph os-x" data-open="${r.id}" style="${phBgStyle({rphotos:r.photos,restaurant:r.name})}">
+      return head+`<div class="os-wrap" data-key="${r.id}"><div class="feed-card fc-ph x-ph os-x" data-open="${r.id}" style="${phBgStyle({rphotos:r.photos,restaurant:r.name})}">
       <div class="fc-row">
         <button class="fc-name-link" onclick="openDetail('${r.id}')">${esc(r.name)}</button>
         <button class="fav-btn${fav?' active':''}" onclick="toggleFavorite('${r.id}',event)" title="${fav?t('favoriteRemove'):t('favoriteAdd')}">${fav?'♥':'♡'}</button>
@@ -2853,14 +3007,14 @@ function renderExplore(){
       <div class="fc-meta"><span>${esc(r.town||'')}</span></div>
     </div>${osStampHTML()}<div class="os-info"><div class="os-note">${esc(r.off_season_note||t('osNote3').replace('{month}',t('osSpring')))}</div><div class="os-ping">${esc(t('osPing'))}</div></div></div>`;
     }
-    return head+`<div class="feed-card fc-ph x-ph" data-open="${r.id}" style="${phBgStyle({rphotos:r.photos,restaurant:r.name})}">
+    return head+`<div class="feed-card fc-ph x-ph" data-key="${r.id}" data-open="${r.id}" style="${phBgStyle({rphotos:r.photos,restaurant:r.name})}">
       <div class="fc-row">
         <button class="fc-name-link" onclick="openDetail('${r.id}')">${esc(r.name)}</button>
         <button class="fav-btn${fav?' active':''}" onclick="toggleFavorite('${r.id}',event)" title="${fav?t('favoriteRemove'):t('favoriteAdd')}">${fav?'♥':'♡'}</button>
       </div>
       <div class="fc-meta"><span>${esc(r.town||'')}${esc(hs)}</span></div>
     </div>`;
-  }).join('');
+  }).join(''));
 }
 
 /* ══════════ FAVORITES ══════════ */
@@ -3032,13 +3186,17 @@ function refreshNavLogin(){
 function setRdHero(info,fallback){
   const hero=document.getElementById('rdHero'); if(!hero) return;
   const img=((info.photos||[])[0])||fallback||'';
-  if(img){ hero.style.backgroundImage='linear-gradient(to top,rgba(0,0,0,.05),rgba(0,0,0,0)),url("'+String(img).replace(/"/g,'%22')+'")'; hero.classList.add('has-photo'); }
+  if(img){ hero.style.backgroundImage='linear-gradient(to top,rgba(0,0,0,.05),rgba(0,0,0,0)),url("'+photoAt(img,PHOTO_WIDE).replace(/"/g,'%22')+'")'; hero.classList.add('has-photo'); }
   else { const m=/linear-gradient\([^"]*\)/.exec(phBgStyle({restaurant:info.name})); hero.style.backgroundImage=m?m[0]:''; hero.classList.remove('has-photo'); }
 }
 /* ══════════ DETAIL ══════════ */
 async function openDetail(rid){
   if(!sbReady()) return;
-  const {data:info,error} = await sb.from('restaurants').select('*').eq('id',rid).single();
+  // Asked together: one after the other, the tap felt dead for three round trips.
+  const [{data:info,error},{data:rdRows},{data:rdSpecials0}] = await Promise.all([
+    sb.from('restaurants').select('*').eq('id',rid).single(),
+    sb.from('recurring_deals').select('*').eq('restaurant_id',rid),
+    sb.from('specials').select('*').eq('restaurant_id',rid).order('created_at',{ascending:false})]);
   if(error || !info){ console.error(error); return; }
   detailR={id:rid,name:info.name,town:info.town,info}; hoursExpanded=false;
   activeIcons=new Set(); menuTab=null;
@@ -3049,12 +3207,10 @@ async function openDetail(rid){
   let badges='';
   const recurring=info.recurring||null;
   if(recurring) badges+=`<span class="recurring-badge">${esc(recurring[lang]||recurring.en)}</span>`;
-  const {data:rdRows} = await sb.from('recurring_deals').select('*').eq('restaurant_id',rid);
   (rdRows||[]).forEach(x=>{ x._hours=info.hours_json; });
   if(info.off_season && rdRows) rdRows.length=0;
-  const dayIx=(new Date().getDay()+6)%7;
   rdChipDeals=(rdRows||[]).filter(isRecurringActive).map(rd=>{
-    const tm=rdTimesForDay(rd,dayIx)||{end:rd.end_time};
+    const tm=rdTimesForDay(rd,rdLiveDay(rd))||{end:rd.end_time};
     return { id:'rd-'+rd.id, rid, restaurant:info.name, town:info.town, slot:null, slotKeys:slotKeysOf(rd),
       text:rd.text, until:tm.end?formatTime12(tm.end):'', end_time:tm.end, photo:rd.photo_url||null, created_at:null, recurring:true,
       title:rd.title||null, rphotos:info.photos||[], rhours:info.hours_json||null };
@@ -3062,7 +3218,6 @@ async function openDetail(rid){
   if(rdChipDeals.length) badges+=`<div class="rd-chips">${rdChipDeals.map((d,i)=>{ const h=dealHeadline(d); const sh=h.length>24?h.slice(0,23).trimEnd()+'…':h; return `<button type="button" class="rd-chip" onclick="openRdChip(${i})" aria-label="${esc(h)}"><span class="rc-dot"></span><span class="rc-t">${esc(sh)}</span><i>›</i></button>`; }).join('')}</div>`;
   if(info.off_season) badges=`<div class="os-banner"><div class="os-badge">${esc(t('osStamp'))}</div><div class="os-note">${esc(info.off_season_note||'')}</div><div class="os-ping">${esc(t('osPing'))}</div></div>`;
   document.getElementById('rdBadges').innerHTML=badges;
-  const {data:rdSpecials0} = await sb.from('specials').select('*').eq('restaurant_id',rid).order('created_at',{ascending:false});
   const rdSpecials=info.off_season?[]:rdSpecials0;
   const notExpiredSpecials=(rdSpecials||[]).filter(s=>!isExpired(s.until_time,s.created_at));
   const activeDeal=notExpiredSpecials.find(s=>!upcomingSpecialInfo(s));
@@ -3070,7 +3225,7 @@ async function openDetail(rid){
   try{
     let meta='';
     const hj=info.hours_json;
-    if(Array.isArray(hj)&&hj.length===7){ const n=new Date(); const hs=hoursStatus(hj,(n.getDay()+6)%7,n.getHours()*60+n.getMinutes()); if(hs&&hs.a) meta+=`<span class="rm-open rm-${esc(hs.c||'')}"><i></i>${esc(hs.a)}${hs.b?' · '+esc(hs.b):''}</span>`; }
+    if(Array.isArray(hj)&&hj.length===7){ const n=new LIDate(); const hs=hoursStatus(hj,(n.getDay()+6)%7,n.getHours()*60+n.getMinutes()); if(hs&&hs.a) meta+=`<span class="rm-open rm-${esc(hs.c||'')}"><i></i>${esc(hs.a)}${hs.b?' · '+esc(hs.b):''}</span>`; }
     if(info.town) meta+=`<span>${esc(info.town)}</span>`;
     const liveN=(rdChipDeals||[]).length+(activeDeal?1:0);
     if(liveN&&!info.off_season) meta+=`<span>${liveN} · ${esc(t('liveNow'))}</span>`;
@@ -3105,7 +3260,7 @@ async function openDetail(rid){
   const ph=document.getElementById('rdPhotos');
   const photos=info.photos||[];
   if(photos.length){
-    ph.innerHTML=`<div class="photo-row view-only">${photos.map(p=>`<img src="${p}" alt="${esc(info.name||'')}" onclick="openLightbox('${p}')">`).join('')}</div>`;
+    ph.innerHTML=`<div class="photo-row view-only">${photos.map(p=>`<img src="${photoAt(p,PHOTO_SMALL)}" alt="${esc(info.name||'')}" onclick="openLightbox('${p}')">`).join('')}</div>`;
   } else {
     ph.innerHTML=`<div class="photo-row"><div class="scribble-frame">${SCRIBBLES[(info.scribble??0)%SCRIBBLES.length]}</div></div>`;
   }
@@ -3125,7 +3280,7 @@ function hDayName(i){
 function hLast(d){return (d&&d.open2&&d.close2)?d.close2:(d?d.close:null);}
 function tmResolve(kind,day){
   const h=currentRestaurant&&currentRestaurant.hours_json; if(!Array.isArray(h)||h.length!==7) return null;
-  const d=h[day==null?(new Date().getDay()+6)%7:day]; if(!d||d.closed||!d.open||!d.close) return null;
+  const d=h[day==null?(new LIDate().getDay()+6)%7:day]; if(!d||d.closed||!d.open||!d.close) return null;
   return kind==='open'?d.open:hLast(d);
 }
 function tmAuto(id){ const el=document.getElementById(id); return !!(el&&el.dataset.auto==='1'); }
@@ -3220,7 +3375,7 @@ function hoursStatus(days,day,m){
   return {c:'closed',a:t('hClosed'),b:''};
 }
 function renderHoursPanel(days){
-  const n=new Date(), day=(n.getDay()+6)%7, m=n.getHours()*60+n.getMinutes();
+  const n=new LIDate(), day=(n.getDay()+6)%7, m=n.getHours()*60+n.getMinutes();
   const st=hoursStatus(days,day,m);
   const rows=days.map((d,i)=>{
     const hasT=d.open&&d.close;
@@ -3242,7 +3397,7 @@ let menuTab=null;
 function menuTodayHours(){
   const h=detailR&&detailR.info&&detailR.info.hours_json;
   if(!Array.isArray(h)||h.length!==7) return null;
-  const d=h[(new Date().getDay()+6)%7];
+  const d=h[(new LIDate().getDay()+6)%7];
   return d||null;
 }
 function menuTimes(m){
@@ -3252,12 +3407,12 @@ function menuTimes(m){
 function menuServingNow(m){
   if(m.allDay){
     const h=detailR&&detailR.info&&detailR.info.hours_json; if(!Array.isArray(h)||h.length!==7) return false;
-    const n=new Date(); const st=hoursStatus(h,(n.getDay()+6)%7,n.getHours()*60+n.getMinutes());
+    const n=new LIDate(); const st=hoursStatus(h,(n.getDay()+6)%7,n.getHours()*60+n.getMinutes());
     return !!st&&(st.c==='open'||st.c==='soon');
   }
   const mt=menuTimes(m);
   if(!mt.start && !mt.end) return false;
-  const n=new Date(), cur=n.getHours()*60+n.getMinutes();
+  const n=new LIDate(), cur=n.getHours()*60+n.getMinutes();
   const st=mt.start?hmMin(mt.start):0, en=mt.end?hmMin(mt.end):1440;
   return st<=en ? (cur>=st && cur<en) : (cur>=st || cur<en);
 }
@@ -3910,28 +4065,21 @@ function rdTimesForDay(rd,day){
   const end=rd.end_close?(hv&&hLast(hv)):rd.end_time;
   return (start&&end)?{start,end}:null;
 }
-function isRecurringActive(rd,at){
-  if(!rd || rd.enabled===false || !rd.text) return false;
-  if(rdPaused(rd)) return false;
-  if(rd.all_day||rd.start_open||rd.end_close){
-    const n0=at instanceof Date?at:new Date(); const d0=(n0.getDay()+6)%7;
-    if(rd.days&&rd.days.length&&!rd.days.includes(d0)) return false;
-    const tm=rdTimesForDay(rd,d0); if(!tm) return false;
-    const [a,b]=tm.start.split(':').map(Number), [c,d]=tm.end.split(':').map(Number);
-    const cur=n0.getHours()*60+n0.getMinutes(), st=a*60+b, en=c*60+d;
-    return en>st ? (cur>=st&&cur<en) : (cur>=st||cur<en);
-  }
-  if(!rd.days || !rd.days.length || !rd.start_time || !rd.end_time) return true;
-  const now=at instanceof Date?at:new Date();
-  const day=(now.getDay()+6)%7;
-  if(!rd.days.includes(day)) return false;
-  const [sh,sm]=rd.start_time.split(':').map(Number);
-  const [eh,em]=rd.end_time.split(':').map(Number);
-  const startMin=sh*60+sm, endMin=eh*60+em;
-  const curMin=now.getHours()*60+now.getMinutes();
-  if(endMin>startMin) return curMin>=startMin && curMin<endMin;
-  return curMin>=startMin || curMin<endMin;
+// The weekday (0 = Monday) whose run of this deal is on right now, or null. A deal from
+// 10 PM to 2 AM belongs to the evening it began: Friday's is still on at 1 AM Saturday.
+function rdLiveDay(rd,at){
+  if(!rd || rd.enabled===false || !rd.text || rdPaused(rd)) return null;
+  const now=at instanceof Date?at:new LIDate(), day=(now.getDay()+6)%7, cur=now.getHours()*60+now.getMinutes();
+  const auto=rd.all_day||rd.start_open||rd.end_close, anyDay=!rd.days||!rd.days.length;
+  if(!auto && (anyDay||!rd.start_time||!rd.end_time)) return day;
+  const on=(d,m)=>{
+    const tm=(anyDay||rd.days.includes(d))&&rdTimesForDay(rd,d); if(!tm) return false;
+    const st=dtMin(tm.start); let en=dtMin(tm.end); if(en<=st) en+=1440;
+    return m>=st && m<en;
+  };
+  return on(day,cur)?day:on((day+6)%7,cur+1440)?(day+6)%7:null;
 }
+function isRecurringActive(rd,at){ return rdLiveDay(rd,at)!==null; }
 // Minutes-until duration, formatted the way the mock shows it: "2h 10m",
 // "45m", or "2 days" once it's a full day or more out.
 function formatDurationUntil(ms){
@@ -3947,11 +4095,11 @@ function formatDurationUntil(ms){
 // instant it was posted) or its start_time has already passed.
 function upcomingSpecialInfo(s, cutoff){
   if(!s.start_time || !s.created_at) return null;
-  const created = new Date(s.created_at);
+  const created = new LIDate(s.created_at);
   const [h,m] = s.start_time.split(':').map(Number);
-  const startsAt = new Date(created.getFullYear(), created.getMonth(), created.getDate(), h, m, 0, 0);
+  const startsAt = new LIDate(created.getFullYear(), created.getMonth(), created.getDate(), h, m, 0, 0);
   if(startsAt <= created) startsAt.setDate(startsAt.getDate()+1);
-  const now = new Date();
+  const now = new LIDate();
   if(startsAt <= now) return null;
   if(cutoff && startsAt > cutoff) return null;
   const whenHTML = `<span>${t('upcomingToday').replace('{time}', esc(formatTime12(s.start_time)))}</span><span class="up-pill">${t('upcomingIn').replace('{dur}', formatDurationUntil(startsAt-now))}</span>`;
@@ -3963,7 +4111,7 @@ function upcomingRecurringInfo(rd, cutoff){
   if(!rd || rd.enabled===false || !rd.text) return null;
   if(rdPaused(rd)) return null;
   if(isRecurringActive(rd)) return null;
-  const now = new Date();
+  const now = new LIDate();
   const curDay = (now.getDay()+6)%7;
   const curMin = now.getHours()*60+now.getMinutes();
   // No days/times set at all means it's always-on (isRecurringActive would
@@ -3975,7 +4123,7 @@ function upcomingRecurringInfo(rd, cutoff){
   const startMin = sh*60+sm;
   // Does it run today, later today (before its start time)?
   if(todayT && rd.days.includes(curDay) && curMin < startMin){
-    const startsAt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), sh, sm, 0, 0);
+    const startsAt = new LIDate(now.getFullYear(), now.getMonth(), now.getDate(), sh, sm, 0, 0);
     if(cutoff && startsAt > cutoff) return null;
     const whenHTML = `<span>${t('upcomingToday').replace('{time}', esc(formatTime12(todayT.start)))}</span><span class="up-pill">${t('upcomingIn').replace('{dur}', formatDurationUntil(startsAt-now))}</span>`;
     return { sortKey: startsAt-now, whenHTML, startMs: startsAt.getTime(), win:[dtMin(todayT.start),dtMin(todayT.end)] };
@@ -3991,7 +4139,7 @@ function upcomingRecurringInfo(rd, cutoff){
   const nextT = rdTimesForDay(rd,(curDay+daysOut)%7);
   if(!nextT) return null;
   const [nh,nm] = nextT.start.split(':').map(Number);
-  const nextDate = new Date(now.getFullYear(), now.getMonth(), now.getDate()+daysOut, nh, nm, 0, 0);
+  const nextDate = new LIDate(now.getFullYear(), now.getMonth(), now.getDate()+daysOut, nh, nm, 0, 0);
   if(cutoff && nextDate > cutoff) return null;
   const dayLbl = daysOut===1 ? 'Tomorrow' : DAY_ABBR[(curDay+daysOut)%7];
   const whenHTML = esc('Next: '+dayLbl+', '+formatTime12(nextT.start)+'–'+formatTime12(nextT.end));
@@ -4102,36 +4250,35 @@ function tmStopsMax(){ return TM_REACH_HOURS*2; }
 function tmDealsWindow(lo,hi){
   const seen=new Map(); const t0=tmDateAt(lo).getTime(), t1=tmDateAt(hi).getTime();
   for(let ms=t0; ms<=t1+1; ms+=600000){
-    const at=new Date(ms);
+    const at=new LIDate(ms);
     tmDealsAt(at).forEach(d=>{ if(!seen.has(d.id)) seen.set(d.id,Object.assign({},d,{firstMs:ms})); });
   }
-  tmDealsAt(new Date(t1)).forEach(d=>{ if(!seen.has(d.id)) seen.set(d.id,Object.assign({},d,{firstMs:t1})); });
+  tmDealsAt(new LIDate(t1)).forEach(d=>{ if(!seen.has(d.id)) seen.set(d.id,Object.assign({},d,{firstMs:t1})); });
   return [...seen.values()].sort((a,b)=>a.firstMs-b.firstMs);
 }
 function tmWinTop(d){
   const t0=tmDateAt(tmLo).getTime();
   if(d.firstMs<=t0+1) return tmLo===0?t('tmNow'):tmLabelAt(tmDateAt(tmLo));
-  const fd=new Date(d.firstMs); const n=new Date();
+  const fd=new LIDate(d.firstMs); const n=new LIDate();
   const pre=fd.toDateString()===n.toDateString()?'':(tmDayName(fd)+' ');
   return pre+(d.startHM?formatTime12(d.startHM):formatTime12(hhmmOf(fd)));
 }
-function tmDateAt(step){ const n=new Date(); if(!step) return n; const base=new Date(n); base.setSeconds(0,0); base.setMinutes(base.getMinutes()<30?30:60); return new Date(base.getTime()+(step-1)*1800000); }
-function tmLabelAt(d){ const n=new Date(); const same=d.toDateString()===n.toDateString(); return (same?'':(tmDayName(d)+' '))+formatTime12(hhmmOf(d)); }
+function tmDateAt(step){ const n=new LIDate(); if(!step) return n; const base=new LIDate(n); base.setSeconds(0,0); base.setMinutes(base.getMinutes()<30?30:60); return new LIDate(base.getTime()+(step-1)*1800000); }
+function tmLabelAt(d){ const n=new LIDate(); const same=d.toDateString()===n.toDateString(); return (same?'':(tmDayName(d)+' '))+formatTime12(hhmmOf(d)); }
 function specialLiveAt(sp,at){
-  const c=new Date(sp.created_at); let start=c;
-  if(sp.start_time){ const [h,m]=sp.start_time.split(':').map(Number); start=new Date(c.getFullYear(),c.getMonth(),c.getDate(),h,m,0,0); if(start<=c) start.setDate(start.getDate()+1); }
+  const c=new LIDate(sp.created_at); let start=c;
+  if(sp.start_time){ const [h,m]=sp.start_time.split(':').map(Number); start=new LIDate(c.getFullYear(),c.getMonth(),c.getDate(),h,m,0,0); if(start<=c) start.setDate(start.getDate()+1); }
   if(at<start) return false;
   if(!sp.until_time) return true;
-  const [h,m]=sp.until_time.split(':').map(Number); let end=new Date(c.getFullYear(),c.getMonth(),c.getDate(),h,m,0,0); if(end<=c) end.setDate(end.getDate()+1);
+  const [h,m]=sp.until_time.split(':').map(Number); let end=new LIDate(c.getFullYear(),c.getMonth(),c.getDate(),h,m,0,0); if(end<=c) end.setDate(end.getDate()+1);
   while(end<=start) end.setDate(end.getDate()+1);
   return at<end;
 }
 function tmDealsAt(at){
   const label=tmLabelAt(at), when=`<span>${esc(t('tmAt').replace('{t}',label))}</span>`;
   const out=[];
-  (tmSrc.sp||[]).forEach(s=>{ if(!specialLiveAt(s,at)) return; out.push({ id:s.id, rid:s.restaurant_id, restaurant:s.restaurants.name, town:s.restaurants.town, slot:s.slot, slotKeys:slotKeysOf(s), text:s.text, title:s.title||null, photo:s.photo_url, rphotos:s.restaurants.photos||[], rhours:s.restaurants.hours_json||null, endLabel:s.until_time?formatTime12(s.until_time):'', startHM:(s.start_time?String(s.start_time).slice(0,5):hhmmOf(new Date(s.created_at))), whenHTML:when }); });
-  const day=(at.getDay()+6)%7;
-  (tmSrc.rd||[]).forEach(rd=>{ if(!isRecurringActive(rd,at)) return; const tt=rdTimesForDay(rd,day);
+  (tmSrc.sp||[]).forEach(s=>{ if(!specialLiveAt(s,at)) return; out.push({ id:s.id, rid:s.restaurant_id, restaurant:s.restaurants.name, town:s.restaurants.town, slot:s.slot, slotKeys:slotKeysOf(s), text:s.text, title:s.title||null, photo:s.photo_url, rphotos:s.restaurants.photos||[], rhours:s.restaurants.hours_json||null, endLabel:s.until_time?formatTime12(s.until_time):'', startHM:(s.start_time?String(s.start_time).slice(0,5):hhmmOf(new LIDate(s.created_at))), whenHTML:when }); });
+  (tmSrc.rd||[]).forEach(rd=>{ const day=rdLiveDay(rd,at); if(day===null) return; const tt=rdTimesForDay(rd,day);
     out.push({ id:'rd-'+rd.id, rid:rd.restaurant_id, restaurant:rd.restaurants.name, town:rd.restaurants.town, slotKeys:slotKeysOf(rd), text:rd.text, title:rd.title||null, photo:rd.photo_url||null, rphotos:rd.restaurants.photos||[], rhours:rd.restaurants.hours_json||null, recurring:true, endLabel:tt?formatTime12(tt.end):'', startHM:tt&&tt.start?String(tt.start).slice(0,5):'', whenHTML:when }); });
   let r=out;
   if(selTowns.size) r=r.filter(x=>selTowns.has(x.town));
@@ -4145,10 +4292,10 @@ function upRowHTML(g,key,mode){
   let top,sub;
   if(mode==='win'){ top=g.top||''; sub=d.endLabel?(t('tmUntilWord')+' '+d.endLabel):''; }
   else if(mode==='at'){ top=d.endLabel||''; sub=d.endLabel?t('tmUntilWord'):''; }
-  else{ const sd=new Date(g.startMs); const n=new Date(); const today=sd.toDateString()===n.toDateString();
+  else{ const sd=new LIDate(g.startMs); const n=new LIDate(); const today=sd.toDateString()===n.toDateString();
     top=formatTime12(hhmmOf(sd)); sub=today?t('upcomingIn').replace('{dur}',formatDurationUntil(g.startMs-n.getTime())):t('tmDayTomorrow'); }
   const more=g.deals.length>1?`<span class="mr">${esc(t('tmMore').replace('{n}',g.deals.length-1))}</span>`:'';
-  return `<div class="zu"><div class="tmc"><b>${esc(top)}</b><small>${esc(sub)}</small></div><div class="feed-card zu-card" data-rid="${g.rid}" data-upg="${key}" style="${phBgStyle(d)}">${more}<div class="n">${esc(d.restaurant)}</div><div class="d">${esc(dealHeadline(d))}</div><span class="tw">${esc(d.town||'')}</span></div></div>`;
+  return `<div class="zu" data-key="${g.rid}"><div class="tmc"><b>${esc(top)}</b><small>${esc(sub)}</small></div><div class="feed-card zu-card" data-rid="${g.rid}" data-upg="${key}" style="${phBgStyle(d,PHOTO_SMALL)}">${more}<div class="n">${esc(d.restaurant)}</div><div class="d">${esc(dealHeadline(d))}</div><span class="tw">${esc(d.town||'')}</span></div></div>`;
 }
 function upGroupBy(list,startKey){
   const by={}, order=[];
@@ -4162,13 +4309,13 @@ function renderComingUpFeed(upcomingList){
   const unlocked=tmUnlocked();
   if(unlocked){
     const max=tmStopsMax(); if(tmHi>max) tmHi=max; if(tmLo>tmHi) tmLo=0;
-    el.innerHTML=`<div class="tm-hd"><span class="l">${esc(t('tmName'))}</span><span class="tm-pill">${esc(t('tmAcct'))}</span><div class="line"></div></div>
+    patchHTML(el,`<div class="tm-hd"><span class="l">${esc(t('tmName'))}</span><span class="tm-pill">${esc(t('tmAcct'))}</span><div class="line"></div></div>
       <div class="tm-hint2">${esc(t('tmDrag'))}</div>
-      <div class="tm-rng"><div class="tr"></div><div class="fill" id="tmFill"></div><input type="range" id="tmLo" min="0" max="${max}" step="1" value="${tmLo}" aria-label="${esc(t('tmFrom'))}"><input type="range" id="tmHi" min="0" max="${max}" step="1" value="${tmHi}" aria-label="${esc(t('tmTo'))}"></div>
-      <div class="tm-vals"><span id="tmL"></span><span id="tmH"></span></div>
+      <div class="tm-rng"><div class="tr"></div><div class="fill" id="tmFill" data-own></div><input type="range" id="tmLo" min="0" max="${max}" step="1" value="${tmLo}" aria-label="${esc(t('tmFrom'))}"><input type="range" id="tmHi" min="0" max="${max}" step="1" value="${tmHi}" aria-label="${esc(t('tmTo'))}"></div>
+      <div class="tm-vals"><span id="tmL" data-own></span><span id="tmH" data-own></span></div>
       <div class="tm-ends"><span>${esc(t('tmNow'))}</span><span>${esc(tmLabelAt(tmDateAt(max)))}</span></div>
-      <div class="tm-lab" id="tmLab"></div><div id="tmBody"></div>`;
-    const lo=document.getElementById('tmLo'), hi=document.getElementById('tmHi');
+      <div class="tm-lab" id="tmLab" data-own></div><div id="tmBody" data-own></div>`);
+    const lo=document.getElementById('tmLo'), hi=document.getElementById('tmHi'); lo.value=tmLo; hi.value=tmHi;
     lo.oninput=()=>{ if(+lo.value>+hi.value) lo.value=hi.value; tmLo=+lo.value; tmRenderBody(); };
     hi.oninput=()=>{ if(+hi.value<+lo.value) hi.value=lo.value; tmHi=+hi.value; tmRenderBody(); };
     lo.onchange=hi.onchange=()=>{ try{ trackEvent('tm_slide',{meta:{a:tmLo,b:tmHi}}); }catch(e){} };
@@ -4183,14 +4330,14 @@ function renderComingUpFeed(upcomingList){
   if(groups.length>2){
     html+=`<div class="zu-lock"><div class="zu-blur" aria-hidden="true">${upDayHTML(groups,2,Math.min(5,groups.length),true)}</div><div class="zu-lockcard"><span class="k">${esc(t('tmName'))}</span><h4>${esc(t('tmLockH'))}</h4><p>${esc(t('tmLockP'))}</p><button type="button" class="b1" onclick="try{trackEvent('tm_cta',{meta:{a:'signup'}})}catch(e){} goScreen('screenGate');showStep('stepDinerSignup')">${esc(t('tmCta'))}</button><button type="button" class="b2" onclick="goScreen('screenGate');showStep('stepDiner')">${esc(t('tmLogin'))}</button></div></div>`;
   }
-  el.innerHTML=html;
+  patchHTML(el,html);
 }
 // A run of timeline rows, with a "Later today" / "Tomorrow" label whenever the day changes.
 function upDayHTML(groups,from,to,blur){
   let out='',lastDay=null;
-  const n=new Date();
+  const n=new LIDate();
   groups.slice(from,to).forEach((g,i)=>{
-    const sd=new Date(g.startMs); const day=sd.toDateString()===n.toDateString()?'today':'tomorrow';
+    const sd=new LIDate(g.startMs); const day=sd.toDateString()===n.toDateString()?'today':'tomorrow';
     if(day!==lastDay){ if(lastDay!==null) out+='</div>'; out+=`<div class="zu-day">${esc(t(day==='today'?'tmLater':'tmTomorrow'))}</div><div class="zu-list">`; lastDay=day; }
     out+=upRowHTML(g,(blur?'b':'u')+(from+i),'up');
   });
@@ -4207,7 +4354,7 @@ function tmRenderBody(){
   const by={},order=[];
   deals.forEach(d=>{ if(!by[d.rid]){ by[d.rid]={rid:d.rid,deals:[],startMs:0,top:d.top}; order.push(d.rid); } by[d.rid].deals.push(d); });
   lab.innerHTML=esc(t(deals.length===1?'tmWin1':'tmWin').replace('{n}','\u0001').replace('{a}',a).replace('{b}',b)).replace('\u0001','<b>'+deals.length+'</b>');
-  body.innerHTML=order.length?`<div class="zu-list">${order.map((r,i)=>upRowHTML(by[r],'t'+i,'win')).join('')}</div>`:`<div class="tm-empty">${esc(t('tmNone'))}</div>`;
+  patchHTML(body,order.length?`<div class="zu-list">${order.map((r,i)=>upRowHTML(by[r],'t'+i,'win')).join('')}</div>`:`<div class="tm-empty">${esc(t('tmNone'))}</div>`);
 }
 function renderUpcomingSectionInto(elId, upcomingList){
   if(elId==='feedUpcoming') return renderComingUpFeed(upcomingList);
@@ -4448,7 +4595,7 @@ function renderMenuBlocks(){
 }
 function todayHoursOf(r){
   const h=r&&r.hours_json; if(!Array.isArray(h)||h.length!==7) return null;
-  const d=h[(new Date().getDay()+6)%7]; return (d&&!d.closed&&d.open&&d.close)?d:null;
+  const d=h[(new LIDate().getDay()+6)%7]; return (d&&!d.closed&&d.open&&d.close)?d:null;
 }
 function allDayCloseTime(){ const d=todayHoursOf(currentRestaurant); return d?hLast(d):null; }
 function syncAllDayForms(){
@@ -5090,7 +5237,7 @@ async function adminLiveLoad(){
   if(!liveItems.length) el.innerHTML='<div class="hint" style="padding:14px 0;">…</div>';
   const [rr,sr]=await Promise.all([sb.from('recurring_deals').select('*'), sb.from('specials').select('*')]);
   const rests={}; (adminRestaurants||[]).filter(r=>r.status==='approved').forEach(r=>{ rests[r.id]=r; });
-  const endToday=new Date(); endToday.setDate(endToday.getDate()+1); endToday.setHours(0,0,0,0);
+  const endToday=new LIDate(); endToday.setDate(endToday.getDate()+1); endToday.setHours(0,0,0,0);
   const items=[];
   (rr.data||[]).forEach(rd=>{
     const r=rests[rd.restaurant_id]; if(!r||rd.enabled===false||!rd.text) return;
@@ -5354,12 +5501,12 @@ function pvFill(d){
   { const sb_=document.getElementById('pvShare'); if(sb_) sb_.style.display=(d.id===undefined||d.id===null||d.id==='')?'none':''; }
   const heroImg=(d.rphotos&&d.rphotos[0])||d.photo||'';
   const top=document.getElementById('pvTop');
-  if(top){ if(heroImg){ const u=String(heroImg).replace(/'/g,'%27').replace(/"/g,'%22').replace(/\)/g,'%29').replace(/\(/g,'%28'); top.style.backgroundImage=`url("${u}")`; } else top.style.backgroundImage=''; }
+  if(top){ if(heroImg){ const u=photoAt(heroImg,PHOTO_WIDE).replace(/'/g,'%27').replace(/"/g,'%22').replace(/\)/g,'%29').replace(/\(/g,'%28'); top.style.backgroundImage=`url("${u}")`; } else top.style.backgroundImage=''; }
   const menuRow=document.getElementById('pvMenuRow');
   if(menuRow){
     const showMenu=!!(d.photo && d.photo!==heroImg);
     menuRow.hidden=!showMenu;
-    document.getElementById('pvThumbWrap').innerHTML = showMenu ? `<img class="pv-thumb" src="${esc(d.photo)}" alt="">` : '';
+    document.getElementById('pvThumbWrap').innerHTML = showMenu ? `<img class="pv-thumb" src="${esc(photoAt(d.photo,PHOTO_SMALL))}" alt="">` : '';
     menuRow.onclick = showMenu ? ()=>openLightbox(d.photo) : null;
   }
   { const lv=document.getElementById('pvLive'); if(lv) lv.textContent = d.whenHTML ? '' : t('pvLive'); }
@@ -5495,7 +5642,7 @@ try{ if(!isPasswordRecoveryLink && new URLSearchParams(location.search).get('joi
 setInterval(()=>{
   if(document.getElementById('screenDiner')?.classList.contains('active')) loadFeed();
   const postTab=document.getElementById('dashTabPost');
-  if(postTab && !postTab.hidden) loadPosted();
+  if(postTab && !postTab.hidden && currentRestaurant) loadPosted(); // visitors have no list of their own to reload
 }, 60000);
 if(sbReady()){
   // isPasswordRecoveryLink (set just above): a password-recovery link gives a
@@ -5656,7 +5803,7 @@ async function openDealLink(kind,id){
       row._hours=R.hours_json;
       d={ id:'rd-'+row.id, rid:row.restaurant_id, restaurant:R.name, town:R.town, slot:null, text:row.text, photo:row.photo_url||null, created_at:null, recurring:true, title:row.title||null, rphotos:R.photos||[], rhours:R.hours_json||null };
       if(isRecurringActive(row)){
-        const tt=rdTimesForDay(row,(new Date().getDay()+6)%7)||{end:row.end_time};
+        const tt=rdTimesForDay(row,rdLiveDay(row))||{end:row.end_time};
         d.until=formatTime12(tt.end); d.end_time=tt.end;
       } else {
         const info=upcomingRecurringInfo(row,null);
@@ -5700,8 +5847,8 @@ function trackContext(){
     });
   },{threshold:0.6}):null;
   let scheduled=false;
-  function observeCards(){ scheduled=false; if(!io) return; document.querySelectorAll('.feed-card[data-rid]').forEach(c=>{ if(!c.dataset.obs){ c.dataset.obs='1'; io.observe(c); } }); }
-  new MutationObserver(()=>{ if(!scheduled){ scheduled=true; requestAnimationFrame(observeCards); } }).observe(document.body,{childList:true,subtree:true});
+  function observeCards(){ scheduled=false; if(!io) return; document.querySelectorAll('.feed-card[data-rid]').forEach(c=>{ if(!c.dataset.obs){ c.dataset.obs='1'; io.unobserve(c); io.observe(c); } }); }
+  new MutationObserver(()=>{ if(!scheduled){ scheduled=true; requestAnimationFrame(observeCards); } }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-did']});
 
   // ── scroll depth on the feed ──
   window.addEventListener('scroll',()=>{
