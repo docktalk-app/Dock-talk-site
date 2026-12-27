@@ -2132,6 +2132,7 @@ let selTowns=new Set(), selSlots=new Set(), showFavoritesOnly=false;
 let rdChipDeals=[];
 function openRdChip(i){ const d=rdChipDeals[i]; if(!d) return; trackEvent('preview_open',{restaurant_id:d.rid}); openPreview(d,{deals:rdChipDeals,idx:i,hideGo:true}); }
 let currentRestaurant=null, detailR=null, activeIcons=new Set(), navStack=['screenIntro'], feedCache=[];
+let mdealWas={}; // mdealState as it was before the redraw under way
 let mdealState={}; // { [restaurantId]: {deals:[...], tags:[...], idx:0} } — feed cards with >1 active deal
 let isAdmin=false, adminMode=false, adminRestaurants=[];
 let dinerPreviewActive=false;
@@ -2396,7 +2397,7 @@ function goScreen(id,push=true){
   window.scrollTo(0,0);
   try{ refreshNavLogin(); }catch(e){}
   document.getElementById('dinerPreviewBanner').style.display=(id==='screenDiner' && dinerPreviewActive)?'block':'none';
-  if(id==='screenDiner'){buildFilters();loadFeed();}
+  if(id==='screenDiner'){buildFilters();loadFeed(true);}
   if(id==='screenExplore'){loadExplore();}
   if(id==='screenFavorites'){loadFavoritesScreen();}
   updateDeleteCards();
@@ -2463,6 +2464,58 @@ function addChip(parent,label,active,fn){
   b.className='filter-btn'+(active?' active':'');
   b.textContent=label; b.onclick=fn; parent.appendChild(b);
 }
+
+/* ══════════ CALM REDRAWS ══════════ */
+// Puts new markup on screen by changing only what is different. Swapping a whole
+// list with innerHTML makes every photo blink and lets Safari lose the reader's
+// place. Rows with a data-key are matched by that key; anything marked data-own is
+// drawn by its own code and left alone.
+const drawn=new WeakMap(); // the markup each list was last drawn from
+function patchHTML(el,html){
+  const last=drawn.get(el); if(last && last.html===html && last.first===el.firstChild) return; // still on screen as it is
+  const tpl=document.createElement('template'); tpl.innerHTML=html;
+  patchKids(el,tpl.content);
+  drawn.set(el,{html,first:el.firstChild});
+}
+function patchKids(el,next){
+  const want=[...next.childNodes], keyOf=n=>(n.nodeType===1&&n.dataset.key)||'';
+  const keep=new Set(want.map(keyOf).filter(Boolean)), have={};
+  [...el.children].forEach(c=>{ const k=keyOf(c); if(!k) return; if(keep.has(k)) have[k]=c; else c.remove(); });
+  let at=el.firstChild;
+  want.forEach(w=>{
+    const k=keyOf(w), old=k?have[k]:(at&&!keyOf(at)?at:null);
+    if(!old||old.nodeName!==w.nodeName){ el.insertBefore(w,at); return; }
+    if(old===at) at=at.nextSibling; else el.insertBefore(old,at);
+    patchNode(old,w);
+  });
+  while(at){ const n=at.nextSibling; at.remove(); at=n; }
+}
+function patchNode(old,w){
+  if(old.isEqualNode(w)) return;
+  if(old.nodeType!==1){ old.data=w.data; return; }
+  if(w.hasAttribute('data-own')) return;
+  [...w.attributes].forEach(a=>{ if(old.getAttribute(a.name)!==a.value) old.setAttribute(a.name,a.value); });
+  [...old.attributes].forEach(a=>{ if(!w.hasAttribute(a.name)&&a.name!=='data-obs') old.removeAttribute(a.name); });
+  patchKids(old,w);
+}
+// Runs a redraw and holds the card at the top of the screen exactly where it was,
+// even when a deal above it ends or a new one comes in. A reader who hasn't
+// scrolled past a card yet simply sees the new list.
+function keepPlace(redraw){
+  const nav=document.querySelector('.nav').getBoundingClientRect().bottom;
+  const cards=[...document.querySelectorAll('.screen.active .feed-card')].map(c=>({c,r:c.getBoundingClientRect()}));
+  const past=cards.length&&cards[0].r.top<nav;
+  redraw();
+  if(!past) return;
+  const mark=cards.find(x=>x.r.bottom>nav&&x.c.isConnected); if(!mark) return;
+  const moved=mark.c.getBoundingClientRect().top-mark.r.top; if(Math.abs(moved)<1) return;
+  if(document.body.classList.contains('pv-lock')){ pvScrollY+=moved; document.body.style.top=(-pvScrollY)+'px'; }
+  else window.scrollBy(0,moved);
+}
+// Resolves once the page has stopped scrolling, so a refresh never lands mid-swipe.
+let lastScrollAt=-1000;
+window.addEventListener('scroll',()=>{ lastScrollAt=performance.now(); },{passive:true});
+function whenStill(){ return new Promise(ok=>{ const look=()=>performance.now()-lastScrollAt>150?ok():setTimeout(look,80); look(); }); }
 
 /* ══════════ FEED (reads live specials from Supabase) ══════════ */
 function ago(dateStr){
@@ -2570,7 +2623,7 @@ function phBgStyle(s){
 }
 function renderSingleDealCardHTML(s){
   const fav=favoritesSet.has(s.rid);
-  return `<div class="feed-card fc-ph${endingSoonMs(s)!==null?' ending':''}" data-rid="${s.rid}" data-did="${s.id}" style="${phBgStyle(s)}">
+  return `<div class="feed-card fc-ph${endingSoonMs(s)!==null?' ending':''}" data-key="${s.rid}" data-rid="${s.rid}" data-did="${s.id}" style="${phBgStyle(s)}">
       <span class="fc-tag">${dealTagHTML(s)}</span>
       <div class="fc-row">
         <span class="fc-name-link">${esc(s.restaurant)}</span>
@@ -2586,17 +2639,19 @@ function renderSingleDealCardHTML(s){
 function renderMultiDealCardHTML(rid, deals){
   const fav=favoritesSet.has(rid);
   const tags = deals.map(dealTagHTML);
-  mdealState[rid] = {deals, tags, idx:0};
+  const was=mdealWas[rid], wasId=was&&was.deals[was.idx].id;
+  const idx=Math.max(0,deals.findIndex(d=>d.id===wasId)); // stay on the deal the reader had stepped to
+  mdealState[rid] = {deals, tags, idx};
   const slides = deals.map((d,i)=>`
-    <div class="mdeal-slide${i===0?' active':''}" data-idx="${i}">
+    <div class="mdeal-slide${i===idx?' active':''}" data-idx="${i}">
       <div class="fc-text fc-headline">${esc(dealHeadline(d))}</div>
       <div class="fc-meta">${dealMetaHTMLSoon(d)}</div>
     </div>`).join('');
-  const dots = deals.map((_,i)=>`<button class="mdeal-dot${i===0?' active':''}" onclick="mdealGoTo('${rid}',${i})" aria-label="Deal ${i+1}"></button>`).join('');
-  return `<div class="feed-card fc-ph mdeal-card${deals.some(d=>endingSoonMs(d)!==null)?' ending':''}" data-rid="${rid}" style="${phBgStyle(deals.find(d=>(d.rphotos&&d.rphotos[0]))||deals[0])}">
+  const dots = deals.map((_,i)=>`<button class="mdeal-dot${i===idx?' active':''}" onclick="mdealGoTo('${rid}',${i})" aria-label="Deal ${i+1}"></button>`).join('');
+  return `<div class="feed-card fc-ph mdeal-card${deals.some(d=>endingSoonMs(d)!==null)?' ending':''}" data-key="${rid}" data-rid="${rid}" style="${phBgStyle(deals.find(d=>(d.rphotos&&d.rphotos[0]))||deals[0])}">
       <div class="fc-row" style="margin-bottom:9px;">
-        <span class="fc-tag" id="mdTag-${rid}">${tags[0]}</span>
-        <span class="mdeal-count-pill" id="mdCount-${rid}">1/${deals.length}</span>
+        <span class="fc-tag" id="mdTag-${rid}">${tags[idx]}</span>
+        <span class="mdeal-count-pill" id="mdCount-${rid}">${idx+1}/${deals.length}</span>
       </div>
       <div class="fc-row">
         <span class="fc-name-link">${esc(deals[0].restaurant)}</span>
@@ -2643,17 +2698,17 @@ function renderFeedCardsInto(elId,countId,list){
   }
   // Group deals by restaurant, preserving the incoming (newest-first) order
   // at each restaurant's first appearance in the list.
-  mdealState={}; previewDeals={};
+  mdealWas=mdealState; mdealState={}; previewDeals={};
   list.forEach(s=>{ previewDeals[String(s.id)]=s; });
   const order=[]; const groups={};
   list.forEach(s=>{
     if(!groups[s.rid]){ groups[s.rid]=[]; order.push(s.rid); }
     groups[s.rid].push(s);
   });
-  el.innerHTML=order.map(rid=>{
+  patchHTML(el,order.map(rid=>{
     const deals=groups[rid];
     return deals.length>1 ? renderMultiDealCardHTML(rid,deals) : renderSingleDealCardHTML(deals[0]);
-  }).join('');
+  }).join(''));
 }
 function updateOfflineBar(){
   const off = navigator.onLine===false;
@@ -2667,19 +2722,39 @@ function updateOfflineBar(){
 window.addEventListener('offline', updateOfflineBar);
 window.addEventListener('online', ()=>{ updateOfflineBar(); const f=document.getElementById('screenDiner'); if(f && f.classList.contains('active')) loadFeed(); });
 document.addEventListener('DOMContentLoaded', updateOfflineBar);
-async function loadFeed(){
+// The last answer from the database. The list is drawn from it at once (a filter tap, a
+// new minute, coming back to the feed) and drawn again only if a fresh answer differs,
+// so the feed is never emptied while a request is on its way.
+let feedRows=null, feedAsk=0, feedAskedAt=0, feedShown='';
+function feedLook(){ return JSON.stringify([lang,region,[...selTowns],[...selSlots],showFavoritesOnly,[...favoritesSet],!!currentDiner]); }
+async function loadFeed(arriving){
   const el=document.getElementById('feed');
   if(!sbReady()){ el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
-  el.innerHTML=`<div class="empty-feed"><div class="ef-sub">…</div></div>`;
-  let query = sb.from('specials')
-    .select('*,restaurants!inner(*)')
-    .eq('restaurants.status','approved')
-    .eq('restaurants.region',region)
-    .order('created_at',{ascending:false});
-  const {data,error} = await query;
-  if(error){ console.error(error); el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
+  if(feedRows && feedRows.region!==region) feedRows=null;
+  if(!feedRows) el.innerHTML=`<div class="empty-feed"><div class="ef-sub">…</div></div>`;
+  else if(arriving && feedShown===feedLook()) setTimeout(()=>{ if(feedRows && el.offsetParent) drawFeed(); },260); // the page slides in first, then its minutes catch up
+  else drawFeed();
+  feedAskedAt=Date.now();
+  const ask=++feedAsk, forRegion=region;
+  const from=table=>sb.from(table).select('*,restaurants!inner(*)').eq('restaurants.status','approved').eq('restaurants.region',forRegion);
+  const [sp,rd] = await Promise.all([from('specials').order('created_at',{ascending:false}), from('recurring_deals').order('id')]);
+  if(ask!==feedAsk) return; // a newer request is already on its way
+  if(sp.error){ console.error(sp.error); if(!feedRows) el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
+  if(rd.error) console.error(rd.error);
   if(navigator.onLine){ try{ localStorage.setItem('dt_feed_ts', String(Date.now())); }catch(e){} }
   updateOfflineBar();
+  const text=JSON.stringify([sp.data,rd.data]);
+  if(feedRows && (rd.error || feedRows.text===text)) return;
+  if(feedRows) await whenStill();
+  if(ask!==feedAsk) return;
+  feedRows={region:forRegion, text, sp:sp.data||[], rd:rd.data||[]};
+  drawFeed();
+}
+// Coming back to the page after a while (another app, a locked phone) asks for news at once.
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && Date.now()-feedAskedAt>30000 && document.getElementById('screenDiner').classList.contains('active')) loadFeed(); });
+function drawFeed(){ feedShown=feedLook(); keepPlace(drawFeedNow); }
+function drawFeedNow(){
+  const data=feedRows.sp, rdata=feedRows.rd;
   // Coming Up in the Tonight feed only reaches through the end of tomorrow —
   // a deal further out than that is simply not shown at all here (it's not
   // "live" and it's past the window to be "upcoming" either), so one
@@ -2704,11 +2779,7 @@ async function loadFeed(){
   if(showFavoritesOnly) list=list.filter(s=>favoritesSet.has(s.rid));
   let recurringList=[]; let upcomingRecurring=[];
   try{
-    const {data:rdata, error:rderr} = await sb.from('recurring_deals')
-      .select('*,restaurants!inner(*)')
-      .eq('restaurants.status','approved')
-      .eq('restaurants.region',region);
-    if(!rderr && rdata){
+    if(rdata){
       for(let i=rdata.length-1;i>=0;i--){ if(rdata[i].restaurants&&rdata[i].restaurants.off_season) rdata.splice(i,1); }
       rdata.forEach(x=>{ x._hours=x.restaurants&&x.restaurants.hours_json; });
       recurringList = rdata.filter(isRecurringActive).map(rd=>({
@@ -4148,7 +4219,7 @@ function upRowHTML(g,key,mode){
   else{ const sd=new Date(g.startMs); const n=new Date(); const today=sd.toDateString()===n.toDateString();
     top=formatTime12(hhmmOf(sd)); sub=today?t('upcomingIn').replace('{dur}',formatDurationUntil(g.startMs-n.getTime())):t('tmDayTomorrow'); }
   const more=g.deals.length>1?`<span class="mr">${esc(t('tmMore').replace('{n}',g.deals.length-1))}</span>`:'';
-  return `<div class="zu"><div class="tmc"><b>${esc(top)}</b><small>${esc(sub)}</small></div><div class="feed-card zu-card" data-rid="${g.rid}" data-upg="${key}" style="${phBgStyle(d)}">${more}<div class="n">${esc(d.restaurant)}</div><div class="d">${esc(dealHeadline(d))}</div><span class="tw">${esc(d.town||'')}</span></div></div>`;
+  return `<div class="zu" data-key="${g.rid}"><div class="tmc"><b>${esc(top)}</b><small>${esc(sub)}</small></div><div class="feed-card zu-card" data-rid="${g.rid}" data-upg="${key}" style="${phBgStyle(d)}">${more}<div class="n">${esc(d.restaurant)}</div><div class="d">${esc(dealHeadline(d))}</div><span class="tw">${esc(d.town||'')}</span></div></div>`;
 }
 function upGroupBy(list,startKey){
   const by={}, order=[];
@@ -4162,12 +4233,12 @@ function renderComingUpFeed(upcomingList){
   const unlocked=tmUnlocked();
   if(unlocked){
     const max=tmStopsMax(); if(tmHi>max) tmHi=max; if(tmLo>tmHi) tmLo=0;
-    el.innerHTML=`<div class="tm-hd"><span class="l">${esc(t('tmName'))}</span><span class="tm-pill">${esc(t('tmAcct'))}</span><div class="line"></div></div>
+    patchHTML(el,`<div class="tm-hd"><span class="l">${esc(t('tmName'))}</span><span class="tm-pill">${esc(t('tmAcct'))}</span><div class="line"></div></div>
       <div class="tm-hint2">${esc(t('tmDrag'))}</div>
-      <div class="tm-rng"><div class="tr"></div><div class="fill" id="tmFill"></div><input type="range" id="tmLo" min="0" max="${max}" step="1" value="${tmLo}" aria-label="${esc(t('tmFrom'))}"><input type="range" id="tmHi" min="0" max="${max}" step="1" value="${tmHi}" aria-label="${esc(t('tmTo'))}"></div>
-      <div class="tm-vals"><span id="tmL"></span><span id="tmH"></span></div>
+      <div class="tm-rng"><div class="tr"></div><div class="fill" id="tmFill" data-own></div><input type="range" id="tmLo" min="0" max="${max}" step="1" value="${tmLo}" aria-label="${esc(t('tmFrom'))}"><input type="range" id="tmHi" min="0" max="${max}" step="1" value="${tmHi}" aria-label="${esc(t('tmTo'))}"></div>
+      <div class="tm-vals"><span id="tmL" data-own></span><span id="tmH" data-own></span></div>
       <div class="tm-ends"><span>${esc(t('tmNow'))}</span><span>${esc(tmLabelAt(tmDateAt(max)))}</span></div>
-      <div class="tm-lab" id="tmLab"></div><div id="tmBody"></div>`;
+      <div class="tm-lab" id="tmLab" data-own></div><div id="tmBody" data-own></div>`);
     const lo=document.getElementById('tmLo'), hi=document.getElementById('tmHi');
     lo.oninput=()=>{ if(+lo.value>+hi.value) lo.value=hi.value; tmLo=+lo.value; tmRenderBody(); };
     hi.oninput=()=>{ if(+hi.value<+lo.value) hi.value=lo.value; tmHi=+hi.value; tmRenderBody(); };
@@ -4183,7 +4254,7 @@ function renderComingUpFeed(upcomingList){
   if(groups.length>2){
     html+=`<div class="zu-lock"><div class="zu-blur" aria-hidden="true">${upDayHTML(groups,2,Math.min(5,groups.length),true)}</div><div class="zu-lockcard"><span class="k">${esc(t('tmName'))}</span><h4>${esc(t('tmLockH'))}</h4><p>${esc(t('tmLockP'))}</p><button type="button" class="b1" onclick="try{trackEvent('tm_cta',{meta:{a:'signup'}})}catch(e){} goScreen('screenGate');showStep('stepDinerSignup')">${esc(t('tmCta'))}</button><button type="button" class="b2" onclick="goScreen('screenGate');showStep('stepDiner')">${esc(t('tmLogin'))}</button></div></div>`;
   }
-  el.innerHTML=html;
+  patchHTML(el,html);
 }
 // A run of timeline rows, with a "Later today" / "Tomorrow" label whenever the day changes.
 function upDayHTML(groups,from,to,blur){
@@ -4207,7 +4278,7 @@ function tmRenderBody(){
   const by={},order=[];
   deals.forEach(d=>{ if(!by[d.rid]){ by[d.rid]={rid:d.rid,deals:[],startMs:0,top:d.top}; order.push(d.rid); } by[d.rid].deals.push(d); });
   lab.innerHTML=esc(t(deals.length===1?'tmWin1':'tmWin').replace('{n}','\u0001').replace('{a}',a).replace('{b}',b)).replace('\u0001','<b>'+deals.length+'</b>');
-  body.innerHTML=order.length?`<div class="zu-list">${order.map((r,i)=>upRowHTML(by[r],'t'+i,'win')).join('')}</div>`:`<div class="tm-empty">${esc(t('tmNone'))}</div>`;
+  patchHTML(body,order.length?`<div class="zu-list">${order.map((r,i)=>upRowHTML(by[r],'t'+i,'win')).join('')}</div>`:`<div class="tm-empty">${esc(t('tmNone'))}</div>`);
 }
 function renderUpcomingSectionInto(elId, upcomingList){
   if(elId==='feedUpcoming') return renderComingUpFeed(upcomingList);
@@ -5495,7 +5566,7 @@ try{ if(!isPasswordRecoveryLink && new URLSearchParams(location.search).get('joi
 setInterval(()=>{
   if(document.getElementById('screenDiner')?.classList.contains('active')) loadFeed();
   const postTab=document.getElementById('dashTabPost');
-  if(postTab && !postTab.hidden) loadPosted();
+  if(postTab && !postTab.hidden && currentRestaurant) loadPosted(); // visitors have no list of their own to reload
 }, 60000);
 if(sbReady()){
   // isPasswordRecoveryLink (set just above): a password-recovery link gives a
