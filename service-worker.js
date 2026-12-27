@@ -6,12 +6,14 @@ const C_DATA   = CACHE_VERSION + '-data';
 const C_IMG    = CACHE_VERSION + '-img';
 const SUPA = 'zqosmuwittjelbeggqdy.supabase.co';
 const IMG_MAX = 50;
+// What the page can't open without, saved right away: the first visit after an update may be the last one with a signal.
+const LOOKS = ['/vendor/supabase-2.121.0.js', '/fonts/fonts.css', '/fonts/newsreader-latin.woff2', '/fonts/librefranklin-latin.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(C_STATIC)
       // one missing file must not break the whole install
-      .then(c => Promise.allSettled(['/', '/index.html', '/manifest.json'].map(u => c.add(u))))
+      .then(c => Promise.allSettled(['/', '/index.html', '/manifest.json', ...LOOKS].map(u => c.add(u))))
       .then(() => self.skipWaiting())
   );
 });
