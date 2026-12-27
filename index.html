@@ -2048,6 +2048,38 @@ function sbReady(){
 /* ══════════ DATA ══════════ */
 function slotLabel(i){ return t('slots')[i]; }
 
+/* ══════════ LONG ISLAND TIME ══════════ */
+// Deals run on Long Island's clock, whatever the phone in the visitor's hand says.
+// LIDate is an ordinary Date whose year, day, hour and minute are read and set in
+// New York time, summer and winter time included. Use it for anything about when a
+// deal or a kitchen is on. (If Costa Rica comes back, it needs its own zone here.)
+const LI_ZONE='America/New_York', liKnown={};
+const liParts=new Intl.DateTimeFormat('en-US',{timeZone:LI_ZONE,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'});
+function liOffset(ms){ // New York minus UTC at that moment, in ms (asked once per quarter hour, then remembered)
+  const q=Math.floor(ms/900000)*900000; if(isNaN(q)) return 0;
+  if(liKnown[q]===undefined){ const v={}; liParts.formatToParts(q).forEach(x=>{ v[x.type]=+x.value; }); liKnown[q]=Date.UTC(v.year,v.month-1,v.day,v.hour,v.minute)-q; }
+  return liKnown[q];
+}
+function liMoment(wall){ // the moment at which New York's clocks show this time
+  const before=liOffset(wall-86400000), after=liOffset(wall+86400000);
+  for(const o of [before,after]) if(liOffset(wall-o)===o) return wall-o;
+  return wall-before; // 2:30 AM on the night the clocks jump forward: read as 3:30
+}
+class LIDate extends Date{
+  constructor(...a){ if(a.length>1) super(liMoment(Date.UTC(...a))); else super(...a); }
+  wall(){ return new Date(this.getTime()+liOffset(this.getTime())); }
+  setWall(change){ const w=this.wall(); change(w); return this.setTime(liMoment(w.getTime())); }
+  getFullYear(){ return this.wall().getUTCFullYear(); }
+  getMonth(){ return this.wall().getUTCMonth(); }
+  getDate(){ return this.wall().getUTCDate(); }
+  getDay(){ return this.wall().getUTCDay(); }
+  getHours(){ return this.wall().getUTCHours(); }
+  getMinutes(){ return this.wall().getUTCMinutes(); }
+  setDate(...a){ return this.setWall(w=>w.setUTCDate(...a)); }
+  setHours(...a){ return this.setWall(w=>w.setUTCHours(...a)); }
+  toDateString(){ return this.wall().toUTCString().slice(0,16); }
+}
+
 /* ══════════ REGION DATA (towns + copy only — specials/restaurants come from Supabase) ══════════ */
 // Regions people can currently pick. Costa Rica ('cr') and Stowe ('vt') are paused —
 // add them back here to re-enable them everywhere (their data is untouched).
@@ -2285,7 +2317,7 @@ async function loadIntroSample(forRegion){
 
   let pool = rows.filter(isRecurringActive);
   if(!pool.length){
-    const now=new Date(); const today=(now.getDay()+6)%7; const tomorrow=(today+1)%7;
+    const now=new LIDate(); const today=(now.getDay()+6)%7; const tomorrow=(today+1)%7;
     const reasonable = rows.filter(rd => rd.enabled!==false && rd.text && rd.days && rd.days.length && (rd.days.includes(today) || rd.days.includes(tomorrow)));
     if(reasonable.length) pool=[ reasonable[Math.floor(Math.random()*reasonable.length)] ];
   }
@@ -2593,11 +2625,11 @@ function updateSlotHints(){ spRender('p'); spRender('rd'); }
 setTimeout(updateSlotHints,300);
 function isExpired(untilTime, createdAt){
   if(!untilTime) return false;
-  const created = new Date(createdAt);
+  const created = new LIDate(createdAt);
   const [h,m] = untilTime.split(':').map(Number);
-  const expiry = new Date(created.getFullYear(), created.getMonth(), created.getDate(), h, m, 0, 0);
+  const expiry = new LIDate(created.getFullYear(), created.getMonth(), created.getDate(), h, m, 0, 0);
   if(expiry <= created) expiry.setDate(expiry.getDate()+1);
-  return new Date() > expiry;
+  return new LIDate() > expiry;
 }
 
 function dealTagHTML(s){
@@ -2605,9 +2637,9 @@ function dealTagHTML(s){
 }
 function dealEndsAtMs(d){
   const hhmm=d.recurring?d.end_time:d.until_time; if(!hhmm) return Infinity;
-  const [h,m]=hhmm.split(':').map(Number); const now=new Date();
-  if(d.recurring){ const e=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,m,0,0); if(e<=now) e.setDate(e.getDate()+1); return e.getTime(); }
-  const c=new Date(d.created_at); const e=new Date(c.getFullYear(),c.getMonth(),c.getDate(),h,m,0,0); if(e<=c) e.setDate(e.getDate()+1); return e.getTime();
+  const [h,m]=hhmm.split(':').map(Number); const now=new LIDate();
+  if(d.recurring){ const e=new LIDate(now.getFullYear(),now.getMonth(),now.getDate(),h,m,0,0); if(e<=now) e.setDate(e.getDate()+1); return e.getTime(); }
+  const c=new LIDate(d.created_at); const e=new LIDate(c.getFullYear(),c.getMonth(),c.getDate(),h,m,0,0); if(e<=c) e.setDate(e.getDate()+1); return e.getTime();
 }
 // Minutes left if the deal ends within the hour, else null.
 function endingSoonMs(d){ const ms=dealEndsAtMs(d)-Date.now(); return (ms>0 && ms<=3600000)?ms:null; }
@@ -2699,7 +2731,7 @@ function renderFeedCardsInto(elId,countId,list){
   const cEl=document.getElementById(countId);
   if(cEl) cEl.textContent=list.length+' '+(list.length===1?t('specialCount'):t('specialsCount'));
   if(!list.length){
-    const hr=new Date().getHours();
+    const hr=new LIDate().getHours();
     const isLateNight = hr>=0 && hr<6;
     const title = isLateNight ? t('emptyTitleLate') : t('emptyTitle');
     const sub = isLateNight ? t('emptySubLate') : t('emptySub');
@@ -2771,7 +2803,7 @@ function drawFeedNow(){
   // restaurant's whole week of recurring deals doesn't pile up in the feed
   // every single day. A restaurant's own page has no such limit (see
   // openDetail below), since every one of its own deals is useful there.
-  const feedCutoff = new Date(); feedCutoff.setDate(feedCutoff.getDate()+2); feedCutoff.setHours(0,0,0,0);
+  const feedCutoff = new LIDate(); feedCutoff.setDate(feedCutoff.getDate()+2); feedCutoff.setHours(0,0,0,0);
   const notExpired=(data||[]).filter(s=>!isExpired(s.until_time,s.created_at) && !(s.restaurants&&s.restaurants.off_season));
   tmSrc={sp:notExpired, rd:[]};
   let list=notExpired.filter(s=>!upcomingSpecialInfo(s,feedCutoff)).map(s=>({
@@ -2794,7 +2826,7 @@ function drawFeedNow(){
       rdata.forEach(x=>{ x._hours=x.restaurants&&x.restaurants.hours_json; });
       recurringList = rdata.filter(isRecurringActive).map(rd=>({
         id:'rd-'+rd.id, rid:rd.restaurant_id, restaurant:rd.restaurants.name, town:rd.restaurants.town, slot:null, slotKeys:slotKeysOf(rd),
-        text:rd.text, until:formatTime12((rdTimesForDay(rd,(new Date().getDay()+6)%7)||{end:rd.end_time}).end), end_time:(rdTimesForDay(rd,(new Date().getDay()+6)%7)||{end:rd.end_time}).end, photo:rd.photo_url||null, created_at:null, recurring:true,
+        text:rd.text, until:formatTime12((rdTimesForDay(rd,(new LIDate().getDay()+6)%7)||{end:rd.end_time}).end), end_time:(rdTimesForDay(rd,(new LIDate().getDay()+6)%7)||{end:rd.end_time}).end, photo:rd.photo_url||null, created_at:null, recurring:true,
         title:rd.title||null, rphotos:rd.restaurants.photos||[], rhours:rd.restaurants.hours_json||null
       }));
       (rdata||[]).forEach(rd=>{
@@ -2877,7 +2909,7 @@ function osStampHTML(){ return `<span class="os-stamp">${esc(t('osStamp'))}</spa
 function isOpenNowR(r){
   if(r&&r.off_season) return false;
   const h=r.hours_json; if(!Array.isArray(h)||h.length!==7) return false;
-  const n=new Date(); const st=hoursStatus(h,(n.getDay()+6)%7,n.getHours()*60+n.getMinutes());
+  const n=new LIDate(); const st=hoursStatus(h,(n.getDay()+6)%7,n.getHours()*60+n.getMinutes());
   return !!st && (st.c==='open'||st.c==='soon');
 }
 async function loadExplore(){
@@ -2939,7 +2971,7 @@ function renderExplore(){
   patchHTML(el,list.map(r=>{
     const fav=favoritesSet.has(r.id);
     const head=r.town!==lastTown?`<div class="x-town" data-key="town-${esc(r.town||'')}">${esc(r.town||'')}</div>`:''; lastTown=r.town;
-    let hs=''; try{ if(Array.isArray(r.hours_json)&&r.hours_json.length===7){ const n=new Date(); const st=hoursStatus(r.hours_json,(n.getDay()+6)%7,n.getHours()*60+n.getMinutes()); if(st) hs=' · '+(st.c==='closed'?st.a+' · '+st.b:st.b); } }catch(e){}
+    let hs=''; try{ if(Array.isArray(r.hours_json)&&r.hours_json.length===7){ const n=new LIDate(); const st=hoursStatus(r.hours_json,(n.getDay()+6)%7,n.getHours()*60+n.getMinutes()); if(st) hs=' · '+(st.c==='closed'?st.a+' · '+st.b:st.b); } }catch(e){}
     if(r.off_season){
       return head+`<div class="os-wrap" data-key="${r.id}"><div class="feed-card fc-ph x-ph os-x" data-open="${r.id}" style="${phBgStyle({rphotos:r.photos,restaurant:r.name})}">
       <div class="fc-row">
@@ -3151,7 +3183,7 @@ async function openDetail(rid){
   if(recurring) badges+=`<span class="recurring-badge">${esc(recurring[lang]||recurring.en)}</span>`;
   (rdRows||[]).forEach(x=>{ x._hours=info.hours_json; });
   if(info.off_season && rdRows) rdRows.length=0;
-  const dayIx=(new Date().getDay()+6)%7;
+  const dayIx=(new LIDate().getDay()+6)%7;
   rdChipDeals=(rdRows||[]).filter(isRecurringActive).map(rd=>{
     const tm=rdTimesForDay(rd,dayIx)||{end:rd.end_time};
     return { id:'rd-'+rd.id, rid, restaurant:info.name, town:info.town, slot:null, slotKeys:slotKeysOf(rd),
@@ -3168,7 +3200,7 @@ async function openDetail(rid){
   try{
     let meta='';
     const hj=info.hours_json;
-    if(Array.isArray(hj)&&hj.length===7){ const n=new Date(); const hs=hoursStatus(hj,(n.getDay()+6)%7,n.getHours()*60+n.getMinutes()); if(hs&&hs.a) meta+=`<span class="rm-open rm-${esc(hs.c||'')}"><i></i>${esc(hs.a)}${hs.b?' · '+esc(hs.b):''}</span>`; }
+    if(Array.isArray(hj)&&hj.length===7){ const n=new LIDate(); const hs=hoursStatus(hj,(n.getDay()+6)%7,n.getHours()*60+n.getMinutes()); if(hs&&hs.a) meta+=`<span class="rm-open rm-${esc(hs.c||'')}"><i></i>${esc(hs.a)}${hs.b?' · '+esc(hs.b):''}</span>`; }
     if(info.town) meta+=`<span>${esc(info.town)}</span>`;
     const liveN=(rdChipDeals||[]).length+(activeDeal?1:0);
     if(liveN&&!info.off_season) meta+=`<span>${liveN} · ${esc(t('liveNow'))}</span>`;
@@ -3223,7 +3255,7 @@ function hDayName(i){
 function hLast(d){return (d&&d.open2&&d.close2)?d.close2:(d?d.close:null);}
 function tmResolve(kind,day){
   const h=currentRestaurant&&currentRestaurant.hours_json; if(!Array.isArray(h)||h.length!==7) return null;
-  const d=h[day==null?(new Date().getDay()+6)%7:day]; if(!d||d.closed||!d.open||!d.close) return null;
+  const d=h[day==null?(new LIDate().getDay()+6)%7:day]; if(!d||d.closed||!d.open||!d.close) return null;
   return kind==='open'?d.open:hLast(d);
 }
 function tmAuto(id){ const el=document.getElementById(id); return !!(el&&el.dataset.auto==='1'); }
@@ -3318,7 +3350,7 @@ function hoursStatus(days,day,m){
   return {c:'closed',a:t('hClosed'),b:''};
 }
 function renderHoursPanel(days){
-  const n=new Date(), day=(n.getDay()+6)%7, m=n.getHours()*60+n.getMinutes();
+  const n=new LIDate(), day=(n.getDay()+6)%7, m=n.getHours()*60+n.getMinutes();
   const st=hoursStatus(days,day,m);
   const rows=days.map((d,i)=>{
     const hasT=d.open&&d.close;
@@ -3340,7 +3372,7 @@ let menuTab=null;
 function menuTodayHours(){
   const h=detailR&&detailR.info&&detailR.info.hours_json;
   if(!Array.isArray(h)||h.length!==7) return null;
-  const d=h[(new Date().getDay()+6)%7];
+  const d=h[(new LIDate().getDay()+6)%7];
   return d||null;
 }
 function menuTimes(m){
@@ -3350,12 +3382,12 @@ function menuTimes(m){
 function menuServingNow(m){
   if(m.allDay){
     const h=detailR&&detailR.info&&detailR.info.hours_json; if(!Array.isArray(h)||h.length!==7) return false;
-    const n=new Date(); const st=hoursStatus(h,(n.getDay()+6)%7,n.getHours()*60+n.getMinutes());
+    const n=new LIDate(); const st=hoursStatus(h,(n.getDay()+6)%7,n.getHours()*60+n.getMinutes());
     return !!st&&(st.c==='open'||st.c==='soon');
   }
   const mt=menuTimes(m);
   if(!mt.start && !mt.end) return false;
-  const n=new Date(), cur=n.getHours()*60+n.getMinutes();
+  const n=new LIDate(), cur=n.getHours()*60+n.getMinutes();
   const st=mt.start?hmMin(mt.start):0, en=mt.end?hmMin(mt.end):1440;
   return st<=en ? (cur>=st && cur<en) : (cur>=st || cur<en);
 }
@@ -4012,7 +4044,7 @@ function isRecurringActive(rd,at){
   if(!rd || rd.enabled===false || !rd.text) return false;
   if(rdPaused(rd)) return false;
   if(rd.all_day||rd.start_open||rd.end_close){
-    const n0=at instanceof Date?at:new Date(); const d0=(n0.getDay()+6)%7;
+    const n0=at instanceof Date?at:new LIDate(); const d0=(n0.getDay()+6)%7;
     if(rd.days&&rd.days.length&&!rd.days.includes(d0)) return false;
     const tm=rdTimesForDay(rd,d0); if(!tm) return false;
     const [a,b]=tm.start.split(':').map(Number), [c,d]=tm.end.split(':').map(Number);
@@ -4020,7 +4052,7 @@ function isRecurringActive(rd,at){
     return en>st ? (cur>=st&&cur<en) : (cur>=st||cur<en);
   }
   if(!rd.days || !rd.days.length || !rd.start_time || !rd.end_time) return true;
-  const now=at instanceof Date?at:new Date();
+  const now=at instanceof Date?at:new LIDate();
   const day=(now.getDay()+6)%7;
   if(!rd.days.includes(day)) return false;
   const [sh,sm]=rd.start_time.split(':').map(Number);
@@ -4045,11 +4077,11 @@ function formatDurationUntil(ms){
 // instant it was posted) or its start_time has already passed.
 function upcomingSpecialInfo(s, cutoff){
   if(!s.start_time || !s.created_at) return null;
-  const created = new Date(s.created_at);
+  const created = new LIDate(s.created_at);
   const [h,m] = s.start_time.split(':').map(Number);
-  const startsAt = new Date(created.getFullYear(), created.getMonth(), created.getDate(), h, m, 0, 0);
+  const startsAt = new LIDate(created.getFullYear(), created.getMonth(), created.getDate(), h, m, 0, 0);
   if(startsAt <= created) startsAt.setDate(startsAt.getDate()+1);
-  const now = new Date();
+  const now = new LIDate();
   if(startsAt <= now) return null;
   if(cutoff && startsAt > cutoff) return null;
   const whenHTML = `<span>${t('upcomingToday').replace('{time}', esc(formatTime12(s.start_time)))}</span><span class="up-pill">${t('upcomingIn').replace('{dur}', formatDurationUntil(startsAt-now))}</span>`;
@@ -4061,7 +4093,7 @@ function upcomingRecurringInfo(rd, cutoff){
   if(!rd || rd.enabled===false || !rd.text) return null;
   if(rdPaused(rd)) return null;
   if(isRecurringActive(rd)) return null;
-  const now = new Date();
+  const now = new LIDate();
   const curDay = (now.getDay()+6)%7;
   const curMin = now.getHours()*60+now.getMinutes();
   // No days/times set at all means it's always-on (isRecurringActive would
@@ -4073,7 +4105,7 @@ function upcomingRecurringInfo(rd, cutoff){
   const startMin = sh*60+sm;
   // Does it run today, later today (before its start time)?
   if(todayT && rd.days.includes(curDay) && curMin < startMin){
-    const startsAt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), sh, sm, 0, 0);
+    const startsAt = new LIDate(now.getFullYear(), now.getMonth(), now.getDate(), sh, sm, 0, 0);
     if(cutoff && startsAt > cutoff) return null;
     const whenHTML = `<span>${t('upcomingToday').replace('{time}', esc(formatTime12(todayT.start)))}</span><span class="up-pill">${t('upcomingIn').replace('{dur}', formatDurationUntil(startsAt-now))}</span>`;
     return { sortKey: startsAt-now, whenHTML, startMs: startsAt.getTime(), win:[dtMin(todayT.start),dtMin(todayT.end)] };
@@ -4089,7 +4121,7 @@ function upcomingRecurringInfo(rd, cutoff){
   const nextT = rdTimesForDay(rd,(curDay+daysOut)%7);
   if(!nextT) return null;
   const [nh,nm] = nextT.start.split(':').map(Number);
-  const nextDate = new Date(now.getFullYear(), now.getMonth(), now.getDate()+daysOut, nh, nm, 0, 0);
+  const nextDate = new LIDate(now.getFullYear(), now.getMonth(), now.getDate()+daysOut, nh, nm, 0, 0);
   if(cutoff && nextDate > cutoff) return null;
   const dayLbl = daysOut===1 ? 'Tomorrow' : DAY_ABBR[(curDay+daysOut)%7];
   const whenHTML = esc('Next: '+dayLbl+', '+formatTime12(nextT.start)+'–'+formatTime12(nextT.end));
@@ -4200,34 +4232,34 @@ function tmStopsMax(){ return TM_REACH_HOURS*2; }
 function tmDealsWindow(lo,hi){
   const seen=new Map(); const t0=tmDateAt(lo).getTime(), t1=tmDateAt(hi).getTime();
   for(let ms=t0; ms<=t1+1; ms+=600000){
-    const at=new Date(ms);
+    const at=new LIDate(ms);
     tmDealsAt(at).forEach(d=>{ if(!seen.has(d.id)) seen.set(d.id,Object.assign({},d,{firstMs:ms})); });
   }
-  tmDealsAt(new Date(t1)).forEach(d=>{ if(!seen.has(d.id)) seen.set(d.id,Object.assign({},d,{firstMs:t1})); });
+  tmDealsAt(new LIDate(t1)).forEach(d=>{ if(!seen.has(d.id)) seen.set(d.id,Object.assign({},d,{firstMs:t1})); });
   return [...seen.values()].sort((a,b)=>a.firstMs-b.firstMs);
 }
 function tmWinTop(d){
   const t0=tmDateAt(tmLo).getTime();
   if(d.firstMs<=t0+1) return tmLo===0?t('tmNow'):tmLabelAt(tmDateAt(tmLo));
-  const fd=new Date(d.firstMs); const n=new Date();
+  const fd=new LIDate(d.firstMs); const n=new LIDate();
   const pre=fd.toDateString()===n.toDateString()?'':(tmDayName(fd)+' ');
   return pre+(d.startHM?formatTime12(d.startHM):formatTime12(hhmmOf(fd)));
 }
-function tmDateAt(step){ const n=new Date(); if(!step) return n; const base=new Date(n); base.setSeconds(0,0); base.setMinutes(base.getMinutes()<30?30:60); return new Date(base.getTime()+(step-1)*1800000); }
-function tmLabelAt(d){ const n=new Date(); const same=d.toDateString()===n.toDateString(); return (same?'':(tmDayName(d)+' '))+formatTime12(hhmmOf(d)); }
+function tmDateAt(step){ const n=new LIDate(); if(!step) return n; const base=new LIDate(n); base.setSeconds(0,0); base.setMinutes(base.getMinutes()<30?30:60); return new LIDate(base.getTime()+(step-1)*1800000); }
+function tmLabelAt(d){ const n=new LIDate(); const same=d.toDateString()===n.toDateString(); return (same?'':(tmDayName(d)+' '))+formatTime12(hhmmOf(d)); }
 function specialLiveAt(sp,at){
-  const c=new Date(sp.created_at); let start=c;
-  if(sp.start_time){ const [h,m]=sp.start_time.split(':').map(Number); start=new Date(c.getFullYear(),c.getMonth(),c.getDate(),h,m,0,0); if(start<=c) start.setDate(start.getDate()+1); }
+  const c=new LIDate(sp.created_at); let start=c;
+  if(sp.start_time){ const [h,m]=sp.start_time.split(':').map(Number); start=new LIDate(c.getFullYear(),c.getMonth(),c.getDate(),h,m,0,0); if(start<=c) start.setDate(start.getDate()+1); }
   if(at<start) return false;
   if(!sp.until_time) return true;
-  const [h,m]=sp.until_time.split(':').map(Number); let end=new Date(c.getFullYear(),c.getMonth(),c.getDate(),h,m,0,0); if(end<=c) end.setDate(end.getDate()+1);
+  const [h,m]=sp.until_time.split(':').map(Number); let end=new LIDate(c.getFullYear(),c.getMonth(),c.getDate(),h,m,0,0); if(end<=c) end.setDate(end.getDate()+1);
   while(end<=start) end.setDate(end.getDate()+1);
   return at<end;
 }
 function tmDealsAt(at){
   const label=tmLabelAt(at), when=`<span>${esc(t('tmAt').replace('{t}',label))}</span>`;
   const out=[];
-  (tmSrc.sp||[]).forEach(s=>{ if(!specialLiveAt(s,at)) return; out.push({ id:s.id, rid:s.restaurant_id, restaurant:s.restaurants.name, town:s.restaurants.town, slot:s.slot, slotKeys:slotKeysOf(s), text:s.text, title:s.title||null, photo:s.photo_url, rphotos:s.restaurants.photos||[], rhours:s.restaurants.hours_json||null, endLabel:s.until_time?formatTime12(s.until_time):'', startHM:(s.start_time?String(s.start_time).slice(0,5):hhmmOf(new Date(s.created_at))), whenHTML:when }); });
+  (tmSrc.sp||[]).forEach(s=>{ if(!specialLiveAt(s,at)) return; out.push({ id:s.id, rid:s.restaurant_id, restaurant:s.restaurants.name, town:s.restaurants.town, slot:s.slot, slotKeys:slotKeysOf(s), text:s.text, title:s.title||null, photo:s.photo_url, rphotos:s.restaurants.photos||[], rhours:s.restaurants.hours_json||null, endLabel:s.until_time?formatTime12(s.until_time):'', startHM:(s.start_time?String(s.start_time).slice(0,5):hhmmOf(new LIDate(s.created_at))), whenHTML:when }); });
   const day=(at.getDay()+6)%7;
   (tmSrc.rd||[]).forEach(rd=>{ if(!isRecurringActive(rd,at)) return; const tt=rdTimesForDay(rd,day);
     out.push({ id:'rd-'+rd.id, rid:rd.restaurant_id, restaurant:rd.restaurants.name, town:rd.restaurants.town, slotKeys:slotKeysOf(rd), text:rd.text, title:rd.title||null, photo:rd.photo_url||null, rphotos:rd.restaurants.photos||[], rhours:rd.restaurants.hours_json||null, recurring:true, endLabel:tt?formatTime12(tt.end):'', startHM:tt&&tt.start?String(tt.start).slice(0,5):'', whenHTML:when }); });
@@ -4243,7 +4275,7 @@ function upRowHTML(g,key,mode){
   let top,sub;
   if(mode==='win'){ top=g.top||''; sub=d.endLabel?(t('tmUntilWord')+' '+d.endLabel):''; }
   else if(mode==='at'){ top=d.endLabel||''; sub=d.endLabel?t('tmUntilWord'):''; }
-  else{ const sd=new Date(g.startMs); const n=new Date(); const today=sd.toDateString()===n.toDateString();
+  else{ const sd=new LIDate(g.startMs); const n=new LIDate(); const today=sd.toDateString()===n.toDateString();
     top=formatTime12(hhmmOf(sd)); sub=today?t('upcomingIn').replace('{dur}',formatDurationUntil(g.startMs-n.getTime())):t('tmDayTomorrow'); }
   const more=g.deals.length>1?`<span class="mr">${esc(t('tmMore').replace('{n}',g.deals.length-1))}</span>`:'';
   return `<div class="zu" data-key="${g.rid}"><div class="tmc"><b>${esc(top)}</b><small>${esc(sub)}</small></div><div class="feed-card zu-card" data-rid="${g.rid}" data-upg="${key}" style="${phBgStyle(d)}">${more}<div class="n">${esc(d.restaurant)}</div><div class="d">${esc(dealHeadline(d))}</div><span class="tw">${esc(d.town||'')}</span></div></div>`;
@@ -4286,9 +4318,9 @@ function renderComingUpFeed(upcomingList){
 // A run of timeline rows, with a "Later today" / "Tomorrow" label whenever the day changes.
 function upDayHTML(groups,from,to,blur){
   let out='',lastDay=null;
-  const n=new Date();
+  const n=new LIDate();
   groups.slice(from,to).forEach((g,i)=>{
-    const sd=new Date(g.startMs); const day=sd.toDateString()===n.toDateString()?'today':'tomorrow';
+    const sd=new LIDate(g.startMs); const day=sd.toDateString()===n.toDateString()?'today':'tomorrow';
     if(day!==lastDay){ if(lastDay!==null) out+='</div>'; out+=`<div class="zu-day">${esc(t(day==='today'?'tmLater':'tmTomorrow'))}</div><div class="zu-list">`; lastDay=day; }
     out+=upRowHTML(g,(blur?'b':'u')+(from+i),'up');
   });
@@ -4546,7 +4578,7 @@ function renderMenuBlocks(){
 }
 function todayHoursOf(r){
   const h=r&&r.hours_json; if(!Array.isArray(h)||h.length!==7) return null;
-  const d=h[(new Date().getDay()+6)%7]; return (d&&!d.closed&&d.open&&d.close)?d:null;
+  const d=h[(new LIDate().getDay()+6)%7]; return (d&&!d.closed&&d.open&&d.close)?d:null;
 }
 function allDayCloseTime(){ const d=todayHoursOf(currentRestaurant); return d?hLast(d):null; }
 function syncAllDayForms(){
@@ -5188,7 +5220,7 @@ async function adminLiveLoad(){
   if(!liveItems.length) el.innerHTML='<div class="hint" style="padding:14px 0;">…</div>';
   const [rr,sr]=await Promise.all([sb.from('recurring_deals').select('*'), sb.from('specials').select('*')]);
   const rests={}; (adminRestaurants||[]).filter(r=>r.status==='approved').forEach(r=>{ rests[r.id]=r; });
-  const endToday=new Date(); endToday.setDate(endToday.getDate()+1); endToday.setHours(0,0,0,0);
+  const endToday=new LIDate(); endToday.setDate(endToday.getDate()+1); endToday.setHours(0,0,0,0);
   const items=[];
   (rr.data||[]).forEach(rd=>{
     const r=rests[rd.restaurant_id]; if(!r||rd.enabled===false||!rd.text) return;
@@ -5754,7 +5786,7 @@ async function openDealLink(kind,id){
       row._hours=R.hours_json;
       d={ id:'rd-'+row.id, rid:row.restaurant_id, restaurant:R.name, town:R.town, slot:null, text:row.text, photo:row.photo_url||null, created_at:null, recurring:true, title:row.title||null, rphotos:R.photos||[], rhours:R.hours_json||null };
       if(isRecurringActive(row)){
-        const tt=rdTimesForDay(row,(new Date().getDay()+6)%7)||{end:row.end_time};
+        const tt=rdTimesForDay(row,(new LIDate().getDay()+6)%7)||{end:row.end_time};
         d.until=formatTime12(tt.end); d.end_time=tt.end;
       } else {
         const info=upcomingRecurringInfo(row,null);
