@@ -2516,7 +2516,7 @@ const PHOTO_WIDE=1200, PHOTO_SMALL=600; // widest phone: 440 points at 3 pixels 
 let photoResize=true, photoTried=false;
 function photoAt(url,width){
   const u=String(url||''); if(!photoResize || !u.startsWith(SUPABASE_URL+'/storage/v1/object/public/')) return u;
-  const small=PHOTO_SITE+'/.netlify/images?url='+encodeURIComponent(u)+'&w='+width;
+  const small=PHOTO_SITE+'/.netlify/images?url='+encodeURIComponent(u)+'&w='+width+'&q=85'; // at Netlify's usual 75, food looked blocky up close
   if(!photoTried){ photoTried=true; const i=new Image(); i.onerror=()=>{ photoResize=false; if(feedRows) drawFeed(); if(exploreData.length) renderExplore(); }; i.src=small; }
   return small;
 }
