@@ -2309,7 +2309,7 @@ async function loadIntroSample(forRegion){
   let rows=[];
   try{
     const {data,error} = await sb.from('recurring_deals')
-      .select('*,restaurants!inner(id,name,town,region,status,hours_json)')
+      .select(DEAL+',restaurants!inner(id,name,town,region,status,hours_json)')
       .eq('restaurants.status','approved')
       .eq('restaurants.region',forRegion);
     if(!error && data){ data.forEach(x=>{ x._hours=x.restaurants&&x.restaurants.hours_json; }); rows=data; }
@@ -2804,8 +2804,8 @@ async function loadFeed(arriving){
   else drawFeed();
   feedAskedAt=Date.now();
   const ask=++feedAsk, forRegion=region;
-  const from=table=>sb.from(table).select('*,restaurants!inner(*)').eq('restaurants.status','approved').eq('restaurants.region',forRegion);
-  const [sp,rd] = await Promise.all([from('specials').order('created_at',{ascending:false}), from('recurring_deals').order('id')]);
+  const from=(table,fields)=>sb.from(table).select(`${fields},restaurants!inner(${R_CARD})`).eq('restaurants.status','approved').eq('restaurants.region',forRegion);
+  const [sp,rd] = await Promise.all([from('specials',SPECIAL).order('created_at',{ascending:false}), from('recurring_deals',DEAL).order('id')]);
   if(ask!==feedAsk) return; // a newer request is already on its way
   if(sp.error){ console.error(sp.error); if(!feedRows) el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
   if(rd.error) console.error(rd.error);
@@ -2881,6 +2881,11 @@ function drawFeedNow(){
 // region — the Explore tab. Independent of the Tonight/Search feed above.
 let exploreText='', exploreRegion='', exploreAsk=0, exploreLook='', exploreDrawnAt=0;
 function exploreNow(){ return JSON.stringify([lang,exploreTown,exploreDeal,exploreOpen,[...favoritesSet]]); }
+// What visitors' lists and a restaurant's page ask for: the fields they draw, not whole rows.
+const R_CARD='id,name,town,region,status,photos,hours_json,off_season,off_season_note,off_season_back,scribble,recurring';
+const R_PAGE=R_CARD+',phone,address,hours,menu';
+const DEAL='id,restaurant_id,title,text,days,start_time,end_time,all_day,start_open,end_close,slots,photo_url,enabled,confirmed_at,created_at'; // a recurring deal
+const SPECIAL='id,restaurant_id,title,text,slot,slots,start_time,until,until_time,photo_url,created_at'; // a special
 let exploreData=[], exploreDealSet=new Set(), exploreTown='', exploreDeal=false, exploreOpen=false;
 function townRank(town,reg){ const i=((REGIONS[reg||region]||{}).towns||[]).indexOf(town); return i<0?999:i; }
 
@@ -2947,7 +2952,7 @@ async function loadExplore(){
   else if(exploreLook===exploreNow()){ if(Date.now()-exploreDrawnAt>60000) setTimeout(()=>{ if(el.closest('.active')) renderExplore(); },260); } // the page slides in first
   else renderExplore();
   const ask=++exploreAsk, forRegion=region;
-  const {data,error} = await sb.from('restaurants').select('*').eq('status','approved').eq('region',forRegion).order('name');
+  const {data,error} = await sb.from('restaurants').select(R_CARD).eq('status','approved').eq('region',forRegion).order('name');
   if(ask!==exploreAsk) return;
   if(error){ console.error(error); if(!shown) el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
   const rows=data||[], deals=new Set(); // filled in here first, shown at the end
@@ -2956,7 +2961,7 @@ async function loadExplore(){
     if(ids.length){
       const [{data:sp},{data:rd}]=await Promise.all([
         sb.from('specials').select('restaurant_id,until_time,start_time,created_at').in('restaurant_id',ids),
-        sb.from('recurring_deals').select('*').in('restaurant_id',ids)]);
+        sb.from('recurring_deals').select(DEAL).in('restaurant_id',ids)]);
       (sp||[]).forEach(x=>{ const r0=rows.find(r=>String(r.id)===String(x.restaurant_id)); if(r0&&r0.off_season) return; if(!isExpired(x.until_time,x.created_at) && !upcomingSpecialInfo({start_time:x.start_time,created_at:x.created_at},null)) deals.add(x.restaurant_id); });
       (rd||[]).forEach(x=>{ const r0=rows.find(r=>String(r.id)===String(x.restaurant_id)); x._hours=r0&&r0.hours_json; });
       (rd||[]).filter(isRecurringActive).forEach(x=>{ const r0=rows.find(r=>String(r.id)===String(x.restaurant_id)); if(!(r0&&r0.off_season)) deals.add(x.restaurant_id); });
@@ -3194,9 +3199,9 @@ async function openDetail(rid){
   if(!sbReady()) return;
   // Asked together: one after the other, the tap felt dead for three round trips.
   const [{data:info,error},{data:rdRows},{data:rdSpecials0}] = await Promise.all([
-    sb.from('restaurants').select('*').eq('id',rid).single(),
-    sb.from('recurring_deals').select('*').eq('restaurant_id',rid),
-    sb.from('specials').select('*').eq('restaurant_id',rid).order('created_at',{ascending:false})]);
+    sb.from('restaurants').select(R_PAGE).eq('id',rid).single(),
+    sb.from('recurring_deals').select(DEAL).eq('restaurant_id',rid),
+    sb.from('specials').select(SPECIAL).eq('restaurant_id',rid).order('created_at',{ascending:false})]);
   if(error || !info){ console.error(error); return; }
   detailR={id:rid,name:info.name,town:info.town,info}; hoursExpanded=false;
   activeIcons=new Set(); menuTab=null;
@@ -3645,7 +3650,7 @@ async function submitRestaurantSignup(){
 /* ══════════ ADMIN (select any restaurant, post on its behalf; also creates unclaimed listings) ══════════ */
 async function loadAdminPicker(){
   try{ renderAdminPushCard(); }catch(e){}
-  const {data,error} = await sb.from('restaurants').select('*').order('name');
+  const {data,error} = await allRestaurants();
   if(error){ console.error(error); adminRestaurants=[]; } else { adminRestaurants=data||[]; }
   const rSel=document.getElementById('admNewRegion');
   if(rSel && !rSel.options.length){
@@ -3858,6 +3863,14 @@ async function submitChangePassword(){
 // silently overwritten every time that spurious event fires — which is what "the app
 // keeps auto-refreshing" turned out to be. A real subsequent login (after signOut()
 // resets this flag) still routes normally.
+// The signed-in owner's restaurants, or for an admin everybody's, with every field, by name.
+// Asked of two small functions in the database; where they aren't set up yet, of the table.
+async function fullRows(fn,table){
+  const r=await sb.rpc(fn).order('name');
+  return r.error && r.error.code==='PGRST202' ? table() : r;
+}
+const myRestaurants=email=>fullRows('my_restaurants',()=>sb.from('restaurants').select('*').eq('email',email).order('name'));
+const allRestaurants=()=>fullRows('all_restaurants',()=>sb.from('restaurants').select('*').order('name'));
 async function handleSession(session){
   if(!session || !sbReady()){ return; }
   const uid=session.user.id;
@@ -3871,7 +3884,7 @@ async function handleSession(session){
   }
   authRouted=true; routedUid=uid;
   const email=session.user.email;
-  const {data:ownedList,error} = await sb.from('restaurants').select('*').eq('email',email).order('name');
+  const {data:ownedList,error} = await myRestaurants(email);
   if(error){ console.error(error); return; }
   ownerRestaurants = ownedList || [];
   ownerEmail = email;
@@ -3981,10 +3994,10 @@ async function submitAddRestaurant(){
   const forEmail = adminMode ? (currentRestaurant&&currentRestaurant.email) : ownerEmail;
   if(!sbReady()||!forEmail){ st.textContent=t('loadError'); st.className='status-msg err'; return; }
   st.textContent=t('checking'); st.className='status-msg';
-  const {data,error}=await sb.from('restaurants').insert({region:rRegion,name,town,phone:phone||null,email:forEmail,status:adminMode?'approved':'pending'}).select('*');
+  const {data,error}=await sb.from('restaurants').insert({region:rRegion,name,town,phone:phone||null,email:forEmail,status:adminMode?'approved':'pending'}).select('id');
   if(error||!data||!data.length){ console.error(error); st.textContent=t('saveBlocked'); st.className='status-msg err'; return; }
-  if(adminMode){ adminRestaurants.push(data[0]); }
-  else { ownerRestaurants.push(data[0]); ownerRestaurants.sort((a,b)=>(a.name||'').localeCompare(b.name||'')); }
+  const {data:now}=await (adminMode?allRestaurants():myRestaurants(ownerEmail));
+  if(now){ if(adminMode) adminRestaurants=now; else ownerRestaurants=now; }
   st.textContent=adminMode?'Added and approved.':t('addRestDone'); st.className='status-msg';
   setTimeout(()=>{
     if(currentRestaurant){ goScreen('screenDashboard'); loadDashboard(); }
@@ -4469,7 +4482,7 @@ function editRecurringDeal(id){
 async function loadRecurringList(){
   const el=document.getElementById('recurringDealsList');
   const forId=currentRestaurant.id;
-  const {data,error} = await sb.from('recurring_deals').select('*').eq('restaurant_id',forId).order('created_at',{ascending:false});
+  const {data,error} = await sb.from('recurring_deals').select(DEAL).eq('restaurant_id',forId).order('created_at',{ascending:false});
   if(!currentRestaurant || currentRestaurant.id!==forId) return; // switched restaurants while this was loading
   if(error){ console.error(error); el.innerHTML=`<p style="font-size:13px;color:var(--muted);margin-top:16px;">${t('loadError')}</p>`; return; }
   recurringDealsCache = data||[];
@@ -4491,7 +4504,7 @@ async function loadRecurringList(){
 }
 async function delRecurringDeal(id){
   const el=document.getElementById('recurringDealsList');
-  const {data:deletedRows, error} = await sb.from('recurring_deals').delete().eq('id',id).select();
+  const {data:deletedRows, error} = await sb.from('recurring_deals').delete().eq('id',id).select('id');
   if(error){
     console.error(error);
     if(el) el.insertAdjacentHTML('afterbegin', `<p class="status-msg err" style="margin-bottom:10px;">${t('loadError')}</p>`);
@@ -5029,7 +5042,7 @@ function editSpecial(id){
 }
 async function loadPosted(){
   const el=document.getElementById('postedList');
-  const {data,error} = await sb.from('specials').select('*').eq('restaurant_id',currentRestaurant.id).order('created_at',{ascending:false});
+  const {data,error} = await sb.from('specials').select(SPECIAL).eq('restaurant_id',currentRestaurant.id).order('created_at',{ascending:false});
   if(error){ console.error(error); el.innerHTML=`<p style="font-size:13px;color:var(--muted);margin-top:16px;">${t('loadError')}</p>`; return; }
   const mine=(data||[]).filter(p=>!isExpired(p.until_time,p.created_at));
   specialsCache = mine;
@@ -5047,7 +5060,7 @@ async function loadPosted(){
 }
 async function delPost(id){
   const el=document.getElementById('postedList');
-  const {data:deletedRows, error} = await sb.from('specials').delete().eq('id',id).select();
+  const {data:deletedRows, error} = await sb.from('specials').delete().eq('id',id).select('id');
   if(error){
     console.error(error);
     if(el) el.insertAdjacentHTML('afterbegin', `<p class="status-msg err" style="margin-bottom:10px;">${t('loadError')}</p>`);
@@ -5108,7 +5121,7 @@ function openConfirmSheet(){
 }
 async function adminConfirmRestaurant(id){
   const r=(adminRestaurants||[]).find(x=>String(x.id)===String(id)); if(!r||!sbReady()) return;
-  const {data}=await sb.from('recurring_deals').select('*').eq('restaurant_id',id);
+  const {data}=await sb.from('recurring_deals').select(DEAL).eq('restaurant_id',id);
   cfOpen({rid:id,name:r.name,admin:true,deals:(data||[]).filter(x=>x.enabled!==false)});
 }
 function adminConfirmSelected(){
@@ -5235,7 +5248,7 @@ function liveAgeChip(rd){
 async function adminLiveLoad(){
   const el=document.getElementById('adminLiveBody'); if(!el||!sbReady()) return;
   if(!liveItems.length) el.innerHTML='<div class="hint" style="padding:14px 0;">…</div>';
-  const [rr,sr]=await Promise.all([sb.from('recurring_deals').select('*'), sb.from('specials').select('*')]);
+  const [rr,sr]=await Promise.all([sb.from('recurring_deals').select(DEAL), sb.from('specials').select(SPECIAL)]);
   const rests={}; (adminRestaurants||[]).filter(r=>r.status==='approved').forEach(r=>{ rests[r.id]=r; });
   const endToday=new LIDate(); endToday.setDate(endToday.getDate()+1); endToday.setHours(0,0,0,0);
   const items=[];
@@ -5332,7 +5345,7 @@ async function pushStatus(){
   if(!st.supported) return st;
   try{
     const reg=await navigator.serviceWorker.ready; st.sub=await reg.pushManager.getSubscription();
-    if(st.sub && sbReady()){ const {data}=await sb.from('push_subscriptions').select('*').eq('endpoint',st.sub.endpoint).maybeSingle(); st.row=data||null; }
+    if(st.sub && sbReady()){ const {data}=await sb.from('push_subscriptions').select('favs,reminders,quiet').eq('endpoint',st.sub.endpoint).maybeSingle(); st.row=data||null; }
   }catch(e){}
   return st;
 }
@@ -5346,7 +5359,7 @@ async function pushEnable(flags){
     let sub=await reg.pushManager.getSubscription();
     if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(PUSH_PUBLIC_KEY)});
     const j=sub.toJSON(); const {data:{session}}=await sb.auth.getSession(); if(!session) return {ok:false,why:'signin'};
-    const {data:ex}=await sb.from('push_subscriptions').select('*').eq('endpoint',j.endpoint).maybeSingle();
+    const {data:ex}=await sb.from('push_subscriptions').select('favs,reminders,quiet').eq('endpoint',j.endpoint).maybeSingle();
     const row=Object.assign({favs:false,reminders:false,quiet:true},ex||{},flags,{user_id:session.user.id,email:session.user.email,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'America/New_York')});
     delete row.id; delete row.created_at;
     const {error}=await sb.from('push_subscriptions').upsert(row,{onConflict:'endpoint'});
@@ -5461,7 +5474,7 @@ async function doDeleteAccount(){
     if(delKind==='restaurant' && email){
       // remove uploaded photos first (best effort — a photo problem never blocks the deletion)
       try{
-        const {data:rs}=await sb.from('restaurants').select('id').ilike('email',email);
+        const {data:rs}=await myRestaurants(email);
         for(const r of (rs||[])){
           const {data:files}=await sb.storage.from('specials-photos').list(r.id,{limit:1000});
           if(files&&files.length) await sb.storage.from('specials-photos').remove(files.map(f=>`${r.id}/${f.name}`));
@@ -5788,7 +5801,7 @@ async function openDealLink(kind,id){
   try{ history.replaceState(null,'','/'); }catch(e){}
   try{
     if(!sbReady()) throw new Error('nosb');
-    const sel='*,restaurants!inner(id,name,town,region,status,photos,hours_json)';
+    const sel=(kind==='s'?SPECIAL:DEAL)+',restaurants!inner(id,name,town,region,status,photos,hours_json)';
     const q = kind==='s' ? sb.from('specials') : sb.from('recurring_deals');
     const {data:row,error} = await q.select(sel).eq('id',id).eq('restaurants.status','approved').maybeSingle();
     if(error||!row) throw new Error('nodeal');
