@@ -1,6 +1,6 @@
-// Dock Talk service worker v3 — offline shell + last-seen public feed + push alerts.
+// Dock Talk service worker v4 — offline shell + last-seen public feed + push alerts.
 // Bump CACHE_VERSION to force every phone to drop old caches.
-const CACHE_VERSION = 'dt-v3';
+const CACHE_VERSION = 'dt-v4';
 const C_STATIC = CACHE_VERSION + '-static';
 const C_DATA   = CACHE_VERSION + '-data';
 const C_IMG    = CACHE_VERSION + '-img';
@@ -34,8 +34,8 @@ function isPublicData(u){
   return false;
 }
 const isSupaImg = u => u.hostname === SUPA && u.pathname.startsWith('/storage/v1/object/public/');
-const isLib = u => u.hostname === 'cdn.jsdelivr.net' && u.pathname.includes('supabase');
-const isFont = u => u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
+// Fonts and libraries never change under the same name, so the copy on the phone is used first.
+const isOwnFile = u => u.origin === location.origin && /^\/(fonts|vendor)\//.test(u.pathname);
 
 async function trim(cache, max){
   const keys = await cache.keys();
@@ -69,14 +69,14 @@ self.addEventListener('fetch', e => {
 
   if(req.mode === 'navigate' && u.origin === location.origin){
     e.respondWith(networkFirst(req, C_STATIC, '/index.html'));
+  } else if(isOwnFile(u)){
+    e.respondWith(cacheFirst(req, C_STATIC));
   } else if(u.origin === location.origin){
     e.respondWith(networkFirst(req, C_STATIC));
   } else if(isPublicData(u)){
     e.respondWith(networkFirst(req, C_DATA));
   } else if(isSupaImg(u)){
     e.respondWith(cacheFirst(req, C_IMG, IMG_MAX));
-  } else if(isLib(u) || isFont(u)){
-    e.respondWith(cacheFirst(req, C_STATIC));
   }
   // everything else (auth, favorites, admin, analytics) goes straight to the network
 });

@@ -1,0 +1,4 @@
+Newsreader, Fraunces, Libre Franklin, Source Sans 3 and Space Grotesk are the work of their authors and are
+used here under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+Sources: https://github.com/productiontype/Newsreader · https://github.com/undercasetype/Fraunces
+https://github.com/impallari/Libre-Franklin · https://github.com/adobe-fonts/source-sans · https://github.com/floriankarsten/space-grotesk
