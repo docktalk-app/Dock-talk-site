@@ -3996,8 +3996,9 @@ async function submitAddRestaurant(){
   st.textContent=t('checking'); st.className='status-msg';
   const {data,error}=await sb.from('restaurants').insert({region:rRegion,name,town,phone:phone||null,email:forEmail,status:adminMode?'approved':'pending'}).select('id');
   if(error||!data||!data.length){ console.error(error); st.textContent=t('saveBlocked'); st.className='status-msg err'; return; }
-  const {data:now}=await (adminMode?allRestaurants():myRestaurants(ownerEmail));
-  if(now){ if(adminMode) adminRestaurants=now; else ownerRestaurants=now; }
+  const asAdmin=adminMode, {data:now}=await (asAdmin?allRestaurants():myRestaurants(ownerEmail));
+  if(asAdmin!==adminMode) return; // signed out meanwhile
+  if(now){ if(asAdmin) adminRestaurants=now; else ownerRestaurants=now; }
   st.textContent=adminMode?'Added and approved.':t('addRestDone'); st.className='status-msg';
   setTimeout(()=>{
     if(currentRestaurant){ goScreen('screenDashboard'); loadDashboard(); }
