@@ -5238,8 +5238,8 @@ function renderAdminCfBar(){
 }
 
 /* ---- admin: Live now board ---- */
-var liveTab='all', liveItems=[], liveOpenNoDeal=[], liveBusy=false, liveMsg=null, liveMsgT=null;
-function liveSay(txt,err){ liveMsg={txt,err:!!err}; clearTimeout(liveMsgT); liveMsgT=setTimeout(()=>{ liveMsg=null; adminLiveRender(); },4000); adminLiveRender(); }
+var liveDone={}; // what a press on one deal has to say, in its own row: it is on its way, it's done, it wasn't saved
+var liveTab='all', liveItems=[], liveOpenNoDeal=[], liveBusy=false;
 function liveHead(d){ return dealHeadline(d)||'(no headline)'; }
 function liveNorm(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
 function liveTimesText(rd){
@@ -5252,6 +5252,13 @@ function liveAgeChip(rd){
   const d=Math.floor(daysSince(rd.confirmed_at)||0), st=rdState(rd);
   return `<span class="cf-chip ${st==='paused'?'r':st==='due'?'a':'g'}">${st==='paused'?'Paused':st==='due'?'Due':'Fresh'} · ${d}d</span>`;
 }
+function livePlace(i){ // live now, later today, another day or paused
+  const rd=i.rd, endToday=new LIDate(); endToday.setDate(endToday.getDate()+1); endToday.setHours(0,0,0,0); i.when='';
+  if('confirmed_at' in rd && rdPaused(rd)) i.bucket='paused';
+  else if(isRecurringActive(rd)) i.bucket='live';
+  else { const up=upcomingRecurringInfo(rd,endToday); if(up){ i.bucket='later'; i.when=up.whenHTML; } else { const far=upcomingRecurringInfo(rd,null); i.bucket='other'; i.when=far?far.whenHTML:''; } }
+  return i;
+}
 async function adminLiveLoad(){
   const el=document.getElementById('adminLiveBody'); if(!el||!sbReady()) return;
   if(!liveItems.length) el.innerHTML='<div class="hint" style="padding:14px 0;">…</div>';
@@ -5262,10 +5269,7 @@ async function adminLiveLoad(){
   (rr.data||[]).forEach(rd=>{
     const r=rests[rd.restaurant_id]; if(!r||rd.enabled===false||!rd.text) return;
     rd._hours=r.hours_json;
-    let bucket=null, when='';
-    if('confirmed_at' in rd && rdPaused(rd)) bucket='paused';
-    else if(isRecurringActive(rd)) bucket='live';
-    else { const up=upcomingRecurringInfo(rd,endToday); if(up){ bucket='later'; when=up.whenHTML; } else { const far=upcomingRecurringInfo(rd,null); bucket='other'; when=far?far.whenHTML:''; } }
+    const {bucket,when}=livePlace({rd});
     const noTime=(!rd.days||!rd.days.length)||(!rd.all_day&&!((rd.start_open||rd.start_time)&&(rd.end_close||rd.end_time)));
     items.push({kind:'rd',id:rd.id,rid:r.id,rest:r,town:r.town||'',head:liveHead(rd),meta:'Recurring · '+daysSummary(rd.days)+' · '+liveTimesText(rd),bucket,when,flags:noTime?['No time set']:[],state:('confirmed_at' in rd)?rdState(rd):'fresh',rd});
   });
@@ -5286,28 +5290,28 @@ async function adminLiveLoad(){
   adminLiveRender();
 }
 function liveNeeds(i){ return i.bucket!=='paused' && (i.flags.length||i.state==='due'); }
-function adminLiveTab(t2){ liveTab=t2; adminLiveRender(); }
+function adminLiveTab(t2){ liveTab=t2; liveAll={}; Object.keys(liveDone).forEach(k=>{ if(!liveDone[k].wait) delete liveDone[k]; }); adminLiveRender(); }
 function adminLiveRender(){
   const el=document.getElementById('adminLiveBody'); if(!el) return;
-  const A=liveItems, L=liveItems.filter(i=>i.bucket==='live'), Lt=liveItems.filter(i=>i.bucket==='later'), P=liveItems.filter(i=>i.bucket==='paused'), N=liveItems.filter(liveNeeds);
+  const A=liveItems, L=liveItems.filter(i=>i.bucket==='live'), Lt=liveItems.filter(i=>i.bucket==='later'), P=liveItems.filter(i=>i.bucket==='paused'), N=liveItems.filter(liveNeeds), stay=x=>liveItems.filter(i=>x.includes(i)||liveDone[i.id]?.from===liveTab); // a row that was just pressed stays where the thumb is
   const nAtt=N.length+liveOpenNoDeal.length;
   const now=new Date(); const stamp=now.toLocaleDateString('en-US',{weekday:'short'})+' '+now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
-  const freshIds=A.filter(i=>i.kind==='rd'&&i.bucket!=='paused'&&i.state==='fresh').length;
+  const again=liveAgain().length, due=A.filter(i=>i.kind==='rd'&&i.state==='due').length, left=[due?due+' due':'',P.length?P.length+' paused':''].filter(Boolean).join(' and ');
   let h=`<div style="font-size:12.5px;color:var(--muted);margin:2px 0 0;">${esc(stamp)} · every deal that can ever go live, across all restaurants</div>`;
-  h+=`<div class="cf-bar ${nAtt?'soon':'good'}"><span class="cf-t"><b>${A.length} deals · ${L.length} live now · ${nAtt?nAtt+' need a look':'all clear'}</b>${nAtt?'Tap Needs attention to fix them first.':'Nothing flagged.'}</span>${freshIds?`<button type="button" class="cf-btn" ${liveBusy?'disabled':''} onclick="adminLiveConfirmFresh()">Confirm all fresh</button>`:''}</div>`;
-  if(liveMsg) h+=`<div class="status-msg ${liveMsg.err?'err':''}" style="${liveMsg.err?'':'color:#2f7d4f;font-weight:700;'}margin:8px 0 0;">${esc(liveMsg.txt)}</div>`;
+  h+=`<div class="cf-bar ${nAtt?'soon':'good'}"><span class="cf-t"><b>${A.length} deals · ${L.length} live now · ${nAtt?nAtt+' need a look':'all clear'}</b>${nAtt?'Tap Needs attention to fix them first.':'Nothing flagged.'}</span>${again||liveBusy?`<button type="button" class="cf-btn" ${liveBusy?'disabled':''} onclick="adminLiveConfirmFresh()">${liveBusy?'Saving…':`Confirm ${again} deal${again>1?'s':''}`}</button>`:liveAll.ok?`<span class="cf-chip g">✓ ${liveAll.ok} confirmed</span>`:''}</div>`;
+  if(liveAll.bad||((again||liveAll.ok)&&left)) h+=`<div role="status" style="font-size:13px;line-height:1.45;margin:8px 2px 0;${liveAll.bad?'font-weight:700;color:var(--sunset);':'color:var(--muted);'}">${liveAll.bad?esc(liveAll.bad):`${esc(left)} ${due+P.length>1?'are':'is'} left out. Look at ${due+P.length>1?'those':'that one'} one by one.`}</div>`;
   const tabs=[['all','All deals',A.length],['live','Live now',L.length],['later','Later',Lt.length],['paused','Paused',P.length],['attn','Needs attention',nAtt]];
   h+=`<div class="dash-tabs" style="margin:12px 0 4px;">${tabs.map(x=>`<button type="button" class="dash-tab-btn${liveTab===x[0]?' active':''}" onclick="adminLiveTab('${x[0]}')">${x[1]} ${x[2]}</button>`).join('')}</div>`;
-  const list=liveTab==='all'?A:liveTab==='live'?L:liveTab==='later'?Lt:liveTab==='paused'?P:N;
+  const list=liveTab==='all'?A:stay(liveTab==='live'?L:liveTab==='later'?Lt:liveTab==='paused'?P:N);
   const groups={}; list.forEach(i=>{ (groups[i.rid]=groups[i.rid]||{rest:i.rest,rows:[]}).rows.push(i); });
   let body='';
   Object.values(groups).sort((a,b)=>(a.rest.name||'').localeCompare(b.rest.name||'')).forEach(g=>{
     body+=`<div style="display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 0;gap:8px;"><b style="font-size:15px;">${esc(g.rest.name)}</b><span style="font-size:12px;color:var(--muted);">${esc(g.rest.town||'')} · ${g.rows.length} deal${g.rows.length>1?'s':''}</span></div>`;
-    g.rows.forEach(i=>{
+    g.rows.sort((a,b)=>String((a.rd||a).created_at||'').localeCompare(String((b.rd||b).created_at||''))||String(a.id).localeCompare(String(b.id))).forEach(i=>{ const u=liveDone[i.id]; // always in the same order, so nothing moves under the thumb
       const chips=(i.bucket==='live'?'<span class="cf-chip g">Live now</span>':'')+(i.kind==='rd'?liveAgeChip(i.rd):'')+(i.when?`<span class="cf-chip a">${i.when.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()}</span>`:'')+i.flags.map(f=>`<span class="cf-chip r">${esc(f)}</span>`).join('');
       const doneToday=i.kind==='rd'&&i.state==='fresh'&&(daysSince(i.rd.confirmed_at)||0)<0.5;
-      const conf=doneToday?`<span class="cf-chip g" style="text-align:center;padding:7px 10px;">✓ Confirmed today</span>`:i.kind==='rd'&&i.state!=='fresh'?`<button type="button" class="cf-btn" style="padding:6px 12px;" onclick="adminLiveConfirm('${i.id}')">${i.state==='paused'?'Resume':'Confirm'}</button>`:(i.kind==='rd'?`<button type="button" class="cf-btn ghost" style="padding:6px 12px;" onclick="adminLiveConfirm('${i.id}')">Confirm</button>`:'');
-      body+=`<div class="posted-item" style="align-items:center;"><div style="min-width:0;flex:1;"><div style="font-weight:700;font-size:14.5px;">${esc(i.head)}</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(i.meta)}</div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">${chips}</div></div><div style="display:flex;flex-direction:column;gap:6px;">${conf}<button type="button" class="cf-btn ghost" style="padding:6px 12px;" onclick="adminLiveEdit('${i.rid}','${i.kind}','${i.id}')">Edit</button></div></div>`;
+      const conf=u?.wait?`<button type="button" class="cf-btn" style="padding:6px 12px;" disabled>Saving…</button>`:doneToday?`<span class="cf-chip g" style="text-align:center;padding:7px 10px;">✓ Confirmed today</span>`:i.kind==='rd'&&i.state!=='fresh'?`<button type="button" class="cf-btn" style="padding:6px 12px;" onclick="adminLiveConfirm('${i.id}')">${i.state==='paused'?'Resume':'Confirm'}</button>`:(i.kind==='rd'?`<button type="button" class="cf-btn ghost" style="padding:6px 12px;" onclick="adminLiveConfirm('${i.id}')">Confirm</button>`:'');
+      body+=`<div class="posted-item" style="align-items:center;"><div style="min-width:0;flex:1;"><div style="font-weight:700;font-size:14.5px;">${esc(i.head)}</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(i.meta)}</div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">${chips}</div>${u?.bad?`<div role="status" style="margin-top:6px;font-size:13px;font-weight:700;color:var(--sunset);">${esc(u.bad)}</div>`:''}</div><div style="display:flex;flex-direction:column;gap:6px;">${conf}<button type="button" class="cf-btn ghost" style="padding:6px 12px;" onclick="adminLiveEdit('${i.rid}','${i.kind}','${i.id}')">Edit</button></div></div>`;
     });
   });
   if(liveTab==='attn' && liveOpenNoDeal.length){
@@ -5318,24 +5322,29 @@ function adminLiveRender(){
   el.innerHTML=h;
 }
 async function adminLiveConfirm(id){
-  const it=liveItems.find(x=>x.kind==='rd'&&String(x.id)===String(id)); if(!it||!sbReady()) return;
+  const it=liveItems.find(x=>x.kind==='rd'&&String(x.id)===String(id)); if(!it||!sbReady()||liveDone[it.id]?.wait) return;
+  liveDone[it.id]={wait:true,from:liveTab}; adminLiveRender();
   const now=new Date().toISOString(), pl={confirmed_at:now,confirmed_by:'admin'};
-  const {data,error}=await sb.from('recurring_deals').update(pl).eq('id',id).select('id');
-  if(error||!data||!data.length){ console.error(error); liveSay('Not saved. '+((error&&error.message)||'No permission to update this deal.'),true); return; }
-  try{ await sb.from('restaurants').update({confirmed_at:now,confirmed_by:'admin',confirm_via:null,confirm_note:null}).eq('id',it.rid); }catch(e){}
-  await adminLiveLoad(); liveSay('Confirmed ✓ '+it.head+' ('+(it.rest.name||'')+')');
+  const {data,error}=await sb.from('recurring_deals').update(pl).eq('id',id).select('id').then(r=>r,error=>({error}));
+  const i=liveItems.find(x=>x.kind==='rd'&&x.id===it.id)||it; // the list may have been loaded anew meanwhile
+  if(error||!data||!data.length){ console.error(error); liveDone[it.id]={bad:'Not saved'+(i.state==='paused'?', still paused':'')+'. Please try again.',from:liveDone[it.id]?.from}; adminLiveRender(); return; }
+  Object.assign(i.rd,pl); i.state=rdState(i.rd); livePlace(i); liveDone[it.id]={from:liveDone[it.id]?.from}; adminLiveRender();
+  sb.from('restaurants').update({confirmed_at:now,confirmed_by:'admin',confirm_via:null,confirm_note:null}).eq('id',it.rid).then(r=>{ if(r.error) console.error(r.error); },e=>console.error(e));
 }
+var liveAll={}; // what the button for all of them has to say, in its own place
+// Running deals that somebody confirmed in the last days, but not today yet.
+const liveAgain=()=>liveItems.filter(i=>i.kind==='rd'&&i.bucket!=='paused'&&i.state==='fresh'&&'confirmed_at' in i.rd&&(daysSince(i.rd.confirmed_at)||0)>=0.5);
 async function adminLiveConfirmFresh(){
   if(liveBusy||!sbReady()) return;
-  const ids=liveItems.filter(i=>i.bucket!=='paused'&&i.kind==='rd'&&i.state==='fresh').map(i=>i.id); if(!ids.length) return;
+  const ids=liveAgain().map(i=>i.id); if(!ids.length) return;
   const rids=[...new Set(liveItems.filter(i=>ids.includes(i.id)).map(i=>i.rid))];
-  liveBusy=true; adminLiveRender();
+  liveBusy=true; liveAll={}; adminLiveRender();
   const now=new Date().toISOString();
-  const {data,error}=await sb.from('recurring_deals').update({confirmed_at:now,confirmed_by:'admin'}).in('id',ids).select('id');
-  const ok=!error&&data&&data.length;
-  if(ok){ try{ await sb.from('restaurants').update({confirmed_at:now,confirmed_by:'admin',confirm_via:null,confirm_note:null}).in('id',rids); }catch(e){} } else console.error(error);
-  liveBusy=false; await adminLiveLoad();
-  liveSay(ok?('Confirmed ✓ '+data.length+' deal'+(data.length>1?'s':'')):('Not saved. '+((error&&error.message)||'No permission to update these deals.')),!ok);
+  const {data,error}=await sb.from('recurring_deals').update({confirmed_at:now,confirmed_by:'admin'}).in('id',ids).select('id').then(r=>r,error=>({error}));
+  const done=new Set((data||[]).map(x=>x.id)); if(error) console.error(error);
+  liveItems.forEach(i=>{ if(i.kind==='rd'&&done.has(i.id)){ Object.assign(i.rd,{confirmed_at:now,confirmed_by:'admin'}); i.state=rdState(i.rd); livePlace(i); } });
+  liveBusy=false; liveAll={ok:done.size,bad:done.size<ids.length?(done.size?`${ids.length-done.size} not saved. Please try again.`:'Not saved. Please try again.'):''}; adminLiveRender();
+  if(done.size) sb.from('restaurants').update({confirmed_at:now,confirmed_by:'admin',confirm_via:null,confirm_note:null}).in('id',rids).then(r=>{ if(r.error) console.error(r.error); },e=>console.error(e));
 }
 async function adminLiveEdit(rid,kind,id){
   await adminSelectRestaurant(rid);
