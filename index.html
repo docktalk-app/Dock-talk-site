@@ -71,8 +71,12 @@ html,body{min-height:100%;background:var(--sand-light);color:var(--ink);font-fam
 .lang-select{font-size:12.5px;font-family:inherit;font-weight:600;color:var(--ink);background:#fff;
   border:1px solid var(--line);border-radius:20px;padding:7px 10px;cursor:pointer;outline:none;}
 
-.screen{display:none;animation:fadeUp 0.22s ease;}
-.screen.active{display:block;}
+.screen{display:none;}
+.screen.active{display:block;animation:fadeUp 0.22s ease;}
+/* The pages not on screen stay laid out but undrawn, so a tap only has to show the next one. */
+@supports (content-visibility:hidden){
+  .screen:not(.active){display:block;content-visibility:hidden;visibility:hidden;position:absolute;top:0;left:0;right:0;height:0;overflow:hidden;}
+}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
 
 .intro{max-width:640px;margin:0 auto;padding:52px 24px 80px;}
@@ -2401,7 +2405,7 @@ function goScreen(id,push=true){
   window.scrollTo(0,0);
   try{ refreshNavLogin(); }catch(e){}
   document.getElementById('dinerPreviewBanner').style.display=(id==='screenDiner' && dinerPreviewActive)?'block':'none';
-  if(id==='screenDiner'){buildFilters();loadFeed(true);}
+  if(id==='screenDiner'){ if(!feedRows||feedShown!==feedLook()) buildFilters(); loadFeed(true); }
   if(id==='screenExplore'){loadExplore();}
   if(id==='screenFavorites'){loadFavoritesScreen();}
   updateDeleteCards();
@@ -2731,14 +2735,14 @@ document.addEventListener('DOMContentLoaded', updateOfflineBar);
 // The last answer from the database. The list is drawn from it at once (a filter tap, a
 // new minute, coming back to the feed) and drawn again only if a fresh answer differs,
 // so the feed is never emptied while a request is on its way.
-let feedRows=null, feedAsk=0, feedAskedAt=0, feedShown='';
+let feedRows=null, feedAsk=0, feedAskedAt=0, feedShown='', feedDrawnAt=0;
 function feedLook(){ return JSON.stringify([lang,region,[...selTowns],[...selSlots],showFavoritesOnly,[...favoritesSet],!!currentDiner]); }
 async function loadFeed(arriving){
   const el=document.getElementById('feed');
   if(!sbReady()){ el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
   if(feedRows && feedRows.region!==region) feedRows=null;
   if(!feedRows) el.innerHTML=`<div class="empty-feed"><div class="ef-sub">…</div></div>`;
-  else if(arriving && feedShown===feedLook()) setTimeout(()=>{ if(feedRows && el.offsetParent) drawFeed(); },260); // the page slides in first, then its minutes catch up
+  else if(arriving && feedShown===feedLook()){ if(Date.now()-feedDrawnAt>60000) setTimeout(()=>{ if(feedRows && el.closest('.active')) drawFeed(); },260); } // the page slides in first, then its minutes catch up
   else drawFeed();
   feedAskedAt=Date.now();
   const ask=++feedAsk, forRegion=region;
@@ -2758,7 +2762,7 @@ async function loadFeed(arriving){
 }
 // Coming back to the page after a while (another app, a locked phone) asks for news at once.
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && Date.now()-feedAskedAt>30000 && document.getElementById('screenDiner').classList.contains('active')) loadFeed(); });
-function drawFeed(){ feedShown=feedLook(); keepPlace(drawFeedNow); }
+function drawFeed(){ feedShown=feedLook(); feedDrawnAt=Date.now(); keepPlace(drawFeedNow); }
 function drawFeedNow(){
   const data=feedRows.sp, rdata=feedRows.rd;
   // Coming Up in the Tonight feed only reaches through the end of tomorrow —
@@ -2817,7 +2821,7 @@ function drawFeedNow(){
 }
 // Full, unfiltered directory of every approved restaurant in the current
 // region — the Explore tab. Independent of the Tonight/Search feed above.
-let exploreText='', exploreRegion='', exploreAsk=0, exploreLook='';
+let exploreText='', exploreRegion='', exploreAsk=0, exploreLook='', exploreDrawnAt=0;
 function exploreNow(){ return JSON.stringify([lang,exploreTown,exploreDeal,exploreOpen,[...favoritesSet]]); }
 let exploreData=[], exploreDealSet=new Set(), exploreTown='', exploreDeal=false, exploreOpen=false;
 function townRank(town,reg){ const i=((REGIONS[reg||region]||{}).towns||[]).indexOf(town); return i<0?999:i; }
@@ -2882,7 +2886,7 @@ async function loadExplore(){
   // Show the list we already have at once; the fresh one replaces it only where it differs.
   const shown=exploreData.length>0 && exploreRegion===region;
   if(!shown) el.innerHTML=`<div class="empty-feed"><div class="ef-sub">…</div></div>`;
-  else if(exploreLook===exploreNow()) setTimeout(()=>{ if(el.offsetParent) renderExplore(); },260); // the page slides in first
+  else if(exploreLook===exploreNow()){ if(Date.now()-exploreDrawnAt>60000) setTimeout(()=>{ if(el.closest('.active')) renderExplore(); },260); } // the page slides in first
   else renderExplore();
   const ask=++exploreAsk, forRegion=region;
   const {data,error} = await sb.from('restaurants').select('*').eq('status','approved').eq('region',forRegion).order('name');
@@ -2910,7 +2914,7 @@ async function loadExplore(){
 }
 function renderExplore(){
   const el=document.getElementById('exploreList'); if(!el) return;
-  exploreLook=exploreNow();
+  exploreLook=exploreNow(); exploreDrawnAt=Date.now();
   const fl=document.getElementById('exploreFilters');
   if(fl){
     fl.innerHTML=`<div class="chips-x"></div><select id="exploreTownSel"></select>`;
