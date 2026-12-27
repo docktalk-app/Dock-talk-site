@@ -2377,7 +2377,11 @@ function setTheme(m){
   if(L) L.classList.toggle('on', m==='light'); if(D) D.classList.toggle('on', m==='dark');
 }
 document.addEventListener('DOMContentLoaded',()=>setTheme(document.documentElement.getAttribute('data-theme')||'light'));
+const screenY={}; // how far down each screen was when the reader left it
+try{ history.scrollRestoration='manual'; }catch(e){} // goBack puts the reader back itself
 function goScreen(id,push=true){
+  try{ closePreview(); }catch(e){}
+  const leaving=document.querySelector('.screen.active'); if(leaving) screenY[leaving.id]=window.scrollY;
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   if(push){
@@ -2401,7 +2405,6 @@ function goScreen(id,push=true){
   if(id==='screenExplore'){loadExplore();}
   if(id==='screenFavorites'){loadFavoritesScreen();}
   updateDeleteCards();
-  try{ closePreview(); }catch(e){}
 }
 function goHome(){
   // Tapping the DOCK TALK wordmark always lands on the live feed, from any screen.
@@ -2418,7 +2421,10 @@ function goBack(){
     goScreen('screenIntro',false);
     return;
   }
-  if(navStack.length>1){navStack.pop();goScreen(navStack[navStack.length-1],false);}
+  if(navStack.length>1){
+    navStack.pop(); const id=navStack[navStack.length-1];
+    goScreen(id,false); window.scrollTo(0,screenY[id]||0); // back to the card they left from
+  }
 }
 
 /* ══════════ FILTERS ══════════ */
