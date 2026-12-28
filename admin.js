@@ -221,7 +221,7 @@ function show(){ if(D.tab==='numbers'&&!D.num) numbers(); paint(); }
 function go(tab){ if(D.tab===tab&&!D.place){ scrollTo({top:0,behavior:'smooth'}); return; } D.more=false; if(D.place){ D.tab=tab; DO.close(); return; } D.y[D.tab]=scrollY; D.tab=tab; D.open=null; D.rank=null; show(); scrollTo(0,D.y[tab]||0); }
 function open(id){ const more=!!D.place; if(!more) D.y[D.tab]=scrollY; D.place=id; D.open=null; if(!more){ history.pushState({navDepth:navStack.length+1,desk:1},'',location.href); navStack.push('screenAdmin'); } paint(); scrollTo(0,0); stats(id); if(!D.pay&&adminRestaurants.some(r=>'plan' in r)) prices().then(paint); navFit(); $('navBack').focus({preventScroll:true}); }
 function close(){ const id=D.place; D.place=null; D.open=null; show(); scrollTo(0,D.y[D.tab]||0); root.querySelector(`[data-do=place][data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true}); }
-window.deskBack=()=>{ if(!D.place||!$('screenAdmin').classList.contains('active')) return false; if(cf){ if(!cf.busy) closeConfirmSheet(); history.pushState({navDepth:navStack.length,desk:1},'',location.href); return true; } navStack.pop(); close(); return true; }; // Back shuts the sheet first
+window.deskBack=()=>{ if(!D.place||!$('screenAdmin').classList.contains('active')) return false; navStack.pop(); close(); return true; }; // an open sheet shuts first, by itself
 
 /* ---- presses ---- */
 const DO={

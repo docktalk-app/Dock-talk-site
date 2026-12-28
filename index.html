@@ -904,7 +904,7 @@ html[data-theme] .zu-lockcard{border:2px solid var(--ink);border-radius:4px;box-
 html[data-theme] .zu-lockcard .k,html[data-theme] .tm-pill{border-radius:2px;background:var(--ink);color:var(--onink);}
 html[data-theme] .zu-lockcard .b1{border-radius:4px;background:var(--ink);color:var(--onink);}
 html[data-theme] .zu .tmc b{font-family:'Fraunces',serif;font-weight:600;font-size:15px;}
-html[data-theme] .zu .tmc small{color:var(--accent);}
+html[data-theme] .zu .tmc small{display:block;margin-left:-20px;color:var(--accent);white-space:normal;line-height:1.3;}
 html[data-theme] .zu .tmc:after{box-shadow:0 0 0 3px var(--sand-light);}
 /* buttons */
 html[data-theme] .btn,html[data-theme] .btn-enter{border-radius:4px;font-family:'Source Sans 3',sans-serif;font-weight:600;font-size:16px;border:2px solid var(--ink);box-shadow:none;}
@@ -1115,6 +1115,7 @@ html[data-theme] .tr-acc{border-radius:16px!important}
 html[data-theme] .rd-hero .page-title{color:#fff!important;font-size:34px;line-height:1.02;margin:0}
 html[data-theme] .rd-hero .eyebrow{display:none}
 .rd-hero .fav-btn{position:absolute!important;top:14px;right:14px;width:42px;height:42px}
+html[data-theme] .rd-hero .fav-btn{color:#14181d;font-size:21px;background:rgba(255,255,255,.94)!important;border-color:transparent!important} html[data-theme] .rd-hero .fav-btn.active{color:#C8372D} /* as on the list's cards, so it can be seen on every photo */
 .rd-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .rd-meta span{background:rgba(255,255,255,.2);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;color:#fff}
 .rd-meta .rm-open{background:#fff;color:#141414}
@@ -1214,6 +1215,13 @@ html[data-theme] body .dh-times input{display:block;box-sizing:border-box;-webki
 #dashTabProfile[data-show=hours] [data-part]:not([data-part~=hours]),#dashTabProfile[data-show=reach] [data-part]:not([data-part~=reach]),#dashTabProfile[data-show=photos] [data-part]:not([data-part~=photos]),#dashTabProfile[data-show=season] [data-part]:not([data-part~=season]),#dashTabProfile[data-show=account] [data-part]:not([data-part~=account]){display:none!important;}
 #recurringDealsList,#postedList,#tnStatus:empty,#wkStatus:empty,#dashAv,#screenDashboard [hidden],#screenDashboard #dashApprovedTag{display:none!important;}
 html[data-theme] body #screenDashboard .dh-pane .card{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;}
+/* A week of hours is longer than a phone: the button to save stays in sight, with its answer over it. */
+html[data-theme] body #screenDashboard .dp-save{position:sticky;bottom:0;z-index:3;margin-top:18px;padding:10px 0 max(14px,env(safe-area-inset-bottom));background:var(--sand-light);}
+html[data-theme] body #screenDashboard .dp-save .status-msg{min-height:0;margin:0 0 8px;font-size:15px;font-weight:600;}
+html[data-theme] body #screenDashboard .dp-save .status-msg:empty{display:none;}
+html[data-theme] body #screenDashboard .dp-save .status-msg:not(.err){color:var(--ink);}
+.dh-row.dh-done{scroll-margin:96px 0 24px;}
+.dh-row .dh-yes{color:var(--ink);font-weight:600;}
 html[data-theme] body #screenDashboard .dh-pane #menuOther{border:1px solid var(--line)!important;border-radius:12px!important;padding:14px 16px!important;}
 html[data-theme] body #screenDashboard .dh-pane .card+.card{border-top:1px solid var(--line)!important;padding-top:20px!important;margin-top:22px!important;}
 #dashTabProfile[data-show=hours] [data-part=hours]>label:first-child,#dashTabProfile[data-show=photos] [data-part=photos]>label:first-child{display:none;}
@@ -1289,13 +1297,13 @@ html[data-theme] body .tour-ill .feed-card.dc{margin:0} .tour-ill .dc-b{padding:
 #screenDiner.quiet .inner{display:flex;flex-direction:column} #screenDiner.quiet .inner>*{order:1} #screenDiner.quiet #feed,#screenDiner.quiet .says{order:2} #screenDiner.quiet .row2{order:3} #screenDiner.quiet #feedUpcoming{order:4} #screenDiner.quiet #feed .feed-card{margin-bottom:10px}
 /* coming up: the photo at the side, the deal in full */
 html[data-theme] body .feed-card.zu-card{display:flex;height:auto;min-height:104px;padding:0;color:var(--ink);border-radius:16px} html body .feed-card.zu-card:before{display:none}
-.zu-ph{flex:0 0 76px;background:#222 center/cover} .zu-t{flex:1;min-width:0;padding:11px 12px 12px} html[data-theme] .zu-card .n,html[data-theme] .zu-card .d,html[data-theme] .zu-card .tw{position:static;text-shadow:none;white-space:normal;opacity:1} html[data-theme] .zu-card .n{font:600 17px/1.15 'Newsreader',serif!important;color:var(--ink)} html[data-theme] .zu-card .d{margin-top:3px;font-size:13.5px;line-height:1.3;color:var(--ink)} .zu-card .g{margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--muted)} html[data-theme] .zu-card .tw{display:block;margin-top:4px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.zu-ph{flex:0 0 76px;background:#222 center/cover} .zu-ph.whole{background:#fff center/86% no-repeat;border-right:1px solid var(--line)} .zu-t{flex:1;min-width:0;padding:11px 12px 12px} html[data-theme] .zu-card .n,html[data-theme] .zu-card .d,html[data-theme] .zu-card .tw{position:static;text-shadow:none;white-space:normal;opacity:1} html[data-theme] .zu-card .n{font:600 17px/1.15 'Newsreader',serif!important;color:var(--ink)} html[data-theme] .zu-card .d{margin-top:3px;font-size:13.5px;line-height:1.3;color:var(--ink)} .zu-card .g{margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--muted)} html[data-theme] .zu-card .tw{display:block;margin-top:4px;font-size:11.5px;font-weight:600;color:var(--muted)}
 @media(max-width:260px){.zu-ph{display:none}} @media(max-width:350px){.zu-ph{flex-basis:56px} .zu-t{padding:11px 10px 12px}} html[data-theme] .zu-card .n,html[data-theme] .zu-card .tw{overflow-wrap:anywhere}
 .zu-shape{display:block;height:.8em;margin-top:9px;border-radius:4px;background:var(--ink);opacity:.8} .zu-shape.p{height:.7em;background:var(--muted)} .zu-shape.r{width:26%;background:var(--accent)} .tmc .zu-shape{margin-left:auto}
 html[data-theme] .zu-lockcard{border-radius:20px;box-shadow:0 1px 2px rgba(20,24,30,.05),0 10px 30px rgba(20,24,30,.12)} html[data-theme] .zu-lockcard .k{background:none;color:var(--accent);padding:0} html[data-theme] .zu-lockcard h4{font:600 23px/1.15 'Newsreader',serif!important} html[data-theme] .zu-lockcard .b1{border-radius:99px;min-height:48px}
 /* a restaurant's page: photos to swipe, and what is on in full, like a small menu */
 #screenDetail .inner{display:flex;flex-direction:column} #screenDetail .inner>*{order:3} #screenDetail .rd-hero{order:0} #screenDetail #iconGrid{order:1} #screenDetail #rdBadges{order:2}
-html body .rd-hero{min-height:290px} .rd-hero.many{background-image:none!important} .rd-strip{position:absolute!important;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none} .rd-strip::-webkit-scrollbar{display:none} .rd-strip img{background:var(--sand);flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center} .rd-hero.many:before{z-index:1} .rd-hero.many>.rd-hero-txt{z-index:2;pointer-events:none} .rd-hero.many>.fav-btn{z-index:3}
+html body .rd-hero{min-height:290px} .rd-hero.many{background-image:none!important} .rd-strip{position:absolute!important;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none} .rd-strip::-webkit-scrollbar{display:none} .rd-strip img{background:var(--sand);flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center} .rd-strip img.whole{object-fit:contain;box-sizing:border-box;padding:58px 26px 104px} .rd-hero.many:before{z-index:1} .rd-hero.many.plain:before{background:none} .rd-hero.plain>.rd-hero-txt:before{content:"";position:absolute;z-index:-1;inset:-48px -20px -18px;background:linear-gradient(to top,rgba(0,0,0,.76),rgba(0,0,0,.6) calc(100% - 44px),transparent)} @media(max-width:350px){.rd-strip img.whole{padding-bottom:128px}} .rd-hero.many>.rd-hero-txt{z-index:2;pointer-events:none} .rd-hero.many>.fav-btn{z-index:3}
 .rd-dots{position:absolute!important;z-index:2;right:18px;bottom:26px;display:flex;gap:6px;pointer-events:none} .rd-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5)} .rd-dots i.on{background:#fff;width:18px;border-radius:4px} .rd-hero.many .rd-meta{padding-right:70px}
 .rd-now{margin:6px 0 14px;padding:16px 18px 10px;border-radius:18px;cursor:pointer} .rn-k{display:flex;flex-wrap:wrap;align-items:center;gap:0 7px;font-size:12.5px;font-weight:700;color:var(--accent)} .rn-k i{width:7px;height:7px;border-radius:50%;background:var(--accent)} .rn-k span{margin-left:auto;color:var(--muted);font-weight:600}
 html[data-theme] .rd-now h3{margin:8px 0 4px} html[data-theme] body #screenDetail .rd-now h3 button{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;padding:0;border:none;background:none;color:var(--ink);font-size:24px;text-align:left;cursor:pointer} html[data-theme] body #screenDetail .rd-now h3 span{font:600 24px/1.15 'Newsreader',serif!important} .rd-now h3 button:after{content:'›';color:var(--muted);font-weight:400}
@@ -1805,9 +1813,7 @@ html[data-theme] .intro-mos button>b{font:600 19px/1.08 'Newsreader',serif!impor
         <div class="photo-row" id="dpPhotoGrid" style="margin-top:10px;"></div>
         <div class="hint" data-i18n="photoHint"></div>
       </div>
-      <br>
-      <button class="btn btn-sea" onclick="saveProfile()" data-i18n="saveProfile"></button>
-      <div class="status-msg" id="profileStatus"></div>
+      <div class="dp-save"><div class="status-msg" id="profileStatus" role="status"></div><button class="btn btn-sea" onclick="saveProfile()" data-i18n="saveProfile"></button></div>
     </div>
     <div class="card" style="margin-top:14px;" data-part="account">
       <h2 data-i18n="changePasswordTitle" style="font-size:16px;margin-bottom:12px;"></h2>
@@ -2448,8 +2454,9 @@ function setLang(l){
   fillSelect('dsTown',TOWNS,t('selectTown'));
   fillRsRegion();
   fillSelect('rsTown',(REGIONS[document.getElementById('rsRegion').value]||REGIONS[region]).towns,t('selectTown'));
-  buildSample(); buildFilters(); gwRefresh();
+  buildSample(); buildFilters(); gwRefresh(); if(introDraw) introDraw();
   if(document.getElementById('screenDiner').classList.contains('active')) loadFeed();
+  if(document.getElementById('screenExplore').classList.contains('active')) loadExplore();
   if(detailR && document.getElementById('screenDetail').classList.contains('active')) openDetail(detailR.id);
   if(currentRestaurant && document.getElementById('screenDashboard').classList.contains('active')) dhLang();
   if(currentDiner && document.getElementById('screenFavorites').classList.contains('active')) loadFavoritesScreen();
@@ -2543,6 +2550,7 @@ async function loadIntroSample(forRegion){
   startIntroSampleRotation(finalPool);
   loadIntroHook(forRegion, rows);
 }
+let introDraw=null; // the photos and the counts on the opening page, once more in another language
 async function loadIntroHook(forRegion, rows){
   const mos=document.getElementById('introMos'), stats=document.getElementById('introStats');
   if(!mos||!stats||!sbReady()) return;
@@ -2568,11 +2576,13 @@ async function loadIntroHook(forRegion, rows){
     const words=x=>{ const n=dealName(x), L=dealLines(x,42), all=L.join('\n').match(/\$\s?\d[\d.,]*/g)||[], has=l=>/\$\s?\d/.test(l); if(has(n)||!L.length) return dealPrice(n); const sale=L.find(l=>WAS.test(l)&&has(l)); if(all.length>1&&!sale) return dealGist(x,42);
       const l=sale||L.find(has)||L[0]; if(all.length===1&&L.length===1&&(/^\$\s?\d[\d.,]*$/.test(l)||l.length>42&&/\b(for|only|just)\s+\$\s?\d|\$\s?\d[\d.,]*$/i.test(l))) return esc(n)+' '+dealPrice(all[0].replace(/[.,]+$/,''));
       return l.length>42&&!sale?dealPrice(n):`<span class="gl"><span>${dealPrice(n)}</span> <span>${dealPrice(l)}</span></span>`; };
+    introDraw=()=>{
     mos.innerHTML = door.length>=3 ? door.map(({r,x})=>`<button type="button" onclick="openDetail('${r.id}')" style="${phBgStyle({rphotos:[r.photos[r.photos.length>=4?1:0]]},PHOTO_TILE)}">${x&&x.end?`<span class="on"><i></i>${esc(t('tmUntilWord'))} ${esc(formatTime12(x.end).replace(':00',''))}</span>`:''}<b>${esc(r.name)}</b><small>${x?words(x):esc(r.town||'')}</small></button>`).join('') : '';
     const live=on.size;
     const towns=new Set(rs.map(r=>r.town).filter(Boolean)).size;
-    stats.innerHTML = rs.length ? [live?`<span><b>${live}</b> ${esc(t('introLive'))}</span>`:'', `<span><b>${rs.length}</b> ${esc(t('introRest'))}</span>`, towns>1?`<span><b>${towns}</b> ${esc(t('introTowns'))}</span>`:''].join('') : '';
-  }catch(e){ console.error(e); mos.innerHTML=stats.innerHTML=''; }
+    stats.innerHTML = rs.length ? [live?`<span><b>${live}</b> ${esc(t('introLive'))}</span>`:'', `<span><b>${rs.length}</b> ${esc(t('introRest'))}</span>`, towns>1?`<span><b>${towns}</b> ${esc(t('introTowns'))}</span>`:''].join('') : ''; };
+    introDraw();
+  }catch(e){ console.error(e); introDraw=null; mos.innerHTML=stats.innerHTML=''; }
 }
 
 /* ══════════ NAV ══════════ */
@@ -2650,7 +2660,7 @@ function mayOpen(id){ return id==='screenAdmin'?isAdmin : id==='screenDashboard'
 function goScreen(id,push=true){
   if(document.getElementById('acctAgain').dataset.ended) accountMissing(false);
   if(!mayOpen(id)){ id=isAdmin?'screenAdmin':'screenIntro'; navStack=isAdmin?['screenIntro',id]:[id]; push=false; }
-  try{ closePreview(); }catch(e){}
+  try{ while(layers.length) layers[layers.length-1](); closePreview(); }catch(e){}
   const leaving=document.querySelector('.screen.active'); if(leaving) screenY[leaving.id]=window.scrollY;
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   { const l=id==='screenAdmin'?'en':document.getElementById('langSelect').value; if(l!==lang) setLang(l); } // the admin page is in English only; everywhere else it's the language somebody picked
@@ -2708,6 +2718,23 @@ function navFit(){ const n=document.getElementById('nav'); n.classList.remove('t
 window.addEventListener('resize',navFit); if(document.fonts) document.fonts.ready.then(()=>navFit());
 // Safari's "aA" makes the letters bigger on a page that is open already: then the bar and the restaurant's fields are measured again.
 if(window.ResizeObserver){ let tall=0; new ResizeObserver(()=>{ const x=document.getElementById('navWordmark').offsetHeight; if(x===tall) return; tall=x; navFit(); ['tnText','wkText'].forEach(i=>{ const ta=document.getElementById(i); if(ta.offsetHeight) dhTall(ta); }); }).observe(document.getElementById('navWordmark')); }
+// What lies over a page (a photo, a deal, a choice) closes with the phone's Back, one at a time. While it is open it has an
+// entry of its own in the browser's history. Closed by hand, its entry stays behind; the next Back passes over it.
+const layers=[]; let hereWas=window.history.state||{}, passOver=0;
+// Every entry knows its place in the row (at): the same page asked for twice in a row looks alike in all else.
+for(const f of ['pushState','replaceState']){ const real=window.history[f]; window.history[f]=function(state,...a){ real.call(this,{...state,at:(window.history.state?.at||0)+(f==='pushState')},...a); hereWas=window.history.state; }; }
+const layerAt=()=>(window.history.state||{}).layer||0;
+function layerOn(close){ if(layers.includes(close)) return; layers.push(close); if(layerAt()<layers.length) window.history.pushState({...window.history.state,layer:layerAt()+1},'',location.href); }
+function layerOff(close){ const i=layers.indexOf(close); if(i>=0) layers.length=i; } // and whatever lay over it
+function backBy(n){ window.history.go(-n-layerAt()); } // so many steps back by the page itself, entries left behind not counted
+function backPressed(){
+  const from=hereWas, at=hereWas=window.history.state||{}, page=x=>(x.at||0)-(x.layer||0), same=page(from)===page(at), a=at.layer||0, b=from.layer||0;
+  if(Date.now()<passOver){ passOver=0; return; }
+  if(same&&a>b) return; // the browser's forward button
+  if(layers.length){ layers[layers.length-1](); return; }
+  if(same&&b>a){ passOver=Date.now()+1000; window.history.go(-a-1); }
+  goBack();
+}
 function goBack(){
   if(mapBack()) return;
   if(window.deskBack&&deskBack()) return; // from one restaurant back to the list
@@ -2760,10 +2787,11 @@ function openTownSheet(){
   const tb=document.getElementById('tabbar'); const bh=tb&&tb.classList.contains('show')?tb.offsetHeight:0;
   const sh=document.getElementById('tsSheet'), sc=document.getElementById('tsScrim');
   sh.style.bottom=bh+'px'; sc.style.bottom=bh+'px'; sh.style.maxHeight='calc(78vh - '+bh+'px)';
-  sc.classList.add('on'); sh.classList.add('on');
+  sc.classList.add('on'); sh.classList.add('on'); layerOn(closeTownSheet);
 }
 function tsClear(){ tsTemp=new Set(); renderTownSheet(); }
 function closeTownSheet(apply){
+  layerOff(closeTownSheet);
   document.getElementById('tsScrim').classList.remove('on'); document.getElementById('tsSheet').classList.remove('on');
   if(apply && tsTemp){ selTowns.clear(); tsTemp.forEach(x=>selTowns.add(x)); buildFilters(); loadFeed(); }
 }
@@ -2877,10 +2905,10 @@ function openLightbox(url){
   const lb=document.getElementById('lightbox'); const img=document.getElementById('lightboxImg');
   if(!lb||!img) return;
   img.src=url;
-  lb.classList.add('show');
+  lb.classList.add('show'); layerOn(closeLightbox);
 }
 function closeLightbox(){
-  const lb=document.getElementById('lightbox'); if(!lb) return;
+  const lb=document.getElementById('lightbox'); if(!lb) return; layerOff(closeLightbox);
   lb.classList.remove('show');
   document.getElementById('lightboxImg').src='';
 }
@@ -2999,6 +3027,22 @@ function phBgStyle(s,width=PHOTO_WIDE){
   const house=housePic(s.restaurant,s.town); if(house) return `background-image:url(&quot;${house}&quot;)`;
   let h=0; const n=String(s.restaurant||''); for(let i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))>>>0;
   const g=PH_GRAD[h%PH_GRAD.length]; return `background-image:linear-gradient(135deg,${g[0]},${g[1]})`;
+}
+// A wide logo on its plain ground stands whole on that ground: its middle alone would be half a word. A wide photo fills its frame as ever.
+const picOf=d=>(d.rphotos&&d.rphotos[0])||d.photo||'', groundOf={}; // photo: the colour of its ground, '' for a photo, null while nobody knows
+function picGround(im,p){
+  if(groundOf[p]) return groundOf[p]; const w=im.naturalWidth, h=im.naturalHeight; let g='';
+  if(w>h*1.7) try{
+    const c=document.createElement('canvas'), x=c.getContext('2d'); c.width=48; c.height=24; x.fillStyle='#fff'; x.fillRect(0,0,48,24); x.drawImage(im,0,0,48,24);
+    const d=x.getImageData(0,0,48,24).data, edge=[]; for(let i=0;i<48*24;i++){ const X=i%48, Y=i/48|0; if(!X||!Y||X===47||Y===23) edge.push([d[i*4],d[i*4+1],d[i*4+2]]); }
+    const a=edge[0], like=edge.filter(q=>Math.abs(q[0]-a[0])+Math.abs(q[1]-a[1])+Math.abs(q[2]-a[2])<36).length; if(like>edge.length*.8) g=`rgb(${a})`;
+  }catch(e){} // a picture from another address can't be looked at: it stays as it was
+  return groundOf[p]=g;
+}
+function picWhole(d){
+  const p=picOf(d); if(!p) return '';
+  if(!(p in groundOf)){ groundOf[p]=null; const im=new Image(); im.onload=()=>{ const g=picGround(im,p); if(g) document.querySelectorAll('.zu-ph').forEach(e=>{ if(e.dataset.pic===p){ e.classList.add('whole'); e.style.backgroundColor=g; } }); }; im.src=photoAt(p,PHOTO_SMALL); }
+  return groundOf[p]||'';
 }
 function dealUntil(d){
   if(d.when) return esc(d.when); const ms=endingSoonMs(d);
@@ -3290,7 +3334,7 @@ function renderExplore(){
   if(exploreDeal) list=list.filter(r=>exploreDealSet.has(r.id));
   if(exploreOpen) list=list.filter(isOpenNowR);
   list.sort((a,b)=>townRank(a.town)-townRank(b.town) || (a.name||'').localeCompare(b.name||''));
-  document.getElementById('exploreCount').textContent=list.length+' restaurant'+(list.length===1?'':'s');
+  document.getElementById('exploreCount').textContent=list.length+(lang==='zh'?'':' ')+(list.length===1?t('introRest').replace(/s$/,''):t('introRest'));
   if(!list.length){
     el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t(exploreData.length?'fNone':'emptyTitle')}</div></div>`;
     return;
@@ -3418,9 +3462,9 @@ function gwRules(){
   const sh=document.getElementById('gwSheet'), sc=document.getElementById('gwScrim');
   const tb=document.getElementById('tabbar'); const bh=tb&&tb.classList.contains('show')?tb.offsetHeight:0;
   sh.style.bottom=bh+'px'; sc.style.bottom=bh+'px';
-  sc.classList.add('on'); sh.classList.add('on');
+  sc.classList.add('on'); sh.classList.add('on'); layerOn(gwRulesClose);
 }
-function gwRulesClose(){ document.getElementById('gwScrim').classList.remove('on'); document.getElementById('gwSheet').classList.remove('on'); }
+function gwRulesClose(){ layerOff(gwRulesClose); document.getElementById('gwScrim').classList.remove('on'); document.getElementById('gwSheet').classList.remove('on'); }
 function gwToastShow(){
   const el=document.getElementById('gwToast'); if(!el) return;
   el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),6500);
@@ -3582,14 +3626,16 @@ async function openDetail(rid,again){
   document.getElementById('detailPanels').innerHTML='';
   const ph=document.getElementById('rdPhotos');
   const photos=info.photos||[];
-  const hero=document.getElementById('rdHero'), many=photos.length>0; hero.querySelectorAll('.rd-strip,.rd-dots').forEach(e=>e.remove()); hero.classList.toggle('many',many); ph.innerHTML='';
+  const hero=document.getElementById('rdHero'), many=photos.length>0; hero.querySelectorAll('.rd-strip,.rd-dots').forEach(e=>e.remove()); hero.classList.toggle('many',many); hero.classList.remove('plain'); ph.innerHTML='';
   if(many){ // swipe through them at the top, tap one to see it whole
     hero.insertAdjacentHTML('afterbegin',`<div class="rd-strip">${photos.map((p,i)=>`<img ${i?'':`src="${esc(photoAt(p,PHOTO_WIDE))}" `}alt="" data-full="${esc(p)}" onclick="openLightbox(this.dataset.full)">`).join('')}</div>`);
     if(photos.length>1) hero.insertAdjacentHTML('beforeend',`<div class="rd-dots" aria-hidden="true">${photos.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`);
-    const strip=hero.querySelector('.rd-strip'), dots=[...hero.querySelectorAll('.rd-dots i')];
+    const strip=hero.querySelector('.rd-strip'), dots=[...hero.querySelectorAll('.rd-dots i')]; let now=0;
+    const foot=()=>hero.classList.toggle('plain',strip.children[now].classList.contains('whole')), whole=(e,g)=>{ if(g){ e.classList.add('whole'); e.style.background=g; foot(); } };
+    [...strip.children].forEach(e=>{ whole(e,groundOf[e.dataset.full]); e.addEventListener('load',()=>whole(e,picGround(e,e.dataset.full))); }); foot();
     const load=n=>[...strip.children].slice(0,n+1).forEach(e=>{ if(!e.getAttribute('src')) e.src=photoAt(e.dataset.full,PHOTO_WIDE); }); // the others are fetched once somebody swipes, always one ahead
     ['pointerdown','touchstart','pointerenter'].forEach(k=>strip.addEventListener(k,()=>load(1),{passive:true,once:true}));
-    strip.addEventListener('scroll',()=>{ const x=strip.scrollLeft/strip.clientWidth, at=Math.round(x); if(x>.02) load(Math.ceil(x)+1); dots.forEach((e,i)=>e.classList.toggle('on',i===at)); },{passive:true});
+    strip.addEventListener('scroll',()=>{ const x=strip.scrollLeft/strip.clientWidth, at=Math.round(x); if(x>.02) load(Math.ceil(x)+1); dots.forEach((e,i)=>e.classList.toggle('on',i===at)); if(at!==now&&strip.children[at]){ now=at; foot(); } },{passive:true});
   }
   goScreen('screenDetail');
 }
@@ -4170,6 +4216,11 @@ async function submitNewPassword(){
   if(p1!==p2){ st.textContent=t('passwordMismatch'); st.className='status-msg err'; return; }
   if(!sbReady()){ st.textContent=t('loadError'); st.className='status-msg err'; return; }
   st.textContent=t('checking'); st.className='status-msg';
+  await sb.auth.getSession(); // the link has been read by now, on a slow signal too
+  for(let i=0;i<10&&!resetReady;i++) await new Promise(ok=>setTimeout(ok,100));
+  const now=(await sb.auth.getSession()).data.session;
+  if(!resetReady||now?.user.id!==resetFor){ st.textContent=''; showStep('stepForgotPassword'); const f=document.getElementById('forgotPasswordStatus'); f.textContent=t('resetLinkExpiredMsg'); f.className='status-msg err'; return; } // the link isn't there, or isn't this login's: a new one, please
+  st.textContent=t('checking'); st.className='status-msg';
   const {error} = await sb.auth.updateUser({password:p1});
   if(error){ console.error(error); st.textContent=t('loadError'); st.className='status-msg err'; return; }
   st.textContent=t('passwordUpdatedMsg'); st.className='status-msg';
@@ -4285,6 +4336,8 @@ async function handleSession(session){
   if(active==='screenGate'||active==='screenIntro'){ navStack=['screenIntro']; goScreen('screenDiner'); }
   else if(active==='screenDiner'){ buildFilters(); loadFeed(); }
   else if(active==='screenFavorites') loadFavoritesScreen();
+  else if(active==='screenDetail'){ detailLater(); updateFavBtn(); } // opened before the login was known, from a shared link above all
+  else if(active==='screenExplore') loadExplore();
 }
 // Nobody is signed in on this page any more: nothing of theirs stays behind.
 function forgetPerson(){
@@ -4761,7 +4814,7 @@ function dhWeekDraw(){
   else if(!all.length) h+=`<p class="dh-p" style="margin-top:0;">${dhT('dhWkNone')}</p>`;
   else if(ask.length) h+=`<div class="dh-m${P.length?' no':''}" style="margin:0 0 10px;">${P.length?dhT(P.length===1?'dhOneOff':'dhSomeOff',{n:P.length}):dhT('dhDue',{day:day(D,CONFIRM_PAUSE_DAYS)})}</div><button type="button" class="btn btn-sunset" ${busy?'disabled':''} onclick="dhYes()">${dhT(busy?'dhSaving':'dhYesAll')}</button>${dhBad.week?`<div class="dh-m no" role="status" style="margin-top:8px;">${dhT('dhNot')}</div>`:''}`;
   else if(F.some(x=>x.confirmed_at)) h+=`<div class="dh-m">${dhT('dhAllGood',{day:day(F.filter(x=>x.confirmed_at),CONFIRM_DUE_DAYS)})}</div>`;
-  h+=[...P,...D,...F,...by('off')].map(x=>{ const s=st(x), w=dhWait[x.id]||busy&&ask.includes(x.id); return `<div class="dh-row${s==='off'||s==='paused'?' dh-off':''}"><div class="dh-line" style="justify-content:space-between;"><span style="flex:1 1 60%;"><button type="button" class="dh-a dh-n" onclick="showDashTab('recurring');editRecurringDeal('${x.id}')">${esc(rdLabel(x))}</button><span class="dh-m" style="display:block;margin:0;">${esc(dhWhen(x))}${s==='paused'?'. '+dhT('dhPaused'):s==='off'?'. '+dhT('dhSwOff'):s==='due'?'. '+dhT('dhPausesOn',{day:day([x],CONFIRM_PAUSE_DAYS)}):''}</span></span>${s==='fresh'?'':`<button type="button" class="dh-a" ${w?'disabled':''} onclick="dhYes('${x.id}')">${dhT(w?'dhSaving':s==='off'?'cfTurnOn':'dhYes')}</button>`}</div>${dhBad[x.id]?`<div class="dh-m no" role="status">${dhT('dhNot')}</div>`:''}</div>`; }).join('');
+  h+=[...P,...D,...F,...by('off')].map(x=>{ const s=st(x), w=dhWait[x.id]||busy&&ask.includes(x.id); return `<div class="dh-row${s==='off'||s==='paused'?' dh-off':''}${dhDone===String(x.id)?' dh-done':''}"><div class="dh-line" style="justify-content:space-between;"><span style="flex:1 1 60%;"><button type="button" class="dh-a dh-n" onclick="showDashTab('recurring');editRecurringDeal('${x.id}')">${esc(rdLabel(x))}</button><span class="dh-m" style="display:block;margin:0;">${esc(dhWhen(x))}${s==='paused'?'. '+dhT('dhPaused'):s==='off'?'. '+dhT('dhSwOff'):s==='due'?'. '+dhT('dhPausesOn',{day:day([x],CONFIRM_PAUSE_DAYS)}):''}</span></span>${s==='fresh'?'':`<button type="button" class="dh-a" ${w?'disabled':''} onclick="dhYes('${x.id}')">${dhT(w?'dhSaving':s==='off'?'cfTurnOn':'dhYes')}</button>`}</div>${dhBad[x.id]?`<div class="dh-m no" role="status">${dhT('dhNot')}</div>`:dhDone===String(x.id)?`<div class="dh-m dh-yes" role="status">${esc(t('profileSaved'))}</div>`:''}</div>`; }).join('');
   el.innerHTML=h+`<button type="button" class="dh-a" style="margin-top:6px;" onclick="showDashTab('recurring')">${dhT('dhWkAdd')}</button>`;
 }
 async function dhYes(id){ // "still on", for one or for all that wait
@@ -4778,7 +4831,7 @@ function rdActsDraw(sure){
 }
 async function dhDelete(id){ const form=wk, forId=currentRestaurant.id; await delRecurringDeal(id); if(!currentRestaurant||currentRestaurant.id!==forId||wk!==form||dhTab!=='recurring') return; if(recurringDealsCache.some(x=>String(x.id)===String(id))){ const s=document.getElementById('wkStatus'); s.textContent=t('dhNot'); s.className='status-msg err'; rdActsDraw(); } else dhHome(); }
 /* ---- one deal for every week: the same field, the days, one sentence for the time ---- */
-let wk={};
+let wk={}, dhDone=null; // dhDone: the weekly deal just saved, so the list says so beside it
 function wkStart(x){
   const has=Array.isArray(currentRestaurant.hours_json)&&currentRestaurant.hours_json.length===7;
   wk=x?{id:x.id,days:new Set(x.days&&x.days.length?x.days:[0,1,2,3,4,5,6]),slots:new Set(slotKeysOf(x)||[]),a:(x.start_time||'').slice(0,5),b:(x.end_time||'').slice(0,5),open:!!(x.all_day||x.start_open),close:!!(x.all_day||x.end_close)}
@@ -4832,6 +4885,8 @@ function dhPageDraw(){
    +row('dhAcct','',"showDashTab('profile','account')")
    +(adminMode||switcherList().length>1?'':row('dhMore','','openAddRestaurant()'))+row('dhGuest','','viewAsDiner()')+row('dhOut','','signOut()');
 }
+// "Saved" under the page's own details holds until something there is changed again.
+['input','change','click'].forEach(k=>document.getElementById('dashTabProfile').addEventListener(k,e=>{ if(k==='click'&&!e.target.closest('button:not(.btn-sea)')) return; const s=document.getElementById('profileStatus'); if(!s.classList.contains('err')) s.textContent=''; }));
 /* ---- half written: stays on this phone for the login that wrote it, until it is saved, put away or signed out ---- */
 let draftOn=false, draftT=0, draftMine=false; // draftMine: what lies there is this page's own, so another tab with nothing typed doesn't clear it
 const draftKey=()=>{ const u=savedLogin(); return u&&currentRestaurant?`dt_draft:${u}:${currentRestaurant.id}`:''; }, draftDay=x=>{ const n=new LIDate(x); n.setHours(n.getHours()-5); return n.toLocaleDateString('en-CA'); }; // the day turns over at five in the morning
@@ -4870,7 +4925,7 @@ function dhHome(){ if(!dhFrom&&window.history.state?.dash) window.history.back()
 let dhFrom=false; // a weekly deal opened from the admin's list: one step back is the list
 function showDashTab(tab,part){
   try{ syncAllDayForms(); }catch(e){} try{ updateDeleteCards(); }catch(e){}
-  draftSoon(); const was=dhTab, home=tab==='home'; if(was==='home'&&!home) dhY=scrollY; dhTab=tab; dhPart=tab==='profile'?part||'hours':'';
+  draftSoon(); const was=dhTab, home=tab==='home'; if(was==='home'&&!home) dhY=scrollY; dhTab=tab; dhPart=tab==='profile'?part||'hours':''; if(!home) dhDone=null; if(tab==='profile') document.getElementById('profileStatus').textContent='';
   if(home&&dhFrom){ dhFrom=false; window.history.replaceState({navDepth:navStack.length},'',location.href); }
   if(home&&was!=='home'){ if(editingRecurringId){ resetRecurringForm(); document.getElementById('wkText').value=''; } if(editingSpecialId) resetSpecialForm(); }
   if(tab==='recurring'){ if(editingRecurringId) resetRecurringForm(); if(!wk.days||wk.id||wk.busy||!document.getElementById('wkText').value.trim()) wkStart(null); else wkMore(); }
@@ -4879,7 +4934,7 @@ function showDashTab(tab,part){
   for(const [id,k] of [['dashTabStats','stats'],['dashTabProfile','profile'],['dashTabMenu','menu'],['dashTabPost','post'],['dashTabRecurring','recurring']]) document.getElementById(id).hidden=tab!==k;
   document.getElementById('dashTabProfile').dataset.show=dhPart; if(tab==='recurring'){ wkSize(); dhStack(document.getElementById('wkMore')); }
   if(tab==='stats') renderRestStats();
-  if(home){ renderDashHome(); if(was!=='home') window.scrollTo(0,dhY); return; }
+  if(home){ renderDashHome(); if(was!=='home'){ window.scrollTo(0,dhY); const d=document.querySelector('#dhWeek .dh-done'); if(d) d.scrollIntoView({block:'nearest'}); } return; }
   dhTitle(); window.scrollTo(0,0);
   if(was==='home') window.history[dhFrom?'replaceState':'pushState']({navDepth:navStack.length,dash:tab},'',location.href);
 }
@@ -4954,7 +5009,7 @@ function upRowHTML(g,key,mode){
   else if(mode==='at'){ top=d.endLabel||''; sub=d.endLabel?t('tmUntilWord'):''; }
   else{ const sd=new LIDate(g.startMs); const n=new LIDate(); const today=sd.toDateString()===n.toDateString();
     top=formatTime12(hhmmOf(sd)); sub=today?t('upcomingIn').replace('{dur}',formatDurationUntil(g.startMs-n.getTime())):t('tmDayTomorrow'); }
-  return `<div class="zu" data-key="${g.rid}"><div class="tmc"><b>${esc(top)}</b><small>${esc(sub)}</small></div><div class="feed-card zu-card" data-rid="${g.rid}" data-upg="${key}"><div class="zu-ph" style="${phBgStyle(d,PHOTO_SMALL)}"></div><div class="zu-t"><div class="n">${esc(d.restaurant)}</div><div class="d">${dealPrice(dealName(d))}</div><div class="g">${dealGist(d,34)}</div><span class="tw">${esc(d.town||'')}${g.deals.length>1?' · '+esc(t('tmMore').replace('{n}',g.deals.length-1)):''}</span></div></div></div>`;
+  return `<div class="zu" data-key="${g.rid}"><div class="tmc"><b>${esc(top)}</b><small>${esc(sub)}</small></div><div class="feed-card zu-card" data-rid="${g.rid}" data-upg="${key}"><div class="zu-ph${picWhole(d)?' whole':''}" data-pic="${esc(picOf(d))}" style="${phBgStyle(d,PHOTO_SMALL)}${picWhole(d)?';background-color:'+picWhole(d):''}"></div><div class="zu-t"><div class="n">${esc(d.restaurant)}</div><div class="d">${dealPrice(dealName(d))}</div><div class="g">${dealGist(d,34)}</div><span class="tw">${esc(d.town||'')}${g.deals.length>1?' · '+esc(t('tmMore').replace('{n}',g.deals.length-1)):''}</span></div></div></div>`;
 }
 function upGroupBy(list,startKey){
   const by={}, order=[];
@@ -5105,7 +5160,7 @@ async function saveRecurring(){
   if(!open()) return;
   const wasEditing = !!editId;
   if(wk===form) resetRecurringForm();
-  touchActivity();
+  touchActivity(); dhDone=String(savedRows[0].id);
   st.textContent = wasEditing ? 'Saved.' : t('recurringSaved'); st.className='status-msg';
   await loadRecurringList();
   saveRecurring.gone=setTimeout(()=>{st.textContent='';},3000);
@@ -5669,8 +5724,7 @@ async function saveInfo(){
   }
   if(!here()) return;
   touchActivity();
-  st.textContent=t('profileSaved'); st.className='status-msg';
-  setTimeout(()=>{st.textContent='';},3000);
+  st.textContent=sameJson(infoNow())===sameJson(infoWas)?t('profileSaved'):''; st.className='status-msg'; // stays until something is changed again; what was typed while this was saving isn't saved yet
 }
 function updatePreview(){
   const txt=document.getElementById('pText').value;
@@ -5856,9 +5910,10 @@ function cfOpen(o){
   cf=Object.assign({ticks:{},via:'text',busy:false},o);
   (o.deals||[]).forEach(d=>{ cf.ticks[d.id]=true; });
   cfRender();
-  document.getElementById('cfSheet').classList.add('on'); document.getElementById('cfScrim').classList.add('on');
+  cfShow();
 }
-function closeConfirmSheet(){ document.getElementById('cfSheet').classList.remove('on'); document.getElementById('cfScrim').classList.remove('on'); cf=null; }
+function cfShow(){ document.getElementById('cfSheet').classList.add('on'); document.getElementById('cfScrim').classList.add('on'); layerOn(closeConfirmSheet); }
+function closeConfirmSheet(){ layerOff(closeConfirmSheet); document.getElementById('cfSheet').classList.remove('on'); document.getElementById('cfScrim').classList.remove('on'); cf=null; }
 function cfTick(id){ if(!cf) return; cf.ticks[id]=!cf.ticks[id]; cfRender(); }
 function cfVia(v){ if(!cf) return; const n=document.getElementById('cfNote'); cf.note=n?n.value:''; cf.via=v; cfRender(); }
 function cfEdit(id,tab){ closeConfirmSheet(); showDashTab(tab||'recurring'); if(id) editRecurringDeal(id); }
@@ -5882,7 +5937,7 @@ function cfRender(){
 }
 async function cfDo(){
   if(!cf||cf.busy||!sbReady()) return;
-  const st=document.getElementById('cfStatus'); cf.busy=true; document.getElementById('cfGo').disabled=true;
+  const st=document.getElementById('cfStatus'), sheet=cf; cf.busy=true; document.getElementById('cfGo').disabled=true;
   const now=new Date().toISOString(), by=cf.admin?'admin':'owner';
   const via=cf.admin?cf.via:null, noteEl=document.getElementById('cfNote'), note=cf.admin&&noteEl?(noteEl.value.trim()||null):null;
   const rids=cf.bulk?cf.bulk.map(x=>x.id):[cf.rid];
@@ -5895,10 +5950,10 @@ async function cfDo(){
     if(drop.length){ const r=await sb.from('recurring_deals').update({enabled:false}).in('id',drop).select('id'); err=err||r.error; }
   }
   const r2=await sb.from('restaurants').update({confirmed_at:now,confirmed_by:by,confirm_via:via,confirm_note:note}).in('id',rids).select('id'); err=err||r2.error;
-  if(err){ console.error(err); cf.busy=false; st.textContent=t('loadError')+' ('+(err.message||'error')+')'; st.className='status-msg err'; document.getElementById('cfGo').disabled=false; return; }
-  const fromDash=cf.fromDash, wasBulk=!!cf.bulk;
+  if(err){ console.error(err); sheet.busy=false; if(cf!==sheet){ if(cf) return; cf=sheet; cfRender(); cfShow(); document.getElementById('cfStatus').textContent=t('loadError'); document.getElementById('cfStatus').className='status-msg err'; return; } st.textContent=t('loadError')+' ('+(err.message||'error')+')'; st.className='status-msg err'; document.getElementById('cfGo').disabled=false; return; }
+  const fromDash=sheet.fromDash;
   if(currentRestaurant && rids.includes(currentRestaurant.id)){ Object.assign(currentRestaurant,{confirmed_at:now,confirmed_by:by,confirm_via:via,confirm_note:note}); }
-  closeConfirmSheet();
+  if(cf===sheet) closeConfirmSheet(); // Back may have shut it while this was saving; not saved, it opens again and says so
   if(fromDash||currentRestaurant){ try{ await loadRecurringList(); }catch(e){} }
   if(!fromDash){ adminCfSel=new Set(); try{ await loadAdminPicker(); }catch(e){} }
 }
@@ -6365,7 +6420,7 @@ function openPreview(d,ctx){
   document.getElementById('pvSheet').style.maxHeight='82vh';
   document.getElementById('pvScrim').classList.add('on');
   document.getElementById('pvSheet').classList.add('on');
-  pvLockScroll(true);
+  pvLockScroll(true); layerOn(closePreview);
 }
 // A restaurant changed a deal that somebody is reading: its words, price and time left change in place.
 // The sheet keeps its size and the reader's place, so nothing moves under the finger.
@@ -6396,7 +6451,7 @@ function pvLockScroll(on){
   if(on){ if(b.classList.contains('pv-lock')) return; pvScrollY=window.pageYOffset||document.documentElement.scrollTop||0; b.style.top=(-pvScrollY)+'px'; b.classList.add('pv-lock'); }
   else{ if(!b.classList.contains('pv-lock')) return; b.classList.remove('pv-lock'); b.style.top=''; window.scrollTo(0,pvScrollY); }
 }
-function closePreview(){ closeLightbox(); if(document.getElementById('rpSheet').classList.contains('on')) closeReport(); document.getElementById('pvScrim').classList.remove('on'); document.getElementById('pvSheet').classList.remove('on'); pvLockScroll(false); }
+function closePreview(){ layerOff(closePreview); closeLightbox(); if(document.getElementById('rpSheet').classList.contains('on')) closeReport(); document.getElementById('pvScrim').classList.remove('on'); document.getElementById('pvSheet').classList.remove('on'); pvLockScroll(false); }
 let leaving=''; // while somebody signs out here by their own choice: 'home' ends on the opening page, 'stay' where they are
 async function signOut(){ await endLogin('home'); }
 // Ends the login on this phone; another phone or computer stays signed in. The library forgets it
@@ -6467,7 +6522,7 @@ setLang(lang);
 // of the phone/browser's actual back button exited docktalk immediately. Only once
 // navStack is back down to the intro screen does a further back press fall through
 // to the browser's real, default back behavior (actually leaving the site).
-window.addEventListener('popstate', ()=>{ if(!isPasswordRecoveryLink||resetReady||/type=recovery/.test(location.hash)) goBack(); }); // a reset link's address is cleared by the library, and that isn't Back
+window.addEventListener('popstate', ()=>{ if(!isPasswordRecoveryLink||resetReady||/type=recovery/.test(location.hash)) backPressed(); }); // a reset link's address is cleared by the library, and that isn't Back
 // Supabase redirects back with "#error=...&error_code=otp_expired..." when a
 // password-reset (or magic-link) link is expired or has already been used —
 // most often because it's single-use and either sat too long before being
@@ -6653,7 +6708,7 @@ function openReport(){
   box.querySelectorAll('button').forEach(b=>{ b.onclick=()=>{ if(box.classList.contains('picked')) box.classList.remove('picked'); else rpPick(b.dataset.k); }; }); // a tap on the chosen one brings the others back
   box.classList.remove('picked');
   document.getElementById('rpMail').hidden=true; document.querySelector('#rpSheet .rp-scroll').scrollTop=0;
-  document.getElementById('rpScrim').classList.add('on'); document.getElementById('rpSheet').classList.add('on');
+  document.getElementById('rpScrim').classList.add('on'); document.getElementById('rpSheet').classList.add('on'); layerOn(closeReport);
   document.getElementById('rpTitle').focus({preventScroll:true});
 }
 function rpPick(k){
@@ -6665,7 +6720,7 @@ function rpPick(k){
   document.getElementById('rpSend').href='mailto:'+document.getElementById('rpToText').textContent+'?subject='+encodeURIComponent(I18N.en.rpBtn+': '+dealHeadline(d)+' · '+(d.restaurant||''))+'&body='+encodeURIComponent(text+'\n\n');
   document.getElementById('rpMail').hidden=false;
 }
-function closeReport(){ document.getElementById('rpScrim').classList.remove('on'); document.getElementById('rpSheet').classList.remove('on'); document.getElementById('rpOpen').focus({preventScroll:true}); }
+function closeReport(){ layerOff(closeReport); document.getElementById('rpScrim').classList.remove('on'); document.getElementById('rpSheet').classList.remove('on'); document.getElementById('rpOpen').focus({preventScroll:true}); }
 async function rpCopy(id){
   const text=document.getElementById(id).textContent;
   try{ await navigator.clipboard.writeText(text); }
