@@ -96,8 +96,8 @@ html[data-theme] .nav.tight .lang-select{padding-left:4px;padding-right:0;}
 .glide::view-transition-group(root),.glide::view-transition-old(root),.glide::view-transition-new(root){animation:none;mix-blend-mode:normal;}
 .glide-on::view-transition-new(root){transform-origin:0 0;animation:glideOn .46s cubic-bezier(.32,.72,.2,1) both;}
 .glide-back::view-transition-old(root){z-index:2;transform-origin:0 0;animation:glideBack .4s cubic-bezier(.32,.72,.2,1) both;}
-@keyframes glideOn{0%{transform:translate(var(--gx),var(--gy)) scale(var(--gs));clip-path:inset(var(--gt) 0px var(--gb) 0px round var(--gr));opacity:0;}24%{opacity:1;}100%{transform:translate(0px,0px) scale(1);clip-path:inset(0px 0px 0px 0px round 0px);opacity:1;}}
-@keyframes glideBack{0%{transform:translate(0px,0px) scale(1);clip-path:inset(0px 0px 0px 0px round 0px);opacity:1;}60%{opacity:1;}100%{transform:translate(var(--gx),var(--gy)) scale(var(--gs));clip-path:inset(var(--gt) 0px var(--gb) 0px round var(--gr));opacity:0;}}
+@keyframes glideOn{0%{transform:translate(var(--gx),var(--gy)) scale(var(--gs));clip-path:inset(var(--gt) 0px var(--gb) 0px round var(--gr));opacity:0;}24%{opacity:1;}100%{transform:translate(0px,0px) scale(1);clip-path:inset(var(--ge) 0px 0px 0px round 0px);opacity:1;}}
+@keyframes glideBack{0%{transform:translate(0px,0px) scale(1);clip-path:inset(var(--ge) 0px 0px 0px round 0px);opacity:1;}60%{opacity:1;}100%{transform:translate(var(--gx),var(--gy)) scale(var(--gs));clip-path:inset(var(--gt) 0px var(--gb) 0px round var(--gr));opacity:0;}}
 /* The pages not on screen stay laid out but undrawn, so a tap only has to show the next one. */
 @supports (content-visibility:hidden){
   .screen:not(.active){display:block;content-visibility:hidden;visibility:hidden;position:absolute;top:0;left:0;right:0;height:0;overflow:hidden;}
@@ -2734,7 +2734,7 @@ function backPressed(e){
   if(layers.length){ layers[layers.length-1](); return; }
   if(same&&b>a){ passOver=Date.now()+1000; window.history.go(-a-1); }
   const slid=e&&'hasUAVisualTransition' in e?e.hasUAVisualTransition:Date.now()-backTapped>1500, home=()=>{ goBack(); backHome(at); }; // the swipe from the edge is a movement of its own
-  if(glideFrom&&glideFrom.at===at.at&&document.querySelector('.screen.active')?.id==='screenDetail'){ const box=glideFrom; glideFrom=null; glide(slid?null:box,true,home); } else home();
+  if(glideFrom&&glideFrom.at===at.at&&document.querySelector('.screen.active')?.id==='screenDetail'){ const box=glideFrom; glideFrom=null; box.shade=!!pvAgain&&pvAgain.at===at.at; glide(slid?null:box,true,home); } else home();
 }
 // Back on the map: what lay open there when somebody went to the full page is open again, and closes with the next Back.
 function backHome(at){
@@ -2747,7 +2747,7 @@ let glideFrom=null, pvAgain=null, gliding=null, backTapped=0;
 function glide(box,back,change){
   if(!box||!document.startViewTransition||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches){ change(); return; }
   const R=document.documentElement, N=document.getElementById('nav').offsetHeight||57, s=box.w/innerWidth, set=(k,v)=>R.style.setProperty(k,v.toFixed(3)+(k==='--gs'?'':'px'));
-  set('--gx',box.x); set('--gy',box.y-N*s); set('--gs',s); set('--gt',N); set('--gb',Math.max(0,innerHeight-N-box.h/s)); set('--gr',box.r/s);
+  set('--gx',box.x); set('--gy',box.y-N*s); set('--gs',s); set('--gt',N); set('--ge',box.shade?0:N); /* the bar at the top stands still; from under a sheet's shade the new one comes along */ set('--gb',Math.max(0,innerHeight-N-box.h/s)); set('--gr',box.r/s);
   R.classList.remove('glide-on','glide-back'); R.classList.add('glide',back?'glide-back':'glide-on');
   const v=gliding=document.startViewTransition(()=>{ change(); document.querySelector('.screen.active')?.classList.add('still'); }); v.ready.catch(()=>{}); v.finished.catch(()=>{}).then(()=>{ if(gliding===v){ gliding=null; R.classList.remove('glide','glide-on','glide-back'); } });
 }
@@ -3680,7 +3680,7 @@ async function openDetail(rid,again,from){
   if(!from) return goScreen('screenDetail');
   const pic=hero.querySelector('.rd-strip img'); if(pic&&pic.decode) await Promise.race([pic.decode().catch(()=>{}),new Promise(ok=>setTimeout(ok,300))]);
   detailWay=null; if(!still()) return; const r=from.getBoundingClientRect(), sheet=from.id==='pvSheet', at=(window.history.state||{}).at;
-  glideFrom={x:r.left,y:r.top,w:r.width,h:r.height,r:sheet?20:12,at}; pvAgain=sheet&&document.documentElement.classList.contains('isle-on')?{d:pvCur,ctx:pvCtx,at}:null;
+  pvAgain=sheet&&document.documentElement.classList.contains('isle-on')?{d:pvCur,ctx:pvCtx,at}:null; glideFrom={x:r.left,y:r.top,w:r.width,h:r.height,r:sheet?20:12,at,shade:sheet};
   glide(glideFrom,false,()=>goScreen('screenDetail'));
 }
 /* ══════════ HOURS DISPLAY (Google-style: live status + expandable week) ══════════ */
