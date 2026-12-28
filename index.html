@@ -3180,7 +3180,7 @@ function exploreNow(){ return JSON.stringify([lang,exploreTown,exploreDeal,explo
 const R_CARD='id,name,town,region,status,photos,hours_json,off_season,off_season_note,off_season_back,scribble,recurring';
 const R_PAGE=R_CARD+',phone,address,hours,menu';
 // Newer columns: where the database doesn't know one yet, the page is asked for again without it.
-let rMore=['website'];
+let rMore=['website','plan'];
 async function restaurantPage(rid){
   for(;;){
     const r=await sb.from('restaurants').select([R_PAGE,...rMore].join(',')).eq('id',rid).single();
@@ -3191,7 +3191,7 @@ async function restaurantPage(rid){
 // A normal web address, whole and with https:// in front where it was missing; anything else is ''.
 function webOf(v){
   const s=String(v||'').trim().replace(/[.,;]+$/,''), m=/^(https?)\s*:?\/+(.*)$/i.exec(s);
-  if(!s||/^[^/?#]*@/.test(m?m[2]:s)||/[\s<>"'`\\\u0000-\u001f]/.test(s)) return '';
+  if(!s||/^[^/?#]*@/.test(m?m[2]:s)||/[\s<>"'`\\\u0000-\u001f\u2018-\u201f\u2039\u203a\u2026\u00ab\u00bb]/.test(s)) return '';
   try{
     const u=new URL((m?m[1].toLowerCase():'https')+'://'+(m?m[2]:s));
     if(!/^https?:$/.test(u.protocol)||u.username||u.password||u.port||!/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/.test(u.hostname)||/^www\.[^.]+$/.test(u.hostname)) return '';
