@@ -132,6 +132,7 @@ const isleFades=(C,u,at)=>isleMix(isleClamp(at-u*.7),isleClamp(.8-u*1.02),C.day|
 
 /* ---- what is on, and where ---- */
 let isleAllDay=[]; // every deal of the coming hours, with the moment it begins (from) and ends (to), whatever the town
+let isleEvery=[]; // the same before any filter: what a house's card tells, since a filter only asks for some of it
 let isleStep=0; // 0 tonight's list with the small tab, 1 the map as a card, 2 the map as the top of the page; full screen (isle.wide) lies on 2
 function isleActive(){ return isleStep>0; }
 // Called every time the feed is drawn.
@@ -141,6 +142,7 @@ function isleSync(){
   const keep=selTowns; selTowns=new Set(); const all=tmEvening(); selTowns=keep;
   const T=isle.t, now=Math.floor(Date.now()/60000)*60000; if(tmAt!==null&&tmAt<=now) tmAt=null;
   isleAllDay=isleMayRead(all,now); T.shut=all.length>isleAllDay.length; T.from=now; T.to=tmLastMs(all); T.sun=liSun(now); T.open=true; if(tmAt===null&&!T.busy) T.cur=T.goal=now;
+  isleEvery=isleAllDay; if(selSlots.size||showFavoritesOnly){ const kept=[selTowns,selSlots,showFavoritesOnly]; selTowns=new Set(); selSlots=new Set(); showFavoritesOnly=false; try{ isleEvery=isleMayRead(tmEvening(),now); } finally { [selTowns,selSlots,showFavoritesOnly]=kept; } }
   isleAskWho(); const by=new Map(isle.who&&isle.who.region===region?isle.who.list:[]); (feedRows?[...feedRows.rd,...feedRows.sp]:[]).forEach(x=>{ if(x.restaurants&&!x.restaurants.off_season) by.set(String(x.restaurant_id),x.restaurants); });
   const key=[...by.values()].map(r=>r.id+r.town).join(); if(key!==isle.key){ isle.key=key; isleBuild(by); isle.laidRoad=''; }
   T.shown=null; isleLabels(); isleRoad(); isleHours(); isleMoment(); isleKindsRow(); isleAim(); isleRun();
@@ -431,7 +433,7 @@ function isleTold(rid,e){ // a tap on such a card; it stops here, for the page w
   trackEvent('preview_open',{restaurant_id:rid}); isleRead(rid,e.currentTarget.dataset.key);
 }
 // What a place has on at the hour on the map; with nothing on, what comes next.
-function isleHas(rid){ const on=isle.live.filter(d=>String(d.rid)===rid).sort((a,b)=>a.to-b.to); return {on,next:on.length?null:isleAllDay.filter(d=>String(d.rid)===rid&&d.from>isle.t.shown).sort((a,b)=>a.from-b.from)[0]}; }
+function isleHas(rid){ const at=isle.t.shown, on=isleEvery.filter(d=>String(d.rid)===rid&&d.from<=at&&d.to>at).sort((a,b)=>a.to-b.to); return {on,next:on.length?null:isleEvery.filter(d=>String(d.rid)===rid&&d.from>at).sort((a,b)=>a.from-b.from)[0]}; }
 function isleRead(rid,id){ // the same sheet as in the list, with the deal somebody tapped; the others of the place beside it
   const k=isle.card; if(k&&k.pulled&&performance.now()-k.pulled<400) return; const {on,next}=isleHas(rid), all=on.length?on:next?[next]:[], i=Math.max(0,all.findIndex(d=>String(d.id)===id)); if(!all.length) return;
   const deals=all.map(dealToRead); openPreview(deals[i],{deals,idx:i});
@@ -660,12 +662,12 @@ function isleOpen(rid){ const h=isle.houses.find(q=>q.rid===rid); if(!h) return;
 // the picture beside a deal: its own photo, else the restaurant's, as on the cards of the list
 const islePic=d=>`<i ${picSmall('',d,true)}></i>`;
 function isleCardFill(k){ // what stands on it; the hour may have moved on
-  const h=k.h, {on:all,next}=isleHas(h.rid), on=all.slice(0,2), show=on[0]||next||isleAllDay.find(d=>String(d.rid)===h.rid), rid=esc(h.rid);
+  const h=k.h, {on:all,next}=isleHas(h.rid), on=all.slice(0,2), show=on[0]||next||isleEvery.find(d=>String(d.rid)===h.rid), rid=esc(h.rid);
   const line=(d,small)=>`<button type="button" class="isle-deal" data-deal="${esc(d.id)}"><span>${esc(dealHeadline(d))}</span>${small?`<small>${esc(small)}</small>`:''}</button>`;
   patchHTML(k.el,`<div class="isle-grown-in${on.length||next?' opens':''}"${on.length||next?` onclick="isleRead('${rid}',event.target.closest('[data-deal]')?.dataset.deal)"`:''}>${show?islePic(show):''}<div><b>${esc(h.label)}</b>${on.length?on.map(d=>line(d,d.endLabel?t('tmUntil').replace('{t}',d.endLabel):'')).join(''):`<small>${esc(isleSays(0))}</small>${next?line(next,t('isleNext').replace('{t}',tmClock(next.from))):''}`}</div></div><button type="button" class="isle-full" onclick="openDetail('${rid}',false,this.closest('.isle-grown'))">${esc(t('isleFull'))}<i aria-hidden="true">›</i></button><button type="button" class="sr-only" onclick="isleShut()">${esc(t('isleShutIt'))}</button>`);
 }
 function isleGrow(h){
-  if(isleAllDay.some(d=>String(d.rid)===h.rid)) trackEvent('preview_open',{restaurant_id:h.rid});
+  if(isleEvery.some(d=>String(d.rid)===h.rid)) trackEvent('preview_open',{restaurant_id:h.rid});
   isleHush(); isleHintRoom(); isle.t.touched=true; const s=isle.at?isle.secs.find(q=>q.name===h.town):null, el=document.createElement('div'), k=isle.card={h,s,el}; el.className='isle-grown'; el.setAttribute('role','group'); el.setAttribute('aria-label',h.label); isleCardFill(k); (s?s.el:isle.map).append(el); isle.el.classList.add('reading'); layerOn(isleShut); detailAsk(h.rid); if(s&&h.door) h.door.classList.add('told');
   const W=isle.W, w=el.offsetWidth, H=el.offsetHeight; let x,y,left0;
   if(s){ x=h.x; y=isle.f-(h.high||70)-7; left0=isle.ride.scrollLeft-s.x; } else { const p=isleSee(isleHome(),...h.at); q=isleLamp(h,p); x=q[0]; y=q[1]-17; left0=0; }
