@@ -2432,7 +2432,7 @@ document.addEventListener('DOMContentLoaded',()=>setTheme(document.documentEleme
 const screenY={}; // how far down each screen was when the reader left it
 try{ history.scrollRestoration='manual'; }catch(e){} // goBack puts the reader back itself
 // The pages that belong to a login open only while that login is there: by a button, by Back, by anything.
-function mayOpen(id){ return id==='screenAdmin'?isAdmin : id==='screenDashboard'?!!currentRestaurant : id==='screenPicker'?ownerRestaurants.length>0 : id==='screenAddRest'?(isAdmin||!!ownerEmail) : true; }
+function mayOpen(id){ return id==='screenAdmin'?isAdmin : id==='screenDashboard'?!!currentRestaurant : id==='screenPicker'?ownerRestaurants.length>0 : id==='screenAddRest'?(isAdmin?adminMode&&!!currentRestaurant:!!ownerEmail) : true; }
 function goScreen(id,push=true){
   if(document.getElementById('acctAgain').dataset.ended) accountMissing(false);
   if(!mayOpen(id)){ id=isAdmin?'screenAdmin':'screenIntro'; navStack=isAdmin?['screenIntro',id]:[id]; push=false; }
@@ -2480,7 +2480,7 @@ function navBackTap(){
   if(at==='screenGate' && gateTrail?.length && GATE_FORMS.includes(step)){ const to=gateTrail.pop(), left=gateTrail; showStep(to); gateTrail=left.slice(0,left.lastIndexOf(step)<0?left.length:left.lastIndexOf(step)); window.scrollTo(0,0); return; }
   if(at==='screenAdmin' && anRest && document.getElementById('adminAnalyticsPane').style.display!=='none'){ anRest=null; loadAnalytics(); window.scrollTo(0,0); return; }
   if(at==='screenDashboard' && adminMode){
-    if(navStack[navStack.length-2]!=='screenAdmin'){ adminBackToPicker(); return; }
+    if(navStack[navStack.length-2]!=='screenAdmin'){ adminMode=false; currentRestaurant=null; navStack[navStack.length-1]='screenAdmin'; goScreen('screenAdmin',false); loadAdminPicker(); return; }
     adminMode=false; currentRestaurant=null; loadAdminPicker();
   }
   window.history.back();
@@ -2500,6 +2500,7 @@ function goBack(){
     return;
   }
   if(navStack.length>1){
+    if(adminMode && document.querySelector('.screen.active')?.id==='screenDashboard'){ adminMode=false; currentRestaurant=null; loadAdminPicker(); } // the phone's own back leaves the restaurant, too
     navStack.pop(); const id=navStack[navStack.length-1];
     goScreen(id,false); window.scrollTo(0,screenY[id]||0); // back to the card they left from
   }
@@ -2863,7 +2864,7 @@ async function loadFeed(arriving){
   if(ask!==feedAsk) return; // a newer request is already on its way
   if(sp.error){ feedMissed=true; console.error(sp.error); if(!feedRows) el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
   if(rd.error) console.error(rd.error);
-  if(feedMissed){ feedMissed=false; photosAgain(); }
+  if(feedMissed||photoLost.size){ feedMissed=false; photosAgain(); }
   if(navigator.onLine){ try{ localStorage.setItem('dt_feed_ts', String(Date.now())); }catch(e){} }
   updateOfflineBar();
   const text=JSON.stringify([sp.data,rd.data]);
@@ -3320,16 +3321,16 @@ async function openDetail(rid,again){
   const upcomingHere=[
     ...notExpiredSpecials.map(s=>{
       const info=upcomingSpecialInfo(s); if(!info) return null;
-      return { rid, restaurant:info.name, text:s.text, title:s.title||null, sortKey:info.sortKey, whenHTML:info.whenHTML };
+      return { id:s.id, rid, restaurant:info.name, text:s.text, title:s.title||null, sortKey:info.sortKey, whenHTML:info.whenHTML };
     }).filter(Boolean),
     ...(rdRows||[]).map(rd=>{
       const info=upcomingRecurringInfo(rd); if(!info) return null;
-      return { rid, restaurant:info.name, text:rd.text, title:rd.title||null, recurring:true, sortKey:info.sortKey, whenHTML:info.whenHTML };
+      return { id:'rd-'+rd.id, rid, restaurant:info.name, text:rd.text, title:rd.title||null, recurring:true, sortKey:info.sortKey, whenHTML:info.whenHTML };
     }).filter(Boolean)
   ];
-  const key='rdUpcoming~'+rid, was=again&&mdealUpcomingState[key]?mdealUpcomingState[key].idx:0;
+  const key='rdUpcoming~'+rid, st=again&&mdealUpcomingState[key], was=st&&st.deals[st.idx].id;
   renderUpcomingSectionInto('rdUpcoming', upcomingHere);
-  mdealUpcomingGoTo(key, was<upcomingHere.length?was:0); // whoever turned to the second deal stays there
+  mdealUpcomingGoTo(key, Math.max(0,(mdealUpcomingState[key]?.deals||[]).findIndex(d=>d.id===was))); // whoever turned to the second deal stays there
   }
   const RDI={hours:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     location:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>',
@@ -5762,7 +5763,7 @@ function pvFresh(from=feedRows,lives=feedCache,soons=tmUpcomingCache){
   const same=(a,b)=>String(a)===String(b);
   const fresh=d=>{
     const rec=/^rd-/.test(d.id), row=(rec?from.rd:from.sp).find(r=>same(rec?'rd-'+r.id:r.id,d.id)); if(!row) return d;
-    const live=lives.find(x=>same(x.id,d.id)), soon=!live&&d.sortKey!==undefined?soons.find(x=>same(x.id,d.id)):null;
+    const live=!d.startHM&&lives.find(x=>same(x.id,d.id)), soon=!live&&d.sortKey!==undefined?soons.find(x=>same(x.id,d.id)):null;
     return {...d,...(live||soon||{}),...(live?{whenHTML:''}:{}),title:row.title||null,text:row.text};
   };
   if(pvCtx) pvCtx.deals=pvCtx.deals.map(fresh);
@@ -6271,8 +6272,8 @@ async function loadAnalyticsRestaurant(id){
   anRest=id; anChips();
   const st=document.getElementById('anStatus'), body=document.getElementById('anBody');
   st.textContent='…'; st.className='status-msg';
-  const {data:d,error}=await sb.rpc('analytics_restaurant',{p_id:id,p_days:anRange});
-  if(anRest!==id) return; // left meanwhile
+  const run=routeRun, {data:d,error}=await sb.rpc('analytics_restaurant',{p_id:id,p_days:anRange});
+  if(run!==routeRun||anRest!==id) return; // signed out or gone back meanwhile
   if(error||!d){ console.error(error); st.textContent="Couldn't load this restaurant — have you run analytics_v2.sql?"; st.className='status-msg err'; return; }
   st.textContent='';
   const C=d.cur||{}, P=d.prev||{}, c=k=>C[k]||0, p=k=>P[k]||0, hp=d.has_prev;
