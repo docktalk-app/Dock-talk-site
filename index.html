@@ -5910,8 +5910,9 @@ function cfOpen(o){
   cf=Object.assign({ticks:{},via:'text',busy:false},o);
   (o.deals||[]).forEach(d=>{ cf.ticks[d.id]=true; });
   cfRender();
-  document.getElementById('cfSheet').classList.add('on'); document.getElementById('cfScrim').classList.add('on'); layerOn(closeConfirmSheet);
+  cfShow();
 }
+function cfShow(){ document.getElementById('cfSheet').classList.add('on'); document.getElementById('cfScrim').classList.add('on'); layerOn(closeConfirmSheet); }
 function closeConfirmSheet(){ layerOff(closeConfirmSheet); document.getElementById('cfSheet').classList.remove('on'); document.getElementById('cfScrim').classList.remove('on'); cf=null; }
 function cfTick(id){ if(!cf) return; cf.ticks[id]=!cf.ticks[id]; cfRender(); }
 function cfVia(v){ if(!cf) return; const n=document.getElementById('cfNote'); cf.note=n?n.value:''; cf.via=v; cfRender(); }
@@ -5936,7 +5937,7 @@ function cfRender(){
 }
 async function cfDo(){
   if(!cf||cf.busy||!sbReady()) return;
-  const st=document.getElementById('cfStatus'); cf.busy=true; document.getElementById('cfGo').disabled=true;
+  const st=document.getElementById('cfStatus'), sheet=cf; cf.busy=true; document.getElementById('cfGo').disabled=true;
   const now=new Date().toISOString(), by=cf.admin?'admin':'owner';
   const via=cf.admin?cf.via:null, noteEl=document.getElementById('cfNote'), note=cf.admin&&noteEl?(noteEl.value.trim()||null):null;
   const rids=cf.bulk?cf.bulk.map(x=>x.id):[cf.rid];
@@ -5949,10 +5950,10 @@ async function cfDo(){
     if(drop.length){ const r=await sb.from('recurring_deals').update({enabled:false}).in('id',drop).select('id'); err=err||r.error; }
   }
   const r2=await sb.from('restaurants').update({confirmed_at:now,confirmed_by:by,confirm_via:via,confirm_note:note}).in('id',rids).select('id'); err=err||r2.error;
-  if(err){ console.error(err); cf.busy=false; st.textContent=t('loadError')+' ('+(err.message||'error')+')'; st.className='status-msg err'; document.getElementById('cfGo').disabled=false; return; }
-  const fromDash=cf.fromDash, wasBulk=!!cf.bulk;
+  if(err){ console.error(err); sheet.busy=false; if(cf!==sheet){ if(cf) return; cf=sheet; cfRender(); cfShow(); document.getElementById('cfStatus').textContent=t('loadError'); document.getElementById('cfStatus').className='status-msg err'; return; } st.textContent=t('loadError')+' ('+(err.message||'error')+')'; st.className='status-msg err'; document.getElementById('cfGo').disabled=false; return; }
+  const fromDash=sheet.fromDash;
   if(currentRestaurant && rids.includes(currentRestaurant.id)){ Object.assign(currentRestaurant,{confirmed_at:now,confirmed_by:by,confirm_via:via,confirm_note:note}); }
-  closeConfirmSheet();
+  if(cf===sheet) closeConfirmSheet(); // Back may have shut it while this was saving; not saved, it opens again and says so
   if(fromDash||currentRestaurant){ try{ await loadRecurringList(); }catch(e){} }
   if(!fromDash){ adminCfSel=new Set(); try{ await loadAdminPicker(); }catch(e){} }
 }
