@@ -2544,7 +2544,10 @@ async function loadIntroHook(forRegion, rows){
     [...(sp||[]).filter(s=>!isExpired(s.until_time,s.created_at)&&!upcomingSpecialInfo(s)).map(s=>({...s,end:s.until_time})),...rows.filter(isRecurringActive).map(x=>({...x,end:(rdTimesForDay(x,rdLiveDay(x))||{end:x.end_time}).end}))]
       .forEach(x=>{ const was=on.get(x.restaurant_id); if(!away.has(x.restaurant_id)&&(!was||!price(was)&&price(x))) on.set(x.restaurant_id,x); });
     const door=rs.filter(r=>r.photos&&r.photos.length&&!away.has(r.id)).map(r=>({r,x:on.get(r.id),k:(on.has(r.id)?price(on.get(r.id))?0:1:2)+Math.random()})).sort((a,b)=>a.k-b.k).slice(0,8);
-    const words=x=>{ const one=(x.text||'').match(/\$\s?\d[\d.,]*/g)||[]; return /\$\s?\d/.test(dealName(x))?dealPrice(dealName(x)):one.length===1?`${esc(dealName(x))} ${dealPrice(one[0])}`:dealGist(x,42)||dealPrice(dealName(x)); };
+    // A single price goes to the headline only when the text is one long line that ends in it or says "for" it; else the line it stands in is shown, so "$5 off any burger" never reads "Burger Night $5".
+    const words=x=>{ const n=dealName(x), L=dealLines(x,42), all=L.join('\n').match(/\$\s?\d[\d.,]*/g)||[], has=l=>/\$\s?\d/.test(l); if(has(n)||!L.length) return dealPrice(n); const sale=L.find(l=>WAS.test(l)&&has(l)); if(all.length>1&&!sale) return dealGist(x,42);
+      const l=sale||L.find(has)||L[0]; if(all.length===1&&L.length===1&&(/^\$\s?\d[\d.,]*$/.test(l)||l.length>42&&/\b(for|only|just)\s+\$\s?\d|\$\s?\d[\d.,]*$/i.test(l))) return esc(n)+' '+dealPrice(all[0].replace(/[.,]+$/,''));
+      return l.length>42&&!sale?dealPrice(n):`<span class="gl"><span>${dealPrice(n)}</span> <span>${dealPrice(l)}</span></span>`; };
     mos.innerHTML = door.length>=3 ? door.map(({r,x})=>`<button type="button" onclick="openDetail('${r.id}')" style="${phBgStyle({rphotos:[r.photos[r.photos.length>=4?1:0]]})}">${x&&x.end?`<span class="on"><i></i>${esc(t('tmUntilWord'))} ${esc(formatTime12(x.end).replace(':00',''))}</span>`:''}<b>${esc(r.name)}</b><small>${x?words(x):esc(r.town||'')}</small></button>`).join('') : '';
     const live=on.size;
     const towns=new Set(rs.map(r=>r.town).filter(Boolean)).size;
@@ -2911,21 +2914,28 @@ function isExpired(untilTime, createdAt){
 
 // The deal in one breath: the restaurant's own lines, in its own order, with the prices set bold. Nothing is reworded:
 // a line that ends in + or a colon belongs to the next one, and only when no price would be seen do the lines with a price come first.
-function dealGist(d,room=84){
+const WAS=/^(originally|orig|was|were|reg|regular|regularly|normally|usually|retail)\b/i; // an old price
+function dealLines(d,room){
   const rows=[], L=String(d.text||'').split('\n').map(l=>l.trim()), cash=l=>/\$\s?\d/.test(l||''), first=d.title&&d.title.trim()?-1:L.findIndex(Boolean); let carry='';
   L.forEach((l,i)=>{
     if(!l||i===first) return; // without a headline of its own the first line is the headline
     if(!cash(l)&&l.length<30&&!L[i+1]&&!L[i-1]&&!/[:!?.]$/.test(l)&&cash(L.slice(i+1).find(Boolean))){ if(room<60) return; l+=':'; } // alone between empty lines, prices below: a heading ("Kitchen"). A small card has no room for it
-    l=(carry+' '+l).trim(); carry=''; if(/([+&]|:)$/.test(l)) carry=l.replace(/\s+:$/,':'); else rows.push(l);
+    if(!carry&&rows.length&&!cash(rows[rows.length-1])&&/^[-–—]?\s*\$\s?\d[\d.,]*$/.test(l)){ rows[rows.length-1]+=' '+l.replace(/^[-–—]\s*/,''); return; } // a price on a line of its own stays with its dish
+    l=(carry+' '+l).trim(); carry=''; if(/([+&]|:)$/.test(l)) carry=l.replace(/\s+:$/,':');
+    else if(WAS.test(l)&&cash(l)&&cash(L.slice(i+1).find(Boolean))) carry=l+','; // the old price never stands without the new one
+    else rows.push(l);
   });
   if(carry) rows.push(carry.replace(/[:+&]$/,'').trim());
-  rows.forEach((l,i)=>{ rows[i]=(l.length>140?l.slice(0,l.lastIndexOf(' ',138))+' …':l).replace(/(\S)\s*[-–—]\s*(\$\s?\d)/,(m,x,y)=>/\d/.test(x)?x+' – '+y:x+' '+y); });
-  const at=rows.findIndex(cash); if(at>0&&rows.slice(0,at+1).join(' · ').length>room) rows.sort((a,b)=>cash(b)-cash(a));
+  rows.forEach((l,i)=>{ rows[i]=(l.length>140?l.slice(0,l.lastIndexOf(' ',138))+' …':l).replace(/(\S)\s*[-–—]\s*(\$\s?\d)/g,(m,x,y)=>/\d/.test(x)?x+' – '+y:x+' '+y); });
+  return rows;
+}
+function dealGist(d,room=84){
+  const rows=dealLines(d,room), cash=l=>/\$\s?\d/.test(l), at=rows.findIndex(cash); if(at>0&&rows.slice(0,at+1).join(' · ').length>room) rows.sort((a,b)=>cash(b)-cash(a));
   // As many whole lines as there is room for, and never half of one: with large letters the card grows.
   let used=0; const some=rows.filter((l,i)=>{ if(i&&(used<0||used+l.length+3>room)){ used=-1; return false; } used+=l.length+3; return true; });
   return some.length<2?some.map(dealPrice).join(''):`<span class="gl">${some.map(l=>`<span>${dealPrice(l)}</span>`).join(' ')}</span>`;
 }
-function dealPrice(x){ return esc(x).replace(/\$\s?(\d[\d,]*)(\.\d\d)?/g,(m,a,c)=>`<b>$${a}${c&&c!=='.00'?c:''}</b>`); }
+function dealPrice(x){ return esc(x).replace(/\$\s?(\d+(?:,\d{3})*)(\.\d\d)?/g,(m,a,c)=>`<b>$${a}${c&&c!=='.00'?c:''}</b>`); }
 function dealName(d){ return dealHeadline(d).replace(/\s*:$/,''); }
 function dealEndsAtMs(d){
   const hhmm=d.recurring?d.end_time:d.until_time; if(!hhmm) return Infinity;
@@ -3075,7 +3085,7 @@ async function loadFeed(arriving){
   feedRows={region:forRegion, text, sp:sp.data||[], rd:rd.data||[]};
   drawFeed();
 }
-function detailLater(){ if(detailR&&detailR.open!==tmUnlocked()) openDetail(detailR.id,true); } // somebody logged in or out meanwhile: what comes later opens or shuts
+function detailLater(){ if(detailR&&detailR.draw&&detailR.open!==tmUnlocked()) keepPlace(detailR.draw,'#rdBadges,#iconGrid,#rdUpcoming,#detailPanels,#rdPhotos',innerHeight*.4); } // somebody logged in or out meanwhile: what comes later opens or shuts at once, from the answer in hand, without a signal too
 function detailAgain(age){ if(!document.hidden && detailR && Date.now()-detailR.at>age && document.getElementById('screenDetail').classList.contains('active')) openDetail(detailR.id,true); }
 // Coming back to the page after a while (another app, a locked phone) asks for news at once.
 document.addEventListener('visibilitychange',()=>detailAgain(30000));
@@ -3491,7 +3501,7 @@ async function openDetail(rid,again){
   setRdHero(info,null); try{ document.getElementById('rdMeta').innerHTML=''; }catch(e){}
   deals();
   function deals(){
-  detailR.open=tmUnlocked(); let badges='';
+  detailR.open=tmUnlocked(); detailR.draw=deals; let badges='';
   const recurring=info.recurring||null;
   if(recurring) badges+=`<span class="recurring-badge">${esc(recurring[lang]||recurring.en)}</span>`;
   (rdRows||[]).forEach(x=>{ x._hours=info.hours_json; });
@@ -3548,10 +3558,10 @@ async function openDetail(rid,again){
   document.getElementById('detailPanels').innerHTML='';
   const ph=document.getElementById('rdPhotos');
   const photos=info.photos||[];
-  const hero=document.getElementById('rdHero'), many=photos.length>1; hero.querySelectorAll('.rd-strip,.rd-dots').forEach(e=>e.remove()); hero.classList.toggle('many',many); ph.innerHTML='';
-  if(many){ // several photos: swipe through them at the top, tap one to see it whole
+  const hero=document.getElementById('rdHero'), many=photos.length>0; hero.querySelectorAll('.rd-strip,.rd-dots').forEach(e=>e.remove()); hero.classList.toggle('many',many); ph.innerHTML='';
+  if(many){ // swipe through them at the top, tap one to see it whole
     hero.insertAdjacentHTML('afterbegin',`<div class="rd-strip">${photos.map(p=>`<img src="${esc(photoAt(p,PHOTO_WIDE))}" alt="" data-full="${esc(p)}" onclick="openLightbox(this.dataset.full)">`).join('')}</div>`);
-    hero.insertAdjacentHTML('beforeend',`<div class="rd-dots" aria-hidden="true">${photos.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`);
+    if(photos.length>1) hero.insertAdjacentHTML('beforeend',`<div class="rd-dots" aria-hidden="true">${photos.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`);
     const strip=hero.querySelector('.rd-strip'), dots=[...hero.querySelectorAll('.rd-dots i')];
     strip.addEventListener('scroll',()=>{ const at=Math.round(strip.scrollLeft/strip.clientWidth); dots.forEach((e,i)=>e.classList.toggle('on',i===at)); },{passive:true});
   }
@@ -6351,7 +6361,8 @@ function signedOutHere(){
   document.getElementById('dinerPreviewBanner').style.display='none';
   const at=document.querySelector('.screen.active')?.id;
   const waits=at==='screenGate'&&document.getElementById('stepPending').classList.contains('active');
-  if(!mayOpen(at)||waits||(how==='home'&&at!=='screenIntro')) goScreen('screenIntro'); else { refreshNavLogin(); if(at==='screenFavorites') loadFavoritesScreen(); if(at==='screenDetail') detailLater(); }
+  if(!mayOpen(at)||waits||(how==='home'&&at!=='screenIntro')) goScreen('screenIntro'); else { refreshNavLogin(); if(at==='screenFavorites') loadFavoritesScreen(); if(at==='screenDiner'&&feedRows) drawFeed(); }
+  detailLater(); if(pvCur&&pvCur.whenHTML&&!laterOpen(pvCur.id)) closePreview();
   if(how==='home') navStack=['screenIntro'];
   if(had||how) accountMissing(!how,true);
 }
