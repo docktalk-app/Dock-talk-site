@@ -4031,6 +4031,7 @@ async function handleSession(session){
 }
 // Nobody is signed in on this page any more: nothing of theirs stays behind.
 function forgetPerson(){
+  ['favPushCard','dashPushCard','adminPushCard'].forEach(id=>{ document.getElementById(id).innerHTML=''; });
   routeRun++; asking.forEach(stop=>stop.abort()); closeConfirmSheet();
   currentRestaurant=null; currentDiner=null; favoritesSet=new Set(); isAdmin=false; adminMode=false; dinerPreviewActive=false; authRouted=false; routedUid=null; ownerRestaurants=[]; ownerEmail='';
   adminRestaurants=[]; liveItems=[]; adminDealsByRest={}; adminCfSel=new Set(); ['adminRestaurantList','adminLiveBody','anBody','gwAdminBody'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=''; });
@@ -5499,12 +5500,12 @@ function pushIsStandalone(){ try{ return (window.matchMedia&&matchMedia('(displa
 function pushNeedsInstall(){ return pushIsIOS() && !pushIsStandalone(); }
 function b64ToU8(b){ const p='='.repeat((4-b.length%4)%4); const s=(b+p).replace(/-/g,'+').replace(/_/g,'/'); const r=atob(s); const u=new Uint8Array(r.length); for(let i=0;i<r.length;i++) u[i]=r.charCodeAt(i); return u; }
 async function pushStatus(){
-  const st={supported:pushSupported(),needsInstall:pushNeedsInstall(),perm:(window.Notification?Notification.permission:'denied'),sub:null,row:null};
+  const st={supported:pushSupported(),needsInstall:pushNeedsInstall(),perm:(window.Notification?Notification.permission:'denied'),sub:null,row:null,unread:false};
   if(!st.supported) return st;
   try{
     const reg=await navigator.serviceWorker.ready; st.sub=await reg.pushManager.getSubscription();
-    if(st.sub && sbReady()){ const {data}=await sb.from('push_subscriptions').select('favs,reminders,quiet').eq('endpoint',st.sub.endpoint).maybeSingle(); st.row=data||null; }
-  }catch(e){}
+    if(st.sub && sbReady()){ const {data,error}=await sb.from('push_subscriptions').select('favs,reminders,quiet').eq('endpoint',st.sub.endpoint).maybeSingle(); st.row=data||null; st.unread=!!error; }
+  }catch(e){ st.unread=true; }
   return st;
 }
 async function pushEnable(flags){
@@ -5528,12 +5529,22 @@ async function pushEnable(flags){
 async function pushFlag(field,on){
   const st=await pushStatus();
   if(on && !(st.sub&&st.row)) { await pushEnable({[field]:true}); }
-  else if(st.row){ await sb.from('push_subscriptions').update({[field]:on}).eq('endpoint',st.sub.endpoint); }
+  else if(st.row){
+    const r=Object.assign({},st.row,{[field]:on});
+    if(isAdmin||r.favs||r.reminders) await sb.from('push_subscriptions').update({[field]:on}).eq('endpoint',st.sub.endpoint);
+    else await pushForget(st.sub);
+  }
   renderPushCards();
+}
+/* The last alert is off: what we saved for this phone goes too. If that doesn't work, the switch stays on. */
+async function pushForget(sub){
+  const {error}=await sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint);
+  if(error){ console.error(error); return; }
+  try{ await sub.unsubscribe(); }catch(e){}
 }
 async function adminPushOff(){
   const st=await pushStatus();
-  if(st.sub){ try{ await sb.from('push_subscriptions').delete().eq('endpoint',st.sub.endpoint); }catch(e){} try{ await st.sub.unsubscribe(); }catch(e){} }
+  if(st.row) await pushForget(st.sub);
   renderPushCards();
 }
 async function adminPushOn(){
@@ -5545,7 +5556,7 @@ async function renderAdminPushCard(){
   const el=document.getElementById('adminPushCard'); if(!el) return;
   if(!isAdmin||adminMode){ el.style.display='none'; return; }
   el.style.display='';
-  const st=await pushStatus();
+  const st=await pushStatus(); if(st.unread&&el.innerHTML) return;
   const sw=(on,fn)=>`<button type="button" class="cf-sw${on?' on':''}" onclick="${fn}" aria-pressed="${on?'true':'false'}" aria-label="Toggle"></button>`;
   let body;
   if(st.needsInstall) body='<div class="hint">Open dock talk from your Home Screen icon (not Safari) to turn on signup alerts.</div>';
@@ -5562,7 +5573,7 @@ async function renderPushCards(){
   const diner=!!currentDiner&&!cfAsAdmin(), owner=!!currentRestaurant&&!cfAsAdmin();
   if(dEl) dEl.style.display=diner?'':'none'; if(oEl) oEl.style.display=owner?'':'none';
   if(!diner&&!owner) return;
-  const st=await pushStatus();
+  const st=await pushStatus(); if(st.unread&&(diner?dEl:oEl).innerHTML) return;
   const sw=(on,fn)=>`<button type="button" class="cf-sw${on?' on':''}" onclick="${fn}" aria-pressed="${on?'true':'false'}"></button>`;
   const tg=(ti,su,on,fn)=>`<div class="cf-tgl"><div>${esc(t(ti))}<small>${esc(t(su))}</small></div>${sw(on,fn)}</div>`;
   const body=(kind)=>{
@@ -5571,7 +5582,7 @@ async function renderPushCards(){
     if(st.perm==='denied') return `<div class="hint">${esc(t('pushDenied'))}</div>`;
     const r=st.row||{};
     return kind==='diner'
-      ? tg('pushFavs','pushFavsS',!!r.favs,`pushFlag('favs',${!r.favs})`)+tg('pushQuiet','pushQuietS',r.quiet!==false,`pushFlag('quiet',${r.quiet===false})`)
+      ? tg('pushFavs','pushFavsS',!!r.favs,`pushFlag('favs',${!r.favs})`)+(r.favs?tg('pushQuiet','pushQuietS',r.quiet!==false,`pushFlag('quiet',${r.quiet===false})`):'')
       : tg('pushRem','pushRemS',!!r.reminders,`pushFlag('reminders',${!r.reminders})`);
   };
   if(diner&&dEl){ const b=body('diner'); dEl.style.display=b?'':'none'; dEl.innerHTML=`<div class="th-h">${esc(t('pushTitle'))}</div>`+b; }
