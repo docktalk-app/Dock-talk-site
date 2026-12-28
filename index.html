@@ -2077,6 +2077,7 @@ class LIDate extends Date{
   getMinutes(){ return this.wall().getUTCMinutes(); }
   setDate(...a){ return this.setWall(w=>w.setUTCDate(...a)); }
   setHours(...a){ return this.setWall(w=>w.setUTCHours(...a)); }
+  setSeconds(s=0,ms=0){ return this.setTime(Math.floor(this.getTime()/60000)*60000+s*1000+ms); } // the phone's own would jump back an hour in the night the clocks change
   setMinutes(m){ return this.setTime(this.getTime()+(m-this.getMinutes())*60000); } // Long Island's minutes, also on a phone in a half-hour zone
   toDateString(){ return this.wall().toUTCString().slice(0,16); }
 }
