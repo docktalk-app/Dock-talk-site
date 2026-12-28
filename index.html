@@ -2718,7 +2718,7 @@ function patchNode(old,w){
 // scrolled past a card yet simply sees the new list.
 function keepPlace(redraw,marks='.screen.active .feed-card',eye=0){ // eye: hold the part that is being read, the last one that begins above this height
   const nav=document.querySelector('.nav').getBoundingClientRect().bottom;
-  const cards=[...document.querySelectorAll(marks)].map(c=>({c,r:c.getBoundingClientRect()}));
+  const cards=[...document.querySelectorAll(marks)].map(c=>({c,r:c.getBoundingClientRect()})).filter(x=>x.r.height); // only what is on screen: the map keeps cards of its own
   const past=cards.length&&cards[0].r.top<nav;
   redraw();
   if(!past) return;
@@ -3027,7 +3027,7 @@ function drawFeedNow(){
   if(selTowns.size) upcomingAll=upcomingAll.filter(s=>selTowns.has(s.town));
   if(showFavoritesOnly) upcomingAll=upcomingAll.filter(s=>favoritesSet.has(s.rid));
   renderUpcomingSectionInto('feedUpcoming', upcomingAll);
-  mapDrawn();
+  try{ mapDrawn(); }catch(e){ console.error(e); } // the list stands, whatever the map does
 }
 // Full, unfiltered directory of every approved restaurant in the current
 // region — the Explore tab. Independent of the Tonight/Search feed above.

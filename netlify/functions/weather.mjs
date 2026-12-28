@@ -1,5 +1,5 @@
 // Netlify Function: the weather over the South Fork, for the map (/weather).
-// Asked only when somebody opens the map, then kept ten minutes for everyone. Nothing about the visitor is passed on.
+// Asked once the list stands with the map's card open, then kept ten minutes for everyone, whatever is added to the address. Nothing about the visitor is passed on.
 // The National Weather Service is free and needs no key: what the airfield in Westhampton sees now, and the hourly
 // forecast for Hampton Bays. No answer from there gives an empty one, and the map stands under a clear sky.
 // (Not an edge function: only this kind can share its kept answer between all of Netlify's servers.)
@@ -24,6 +24,7 @@ export default async () => {
   return new Response(JSON.stringify(body), { headers: {
     "content-type": "application/json",
     "cache-control": "public, max-age=0, must-revalidate",
+    "netlify-vary": "query=none", // one kept answer: ?x=1 does not ask the Weather Service again
     "netlify-cdn-cache-control": `public, durable, max-age=${keep}, stale-while-revalidate=${keep}`,
   } });
 };
