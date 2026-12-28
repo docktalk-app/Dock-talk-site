@@ -4455,10 +4455,10 @@ function dhHead(){
 function renderDashHome(){ if(!currentRestaurant||!document.getElementById('dashHome')) return; dhHead(); dhLiveDraw(); dhWeekDraw(); dhPageDraw(); tnDraw(); dhStack(document.getElementById('dhToday')); }
 /* ---- today ---- */
 function tnStart(){
-  const last=[...specialsCache,...specialsOld].find(p=>daysSince(p.created_at)<45), m=new LIDate().getHours()*60+new LIDate().getMinutes();
-  const d=todayHoursOf(currentRestaurant);
-  const at=last&&new LIDate(last.created_at), near=at&&Math.abs(at.getHours()*60+at.getMinutes()-m)<=120; // the last one's meal, if it was posted about this time of day
-  tn={slots:new Set(near&&slotKeysOf(last)||[m<630?'breakfast':m<840?'lunch':'dinner']),from:'',until:d?hLast(d):'',close:!!d,time:false,open:false,busy:false};
+  const n=new LIDate(), m=n.getHours()*60+n.getMinutes(), d=todayHoursOf(currentRestaurant), old=[...specialsCache,...specialsOld].filter(p=>daysSince(p.created_at)<45);
+  const now=m<300?'dinner':m<630?'breakfast':m<840?'lunch':'dinner', off=p=>{ const c=new LIDate(p.created_at), x=Math.abs(c.getHours()*60+c.getMinutes()-m); return Math.min(x,1440-x); };
+  const last=old.find(p=>off(p)<=120)||old.slice(0,1).find(p=>(slotKeysOf(p)||[]).some(k=>SLOT_KEYS.indexOf(k)>=SLOT_KEYS.indexOf(now))); // what was posted about this time of day, else the last one's meal while it is still to come
+  tn={slots:new Set(last&&slotKeysOf(last)||[now]),from:'',until:d?hLast(d):'',close:!!d,time:false,open:false,busy:false};
 }
 function tnDraw(focus){
   const ta=document.getElementById('tnText'); if(!ta||!tn.slots) return;
@@ -4485,7 +4485,7 @@ function dhStack(el){ const b=el.querySelector('.f-seg button')||el.querySelecto
 // Changing what stands on dock talk happens in the same field it was written in.
 function dhEdit(id){
   const p=specialsCache.find(x=>String(x.id)===String(id)), ta=document.getElementById('tnText'); if(!p||tn.busy) return; if(!tn.edit&&ta.value.trim()) dhDraft={txt:ta.value,tn,photo:pendingPhoto,file:pendingPhotoFile};
-  tn={slots:new Set(slotKeysOf(p)||['dinner']),from:p.start_time||'',until:p.until_time||'',close:false,time:false,open:true,busy:false,edit:p.id};
+  tn={slots:new Set(slotKeysOf(p)||['dinner']),from:upcomingSpecialInfo(p,null)?p.start_time:'',until:p.until_time||'',close:false,time:false,open:true,busy:false,edit:p.id};
   pendingPhoto=p.photo_url||null; pendingPhotoFile=null; dhGone=null; dhSay(''); ta.value=dhJoin(p); dhLiveDraw(); tnMore(); tnDraw(); ta.focus();
 }
 function tnDrop(){ clearPhoto(); document.getElementById('tnText').value=''; dhSay(''); tnStart(); tnBack(); renderDashHome(); }
@@ -4563,12 +4563,12 @@ async function dhYes(id){ // "still on", for one or for all that wait
   const ok=new Set((data||[]).map(x=>String(x.id))); rows.forEach(x=>{ if(ok.has(String(x.id))) Object.assign(x,pl); }); if(error||ok.size<rows.length){ console.error(error); dhBad[key]=1; } else touchActivity();
   dhWeekDraw();
 }
-async function dhOff(id,on){ const {data,error}=await sb.from('recurring_deals').update({enabled:on}).eq('id',id).select('id').then(r=>r,error=>({error})); if(error||!data||!data.length){ const s=document.getElementById('wkStatus'); s.textContent=t('dhNot'); s.className='status-msg err'; return; } resetRecurringForm(); await loadRecurringList(); dhHome(); }
+async function dhOff(id,on){ const form=wk, forId=currentRestaurant.id, here=()=>currentRestaurant&&currentRestaurant.id===forId; const {data,error}=await sb.from('recurring_deals').update({enabled:on}).eq('id',id).select('id').then(r=>r,error=>({error})); if(!here()) return; if(wk!==form||dhTab!=='recurring'){ loadRecurringList(); return; } if(error||!data||!data.length){ const s=document.getElementById('wkStatus'); s.textContent=t('dhNot'); s.className='status-msg err'; return; } resetRecurringForm(); await loadRecurringList(); if(here()&&dhTab==='recurring') dhHome(); }
 function rdActsDraw(sure){
   const el=document.getElementById('rdActs'), x=recurringDealsCache.find(x=>String(x.id)===String(editingRecurringId)); if(!el) return; if(!x){ el.innerHTML=''; return; }
   el.innerHTML=(x.enabled===false?'':`<button type="button" class="dh-a" onclick="dhOff('${x.id}',false)">${dhT('dhTurnOff')}</button>`)+`<button type="button" class="dh-a" onclick="${sure?`dhDelete('${x.id}')`:'rdActsDraw(true)'}">${dhT(sure?'dhSure':'dhDelete')}</button>`;
 }
-async function dhDelete(id){ await delRecurringDeal(id); if(recurringDealsCache.some(x=>String(x.id)===String(id))){ const s=document.getElementById('wkStatus'); s.textContent=t('dhNot'); s.className='status-msg err'; rdActsDraw(); } else dhHome(); }
+async function dhDelete(id){ const form=wk, forId=currentRestaurant.id; await delRecurringDeal(id); if(!currentRestaurant||currentRestaurant.id!==forId||wk!==form||dhTab!=='recurring') return; if(recurringDealsCache.some(x=>String(x.id)===String(id))){ const s=document.getElementById('wkStatus'); s.textContent=t('dhNot'); s.className='status-msg err'; rdActsDraw(); } else dhHome(); }
 /* ---- one deal for every week: the same field, the days, one sentence for the time ---- */
 let wk={};
 function wkStart(x){
@@ -5390,7 +5390,7 @@ async function postSpecial(){
   const payload = { slot:SLOT_LEGACY_NUM[picks[0]], slots:picks, text:txt, until, until_time: untilTime||null, start_time: startTime||null };
   // title is only sent when used, so posting keeps working even before the column exists
   if(ttl) payload.title=ttl; else if(had.title) payload.title=null;
-  if(editId&&((had.until_time||null)!==payload.until_time||(had.start_time||null)!==payload.start_time)) payload.created_at=new Date().toISOString(); // an end or a start is reckoned from this moment
+  if(editId&&((had.until_time||null)!==payload.until_time||(had.start_time||null)!==payload.start_time)) { payload.created_at=new Date().toISOString(); if(had.start_time===payload.start_time&&!upcomingSpecialInfo(had,null)) payload.start_time=null; } // an end or a start is reckoned from this moment; one that is on already stays on
   if(hadFile) payload.photo_url = photoUrl; else if(editId&&noPhoto) payload.photo_url = null;
   const saveSp=(pl)=>editId
     ? sb.from('specials').update(pl).eq('id', editId)
