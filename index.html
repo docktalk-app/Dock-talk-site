@@ -2435,7 +2435,7 @@ function buildSample(){
   loadIntroSample(region);
 }
 async function loadIntroSample(forRegion){
-  if(!sbReady()) return;
+  if(!sbReady()){ ['introMos','introStats'].forEach(id=>{ document.getElementById(id).innerHTML=''; }); return; }
   let rows=[];
   try{
     const {data,error} = await sb.from('recurring_deals')
@@ -6116,7 +6116,7 @@ function pvStep(dir){ if(!pvCtx) return; pvGoTo((pvCtx.idx+dir+pvCtx.deals.lengt
     el.style.transition='transform .2s ease';
     if(dy>90 || v>0.6){
       el.style.transform='translateY(calc(100% + 140px))'; sc().style.transition='opacity .2s'; sc().style.opacity='0';
-      setTimeout(()=>{ closePreview(); el.style.transition=''; el.style.transform=''; sc().style.transition=''; sc().style.opacity=''; },210);
+      setTimeout(()=>{ el.style.transition='none'; closePreview(); el.style.transform=''; void el.offsetHeight; el.style.transition=''; sc().style.transition=''; sc().style.opacity=''; },210); // gone at once: with Reduce Motion it would come back to fade out
     } else {
       el.style.transform=''; sc().style.transition='opacity .2s'; sc().style.opacity='';
       setTimeout(()=>{ el.style.transition=''; sc().style.transition=''; },210);
@@ -6165,7 +6165,7 @@ function pvLockScroll(on){
   if(on){ if(b.classList.contains('pv-lock')) return; pvScrollY=window.pageYOffset||document.documentElement.scrollTop||0; b.style.top=(-pvScrollY)+'px'; b.classList.add('pv-lock'); }
   else{ if(!b.classList.contains('pv-lock')) return; b.classList.remove('pv-lock'); b.style.top=''; window.scrollTo(0,pvScrollY); }
 }
-function closePreview(){ document.getElementById('pvScrim').classList.remove('on'); document.getElementById('pvSheet').classList.remove('on'); pvLockScroll(false); }
+function closePreview(){ if(document.getElementById('rpSheet').classList.contains('on')) closeReport(); document.getElementById('pvScrim').classList.remove('on'); document.getElementById('pvSheet').classList.remove('on'); pvLockScroll(false); }
 let leaving=''; // while somebody signs out here by their own choice: 'home' ends on the opening page, 'stay' where they are
 async function signOut(){ await endLogin('home'); }
 // Ends the login on this phone; another phone or computer stays signed in. The library forgets it
@@ -6392,9 +6392,9 @@ function rpPick(k){
   const d=pvCur; if(!d) return;
   document.querySelectorAll('#rpOpts button').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===k?'true':'false'));
   document.getElementById('rpOpts').classList.add('picked');
-  const text=[t(k),'',dealHeadline(d),[d.restaurant,d.town].filter(Boolean).join(', '),dealUrl(d).split('?')[0]].join('\n');
+  const text=[t(k)+(lang==='en'?'':' ('+I18N.en[k]+')'),'',dealHeadline(d),[d.restaurant,d.town].filter(Boolean).join(', '),dealUrl(d).split('?')[0]].join('\n');
   document.getElementById('rpText').textContent=text;
-  document.getElementById('rpSend').href='mailto:'+document.getElementById('rpToText').textContent+'?subject='+encodeURIComponent(t('rpBtn')+': '+dealHeadline(d)+' · '+(d.restaurant||''))+'&body='+encodeURIComponent(text+'\n\n');
+  document.getElementById('rpSend').href='mailto:'+document.getElementById('rpToText').textContent+'?subject='+encodeURIComponent(I18N.en.rpBtn+': '+dealHeadline(d)+' · '+(d.restaurant||''))+'&body='+encodeURIComponent(text+'\n\n');
   document.getElementById('rpMail').hidden=false;
 }
 function closeReport(){ document.getElementById('rpScrim').classList.remove('on'); document.getElementById('rpSheet').classList.remove('on'); document.getElementById('rpOpen').focus({preventScroll:true}); }
