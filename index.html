@@ -1215,6 +1215,12 @@ html[data-theme] body .dh-times input{display:block;box-sizing:border-box;-webki
 #dashTabProfile[data-show=hours] [data-part]:not([data-part~=hours]),#dashTabProfile[data-show=reach] [data-part]:not([data-part~=reach]),#dashTabProfile[data-show=photos] [data-part]:not([data-part~=photos]),#dashTabProfile[data-show=season] [data-part]:not([data-part~=season]),#dashTabProfile[data-show=account] [data-part]:not([data-part~=account]){display:none!important;}
 #recurringDealsList,#postedList,#tnStatus:empty,#wkStatus:empty,#dashAv,#screenDashboard [hidden],#screenDashboard #dashApprovedTag{display:none!important;}
 html[data-theme] body #screenDashboard .dh-pane .card{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;}
+/* A week of hours is longer than a phone: the button to save stays in sight, with its answer over it. */
+html[data-theme] body #screenDashboard .dp-save{position:sticky;bottom:0;z-index:3;margin-top:18px;padding:10px 0 max(14px,env(safe-area-inset-bottom));background:var(--sand-light);}
+html[data-theme] body #screenDashboard .dp-save .status-msg{min-height:0;margin:0 0 8px;font-size:15px;font-weight:600;}
+html[data-theme] body #screenDashboard .dp-save .status-msg:empty{display:none;}
+.dh-row.dh-done{scroll-margin:96px 0 24px;}
+.dh-row .dh-yes{color:var(--ink);font-weight:600;}
 html[data-theme] body #screenDashboard .dh-pane #menuOther{border:1px solid var(--line)!important;border-radius:12px!important;padding:14px 16px!important;}
 html[data-theme] body #screenDashboard .dh-pane .card+.card{border-top:1px solid var(--line)!important;padding-top:20px!important;margin-top:22px!important;}
 #dashTabProfile[data-show=hours] [data-part=hours]>label:first-child,#dashTabProfile[data-show=photos] [data-part=photos]>label:first-child{display:none;}
@@ -1801,9 +1807,7 @@ html[data-theme] .intro-mos button>b{font:600 19px/1.08 'Newsreader',serif!impor
         <div class="photo-row" id="dpPhotoGrid" style="margin-top:10px;"></div>
         <div class="hint" data-i18n="photoHint"></div>
       </div>
-      <br>
-      <button class="btn btn-sea" onclick="saveProfile()" data-i18n="saveProfile"></button>
-      <div class="status-msg" id="profileStatus"></div>
+      <div class="dp-save"><div class="status-msg" id="profileStatus" role="status"></div><button class="btn btn-sea" onclick="saveProfile()" data-i18n="saveProfile"></button></div>
     </div>
     <div class="card" style="margin-top:14px;" data-part="account">
       <h2 data-i18n="changePasswordTitle" style="font-size:16px;margin-bottom:12px;"></h2>
@@ -4764,7 +4768,7 @@ function dhWeekDraw(){
   else if(!all.length) h+=`<p class="dh-p" style="margin-top:0;">${dhT('dhWkNone')}</p>`;
   else if(ask.length) h+=`<div class="dh-m${P.length?' no':''}" style="margin:0 0 10px;">${P.length?dhT(P.length===1?'dhOneOff':'dhSomeOff',{n:P.length}):dhT('dhDue',{day:day(D,CONFIRM_PAUSE_DAYS)})}</div><button type="button" class="btn btn-sunset" ${busy?'disabled':''} onclick="dhYes()">${dhT(busy?'dhSaving':'dhYesAll')}</button>${dhBad.week?`<div class="dh-m no" role="status" style="margin-top:8px;">${dhT('dhNot')}</div>`:''}`;
   else if(F.some(x=>x.confirmed_at)) h+=`<div class="dh-m">${dhT('dhAllGood',{day:day(F.filter(x=>x.confirmed_at),CONFIRM_DUE_DAYS)})}</div>`;
-  h+=[...P,...D,...F,...by('off')].map(x=>{ const s=st(x), w=dhWait[x.id]||busy&&ask.includes(x.id); return `<div class="dh-row${s==='off'||s==='paused'?' dh-off':''}"><div class="dh-line" style="justify-content:space-between;"><span style="flex:1 1 60%;"><button type="button" class="dh-a dh-n" onclick="showDashTab('recurring');editRecurringDeal('${x.id}')">${esc(rdLabel(x))}</button><span class="dh-m" style="display:block;margin:0;">${esc(dhWhen(x))}${s==='paused'?'. '+dhT('dhPaused'):s==='off'?'. '+dhT('dhSwOff'):s==='due'?'. '+dhT('dhPausesOn',{day:day([x],CONFIRM_PAUSE_DAYS)}):''}</span></span>${s==='fresh'?'':`<button type="button" class="dh-a" ${w?'disabled':''} onclick="dhYes('${x.id}')">${dhT(w?'dhSaving':s==='off'?'cfTurnOn':'dhYes')}</button>`}</div>${dhBad[x.id]?`<div class="dh-m no" role="status">${dhT('dhNot')}</div>`:''}</div>`; }).join('');
+  h+=[...P,...D,...F,...by('off')].map(x=>{ const s=st(x), w=dhWait[x.id]||busy&&ask.includes(x.id); return `<div class="dh-row${s==='off'||s==='paused'?' dh-off':''}${dhDone===String(x.id)?' dh-done':''}"><div class="dh-line" style="justify-content:space-between;"><span style="flex:1 1 60%;"><button type="button" class="dh-a dh-n" onclick="showDashTab('recurring');editRecurringDeal('${x.id}')">${esc(rdLabel(x))}</button><span class="dh-m" style="display:block;margin:0;">${esc(dhWhen(x))}${s==='paused'?'. '+dhT('dhPaused'):s==='off'?'. '+dhT('dhSwOff'):s==='due'?'. '+dhT('dhPausesOn',{day:day([x],CONFIRM_PAUSE_DAYS)}):''}</span></span>${s==='fresh'?'':`<button type="button" class="dh-a" ${w?'disabled':''} onclick="dhYes('${x.id}')">${dhT(w?'dhSaving':s==='off'?'cfTurnOn':'dhYes')}</button>`}</div>${dhBad[x.id]?`<div class="dh-m no" role="status">${dhT('dhNot')}</div>`:dhDone===String(x.id)?`<div class="dh-m dh-yes" role="status">${esc(t('profileSaved'))}</div>`:''}</div>`; }).join('');
   el.innerHTML=h+`<button type="button" class="dh-a" style="margin-top:6px;" onclick="showDashTab('recurring')">${dhT('dhWkAdd')}</button>`;
 }
 async function dhYes(id){ // "still on", for one or for all that wait
@@ -4781,7 +4785,7 @@ function rdActsDraw(sure){
 }
 async function dhDelete(id){ const form=wk, forId=currentRestaurant.id; await delRecurringDeal(id); if(!currentRestaurant||currentRestaurant.id!==forId||wk!==form||dhTab!=='recurring') return; if(recurringDealsCache.some(x=>String(x.id)===String(id))){ const s=document.getElementById('wkStatus'); s.textContent=t('dhNot'); s.className='status-msg err'; rdActsDraw(); } else dhHome(); }
 /* ---- one deal for every week: the same field, the days, one sentence for the time ---- */
-let wk={};
+let wk={}, dhDone=null; // dhDone: the weekly deal just saved, so the list says so beside it
 function wkStart(x){
   const has=Array.isArray(currentRestaurant.hours_json)&&currentRestaurant.hours_json.length===7;
   wk=x?{id:x.id,days:new Set(x.days&&x.days.length?x.days:[0,1,2,3,4,5,6]),slots:new Set(slotKeysOf(x)||[]),a:(x.start_time||'').slice(0,5),b:(x.end_time||'').slice(0,5),open:!!(x.all_day||x.start_open),close:!!(x.all_day||x.end_close)}
@@ -4835,6 +4839,8 @@ function dhPageDraw(){
    +row('dhAcct','',"showDashTab('profile','account')")
    +(adminMode||switcherList().length>1?'':row('dhMore','','openAddRestaurant()'))+row('dhGuest','','viewAsDiner()')+row('dhOut','','signOut()');
 }
+// "Saved" under the page's own details holds until something there is changed again.
+['input','change','click'].forEach(k=>document.getElementById('dashTabProfile').addEventListener(k,e=>{ if(k==='click'&&!e.target.closest('button:not(.btn-sea)')) return; const s=document.getElementById('profileStatus'); if(!s.classList.contains('err')) s.textContent=''; }));
 /* ---- half written: stays on this phone for the login that wrote it, until it is saved, put away or signed out ---- */
 let draftOn=false, draftT=0, draftMine=false; // draftMine: what lies there is this page's own, so another tab with nothing typed doesn't clear it
 const draftKey=()=>{ const u=savedLogin(); return u&&currentRestaurant?`dt_draft:${u}:${currentRestaurant.id}`:''; }, draftDay=x=>{ const n=new LIDate(x); n.setHours(n.getHours()-5); return n.toLocaleDateString('en-CA'); }; // the day turns over at five in the morning
@@ -4872,7 +4878,7 @@ function draftsGone(){ clearTimeout(draftT); draftOn=false; try{ Object.keys(loc
 function dhHome(){ if(window.history.state?.dash) window.history.back(); else showDashTab('home'); } // the same way back as the Back button, so none is left over
 function showDashTab(tab,part){
   try{ syncAllDayForms(); }catch(e){} try{ updateDeleteCards(); }catch(e){}
-  draftSoon(); const was=dhTab, home=tab==='home'; if(was==='home'&&!home) dhY=scrollY; dhTab=tab; dhPart=tab==='profile'?part||'hours':'';
+  draftSoon(); const was=dhTab, home=tab==='home'; if(was==='home'&&!home) dhY=scrollY; dhTab=tab; dhPart=tab==='profile'?part||'hours':''; if(!home) dhDone=null; if(tab==='profile') document.getElementById('profileStatus').textContent='';
   if(home&&was!=='home'){ if(editingRecurringId){ resetRecurringForm(); document.getElementById('wkText').value=''; } if(editingSpecialId) resetSpecialForm(); }
   if(tab==='recurring'){ if(editingRecurringId) resetRecurringForm(); if(!wk.days||wk.id||wk.busy||!document.getElementById('wkText').value.trim()) wkStart(null); else wkMore(); }
   if(tab==='post') return showDashTab('home');
@@ -4880,7 +4886,7 @@ function showDashTab(tab,part){
   for(const [id,k] of [['dashTabStats','stats'],['dashTabProfile','profile'],['dashTabMenu','menu'],['dashTabPost','post'],['dashTabRecurring','recurring']]) document.getElementById(id).hidden=tab!==k;
   document.getElementById('dashTabProfile').dataset.show=dhPart; if(tab==='recurring'){ wkSize(); dhStack(document.getElementById('wkMore')); }
   if(tab==='stats') renderRestStats();
-  if(home){ renderDashHome(); if(was!=='home') window.scrollTo(0,dhY); return; }
+  if(home){ renderDashHome(); if(was!=='home'){ window.scrollTo(0,dhY); const d=document.querySelector('#dhWeek .dh-done'); if(d) d.scrollIntoView({block:'nearest'}); } return; }
   dhTitle(); window.scrollTo(0,0);
   if(was==='home') window.history.pushState({navDepth:navStack.length,dash:tab},'',location.href);
 }
@@ -5106,7 +5112,7 @@ async function saveRecurring(){
   if(!open()) return;
   const wasEditing = !!editId;
   if(wk===form) resetRecurringForm();
-  touchActivity();
+  touchActivity(); dhDone=String(savedRows[0].id);
   st.textContent = wasEditing ? 'Saved.' : t('recurringSaved'); st.className='status-msg';
   await loadRecurringList();
   saveRecurring.gone=setTimeout(()=>{st.textContent='';},3000);
@@ -5670,8 +5676,7 @@ async function saveInfo(){
   }
   if(!here()) return;
   touchActivity();
-  st.textContent=t('profileSaved'); st.className='status-msg';
-  setTimeout(()=>{st.textContent='';},3000);
+  st.textContent=t('profileSaved'); st.className='status-msg'; // stays until something is changed again
 }
 function updatePreview(){
   const txt=document.getElementById('pText').value;
