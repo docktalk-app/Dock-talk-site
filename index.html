@@ -6306,7 +6306,10 @@ function countOff(){ try{ return localStorage.getItem('dt_nocount')==='1'; }catc
 })();
 function trackEvent(name,extra){
   if(isAdmin || !trk.anon) return;
-  trk.q.push(Object.assign({anon_id:trk.anon,session_id:trk.sess,region:region,name:name},extra||{}));
+  const e=Object.assign({anon_id:trk.anon,session_id:trk.sess,region:region,name:name},extra||{});
+  // Cards carry names such as "rdUpcoming~<number>": only the number counts. One the database can't read would cost the whole batch.
+  if('restaurant_id' in e){ const m=/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/i.exec(e.restaurant_id||''); if(m) e.restaurant_id=m[0]; else delete e.restaurant_id; }
+  trk.q.push(e);
   if(trk.q.length>=20) trackFlush();
 }
 function trackFlush(){
@@ -6542,7 +6545,7 @@ function trackContext(){
 
   const wrap=(name,fn)=>{ const orig=window[name]; if(typeof orig!=='function') return; window[name]=function(){ const r=orig.apply(this,arguments); try{ fn.apply(this,arguments); }catch(e){} return r; }; };
   wrap('openLightbox',()=>trackEvent('photo_open',{restaurant_id:detailR&&detailR.id}));
-  ['mdealGo','mdealGoTo','mdealUpcomingGo','mdealUpcomingGoTo'].forEach(n=>wrap(n,rid=>trackEvent('deal_swipe',{restaurant_id:rid})));
+  ['mdealGo','mdealGoTo','mdealUpcomingGo','mdealUpcomingGoTo'].forEach(n=>wrap(n,rid=>{ if(window.event&&/^(click|touch|pointer|mouse|key)/.test(window.event.type)) trackEvent('deal_swipe',{restaurant_id:rid}); })); // the page itself turns the cards too; that's no swipe
   wrap('renderFeedCardsInto',(elId,countId,list)=>{ if(!list||!list.length) trackEvent('feed_empty',{meta:{towns:[...selTowns].join(',').slice(0,80),fav:showFavoritesOnly?1:0}}); });
   wrap('showStep',id=>{
     const m={stepDinerSignup:['signup_start','diner'],stepSignup:['signup_start','restaurant'],stepDinerWelcome:['signup_done','diner'],stepRestaurantWelcome:['signup_done','restaurant'],stepForgotPassword:['forgot_password','']};
