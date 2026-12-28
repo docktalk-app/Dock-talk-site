@@ -2728,6 +2728,7 @@ function layerOn(close){ if(layers.includes(close)) return; layers.push(close); 
 function layerOff(close){ const i=layers.indexOf(close); if(i>=0) layers.length=i; } // and whatever lay over it
 function backBy(n){ window.history.go(-n-layerAt()); } // so many steps back by the page itself, entries left behind not counted
 function backPressed(e){
+  if(glideDue) glideDue(); // a second Back at once: the page of the first one stands before this one counts
   const from=hereWas, at=hereWas=window.history.state||{}, page=x=>(x.at||0)-(x.layer||0), same=page(from)===page(at), a=at.layer||0, b=from.layer||0;
   if(Date.now()<passOver){ passOver=0; return; }
   const ahead=(at.at||0)-(from.at||0); if(ahead>0){ passOver=Date.now()+1000; window.history.go(-ahead); return; } // the browser's forward button: what was closed stays closed, and the page stays where it is
@@ -2742,14 +2743,14 @@ function backHome(at){
   if(at.layer&&window.isle&&isle.card&&!layers.includes(isleShut)) layers.unshift(isleShut);
   if(pvAgain&&pvAgain.at===at.at){ const x=pvAgain; pvAgain=null; openPreview(x.d,x.ctx); }
 }
-let glideFrom=null, pvAgain=null, gliding=null, backTapped=0;
+let glideFrom=null, pvAgain=null, gliding=null, glideDue=null, backTapped=0;
 // From one shape into the next: the page starts as wide as the card, its photo where the card stood, and opens; back it goes the same way.
 function glide(box,back,change){
   if(!box||!document.startViewTransition||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches){ change(); return; }
   const R=document.documentElement, N=document.getElementById('nav').offsetHeight||57, s=box.w/innerWidth, set=(k,v)=>R.style.setProperty(k,v.toFixed(3)+(k==='--gs'?'':'px'));
   set('--gx',box.x); set('--gy',box.y-N*s); set('--gs',s); set('--gt',N); set('--ge',box.shade?0:N); /* the bar at the top stands still; from under a sheet's shade the new one comes along */ set('--gb',Math.max(0,innerHeight-N-box.h/s)); set('--gr',box.r/s);
   R.classList.remove('glide-on','glide-back'); R.classList.add('glide',back?'glide-back':'glide-on');
-  const v=gliding=document.startViewTransition(()=>{ change(); document.querySelector('.screen.active')?.classList.add('still'); }); v.ready.catch(()=>{}); v.finished.catch(()=>{}).then(()=>{ if(gliding===v){ gliding=null; R.classList.remove('glide','glide-on','glide-back'); } });
+  const due=glideDue=()=>{ if(glideDue===due){ glideDue=null; change(); document.querySelector('.screen.active')?.classList.add('still'); } }, v=gliding=document.startViewTransition(due); v.ready.catch(()=>{}); v.finished.catch(()=>{}).then(()=>{ if(gliding===v){ gliding=null; R.classList.remove('glide','glide-on','glide-back'); } });
 }
 document.addEventListener('pointerdown',()=>{ if(gliding) gliding.skipTransition(); },true); // nobody waits for it
 function goBack(){
@@ -3584,7 +3585,7 @@ function detailAsk(rid){
 }
 let detailWay=null; // the card or the sheet somebody is just leaving for the full page
 async function openDetail(rid,again,from){
-  if(!sbReady()) return; const still=()=>from.id==='pvSheet'?from.classList.contains('on')&&pvRid===rid:from.isConnected&&!!isle.card;
+  if(!sbReady()) return; const still=()=>from.id==='pvSheet'?from.classList.contains('on')&&pvRid===rid:from.isConnected&&!!isle.card&&document.getElementById('screenDiner').classList.contains('active')&&!document.getElementById('pvSheet').classList.contains('on');
   if(from){ if(detailWay===from) return; detailWay=from; setTimeout(()=>{ if(detailWay===from) detailWay=null; },8000); }
   const here=()=>detailR&&detailR.id===rid&&document.getElementById('screenDetail').classList.contains('active');
   if(again) detailR.at=Date.now();
