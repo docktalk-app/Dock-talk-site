@@ -1,4 +1,4 @@
-// Dock Talk service worker v5 — offline shell + last-seen public feed + push alerts.
+// docktalk service worker v5 — offline shell + last-seen public feed + push alerts.
 // Bump CACHE_VERSION to force every phone to drop old caches.
 const CACHE_VERSION = 'dt-v5';
 const C_STATIC = CACHE_VERSION + '-static';
@@ -88,8 +88,8 @@ self.addEventListener('fetch', e => {
 // ── Push alerts ──────────────────────────────────────────────────────────
 self.addEventListener('push', e => {
   let d = {};
-  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'Dock Talk', body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Dock Talk', {
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'docktalk', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'docktalk', {
     body: d.body || '',
     icon: '/images/icon-192.png',
     badge: '/images/icon-96.png',
