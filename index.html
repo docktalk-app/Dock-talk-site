@@ -6166,7 +6166,10 @@ function anChips(){
 }
 function anReload(){ anRest?loadAnalyticsRestaurant(anRest):loadAnalytics(); }
 function anFmtSecs(s){ s=Math.round(s||0); return s>=60?Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s':s+'s'; }
-function anDelta(cur,prev,hasPrev,unit,label){
+// The first whole day on which every visit was counted (see trackFlush); before it most never arrived, so nothing is compared with that time.
+const COUNTED_FROM=new Date('2026-12-29T00:00:00-05:00'), COUNTED_WORD='All visits counted since '+new Date(COUNTED_FROM-1).toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric'});
+function anDelta(cur,prev,hasPrev,unit,label,days=anRange){
+  if(hasPrev&&Date.now()-2*days*864e5<COUNTED_FROM) return COUNTED_WORD;
   if(!hasPrev) return label||'';
   if(!prev) return cur?`<span class="an-up">▲ ${t('stNew')}</span> ${label}`:`${label}`;
   if(unit==='s'){ const d=cur-prev; return `<span class="${d>=0?'an-up':'an-down'}">${d>=0?'▲':'▼'} ${Math.abs(d)}s</span> ${label}`; }
@@ -6186,6 +6189,7 @@ function anPct(n,d){ return d?Math.round(n/d*100)+'%':'–'; }
 function anHourLabel(h){ return (h%12||12)+(h<12?'a':'p'); }
 
 /* Month by month: unique + returning viewers + visits (needs analytics_monthly.sql) */
+const anFull=m=>new Date(m+'-01T00:00:00-05:00')>=COUNTED_FROM;
 function anMonthly(d){
   const head='<div class="an-card mm"><div class="an-ct">Month by month</div>';
   if(!d||!d.months) return head+'<div class="an-empty">Run analytics_monthly.sql in Supabase to turn this on.</div></div>';
@@ -6197,12 +6201,12 @@ function anMonthly(d){
   const bar=x=>{ const nw=x.viewers-x.returning, h=v=>Math.max(v?3:0,Math.round(v/mx*H)), rh=h(x.returning);
     return `<div class="mm-col"><div class="mm-n">${n(x.viewers)}</div>${nw?`<div class="mm-new" style="height:${h(nw)}px"></div>`:''}${x.returning?`<div class="mm-ret${nw?'':' top'}" style="height:${rh}px">${rh>=18?n(x.returning):''}</div>`:''}</div>`; };
   const chg=(a,b)=>{ if(!b) return a?'new':'–'; if(a===b) return 'same'; const p=(a-b)/b*100; if(p>=1000) return '▲ '+Math.round(a/b)+'×'; return p>0?'▲ '+Math.max(1,Math.round(p))+'%':'▼ '+Math.min(a?99:100,Math.max(1,Math.round(-p)))+'%'; };
-  const row=i=>{ const x=ms[i], pv=i===last?d.last_same:ms[i-1], ok=i>0&&ms[i-1].m!==partial;
+  const row=i=>{ const x=ms[i], pv=i===last?d.last_same:ms[i-1], ok=i>0&&ms[i-1].m!==partial&&anFull(ms[i-1].m);
     const c=k=>`<td>${n(x[k])}<small>${ok?chg(x[k],pv[k]):'&nbsp;'}</small></td>`;
     return `<tr><td>${nm(x.m)}<small>${i===last?'so far':x.m===partial?'from '+nm(x.m)+' '+(+d.first.slice(8)):yr(x.m)}</small></td>${c('viewers')}${c('returning')}${c('visits')}</tr>`; };
   const pm=last>0?nm(ms[last-1].m):'', pmDays=last>0?new Date(+yr(ms[last-1].m),+ms[last-1].m.slice(5,7),0).getDate():0;
-  const cmp=last>0&&ms[last-1].m!==partial;
-  return head+`<div class="an-cs">Always shows full months. The date buttons above don't change it.</div>
+  const cmp=last>0&&ms[last-1].m!==partial&&anFull(ms[last-1].m);
+  return head+`<div class="an-cs">Always shows full months. The date buttons above don't change it. ${COUNTED_WORD}; before that, many were missed.</div>
     <div class="mm-key"><span><i class="b"></i>Returning</span><span><i></i>First time</span></div>
     <div class="mm-plot" role="img" aria-label="Unique viewers each month, split into returning and first time. The same numbers are in the table below.">${show.map(bar).join('')}</div>
     <div class="mm-lab" aria-hidden="true">${show.map((x,i)=>`<span>${nm(x.m)}${i===show.length-1?'<br>so far':''}</span>`).join('')}</div>
@@ -6262,7 +6266,7 @@ async function renderRestStats(){
   el.innerHTML=`
   <div class="an-cs" style="margin:2px 0 10px;">${esc(t('stLast7'))}</div>
   <div class="an-tiles">
-    ${anTile(esc(t('stLooked')),d.opens,anDelta(d.opens,d.prev_opens,true,'%',esc(t('stVsWeek'))))}
+    ${anTile(esc(t('stLooked')),d.opens,anDelta(d.opens,d.prev_opens,true,'%',esc(t('stVsWeek')),7))}
     ${anTile(esc(t('stCalls')),d.calls+d.maps,esc(t('stCallsN').replace('{c}',d.calls).replace('{m}',d.maps)))}
     <div class="an-tile" style="grid-column:1/-1;"><div class="an-tl">${esc(t('stSaved'))}</div><div class="an-tv">${d.favs}</div><div class="an-td">${esc(t('stNewFavs').replace('{n}',d.new_favs))}</div></div>
   </div>
