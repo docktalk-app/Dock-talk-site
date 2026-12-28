@@ -2413,7 +2413,7 @@ async function loadIntroHook(forRegion, rows){
     const rs=data||[];
     const pics=rs.filter(r=>r.photos&&r.photos.length).map(r=>r.photos[r.photos.length>=4?1:0]);
     for(let i=pics.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pics[i],pics[j]]=[pics[j],pics[i]]; }
-    mos.innerHTML = pics.length>=6 ? pics.slice(0,6).map(u=>`<div style="background-image:url(&quot;${photoAt(u,PHOTO_SMALL).replace(/"/g,'%22').replace(/\(/g,'%28').replace(/\)/g,'%29')}&quot;)"></div>`).join('') : '';
+    mos.innerHTML = pics.length>=6 ? pics.slice(0,6).map(u=>`<div style="background-image:url(&quot;${photoAt(u,PHOTO_SMALL).replace(/&/g,'&amp;').replace(/"/g,'%22').replace(/\(/g,'%28').replace(/\)/g,'%29')}&quot;)"></div>`).join('') : '';
     const live=new Set(rows.filter(isRecurringActive).map(x=>x.restaurant_id)).size;
     const towns=new Set(rs.map(r=>r.town).filter(Boolean)).size;
     stats.innerHTML = rs.length ? [live?`<span><b>${live}</b> ${esc(t('introLive'))}</span>`:'', `<span><b>${rs.length}</b> ${esc(t('introRest'))}</span>`, towns>1?`<span><b>${towns}</b> ${esc(t('introTowns'))}</span>`:''].join('') : '';
@@ -2707,7 +2707,7 @@ function ago(dateStr){
   if(h<24) return h+'h';
   return Math.round(h/24)+'d';
 }
-function esc(s){const d=document.createElement('div');d.textContent=s??'';return d.innerHTML;}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');} // quotation marks too: these words also stand inside attributes
 function openLightbox(url){
   if(!url) return;
   const lb=document.getElementById('lightbox'); const img=document.getElementById('lightboxImg');
@@ -2798,7 +2798,7 @@ function dealHeadline(d){ return (d.title&&d.title.trim()) || String(d.text||'')
 const PH_GRAD=[['#F2683C','#FFB36B'],['#0E9A9A','#7FD6D0'],['#C9A227','#F5D76E'],['#2E8B57','#9BD6A8'],['#7A5CC9','#B9A6F0']];
 function phBgStyle(s,width=PHOTO_WIDE){
   const img=(s.rphotos&&s.rphotos[0])||s.photo||'';
-  if(img){ const u=photoAt(img,width).replace(/'/g,'%27').replace(/"/g,'%22').replace(/\)/g,'%29').replace(/\(/g,'%28'); return `background-image:url(&quot;${u}&quot;)`; }
+  if(img){ const u=photoAt(img,width).replace(/&/g,'&amp;').replace(/'/g,'%27').replace(/"/g,'%22').replace(/\)/g,'%29').replace(/\(/g,'%28'); return `background-image:url(&quot;${u}&quot;)`; }
   let h=0; const n=String(s.restaurant||''); for(let i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))>>>0;
   const g=PH_GRAD[h%PH_GRAD.length]; return `background-image:linear-gradient(135deg,${g[0]},${g[1]})`;
 }
@@ -3267,7 +3267,7 @@ async function gwAdminLoad(){
   <button type="button" class="btn btn-ghost" onclick="gwAddBonus()">Add +1 bonus</button><div class="status-msg" id="gwBonusMsg"></div>
   <button type="button" class="btn btn-sea" style="margin-top:12px;" onclick="gwDraw()" ${gwRows.length?'':'disabled'}>Draw a winner</button><div id="gwWinner"></div>
   <div class="gw-list-h">Entered accounts (newest first)</div>
-  <div class="gw-list">${gwRows.length?gwRows.slice().reverse().map(r=>`<div class="gw-li"><div class="gw-le"><div class="e">${esc(r.email)}</div><div class="d">${esc(new Date(r.created_at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</div></div>${r.bonus>0?'<span class="gw-bd">+1 bonus</span>':`<button type="button" class="gw-add" onclick="gwBonusFor('${esc(r.email)}')">+1</button>`}</div>`).join(''):'<div class="r-sub">No entries yet.</div>'}</div>`;
+  <div class="gw-list">${gwRows.length?gwRows.slice().reverse().map(r=>`<div class="gw-li"><div class="gw-le"><div class="e">${esc(r.email)}</div><div class="d">${esc(new Date(r.created_at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</div></div>${r.bonus>0?'<span class="gw-bd">+1 bonus</span>':`<button type="button" class="gw-add" data-em="${esc(r.email)}" onclick="gwBonusFor(this.dataset.em)">+1</button>`}</div>`).join(''):'<div class="r-sub">No entries yet.</div>'}</div>`;
 }
 function gwBonusFor(em){ document.getElementById('gwBonusEmail').value=em; gwAddBonus(); }
 async function gwAddBonus(){
@@ -3403,7 +3403,7 @@ async function openDetail(rid,again){
   const ph=document.getElementById('rdPhotos');
   const photos=info.photos||[];
   if(photos.length){
-    ph.innerHTML=`<div class="photo-row view-only">${photos.map(p=>`<img src="${photoAt(p,PHOTO_SMALL)}" alt="${esc(info.name||'')}" onclick="openLightbox('${p}')">`).join('')}</div>`;
+    ph.innerHTML=`<div class="photo-row view-only">${photos.map(p=>`<img src="${esc(photoAt(p,PHOTO_SMALL))}" alt="${esc(info.name||'')}" data-full="${esc(p)}" onclick="openLightbox(this.dataset.full)">`).join('')}</div>`;
   } else {
     ph.innerHTML=`<div class="photo-row"><div class="scribble-frame">${SCRIBBLES[(info.scribble??0)%SCRIBBLES.length]}</div></div>`;
   }
@@ -3624,7 +3624,7 @@ async function handlePhoto(e){
 function renderPhotoThumb(){
   const el = document.getElementById('photoThumb');
   el.innerHTML = pendingPhoto
-    ? `<div class="thumb-wrap"><img src="${pendingPhoto}" alt=""><button class="thumb-x" onclick="clearPhoto()">✕</button></div>`
+    ? `<div class="thumb-wrap"><img src="${esc(pendingPhoto)}" alt=""><button class="thumb-x" onclick="clearPhoto()">✕</button></div>`
     : '';
   document.getElementById('photoBtnText').textContent = pendingPhoto ? t('changePhoto') : t('choosePhoto');
   if(dhTab==='home'&&tn.open) tnMore();
@@ -3668,7 +3668,7 @@ function renderRdPhotoThumb(){
   const el=document.getElementById('rdPhotoThumb');
   const shown = pendingRdPhoto || (!rdPhotoRemoved ? existingRdPhotoUrl : null);
   el.innerHTML = shown
-    ? `<div class="thumb-wrap"><img src="${shown}" alt=""><button class="thumb-x" onclick="clearRdPhoto()">✕</button></div>`
+    ? `<div class="thumb-wrap"><img src="${esc(shown)}" alt=""><button class="thumb-x" onclick="clearRdPhoto()">✕</button></div>`
     : '';
   document.getElementById('rdPhotoBtnText').textContent = shown ? t('changePhoto') : t('choosePhoto');
   if(dhTab==='recurring'&&wk.days) wkMore();
@@ -4437,7 +4437,7 @@ function mdealUpcomingGoTo(rid,i){
 
 /* ══════════ THE RESTAURANT'S OWN PAGE: one screen, today first ══════════ */
 let tn={}, specialsOld=[], dhGone=null, dhTab='home', dhPart='', dhY=0, dhWait={}, dhBad={}, dhFor=null;
-const dhT=(k,o={})=>esc(t(k)).replace(/&quot;/g,'"').replace(/\{(\w+)\}/g,(m,x)=>x in o?esc(String(o[x])):m).replace(/&lt;(\/?b)&gt;/g,'<$1>');
+const dhT=(k,o={})=>t(k).replace(/\{(\w+)\}/g,(m,x)=>x in o?esc(String(o[x])):m); // the page's own words, with what somebody typed put in as text
 const dhHm=v=>hFmt(String(v).slice(0,5));
 const dhSpan=(a,b)=>{ let x=dhHm(a), y=dhHm(b); const m=/ ([AP]M)$/.exec(y); if(m&&x.endsWith(m[0])) x=x.slice(0,-3); return x+'–'+y; };
 const dhWhen=x=>{ const a=x.start_open?t('tmOpen'):x.start_time&&dhHm(x.start_time), b=x.end_close?t('tmClose'):x.end_time&&dhHm(x.end_time); return daysSummary(x.days)+(x.all_day?', '+t('allDayShort'):x.start_time&&x.end_time&&!x.start_open&&!x.end_close?', '+dhSpan(x.start_time,x.end_time):a&&b?', '+a+'–'+b:''); };
@@ -4475,7 +4475,7 @@ function tnMore(){
     <button type="button" class="btn btn-sunset" style="margin-top:10px;" onclick="tnPost()" ${tn.busy?'disabled':''}>${dhT(tn.busy?tn.edit?'dhSaving':'dhPosting':tn.edit?'dhSaveIt':'dhPost')}</button>
     <div class="dh-line" style="margin-top:8px;"><span>${says}</span><button type="button" class="dh-a" onclick="tn.time=!tn.time;tnMore()" aria-expanded="${tn.time}">${dhT('dhTime')}</button></div>
     ${tn.time?`<div class="dh-times"><div class="field"><label for="tnFrom">${dhT('dhFrom')}</label>${tn.from||tn.set?`<input type="time" id="tnFrom" value="${esc(tn.from)}" onchange="tn.from=this.value;tnMore()">`:`<div class="dh-auto">${dhT('dhNow')}</div>`}<button type="button" class="dh-a" onclick="${tn.from||tn.set?"tn.from='';tn.set=false":'tn.set=true;tn.from=tnNext()'};tnMore()">${dhT(tn.from||tn.set?'dhNow':'wkSetTime')}</button></div><div class="field"><label for="tnUntil">${dhT('dhTo')}</label><input type="time" id="tnUntil" value="${esc(tn.until||'')}" onchange="tn.until=this.value;tn.close=false;tnMore()">${!tn.close&&todayHoursOf(currentRestaurant)?`<button type="button" class="dh-a" onclick="tn.until=hLast(todayHoursOf(currentRestaurant));tn.close=true;tnMore()">${dhT('wkCloses')}</button>`:''}</div></div>`:''}
-    <div class="dh-ph">${pendingPhoto?`<img src="${pendingPhoto}" alt="">`:''}<button type="button" class="dh-a" onclick="${pendingPhoto?'clearPhoto()':"document.getElementById('pPhoto').click()"}">${dhT(pendingPhoto?'dhPhotoNo':'dhPhoto')}</button><button type="button" class="dh-a" onclick="tnSee()">${dhT('dhSee')}</button></div>
+    <div class="dh-ph">${pendingPhoto?`<img src="${esc(pendingPhoto)}" alt="">`:''}<button type="button" class="dh-a" onclick="${pendingPhoto?'clearPhoto()':"document.getElementById('pPhoto').click()"}">${dhT(pendingPhoto?'dhPhotoNo':'dhPhoto')}</button><button type="button" class="dh-a" onclick="tnSee()">${dhT('dhSee')}</button></div>
     ${tn.edit?`<button type="button" class="dh-a" onclick="tnDrop()">${dhT('dhNever')}</button>`:`<p class="dh-p" style="margin-top:4px;">${dhT('dhHint')}</p>`}`;
   dhStack(el);
 }
@@ -4980,7 +4980,7 @@ function menuTimeField(i,which){
   const key=which==='start'?'startOpen':'endClose', val=which==='start'?b.start:b.end;
   const v=auto?tmResolve(kind):null;
   const inner=auto?`<div class="tauto"><span>${esc(t(kind==='open'?'tmOpen':'tmClose'))}</span><small>${esc(v?t('tmToday').replace('{t}',formatTime12(v)):t('tmNoHours'))}</small></div>`
-    :`<input type="time" value="${val||''}" onchange="menuBlocks[${i}].${which}=this.value" style="width:100%;min-width:0;">`;
+    :`<input type="time" value="${esc(val||'')}" onchange="menuBlocks[${i}].${which}=this.value" style="width:100%;min-width:0;">`;
   return `<div style="flex:1;min-width:0;">${inner}<div class="tsw"><button type="button" class="${auto?'':'on'}" onclick="menuBlocks[${i}].${key}=false;renderMenuBlocks()">${esc(t('tmTime'))}</button><button type="button" class="${auto?'on':''}" onclick="menuBlocks[${i}].${key}=true;renderMenuBlocks()">${esc(t(kind==='open'?'tmOpen':'tmClose'))}</button></div></div>`;
 }
 function renderMenuBlocks(){
@@ -5200,22 +5200,22 @@ function renderHoursEditor(days){
     <div>
       <div class="hr-d" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span style="width:34px;font-weight:600;font-size:13px;flex-shrink:0;">${esc(hDayName(i))}</span>
-        <input id="hrOpen${i}" type="time" value="${d.open||''}" ${d.closed?'disabled':''} style="flex:1;min-width:90px;">
+        <input id="hrOpen${i}" type="time" value="${esc(d.open||'')}" ${d.closed?'disabled':''} style="flex:1;min-width:90px;">
         <span style="font-size:13px;color:var(--muted);">–</span>
-        <input id="hrClose${i}" type="time" value="${d.close||''}" ${d.closed?'disabled':''} style="flex:1;min-width:90px;">
+        <input id="hrClose${i}" type="time" value="${esc(d.close||'')}" ${d.closed?'disabled':''} style="flex:1;min-width:90px;">
         <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);white-space:nowrap;">
           <input type="checkbox" id="hrClosed${i}" ${d.closed?'checked':''} onchange="toggleDayClosed(${i})"> ${dhT('hrOff')}
         </label>
       </div>
       <div id="hrTwoRow${i}" style="display:${hasTwo&&!d.closed?'flex':'none'};align-items:center;gap:8px;margin:6px 0 2px 42px;font-size:12.5px;color:var(--muted);">
         <span style="color:var(--accent);font-weight:700;min-width:70px;">${dhT('hrAgain')}</span>
-        <input id="hrOpen2_${i}" type="time" value="${d.open2||''}" style="flex:1;min-width:90px;">
+        <input id="hrOpen2_${i}" type="time" value="${esc(d.open2||'')}" style="flex:1;min-width:90px;">
         <span>–</span>
-        <input id="hrClose2_${i}" type="time" value="${d.close2||''}" style="flex:1;min-width:90px;">
+        <input id="hrClose2_${i}" type="time" value="${esc(d.close2||'')}" style="flex:1;min-width:90px;">
       </div>
       <div id="hrBarRow${i}" style="display:${hasBar&&!d.closed?'flex':'none'};align-items:center;gap:8px;margin:6px 0 2px 42px;font-size:12.5px;color:var(--muted);">
         <span style="color:var(--accent);font-weight:700;min-width:70px;">${dhT('hrBarTo')}</span>
-        <input id="hrBar${i}" type="time" value="${d.bar||''}" style="max-width:140px;">
+        <input id="hrBar${i}" type="time" value="${esc(d.bar||'')}" style="max-width:140px;">
         <span>${dhT('hrOpt')}</span>
       </div>
     </div>`).join('');
@@ -5322,7 +5322,7 @@ async function handleProfilePhoto(e){
 function renderProfilePhotoGrid(){
   const el = document.getElementById('dpPhotoGrid');
   el.innerHTML = dpPhotos.map((p,i)=>
-    `<div class="thumb-wrap"><img src="${p.preview}" alt=""><button class="thumb-x" onclick="removeProfilePhoto(${i})">✕</button></div>`
+    `<div class="thumb-wrap"><img src="${esc(p.preview)}" alt=""><button class="thumb-x" onclick="removeProfilePhoto(${i})">✕</button></div>`
   ).join('');
 }
 function removeProfilePhoto(i){ dpPhotos.splice(i,1); renderProfilePhotoGrid(); }
@@ -5362,7 +5362,7 @@ function updatePreview(){
   pv.style.color=(ttl||txt)?'var(--ink)':'var(--muted)';
   document.getElementById('pvSlot').textContent=slotTagText({slots:spKeys('p')})+' · '+(currentRestaurant?.town||'');
   document.getElementById('pvPhoto').innerHTML = pendingPhoto
-    ? `<img class="pc-photo" src="${pendingPhoto}" alt="">` : '';
+    ? `<img class="pc-photo" src="${esc(pendingPhoto)}" alt="">` : '';
   const allDayP=document.getElementById('pAllDay')&&document.getElementById('pAllDay').checked;
   const untilTime=allDayP?(allDayCloseTime()||''):document.getElementById('pUntil').value;
   const until=formatTime12(untilTime);
