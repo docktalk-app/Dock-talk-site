@@ -2703,13 +2703,14 @@ if(window.ResizeObserver){ let tall=0; new ResizeObserver(()=>{ const x=document
 // What lies over a page (a photo, a deal, a choice) closes with the phone's Back, one at a time. While it is open it has an
 // entry of its own in the browser's history. Closed by hand, its entry stays behind; the next Back passes over it.
 const layers=[]; let hereWas=window.history.state||{}, passOver=0;
-for(const f of ['pushState','replaceState']){ const real=window.history[f]; window.history[f]=function(...a){ real.apply(this,a); hereWas=window.history.state||{}; }; }
+// Every entry knows its place in the row (at): the same page asked for twice in a row looks alike in all else.
+for(const f of ['pushState','replaceState']){ const real=window.history[f]; window.history[f]=function(state,...a){ real.call(this,{...state,at:(window.history.state?.at||0)+(f==='pushState')},...a); hereWas=window.history.state; }; }
 const layerAt=()=>(window.history.state||{}).layer||0;
 function layerOn(close){ if(layers.includes(close)) return; layers.push(close); if(layerAt()<layers.length) window.history.pushState({...window.history.state,layer:layerAt()+1},'',location.href); }
 function layerOff(close){ const i=layers.indexOf(close); if(i>=0) layers.length=i; } // and whatever lay over it
 function backBy(n){ window.history.go(-n-layerAt()); } // so many steps back by the page itself, entries left behind not counted
 function backPressed(){
-  const from=hereWas, at=hereWas=window.history.state||{}, page=x=>JSON.stringify({...x,layer:0}), same=page(from)===page(at), a=at.layer||0, b=from.layer||0;
+  const from=hereWas, at=hereWas=window.history.state||{}, page=x=>(x.at||0)-(x.layer||0), same=page(from)===page(at), a=at.layer||0, b=from.layer||0;
   if(Date.now()<passOver){ passOver=0; return; }
   if(same&&a>b) return; // the browser's forward button
   if(layers.length){ layers[layers.length-1](); return; }
