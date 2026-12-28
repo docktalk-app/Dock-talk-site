@@ -6001,33 +6001,38 @@ function openDeleteAccount(){
   const st=document.getElementById('delStatus'); st.textContent=''; st.className='status-msg';
   document.getElementById('delOv').hidden=false;
 }
-function closeDeleteAccount(){ document.getElementById('delOv').hidden=true; }
+let delRun=0; // Cancel ends a deletion that is under way: it stops before its next step
+function closeDeleteAccount(){ delRun++; document.getElementById('delOv').hidden=true; }
 function delCheck(){ document.getElementById('delGo').disabled = document.getElementById('delInput').value.trim().toUpperCase()!=='DELETE'; }
 async function doDeleteAccount(){
   if(document.getElementById('delInput').value.trim().toUpperCase()!=='DELETE') return;
   const st=document.getElementById('delStatus'), go=document.getElementById('delGo');
   if(!sbReady()){ st.textContent=t('loadError'); st.className='status-msg err'; return; }
   go.disabled=true; st.textContent=t('delWorking'); st.className='status-msg';
+  const run=++delRun, on=()=>{ if(run!==delRun) throw new Error('cancelled'); };
   try{
     const {data:u}=await sb.auth.getUser();
-    const email=(u&&u.user&&u.user.email)||'';
-    if(delKind==='restaurant' && email){
+    const email=(u&&u.user&&u.user.email)||ownerEmail; // no answer to "who am I" must not skip the photos
+    if(delKind==='restaurant'){
       // The uploaded photos go first, while the login may still remove them. Without an answer nothing is
       // deleted yet and it says to try again, so nobody reads "deleted" while their pictures are still up.
       const mine=await askSure(stop=>myRestaurants(email,stop)); if(!mine) throw new Error('no answer');
-      const box=sb.storage.from('specials-photos'), sure=async q=>{ for(let i=0;;i++){ const r=await q(); if(!r.error) return r.data||[]; if(i===2) throw r.error; await new Promise(ok=>setTimeout(ok,600*(i+1))); } };
-      for(const r of mine.data) for(;;){
-        const files=await sure(()=>box.list(r.id,{limit:1000})); if(!files.length) break;
-        const gone=await sure(()=>box.remove(files.map(f=>`${r.id}/${f.name}`)));
-        if(!gone.length){ console.error('photos the login may not remove',r.id); break; } // that never keeps an account from going
+      const box=sb.storage.from('specials-photos'), sure=async q=>{ for(let i=0;;i++){ on(); const r=await Promise.race([q(),new Promise(ok=>setTimeout(()=>ok({error:new Error('no answer')}),15000))]); if(!r.error) return r.data||[]; if(i===2) throw r.error; await new Promise(ok=>setTimeout(ok,600*(i+1))); } };
+      for(const r of mine.data) for(let last='';;){
+        const files=await sure(()=>box.list(r.id,{limit:1000})), names=files.map(f=>f.name).join('/'); if(!files.length) break;
+        if(names===last){ console.error('photos the login may not remove',r.id); break; } // that never keeps an account from going
+        last=names; await sure(()=>box.remove(files.map(f=>`${r.id}/${f.name}`)));
       }
     }
+    on();
     const {error}=await sb.rpc('delete_my_account');
     if(error) throw error;
   }catch(err){
+    if(run!==delRun) return;
     console.error(err);
     st.textContent=t('delErr'); st.className='status-msg err'; go.disabled=false; return;
   }
+  document.getElementById('delOv').hidden=false; // Cancel came too late: say so
   document.getElementById('delTitleEl').textContent=t('delDone');
   document.getElementById('delSubEl').textContent=t('delDoneSub');
   document.getElementById('delBody').style.display='none';
