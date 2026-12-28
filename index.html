@@ -2556,6 +2556,7 @@ function goScreen(id,push=true){
   try{ closePreview(); }catch(e){}
   const leaving=document.querySelector('.screen.active'); if(leaving) screenY[leaving.id]=window.scrollY;
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  { const l=id==='screenAdmin'?'en':document.getElementById('langSelect').value; if(l!==lang) setLang(l); } // the admin page is in English only; everywhere else it's the language somebody picked
   document.getElementById(id).classList.add('active');
   if(push){
     const formDone=id!=='screenGate' && navStack[navStack.length-1]==='screenGate' && (isAdmin||currentRestaurant||currentDiner||ownerRestaurants.length>0); // signed in: Back doesn't show the form again
