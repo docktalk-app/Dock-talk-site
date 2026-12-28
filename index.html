@@ -4196,6 +4196,11 @@ async function submitNewPassword(){
   if(p1!==p2){ st.textContent=t('passwordMismatch'); st.className='status-msg err'; return; }
   if(!sbReady()){ st.textContent=t('loadError'); st.className='status-msg err'; return; }
   st.textContent=t('checking'); st.className='status-msg';
+  await sb.auth.getSession(); // the link has been read by now, on a slow signal too
+  for(let i=0;i<10&&!resetReady;i++) await new Promise(ok=>setTimeout(ok,100));
+  const now=(await sb.auth.getSession()).data.session;
+  if(!resetReady||now?.user.id!==resetFor){ st.textContent=''; showStep('stepForgotPassword'); const f=document.getElementById('forgotPasswordStatus'); f.textContent=t('resetLinkExpiredMsg'); f.className='status-msg err'; return; } // the link isn't there, or isn't this login's: a new one, please
+  st.textContent=t('checking'); st.className='status-msg';
   const {error} = await sb.auth.updateUser({password:p1});
   if(error){ console.error(error); st.textContent=t('loadError'); st.className='status-msg err'; return; }
   st.textContent=t('passwordUpdatedMsg'); st.className='status-msg';
