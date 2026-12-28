@@ -4168,8 +4168,8 @@ async function handleSession(session){
 // Nobody is signed in on this page any more: nothing of theirs stays behind.
 function forgetPerson(){
   routeRun++; asking.forEach(stop=>stop.abort()); closeConfirmSheet();
-  currentRestaurant=null; currentDiner=null; favoritesSet=new Set(); isAdmin=false; adminMode=false; dinerPreviewActive=false; authRouted=false; routedUid=null; ownerRestaurants=[]; ownerEmail='';
   if(window.deskEnd) deskEnd();
+  currentRestaurant=null; currentDiner=null; favoritesSet=new Set(); isAdmin=false; adminMode=false; dinerPreviewActive=false; authRouted=false; routedUid=null; ownerRestaurants=[]; ownerEmail='';
   adminRestaurants=[]; liveItems=[]; adminDealsByRest={}; adminCfSel=new Set(); ['adminRestaurantList','adminLiveBody','anBody','gwAdminBody'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=''; });
 }
 // One line with one button: the login is there but the account didn't load, or the login has ended by itself.
