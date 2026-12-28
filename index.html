@@ -5695,7 +5695,7 @@ async function saveInfo(){
   }
   if(!here()) return;
   touchActivity();
-  st.textContent=t('profileSaved'); st.className='status-msg'; // stays until something is changed again
+  st.textContent=sameJson(infoNow())===sameJson(infoWas)?t('profileSaved'):''; st.className='status-msg'; // stays until something is changed again; what was typed while this was saving isn't saved yet
 }
 function updatePreview(){
   const txt=document.getElementById('pText').value;
