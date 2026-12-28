@@ -281,7 +281,8 @@ const ISLE_AHEAD={en:['To {n}',' there'],es:['A {n}',' allí'],fr:['Vers {n}',' 
 function isleWords(){ // the hour, and how many deals are on
   const c=isle.at, n=c?isle.count[c]||0:isle.live.length, clock=tmClock(isle.t.shown), many=isleAtLeast(n);
   const T=document.getElementById('isleTitle'), S=document.getElementById('isleSub'), ahead=c&&isle.road?ISLE_AHEAD[lang]||ISLE_AHEAD.en:null, title=ahead?ahead[0].replace('{n}',c):c&&isle.beyond?isle.beyond[0]==='='?isle.beyond.slice(1):(ISLE_AHEAD[lang]||ISLE_AHEAD.en)[0].replace('{n}',isle.beyond):c||clock, sub=!n&&isleVeiled()?(c?clock:''):c&&isle.beyond&&!ahead?clock:c?clock+' · '+many+(ahead?ahead[1]:''):many; T.parentElement.classList.toggle('ahead',!!ahead); document.getElementById('isleBack').hidden=!c;
-  if(T.textContent!==title) T.textContent=title; if(S.textContent!==sub) S.textContent=sub; 
+  if(T.textContent!==title) T.textContent=title; if(S.textContent!==sub) S.textContent=sub;
+  if(isle.spoke!==lang){ isle.spoke=lang; const say=(e,key)=>e.setAttribute('aria-label',t(key)), id=x=>document.getElementById(x); say(isle.ride,'isleWhole'); say(id('isleGrow'),'isleGrow'); say(id('isleShrink'),'isleShrink'); say(id('isleRange'),'tmTime'); } // read aloud in the language of the page
 }
 function isleLabels(){
   const ul=document.getElementById('isleTowns'), sub=document.getElementById('isleProbe'); isle.big=sub.offsetHeight>21; isle.el.classList.toggle('big',isle.big); document.documentElement.classList.toggle('isle-letters',isle.big); // somebody reads with large letters
@@ -450,7 +451,6 @@ function isleSetUp(){
   new IntersectionObserver(e=>{ isle.seen=e[e.length-1].isIntersecting; isle.el.classList.toggle('away',!isle.seen); isleRun(); }).observe(isle.el);
   document.addEventListener('visibilitychange',()=>isleRun());
   document.fonts&&document.fonts.ready.then(()=>{ if(isle.began&&isleActive()){ isle.t.shown=null; isleLabels(); islePlace(); isleMoment(); isleRun(); } });
-  isle.ride.setAttribute('aria-label',t('isleWhole')); id('isleGrow').setAttribute('aria-label',t('isleGrow')); id('isleShrink').setAttribute('aria-label',t('isleShrink'));
   isleTouch(); islePuller(); isleSize();
 }
 function isleSize(){
@@ -650,12 +650,8 @@ function isleHouseAt(x,y){ // the lit house a finger means on the still map
   const town=isleNear(x,y), c=isleHome(); let best=null, d=1e9; if(town) isle.houses.forEach(h=>{ if(h.town!==town||!h.want) return; const p=isleSee(c,...h.at), q=isleLamp(h,p), k=Math.hypot(q[0]-x,(q[1]-5-y)*.6); if(k<d){ d=k; best=h; } }); return best;
 }
 function isleOpen(rid){ const h=isle.houses.find(q=>q.rid===rid); if(!h) return; const again=isle.card&&isle.card.h.rid===rid; isleShut(); if(!again) isleGrow(h); }
-// the picture beside a deal: its own photo, else the restaurant's; a wide one of those, mostly a logo, stands whole
-function islePic(d){
-  const L=isle.logos||(isle.logos={}), own=d.photo, p=own||d.rphotos&&d.rphotos[0]||'';
-  if(p&&!own&&!(p in L)){ L[p]=false; const im=new Image(); im.onload=()=>{ if(im.naturalWidth<=im.naturalHeight*1.85) return; L[p]=true; document.querySelectorAll('.isle-card>i,.isle-grown-in>i,.isle-pop>i').forEach(i=>{ if(i.dataset.pic===p) i.classList.add('whole'); }); }; im.src=photoAt(p,PHOTO_SMALL); }
-  return `<i${!own&&L[p]?' class="whole"':''} data-pic="${esc(p)}" style="${phBgStyle(own?{...d,rphotos:[]}:d,PHOTO_SMALL)}${p?'':';background-position:81% center'}"></i>`; // without any, its house: it stands right of the middle
-}
+// the picture beside a deal: its own photo, else the restaurant's, as on the cards of the list
+const islePic=d=>`<i ${picSmall('',d,true)}></i>`;
 function isleCardFill(k){ // what stands on it; the hour may have moved on
   const h=k.h, at=isle.t.shown, on=isle.live.filter(d=>String(d.rid)===h.rid).sort((a,b)=>a.to-b.to).slice(0,2), next=on.length?null:isleAllDay.filter(d=>String(d.rid)===h.rid&&d.from>at).sort((a,b)=>a.from-b.from)[0], show=on[0]||next||isleAllDay.find(d=>String(d.rid)===h.rid);
   const line=(d,small)=>`<span>${esc(dealHeadline(d))}</span>${small?`<small>${esc(small)}</small>`:''}`;
@@ -663,7 +659,7 @@ function isleCardFill(k){ // what stands on it; the hour may have moved on
 }
 function isleGrow(h){
   if(isleAllDay.some(d=>String(d.rid)===h.rid)) trackEvent('preview_open',{restaurant_id:h.rid});
-  isleHush(); isleHintRoom(); isle.t.touched=true; const s=isle.at?isle.secs.find(q=>q.name===h.town):null, el=document.createElement('div'), k=isle.card={h,s,el}; el.className='isle-grown'; el.setAttribute('role','group'); el.setAttribute('aria-label',h.label); isleCardFill(k); (s?s.el:isle.map).append(el); isle.el.classList.add('reading');
+  isleHush(); isleHintRoom(); isle.t.touched=true; const s=isle.at?isle.secs.find(q=>q.name===h.town):null, el=document.createElement('div'), k=isle.card={h,s,el}; el.className='isle-grown'; el.setAttribute('role','group'); el.setAttribute('aria-label',h.label); isleCardFill(k); (s?s.el:isle.map).append(el); isle.el.classList.add('reading'); if(s&&h.door) h.door.classList.add('told');
   const W=isle.W, w=el.offsetWidth, H=el.offsetHeight; let x,y,left0;
   if(s){ x=h.x; y=isle.f-(h.high||70)-7; left0=isle.ride.scrollLeft-s.x; } else { const p=isleSee(isleHome(),...h.at); q=isleLamp(h,p); x=q[0]; y=q[1]-17; left0=0; }
   const top=isle.wide?66+(isle.inset||0):isle.W<360?6:58; let down=false, y0=y-H-9; if(y0<top){ if(!s){ down=true; y0=y+17+15; } else { y0=Math.max(8,y0); isle.el.classList.add('tight'); } }
@@ -675,7 +671,7 @@ function isleGrow(h){
   const up=()=>{ if(y1===null) return; y1=null; if(dy>34) isleShut(); else if(el.style.translate){ el.style.translate=''; if(dy>4&&!isleCalm()) el.animate([{translate:`0 ${dy}px`},{translate:'0 0'}],{duration:220,easing:'ease-out'}); } }; el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up);
 }
 function isleShut(now){
-  const k=isle.card; if(!k) return; isle.card=null; isle.el.classList.remove('reading','tight'); const e=k.el; e.style.pointerEvents='none'; if(now||isleCalm()||!e.isConnected) return e.remove();
+  const k=isle.card; if(!k) return; isle.card=null; if(k.h.door) k.h.door.classList.remove('told'); isle.el.classList.remove('reading','tight'); const e=k.el; e.style.pointerEvents='none'; if(now||isleCalm()||!e.isConnected) return e.remove();
   const go=e.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.35)'}],{duration:260,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'}); go.onfinish=()=>e.remove(); setTimeout(()=>e.remove(),500);
 }
 function isleBeside(e){ // a tap anywhere on the map while a card is open
@@ -1620,7 +1616,7 @@ html[data-theme] body .isle.big .feed-card.isle-pop,html[data-theme] body .isle.
 .isle.big .isle-by{font-size:8.5px;}
 @media (max-width:699px){html[data-theme] body .isle.big .isle-title{font-size:12.5px!important;}html[data-theme] body .isle.big .ahead .isle-title{font-size:10.5px!important;}}/* the longest name stays clear of the x */
 @media (max-width:350px){html[data-theme] body .isle:not(.big) .ahead .isle-title{font-size:21px!important;}}
-.isle-door i{position:absolute;left:50%;bottom:calc(var(--street) + var(--up,80px));width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#e8402f;opacity:0;transition:opacity .5s;}
+.isle-door i{position:absolute;left:50%;bottom:calc(var(--street) + var(--up,80px));width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#e8402f;opacity:0;transition:opacity .5s;} .isle-door.told i{opacity:0!important;} /* its card stands there now */
 .isle-door.on i{opacity:1;}
 .isle-door:focus-visible,.isle-post button:focus-visible{outline:3px solid #fff;outline-offset:-2px;border-radius:12px;}
 /* the green signs of the road out east, where one town ends and the next begins */
@@ -1678,7 +1674,7 @@ button.isle-mark:focus-visible{outline:3px solid #fff;outline-offset:4px;border-
 .isle-grown.down:after{bottom:auto;top:-6px;}
 .isle-grown-in{display:flex;gap:11px;align-items:center;padding:10px 14px 10px 10px;}
 .isle-grown-in>i{flex:none;width:60px;height:60px;border-radius:7px;background-size:cover;background-position:center;}
-.isle-card>i.whole,.isle-grown-in>i.whole,.isle-pop>i.whole{background-size:contain;background-repeat:no-repeat;background-color:#fff;}
+.isle-card>i.whole,.isle-grown-in>i.whole,.isle-pop>i.whole{background-size:calc(84%*min(1,var(--c))/var(--f)) auto;background-repeat:no-repeat;}
 .isle-grown-in>div{min-width:0;}
 html[data-theme] body .isle-grown b{display:block;font:500 19px/1.15 'Newsreader',serif!important;letter-spacing:-.2px;color:inherit;}
 .isle-grown span{display:block;margin-top:2px;font-size:15px;font-weight:600;line-height:1.25;color:#B8281E;}
