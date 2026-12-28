@@ -22,6 +22,8 @@
   <link rel="shortcut icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/images/icon-180.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<style>/* An iPhone zooms the whole page in when somebody types into a field with letters under 16px, and stays zoomed. So on iPhones only, typed fields have 16. Menus and times don't zoom. Two quick taps on an arrow zoomed in as well; two fingers still do. An iPhone also adds a time field's edges to its width, so it stood out past its card. */
+@supports (-webkit-touch-callout:none){html{touch-action:manipulation;}html[data-theme] input:not([type=checkbox]):not([type=range]):not([type=file]):not([type=time]),html[data-theme] textarea{font-size:16px;}html[data-theme] .field input[type=time]{-webkit-appearance:none;appearance:none;min-height:51px;}}</style>
 <link href="/fonts/fonts.css" rel="stylesheet">
 <script>try{var __m=localStorage.getItem("dt_theme")||"light";document.documentElement.setAttribute("data-theme",__m);}catch(e){document.documentElement.setAttribute("data-theme","light");}</script>
 <style>
@@ -4148,6 +4150,7 @@ async function handleSession(session){
 }
 // Nobody is signed in on this page any more: nothing of theirs stays behind.
 function forgetPerson(){
+  ['favPushCard','dashPushCard','adminPushCard'].forEach(id=>{ document.getElementById(id).innerHTML=''; });
   routeRun++; asking.forEach(stop=>stop.abort()); closeConfirmSheet();
   currentRestaurant=null; currentDiner=null; favoritesSet=new Set(); isAdmin=false; adminMode=false; dinerPreviewActive=false; authRouted=false; routedUid=null; ownerRestaurants=[]; ownerEmail='';
   adminRestaurants=[]; liveItems=[]; adminDealsByRest={}; adminCfSel=new Set(); ['adminRestaurantList','adminLiveBody','anBody','gwAdminBody'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=''; });
@@ -5881,12 +5884,12 @@ function pushIsStandalone(){ try{ return (window.matchMedia&&matchMedia('(displa
 function pushNeedsInstall(){ return pushIsIOS() && !pushIsStandalone(); }
 function b64ToU8(b){ const p='='.repeat((4-b.length%4)%4); const s=(b+p).replace(/-/g,'+').replace(/_/g,'/'); const r=atob(s); const u=new Uint8Array(r.length); for(let i=0;i<r.length;i++) u[i]=r.charCodeAt(i); return u; }
 async function pushStatus(){
-  const st={supported:pushSupported(),needsInstall:pushNeedsInstall(),perm:(window.Notification?Notification.permission:'denied'),sub:null,row:null};
+  const st={supported:pushSupported(),needsInstall:pushNeedsInstall(),perm:(window.Notification?Notification.permission:'denied'),sub:null,row:null,unread:false};
   if(!st.supported) return st;
   try{
     const reg=await navigator.serviceWorker.ready; st.sub=await reg.pushManager.getSubscription();
-    if(st.sub && sbReady()){ const {data}=await sb.from('push_subscriptions').select('favs,reminders,quiet').eq('endpoint',st.sub.endpoint).maybeSingle(); st.row=data||null; }
-  }catch(e){}
+    if(st.sub && sbReady()){ const {data,error}=await sb.from('push_subscriptions').select('favs,reminders,quiet').eq('endpoint',st.sub.endpoint).maybeSingle(); st.row=data||null; st.unread=!!error; }
+  }catch(e){ st.unread=true; }
   return st;
 }
 async function pushEnable(flags){
@@ -5899,7 +5902,8 @@ async function pushEnable(flags){
     let sub=await reg.pushManager.getSubscription();
     if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(PUSH_PUBLIC_KEY)});
     const j=sub.toJSON(); const {data:{session}}=await sb.auth.getSession(); if(!session) return {ok:false,why:'signin'};
-    const {data:ex}=await sb.from('push_subscriptions').select('favs,reminders,quiet').eq('endpoint',j.endpoint).maybeSingle();
+    const {data:ex,error:unread}=await sb.from('push_subscriptions').select('favs,reminders,quiet').eq('endpoint',j.endpoint).maybeSingle();
+    if(unread){ console.error(unread); return {ok:false,why:'save'}; } // what is on already isn't known: saving now would switch it off
     const row=Object.assign({favs:false,reminders:false,quiet:true},ex||{},flags,{user_id:session.user.id,email:session.user.email,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'America/New_York')});
     delete row.id; delete row.created_at;
     const {error}=await sb.from('push_subscriptions').upsert(row,{onConflict:'endpoint'});
@@ -5927,7 +5931,7 @@ async function renderAdminPushCard(){
   const el=document.getElementById('adminPushCard'); if(!el) return;
   if(!isAdmin||adminMode){ el.style.display='none'; return; }
   el.style.display='';
-  const st=await pushStatus();
+  const run=routeRun, st=await pushStatus(); if(run!==routeRun) return; if(st.unread){ if(!el.innerHTML) el.style.display='none'; return; }
   const sw=(on,fn)=>`<button type="button" class="cf-sw${on?' on':''}" onclick="${fn}" aria-pressed="${on?'true':'false'}" aria-label="Toggle"></button>`;
   let body;
   if(st.needsInstall) body='<div class="hint">Open dock talk from your Home Screen icon (not Safari) to turn on signup alerts.</div>';
@@ -5944,7 +5948,7 @@ async function renderPushCards(){
   const diner=!!currentDiner&&!cfAsAdmin(), owner=!!currentRestaurant&&!cfAsAdmin();
   if(dEl) dEl.style.display=diner?'':'none'; if(oEl) oEl.style.display=owner?'':'none';
   if(!diner&&!owner) return;
-  const st=await pushStatus();
+  const run=routeRun, st=await pushStatus(), el=diner?dEl:oEl; if(run!==routeRun) return; if(st.unread){ if(!el.innerHTML) el.style.display='none'; return; }
   const sw=(on,fn)=>`<button type="button" class="cf-sw${on?' on':''}" onclick="${fn}" aria-pressed="${on?'true':'false'}"></button>`;
   const tg=(ti,su,on,fn)=>`<div class="cf-tgl"><div>${esc(t(ti))}<small>${esc(t(su))}</small></div>${sw(on,fn)}</div>`;
   const body=(kind)=>{
