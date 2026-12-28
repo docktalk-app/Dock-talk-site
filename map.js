@@ -1186,7 +1186,7 @@ const ISLE_ANSWER={ // the turns of each part one after another, how long, and h
 function isleAnswers(x,y){
   if(isleCalm()) return; let best=null, d=1e9; isle.ride.querySelectorAll('.near .isle-life,.near .isle-bee,.isle-beast.whale').forEach(e=>{ const b=(e.querySelector('svg')||e).getBoundingClientRect(), far=Math.max(b.left-x,x-b.right,b.top-y,y-b.bottom,0), k=far+Math.hypot(b.left+b.width/2-x,b.top+b.height/2-y)/1e3; if(far<=12&&k<d){ d=k; best=e; } });
   if(!best||best.isleBusy) return; const move=(e,f,ms,wait=0)=>e.animate(f,{duration:ms,delay:wait,easing:'ease-in-out'}), ends=[];
-  if(best.classList.contains('whale')) best.getAnimations({subtree:true}).forEach(a=>{ if(a.currentTime<4300) a.currentTime=4300; }); // down it goes, the tail comes up
+  if(best.classList.contains('whale')) { const w=best.getAnimations({subtree:true}).filter(a=>a.currentTime<4300); w.forEach(a=>{ a.playbackRate=Math.max(1,(4300-a.currentTime)/450); }); setTimeout(()=>w.forEach(a=>{ a.playbackRate=1; }),450); } // down it goes, the tail comes up
   else if(best.classList.contains('isle-bee')) ends.push(move(best,[[0,0,0],[10,-16,-12],[-2,-32,0],[-16,-20,14],[-6,-4,0],[8,-14,-10],[0,0,0]].map(([a,b,r])=>({transform:`translate(${a}px,${b}px) rotate(${r}deg)`})),1700));
   else best.querySelectorAll('svg[class]').forEach((e,i)=>{ const [f,ms,late]=ISLE_ANSWER[e.classList[0]]||ISLE_ANSWER.sway, up=e.classList[0]==='hop', way=e.classList.contains('back')?-1:1; ends.push(move(e,f.map(v=>({transform:up?`translateY(${v}px)`:`rotate(${v*way}deg)`})),ms,late*i)); });
   if(ends.length){ best.isleBusy=true; Promise.all(ends.map(a=>a.finished)).catch(()=>{}).then(()=>{ best.isleBusy=false; }); }
