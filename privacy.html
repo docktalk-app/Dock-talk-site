@@ -19,10 +19,20 @@
   p, li{font-size:14.5px;line-height:1.65;color:#2B2B2B;}
   a{color:var(--red);}
   .back{display:none;}
+.nav .bk{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 14px 0 10px;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:100px;background:#F4F5F7;color:var(--ink);font-size:15px;font-weight:700;line-height:1;white-space:nowrap;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.nav .bk svg{width:1.3em;height:1.3em;flex:none}
+.nav .bk:active{background:var(--ink);color:#F4F5F7}
+.nav .bk[hidden],.nav a[hidden]{display:none}
+.nav.has-bk{box-sizing:border-box;padding:calc(6px + env(safe-area-inset-top)) 14px 6px}
+.nav.has-bk .wm{margin:0 auto 0 12px}
 </style>
 </head>
 <body>
-<nav class="nav"><a class="wm" href="/">dock<em>talk</em>.</a><a class="home" href="/">What&#39;s on tonight →</a></nav>
+<nav class="nav"><a class="bk" id="bk" href="/" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7"/></svg><span>Back</span></a><a class="wm" href="/">dock<em>talk</em>.</a><a class="home" id="tonight" href="/">What&#39;s on tonight →</a></nav>
+<script>
+// Whoever comes from Dock Talk gets the same Back as there; whoever comes from a search or a link gets the way in.
+try{ if(sessionStorage.getItem('dt_in')){ const b=document.getElementById('bk'); b.hidden=false; b.parentNode.classList.add('has-bk'); document.getElementById('tonight').hidden=true; b.onclick=e=>{ if(history.length>1){ e.preventDefault(); history.back(); } }; } }catch(e){}
+</script>
 <div class="wrap">
   <a class="back" href="index.html">← Back to Dock Talk</a>
   <h1>Privacy Policy</h1>
