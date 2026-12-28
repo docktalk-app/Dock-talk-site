@@ -1,6 +1,6 @@
-// Dock Talk service worker v4 — offline shell + last-seen public feed + push alerts.
+// Dock Talk service worker v5 — offline shell + last-seen public feed + push alerts.
 // Bump CACHE_VERSION to force every phone to drop old caches.
-const CACHE_VERSION = 'dt-v4';
+const CACHE_VERSION = 'dt-v5';
 const C_STATIC = CACHE_VERSION + '-static';
 const C_DATA   = CACHE_VERSION + '-data';
 const C_IMG    = CACHE_VERSION + '-img';
