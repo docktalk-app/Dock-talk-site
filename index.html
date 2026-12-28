@@ -5907,6 +5907,8 @@ const trk={q:[],cur:null,start:null,anon:null,sess:null};
 })();
 function trackEvent(name,extra){
   if(isAdmin || !trk.anon) return;
+  // The page fetches an open restaurant anew every minute, and in another language: that's still the same visit to it.
+  if(name==='restaurant_open'){ if(trk.open===String(extra.restaurant_id)) return; trk.open=String(extra.restaurant_id); }
   const e=Object.assign({anon_id:trk.anon,session_id:trk.sess,region:region,name:name},extra||{});
   // Cards carry names such as "rdUpcoming~<number>": only the number counts. One the database can't read would cost the whole batch.
   if('restaurant_id' in e){ const m=/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/i.exec(e.restaurant_id||''); if(m) e.restaurant_id=m[0]; else delete e.restaurant_id; }
@@ -5919,7 +5921,7 @@ function trackFlush(){
   try{
     // The columns are named, because the database refuses a mix of events with different fields otherwise, and all of them were lost.
     fetch(SUPABASE_URL+'/rest/v1/events?columns=anon_id,session_id,region,name,screen,restaurant_id,duration_s,meta',{method:'POST',keepalive:true,
-      headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body}).catch(()=>{});
+      headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'return=minimal,missing=default'},body}).catch(()=>{}); // a field an event doesn't have gets the table's own default, as before
   }catch(e){}
 }
 function trackScreenEnd(){
@@ -5929,7 +5931,7 @@ function trackScreenEnd(){
   }
   trk.start=document.hidden?null:Date.now();
 }
-function trackScreenStart(id){ if(trk.cur==='screenDiner' && trk.maxScroll>0.03){ trackEvent('scroll_depth',{screen:'Feed (Tonight)',meta:{pct:Math.round(Math.min(1,trk.maxScroll)*100)}}); } trk.maxScroll=0; trackScreenEnd(); trk.cur=id; trk.start=document.hidden?null:Date.now(); }
+function trackScreenStart(id){ if(id!==trk.cur) trk.open=null; if(trk.cur==='screenDiner' && trk.maxScroll>0.03){ trackEvent('scroll_depth',{screen:'Feed (Tonight)',meta:{pct:Math.round(Math.min(1,trk.maxScroll)*100)}}); } trk.maxScroll=0; trackScreenEnd(); trk.cur=id; trk.start=document.hidden?null:Date.now(); }
 (function(){
   const _go=goScreen;
   goScreen=function(id,push){ const r=_go.apply(this,arguments); trackScreenStart(id); return r; };
