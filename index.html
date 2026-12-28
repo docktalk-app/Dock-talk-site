@@ -6012,14 +6012,15 @@ async function doDeleteAccount(){
     const {data:u}=await sb.auth.getUser();
     const email=(u&&u.user&&u.user.email)||'';
     if(delKind==='restaurant' && email){
-      // remove uploaded photos first (best effort — a photo problem never blocks the deletion)
-      try{
-        const {data:rs}=await myRestaurants(email);
-        for(const r of (rs||[])){
-          const {data:files}=await sb.storage.from('specials-photos').list(r.id,{limit:1000});
-          if(files&&files.length) await sb.storage.from('specials-photos').remove(files.map(f=>`${r.id}/${f.name}`));
-        }
-      }catch(e){ console.warn('photo cleanup',e); }
+      // The uploaded photos go first, while the login may still remove them. Without an answer nothing is
+      // deleted yet and it says to try again, so nobody reads "deleted" while their pictures are still up.
+      const mine=await askSure(stop=>myRestaurants(email,stop)); if(!mine) throw new Error('no answer');
+      const box=sb.storage.from('specials-photos'), sure=async q=>{ for(let i=0;;i++){ const r=await q(); if(!r.error) return r.data||[]; if(i===2) throw r.error; await new Promise(ok=>setTimeout(ok,600*(i+1))); } };
+      for(const r of mine.data) for(;;){
+        const files=await sure(()=>box.list(r.id,{limit:1000})); if(!files.length) break;
+        const gone=await sure(()=>box.remove(files.map(f=>`${r.id}/${f.name}`)));
+        if(!gone.length){ console.error('photos the login may not remove',r.id); break; } // that never keeps an account from going
+      }
     }
     const {error}=await sb.rpc('delete_my_account');
     if(error) throw error;
