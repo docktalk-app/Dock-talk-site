@@ -104,7 +104,8 @@ html[data-theme] body #desk .dk-town{display:flex;align-items:center;gap:12px;ma
 .dk-also{padding:6px 0;border:0;background:none;color:var(--ink);font:600 15.5px/1.35 'Libre Franklin',sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .dk-keep{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:6px 0 10px;border-bottom:1px solid var(--line);font-size:15.5px;color:var(--muted)}
 .dk-keep span{flex:1 1 50%} .dk-keep small{display:block;font-size:14.5px}
-.dk-lab{display:inline-block;margin-left:8px;padding:2px 9px;border:1px solid currentColor;border-radius:999px;font:700 13px/1.4 'Libre Franklin',sans-serif;vertical-align:2px}
+.dk-lab{display:inline-block;padding:2px 9px;border:1px solid currentColor;border-radius:999px;font:700 13px/1.4 'Libre Franklin',sans-serif;vertical-align:2px}
+[data-part=label] .dk-keep{margin-top:6px} [data-part=label] .dk-say{margin-top:14px} #desk .dk-pay label:focus-within{outline:none;box-shadow:none}
 .dk-pay{margin:10px 0 0;padding:16px 0 18px;border-bottom:1px solid var(--line)}
 .dk-pay>label,.dk-pay legend{font:600 15.5px/1.4 'Libre Franklin',sans-serif;color:var(--ink);letter-spacing:0;text-transform:none}
 html[data-theme] body #desk .dk-pay>label input{margin-top:6px}
