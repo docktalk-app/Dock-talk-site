@@ -2441,12 +2441,14 @@ function goScreen(id,push=true){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   if(push){
+    const formDone=id!=='screenGate' && navStack[navStack.length-1]==='screenGate' && (isAdmin||currentRestaurant||currentDiner||ownerRestaurants.length>0); // signed in: Back doesn't show the form again
+    if(formDone) navStack.pop();
     navStack.push(id);
     // Mirrors the in-app screen stack into the browser's REAL history (the earlier
     // "history" array shadowed the actual window.history object under the same
     // name, so the phone/browser's own back button was never hooked up to it at
     // all — see the popstate listener in the INIT section below).
-    window.history.pushState({navDepth:navStack.length}, '', location.href);
+    window.history[formDone?'replaceState':'pushState']({navDepth:navStack.length}, '', location.href);
   }
   document.getElementById('nav').classList.toggle('back',id!=='screenIntro');
   gateTrail=null; setTimeout(()=>{ gateTrail=[]; },0); navFit();
@@ -2498,6 +2500,7 @@ function goBack(){
     return;
   }
   if(navStack.length>1){
+    if(adminMode && document.querySelector('.screen.active')?.id==='screenDashboard'){ adminMode=false; currentRestaurant=null; loadAdminPicker(); } // the phone's own back leaves the restaurant, too
     navStack.pop(); const id=navStack[navStack.length-1];
     goScreen(id,false); window.scrollTo(0,screenY[id]||0); // back to the card they left from
   }
