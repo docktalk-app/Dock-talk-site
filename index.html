@@ -691,8 +691,8 @@ html body .feed-card.fc-ph.x-ph{min-height:124px;margin-bottom:10px;}
 .gw-bar .a{font-weight:800;font-size:24px;color:var(--sunset);letter-spacing:-1px;}
 .gw-bar .t{flex:1;font-weight:700;font-size:13px;line-height:1.25;color:var(--ink);}
 .gw-bar .t span{display:block;font-weight:500;font-size:11.5px;color:var(--muted);margin-top:2px;}
-.gw-toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);width:min(340px,calc(100% - 32px));background:var(--ink);color:var(--sand-light);border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center;font-weight:700;font-size:14px;line-height:1.3;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:400;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;}
-.gw-toast.on{opacity:1;transform:translate(-50%,0);}
+.gw-toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);width:min(340px,calc(100% - 32px));background:var(--ink);color:var(--sand-light);border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center;font-weight:700;font-size:14px;line-height:1.3;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:400;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,transform .25s,visibility 0s .25s;}
+.gw-toast.on{opacity:1;visibility:visible;transition-delay:0s;transform:translate(-50%,0);}
 .gw-toast i{font-style:normal;font-size:26px;}
 .gw-toast span{display:block;font-weight:500;font-size:12px;opacity:.8;margin-top:2px;}
 #gwSheet{padding:10px 18px 18px;}
@@ -2091,6 +2091,7 @@ class LIDate extends Date{
   getMinutes(){ return this.wall().getUTCMinutes(); }
   setDate(...a){ return this.setWall(w=>w.setUTCDate(...a)); }
   setHours(...a){ return this.setWall(w=>w.setUTCHours(...a)); }
+  setSeconds(s=0,ms=0){ return this.setTime(Math.floor(this.getTime()/60000)*60000+s*1000+ms); } // the phone's own would jump back an hour in the night the clocks change
   setMinutes(m){ return this.setTime(this.getTime()+(m-this.getMinutes())*60000); } // Long Island's minutes, also on a phone in a half-hour zone
   toDateString(){ return this.wall().toUTCString().slice(0,16); }
 }
@@ -2552,11 +2553,11 @@ function addChip(parent,label,active,fn){
 // it. netlify.toml allows it to read our storage.
 const PHOTO_SITE=/^https?:$/.test(location.protocol)?'':'https://www.docktalk.chat'; // inside an app there is no Netlify next door
 const PHOTO_WIDE=1200, PHOTO_SMALL=600; // widest phone: 440 points at 3 pixels each
-const photoBad=new Set(), photoAsked=new Map(); // the pictures are held on to, so the page takes the same one instead of loading it again
+const photoBad=new Set(), photoLost=new Set(), photoAsked=new Map(); // the pictures are held on to, so the page takes the same one instead of loading it again
 function photoAt(url,width){
   const u=String(url||''); if(photoBad.has(u) || !u.startsWith(SUPABASE_URL+'/storage/v1/object/public/')) return u;
   const small=PHOTO_SITE+'/.netlify/images?url='+encodeURIComponent(u).replace(/[()']/g,c=>'%'+c.charCodeAt(0).toString(16))+'&w='+width+'&q=85'; // at Netlify's usual 75, food looked blocky up close
-  if(!photoAsked.has(small)){ const i=new Image(); photoAsked.set(small,i); i.onerror=()=>{ if(navigator.onLine!==false) photoFailed(u); else photoAsked.delete(small); }; i.src=small; }
+  if(!photoAsked.has(small)){ const i=new Image(); photoAsked.set(small,i); i.onerror=()=>{ if(navigator.onLine!==false) photoFailed(u); else { photoAsked.delete(small); photoLost.add(small); } }; i.src=small; }
   return small;
 }
 // A small photo that doesn't come is replaced by its original everywhere it is on screen: the list, a restaurant's page, a deal's sheet.
@@ -2565,6 +2566,18 @@ function photoFailed(u){
   const of=s=>{ const m=/\/\.netlify\/images\?url=([^&"]+)&/.exec(s||''); return !!m && decodeURIComponent(m[1])===u; };
   document.querySelectorAll('[style*=".netlify/images"]').forEach(e=>{ if(of(e.style.backgroundImage)) e.style.backgroundImage=e.style.backgroundImage.replace(/url\("[^"]*"\)/,'url("'+u.replace(/"/g,'%22')+'")'); });
   document.querySelectorAll('img[src*=".netlify/images"]').forEach(e=>{ if(of(e.getAttribute('src'))) e.src=u; });
+  // Neither came: that is the signal, not the photo.
+  if(!photoAsked.has(u)){ const i=new Image(); photoAsked.set(u,i); i.onerror=()=>{ photoAsked.delete(u); photoLost.add(u); }; i.src=u; }
+}
+// Photos that failed without a signal are asked for again when it is back; the page would leave their places dark.
+function photosAgain(){
+  const lost=[...photoLost]; photoLost.clear();
+  const at=s=>{ const m=/url\("([^"]*)"\)/.exec(s||''); return m?m[1]:''; };
+  lost.forEach(src=>{ const i=new Image(); photoAsked.set(src,i); i.onerror=()=>{ photoAsked.delete(src); photoLost.add(src); };
+    i.onload=()=>{ const plain=s=>String(s).replace(/%2[2789]/g,c=>String.fromCharCode(parseInt(c.slice(1),16))), same=v=>plain(v)===plain(src);
+      document.querySelectorAll('[style*="url("]').forEach(e=>{ if(!same(at(e.style.backgroundImage))) return; const was=e.getAttribute('style'); e.style.backgroundImage='none'; void e.offsetWidth; e.setAttribute('style',was); });
+      document.querySelectorAll('img').forEach(e=>{ if(!e.naturalWidth && same(e.getAttribute('src'))){ e.removeAttribute('src'); e.src=src; } }); };
+    i.src=src; });
 }
 
 /* ══════════ CALM REDRAWS ══════════ */
@@ -2607,13 +2620,13 @@ function patchNode(old,w){
 // Runs a redraw and holds the card at the top of the screen exactly where it was,
 // even when a deal above it ends or a new one comes in. A reader who hasn't
 // scrolled past a card yet simply sees the new list.
-function keepPlace(redraw){
+function keepPlace(redraw,marks='.screen.active .feed-card',eye=0){ // eye: hold the part that is being read, the last one that begins above this height
   const nav=document.querySelector('.nav').getBoundingClientRect().bottom;
-  const cards=[...document.querySelectorAll('.screen.active .feed-card')].map(c=>({c,r:c.getBoundingClientRect()}));
+  const cards=[...document.querySelectorAll(marks)].map(c=>({c,r:c.getBoundingClientRect()}));
   const past=cards.length&&cards[0].r.top<nav;
   redraw();
   if(!past) return;
-  const mark=cards.find(x=>x.r.bottom>nav&&x.c.isConnected); if(!mark) return;
+  const mark=eye?cards.filter(x=>x.r.height&&x.r.top<eye).pop():cards.find(x=>x.r.bottom>nav&&x.c.isConnected); if(!mark) return;
   const moved=mark.c.getBoundingClientRect().top-mark.r.top; if(Math.abs(moved)<1) return;
   if(document.body.classList.contains('pv-lock')){ pvScrollY+=moved; document.body.style.top=(-pvScrollY)+'px'; }
   else window.scrollBy(0,moved);
@@ -2826,13 +2839,14 @@ function updateOfflineBar(){
   tm.textContent = ts ? new Date(ts).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}) : '';
 }
 window.addEventListener('offline', updateOfflineBar);
-window.addEventListener('online', ()=>{ updateOfflineBar(); const f=document.getElementById('screenDiner'); if(f && f.classList.contains('active')) loadFeed(); });
+window.addEventListener('online', ()=>{ updateOfflineBar(); photosAgain(); const f=document.getElementById('screenDiner'); if(f && f.classList.contains('active')) loadFeed(); });
 document.addEventListener('DOMContentLoaded', updateOfflineBar);
 // The last answer from the database. The list is drawn from it at once (a filter tap, a
 // new minute, coming back to the feed) and drawn again only if a fresh answer differs,
 // so the feed is never emptied while a request is on its way.
 let feedRows=null, feedAsk=0, feedAskedAt=0, feedShown='', feedDrawnAt=0;
 function feedLook(){ return JSON.stringify([lang,region,[...selTowns],[...selSlots],showFavoritesOnly,[...favoritesSet],tmUnlocked()]); }
+let feedMissed=false; // the last look at the list got no answer
 async function loadFeed(arriving){
   const el=document.getElementById('feed');
   if(!sbReady()){ el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
@@ -2845,8 +2859,9 @@ async function loadFeed(arriving){
   const from=(table,fields)=>sb.from(table).select(`${fields},restaurants!inner(${R_CARD})`).eq('restaurants.status','approved').eq('restaurants.region',forRegion);
   const [sp,rd] = await Promise.all([from('specials',SPECIAL).order('created_at',{ascending:false}), from('recurring_deals',DEAL).order('id')]);
   if(ask!==feedAsk) return; // a newer request is already on its way
-  if(sp.error){ console.error(sp.error); if(!feedRows) el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
+  if(sp.error){ feedMissed=true; console.error(sp.error); if(!feedRows) el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
   if(rd.error) console.error(rd.error);
+  if(feedMissed){ feedMissed=false; photosAgain(); }
   if(navigator.onLine){ try{ localStorage.setItem('dt_feed_ts', String(Date.now())); }catch(e){} }
   updateOfflineBar();
   const text=JSON.stringify([sp.data,rd.data]);
@@ -2856,9 +2871,11 @@ async function loadFeed(arriving){
   feedRows={region:forRegion, text, sp:sp.data||[], rd:rd.data||[]};
   drawFeed();
 }
+function detailAgain(age){ if(!document.hidden && detailR && Date.now()-detailR.at>age && document.getElementById('screenDetail').classList.contains('active')) openDetail(detailR.id,true); }
 // Coming back to the page after a while (another app, a locked phone) asks for news at once.
+document.addEventListener('visibilitychange',()=>detailAgain(30000));
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && Date.now()-feedAskedAt>30000 && document.getElementById('screenDiner').classList.contains('active')) loadFeed(); });
-function drawFeed(){ feedShown=feedLook(); feedDrawnAt=Date.now(); keepPlace(drawFeedNow); }
+function drawFeed(){ feedShown=feedLook(); feedDrawnAt=Date.now(); keepPlace(drawFeedNow); pvFresh(); }
 function drawFeedNow(){
   const data=feedRows.sp, rdata=feedRows.rd;
   // Coming Up in the Tonight feed only reaches through the end of tomorrow —
@@ -3240,20 +3257,31 @@ function setRdHero(info,fallback){
   else { const m=/linear-gradient\([^"]*\)/.exec(phBgStyle({restaurant:info.name})); hero.style.backgroundImage=m?m[0]:''; hero.classList.remove('has-photo'); }
 }
 /* ══════════ DETAIL ══════════ */
-async function openDetail(rid){
+// again: somebody is on this page already; only its deals are asked for, and only what is different is changed.
+async function openDetail(rid,again){
   if(!sbReady()) return;
+  const here=()=>detailR&&detailR.id===rid&&document.getElementById('screenDetail').classList.contains('active');
+  if(again) detailR.at=Date.now();
   // Asked together: one after the other, the tap felt dead for three round trips.
-  const [{data:info,error},{data:rdRows},{data:rdSpecials0}] = await Promise.all([
-    sb.from('restaurants').select(R_PAGE).eq('id',rid).single(),
-    sb.from('recurring_deals').select(DEAL).eq('restaurant_id',rid),
+  const [{data:info,error},{data:rdRows,error:noRd},{data:rdSpecials0,error:noSp}] = await Promise.all([
+    again?{data:detailR.info}:sb.from('restaurants').select(R_PAGE).eq('id',rid).single(),
+    sb.from('recurring_deals').select(DEAL).eq('restaurant_id',rid).order('id'),
     sb.from('specials').select(SPECIAL).eq('restaurant_id',rid).order('created_at',{ascending:false})]);
   if(error || !info){ console.error(error); return; }
-  detailR={id:rid,name:info.name,town:info.town,info}; hoursExpanded=false;
+  if(again){
+    if(noRd||noSp||!here()) return;
+    await whenStill(); if(!here()) return;
+    keepPlace(deals,'#rdBadges,#iconGrid,#rdDeal,#rdUpcoming,#detailPanels,#rdPhotos',innerHeight*.4);
+    pvFresh({rd:rdRows||[],sp:rdSpecials0||[]},rdChipDeals,[]); return;
+  }
+  detailR={id:rid,name:info.name,town:info.town,info,at:Date.now()}; hoursExpanded=false;
   activeIcons=new Set(); menuTab=null;
   document.getElementById('rdTown').textContent=info.town||'';
   document.getElementById('rdName').textContent=info.name||'';
   updateFavBtn();
   setRdHero(info,null); try{ document.getElementById('rdMeta').innerHTML=''; }catch(e){}
+  deals();
+  function deals(){
   let badges='';
   const recurring=info.recurring||null;
   if(recurring) badges+=`<span class="recurring-badge">${esc(recurring[lang]||recurring.en)}</span>`;
@@ -3267,7 +3295,7 @@ async function openDetail(rid){
   });
   if(rdChipDeals.length) badges+=`<div class="rd-chips">${rdChipDeals.map((d,i)=>{ const h=dealHeadline(d); const sh=h.length>24?h.slice(0,23).trimEnd()+'…':h; return `<button type="button" class="rd-chip" onclick="openRdChip(${i})" aria-label="${esc(h)}"><span class="rc-dot"></span><span class="rc-t">${esc(sh)}</span><i>›</i></button>`; }).join('')}</div>`;
   if(info.off_season) badges=`<div class="os-banner"><div class="os-badge">${esc(t('osStamp'))}</div><div class="os-note">${esc(info.off_season_note||'')}</div><div class="os-ping">${esc(t('osPing'))}</div></div>`;
-  document.getElementById('rdBadges').innerHTML=badges;
+  patchHTML(document.getElementById('rdBadges'),badges);
   const rdSpecials=info.off_season?[]:rdSpecials0;
   const notExpiredSpecials=(rdSpecials||[]).filter(s=>!isExpired(s.until_time,s.created_at));
   const activeDeal=notExpiredSpecials.find(s=>!upcomingSpecialInfo(s));
@@ -3281,9 +3309,9 @@ async function openDetail(rid){
     if(liveN&&!info.off_season) meta+=`<span>${liveN} · ${esc(t('liveNow'))}</span>`;
     document.getElementById('rdMeta').innerHTML=meta;
   }catch(e){}
-  document.getElementById('rdDeal').innerHTML = activeDeal
+  patchHTML(document.getElementById('rdDeal'), activeDeal
     ? `<div class="deal-card"><div class="deal-live"><span class="dot"></span>${t('liveNow')}</div><div class="deal-text">${esc(activeDeal.text)}</div><div class="deal-meta">${ago(activeDeal.created_at)}${activeDeal.until?' · '+esc(activeDeal.until):''}</div></div>`
-    : '';
+    : '');
   // "Coming up" on a restaurant's own page is unconditional — every deal of
   // theirs (posted or recurring) that isn't live yet, regardless of what day
   // it falls on, so it's shown here even while something else is live.
@@ -3297,7 +3325,10 @@ async function openDetail(rid){
       return { rid, restaurant:info.name, text:rd.text, title:rd.title||null, recurring:true, sortKey:info.sortKey, whenHTML:info.whenHTML };
     }).filter(Boolean)
   ];
+  const key='rdUpcoming~'+rid, was=again&&mdealUpcomingState[key]?mdealUpcomingState[key].idx:0;
   renderUpcomingSectionInto('rdUpcoming', upcomingHere);
+  mdealUpcomingGoTo(key, was<upcomingHere.length?was:0); // whoever turned to the second deal stays there
+  }
   const RDI={hours:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     location:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>',
     phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>',
@@ -4480,18 +4511,18 @@ function renderUpcomingSectionInto(elId, upcomingList){
   if(elId==='feedUpcoming') return renderComingUpFeed(upcomingList);
   const el=document.getElementById(elId); if(!el) return;
   Object.keys(mdealUpcomingState).filter(k=>k.startsWith(elId+'~')).forEach(k=>delete mdealUpcomingState[k]);
-  if(!upcomingList.length){ el.innerHTML=''; return; }
+  if(!upcomingList.length){ patchHTML(el,''); return; }
   upcomingList.sort((a,b)=>a.sortKey-b.sortKey);
   const order=[]; const groups={};
   upcomingList.forEach(u=>{
     if(!groups[u.rid]){ groups[u.rid]=[]; order.push(u.rid); }
     groups[u.rid].push(u);
   });
-  el.innerHTML = `<div class="section-label upcoming"><div class="line"></div><span>${t('comingUpLabel')}</span><div class="line"></div></div>` +
+  patchHTML(el, `<div class="section-label upcoming"><div class="line"></div><span>${t('comingUpLabel')}</span><div class="line"></div></div>` +
     order.map(rid=>{
       const deals=groups[rid];
       return deals.length>1 ? renderUpcomingMultiDealCardHTML(rid,deals,elId) : renderUpcomingCardHTML(deals[0], elId==='feedUpcoming', elId==='rdUpcoming');
-    }).join('');
+    }).join(''));
 }
 async function saveRecurring(){
   const st=document.getElementById('recurringStatus');
@@ -5655,8 +5686,9 @@ function pvFill(d){
   const hasTitle = !!(d.title&&d.title.trim());
   document.getElementById('pvTitle').textContent = hasTitle ? d.title : '';
   document.getElementById('pvTitle').style.display = hasTitle?'':'none';
-  document.getElementById('pvItems').innerHTML = pvRows(d.text);
-  document.getElementById('pvMetaRow').innerHTML = d.whenHTML ? `<div class="upcoming-when"><span class="dot"></span>${d.whenHTML}</div>` : dealMetaHTMLSoon(d);
+  document.querySelector('#pvSheet .pv-scroll').style.height='';
+  document.getElementById('pvItems').innerHTML = pvRowsShown = pvRows(d.text);
+  document.getElementById('pvMetaRow').innerHTML = pvMetaShown = d.whenHTML ? `<div class="upcoming-when"><span class="dot"></span>${d.whenHTML}</div>` : dealMetaHTMLSoon(d);
   const sc=document.querySelector('#pvSheet .pv-scroll'); if(sc) sc.scrollTop=0;
 }
 function pvDotsRender(){
@@ -5721,6 +5753,29 @@ function openPreview(d,ctx){
   document.getElementById('pvSheet').classList.add('on');
   pvLockScroll(true);
 }
+// A restaurant changed a deal that somebody is reading: its words, price and time left change in place.
+// The sheet keeps its size and the reader's place, so nothing moves under the finger.
+function pvFresh(from=feedRows,lives=feedCache,soons=tmUpcomingCache){
+  const sheet=document.getElementById('pvSheet'); if(!pvCur||!from||!sheet.classList.contains('on')) return;
+  const same=(a,b)=>String(a)===String(b);
+  const fresh=d=>{
+    const rec=/^rd-/.test(d.id), row=(rec?from.rd:from.sp).find(r=>same(rec?'rd-'+r.id:r.id,d.id)); if(!row) return d;
+    const live=lives.find(x=>same(x.id,d.id)), soon=!live&&d.sortKey!==undefined?soons.find(x=>same(x.id,d.id)):null;
+    return {...d,...(live||soon||{}),...(live?{whenHTML:''}:{}),title:row.title||null,text:row.text};
+  };
+  if(pvCtx) pvCtx.deals=pvCtx.deals.map(fresh);
+  const d=pvCur=pvCtx?pvCtx.deals[pvCtx.idx]:fresh(pvCur), title=document.getElementById('pvTitle'), items=document.getElementById('pvItems'), meta=document.getElementById('pvMetaRow');
+  const words=(d.title||'').trim()?d.title:'', rows=pvRows(d.text), when=d.whenHTML?`<div class="upcoming-when"><span class="dot"></span>${d.whenHTML}</div>`:dealMetaHTMLSoon(d);
+  if(title.textContent!==words||pvRowsShown!==rows){
+    const box=sheet.querySelector('.pv-scroll'); box.style.height=box.offsetHeight+'px'; // longer words scroll, shorter ones leave room: the buttons stay
+    const topOf=e=>e.getBoundingClientRect().top, nameOf=e=>(e.querySelector('span')||e).textContent, down=box.scrollTop>0; // somebody further down keeps the line they are at
+    const line=down&&[...items.children].find(e=>topOf(e)>=topOf(box)), was=line&&topOf(line);
+    title.textContent=words; title.style.display=words?'':'none'; items.innerHTML=pvRowsShown=rows;
+    const now=line&&[...items.children].find(e=>nameOf(e)===nameOf(line)); if(now) box.scrollTop+=topOf(now)-was;
+  }
+  if(pvMetaShown!==when) meta.innerHTML=pvMetaShown=when;
+}
+let pvRowsShown='', pvMetaShown='';
 let pvScrollY=0;
 function pvLockScroll(on){
   const b=document.body;
@@ -5799,6 +5854,7 @@ try{ if(!isPasswordRecoveryLink && new URLSearchParams(location.search).get('joi
 // without needing a page refresh.
 setInterval(()=>{
   if(document.getElementById('screenDiner')?.classList.contains('active')) loadFeed();
+  detailAgain(50000);
   const postTab=document.getElementById('dashTabPost');
   if(postTab && !postTab.hidden && currentRestaurant) loadPosted(); // visitors have no list of their own to reload
 }, 60000);
