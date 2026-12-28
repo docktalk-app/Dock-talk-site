@@ -4713,9 +4713,10 @@ function normalizeMenus(menu){
 }
 let menuBlocks=[], menuScanTarget=0;
 // Two people can have the same restaurant open. A save sends only what was changed on this page, so what somebody else saved meanwhile stays.
-let infoWas=null, menuWas='', menuMine=''; // what the forms were filled with
+let infoWas=null, infoOf=null, menuWas='', menuMine=''; // what the forms were filled with
 const sameJson=x=>JSON.stringify(x??null,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(i=>[i,v[i]])):v);
 const weekOf=h=>Array.isArray(h)&&h.length===7?h:null;
+const dayWith=(theirs,was,mine)=>{ const d={...theirs}, w=JSON.parse(was); for(const k in mine) if((mine[k]??null)!==(w[k]??null)) d[k]=mine[k]; return d; }; // of a day, too, only what was changed here
 async function restaurantNow(id,cols){ const {data,error}=await sb.from('restaurants').select(cols).eq('id',id).then(r=>r,error=>({error})); if(error) console.error(error); return error||!data.length?null:data[0]; }
 function loadMenuForm(){
   const ms=normalizeMenus(currentRestaurant.menu);
@@ -4896,7 +4897,7 @@ function menuFromForm(){
   return !menus.length ? {} : (menus.length===1 && !menus[0].name && !menus[0].start && !menus[0].end && !menus[0].allDay && !menus[0].startOpen && !menus[0].endClose) ? menus[0].items : menus;
 }
 async function saveMenu(){
-  const menu = menuFromForm(), rest = currentRestaurant, here = ()=>currentRestaurant&&currentRestaurant.id===rest.id;
+  const menu = menuFromForm(), blocks = menuBlocks, rest = currentRestaurant, here = ()=>currentRestaurant&&currentRestaurant.id===rest.id;
   const st = document.getElementById('menuStatus');
   if(!sbReady()){ st.textContent=t('loadError'); st.className='status-msg err'; return; }
   st.textContent=t('checking'); st.className='status-msg';
@@ -4904,7 +4905,7 @@ async function saveMenu(){
   if(!now){ st.textContent=t('loadError'); st.className='status-msg err'; return; }
   const theirs=sameJson(now.menu||{}), mine=sameJson(menu);
   if(theirs!==menuWas && theirs!==mine && mine!==menuMine){ // changed elsewhere and here: show theirs, keep what is typed, save nothing yet
-    const other=document.getElementById('menuOther'); other.textContent=normalizeMenus(now.menu).map(m=>[m.name,menuToText(m.items)].filter(Boolean).join('\n')).join('\n\n')||'–'; other.hidden=false; menuWas=theirs;
+    const other=document.getElementById('menuOther'); other.textContent=normalizeMenus(now.menu).map(m=>[m.name,m.allDay?t('allDayCheck'):[m.startOpen?t('tmOpen'):formatTime12(m.start),m.endClose?t('tmClose'):formatTime12(m.end)].filter(Boolean).join(' – '),menuToText(m.items)].filter(Boolean).join('\n')).join('\n\n')||'–'; other.hidden=false; menuWas=theirs;
     st.textContent=t('menuElse'); st.className='status-msg err'; return;
   }
   const keep=theirs!==menuWas && mine===menuMine; // nothing changed here: what stands there stays
@@ -4915,7 +4916,8 @@ async function saveMenu(){
   }
   currentRestaurant.menu = keep?now.menu:menu;
   touchActivity();
-  loadMenuForm();
+  if(menuBlocks!==blocks || sameJson(menuFromForm())===mine) loadMenuForm();
+  else if(!keep){ menuWas=menuMine=mine; document.getElementById('menuOther').hidden=true; } // typed on while this was saving: that stays, for the next save
   st.textContent=t('menuSaved'); st.className='status-msg';
   setTimeout(()=>{st.textContent='';},3000);
 }
@@ -5064,7 +5066,7 @@ function loadProfileForm(){
   document.getElementById('dpPhone').value = currentRestaurant.phone || '';
   document.getElementById('dpAddress').value = currentRestaurant.address || '';
   dpPhotos = (currentRestaurant.photos||[]).map(url=>({url, file:null, preview:url}));
-  renderProfilePhotoGrid(); infoWas=infoNow();
+  renderProfilePhotoGrid(); infoWas=infoNow(); infoOf=currentRestaurant.id;
 }
 const infoNow=()=>({days:readHoursFromForm().map(sameJson),phone:document.getElementById('dpPhone').value.trim(),address:document.getElementById('dpAddress').value.trim(),photos:dpPhotos.map(p=>p.url)});
 async function handleProfilePhoto(e){
@@ -5097,6 +5099,7 @@ async function saveInfo(){
   const rest=currentRestaurant, was=infoWas, now=infoNow(), hoursDays=readHoursFromForm(), photos=[...dpPhotos], here=()=>currentRestaurant&&currentRestaurant.id===rest.id;
   const st=document.getElementById('profileStatus'), fail=k=>{ if(!here()) return; st.textContent=t(k); st.className='status-msg err'; };
   if(!sbReady()) return fail('loadError');
+  if(!rest||infoOf!==rest.id) return; // the form still shows another restaurant
   st.textContent=t('checking'); st.className='status-msg';
   for(const p of photos){
     if(p.url) continue;
@@ -5113,7 +5116,7 @@ async function saveInfo(){
   if(gone.length||added.length||days.includes(true)||!weekOf(rest.hours_json)){
     const r=await restaurantNow(rest.id,'hours_json,photos'); if(!r) return fail('loadError');
     if(gone.length||added.length) put.photos=[...(r.photos||[]).filter(u=>!gone.includes(u)),...added];
-    const week=weekOf(r.hours_json); if(!week||days.includes(true)){ put.hours_json=week?week.map((d,i)=>days[i]?hoursDays[i]:d):hoursDays; put.hours=summarizeHours(put.hours_json); }
+    const week=weekOf(r.hours_json); if(week?days.includes(true):hoursDays.some(d=>d.closed||d.open||d.close)){ put.hours_json=week?week.map((d,i)=>dayWith(d,was.days[i],hoursDays[i])):hoursDays; put.hours=summarizeHours(put.hours_json); }
   }
   if(Object.keys(put).length){
     const {data:upd,error} = await sb.from('restaurants').update(put).eq('id', rest.id).select('hours,hours_json,phone,address,photos');
@@ -5121,12 +5124,13 @@ async function saveInfo(){
     if(!upd || !upd.length) return fail('saveBlocked');
     Object.assign(rest,upd[0]); if(!here()) return; Object.assign(currentRestaurant,upd[0]);
     // The page shows what stands there now; what was typed while this was saving stays typed.
-    const still=infoNow(), late=dpPhotos.filter(p=>!photos.includes(p)), out=photos.filter(p=>!dpPhotos.includes(p)).map(p=>p.url);
+    if(infoWas!==was){ if(sameJson(infoNow())===sameJson(infoWas)) loadProfileForm(); } // filled anew meanwhile (another language, the guest's view and back)
+    else{ const still=infoNow(), late=dpPhotos.filter(p=>!photos.includes(p)), out=photos.filter(p=>!dpPhotos.includes(p)).map(p=>p.url);
     if(still.phone===now.phone) document.getElementById('dpPhone').value=rest.phone||'';
     if(still.address===now.address) document.getElementById('dpAddress').value=rest.address||'';
     const same=sameJson(still.days)===sameJson(now.days); if(same && weekOf(rest.hours_json) && sameJson(rest.hours_json)!==sameJson(hoursDays)) renderHoursEditor(rest.hours_json);
     dpPhotos=(rest.photos||[]).map(url=>({url,file:null,preview:url})); const all=infoNow(); infoWas={days:same?all.days:now.days,phone:rest.phone||'',address:rest.address||'',photos:rest.photos||[]};
-    dpPhotos=[...dpPhotos.filter(p=>!out.includes(p.url)),...late]; renderProfilePhotoGrid();
+    dpPhotos=[...dpPhotos.filter(p=>!out.includes(p.url)),...late]; renderProfilePhotoGrid(); }
   }
   if(!here()) return;
   touchActivity();
