@@ -1698,5 +1698,16 @@ const ISLE_HTML=`    <canvas id="isleAir" aria-hidden="true"></canvas>
   [el,sheet].forEach(b=>b.querySelectorAll('[data-i18n^="isle"]').forEach(e=>e.textContent=t(e.dataset.i18n)));
   el.addEventListener('click',e=>{ if(isleStep===1&&!e.target.closest('.isle-ctl')){ e.stopPropagation(); e.preventDefault(); isleUp(); } },true); }
 mapBack=isleBackStep; mapDrawn=isleSync; mapScreen=isleScreen;
-Object.assign(window,{isle,isleAll,isleComesUp,isleFalls,isleFav,isleGo,isleList,isleMarkTap,isleMeal,isleMore,isleOnward,isleOpen,isleOut,islePull,isleRedo,isleShut,isleStart,isleSync,isleTo,isleTold,isleUp,isleWide,isleX});
+// One place as a picture of its own, for a card or a page without a photo.
+function isleHousePic(name,town,kind,big){
+  const cv=document.createElement('canvas'), d=2, w=big?390:350, h=big?290:127, g=cv.getContext('2d'); cv.width=w*d; cv.height=h*d; g.setTransform(d,0,0,d,0,0);
+  const now=new LIDate(), m=now.getHours()+now.getMinutes()/60, C=isleColours(m<7||m>17?-16:m>15.5?4:30), F=big?h-118:h-19, sky=g.createLinearGradient(0,0,0,F);
+  [0,.6,1].forEach((x,i)=>sky.addColorStop(x,isleRgb(C.sky[i]))); g.fillStyle=sky; g.fillRect(0,0,w,h);
+  g.fillStyle=isleRgb(isleBlend(C.land,[96,124,82],.35*(1-C.n))); g.beginPath(); g.moveTo(0,F-14); g.quadraticCurveTo(w*.3,F-26,w*.62,F-12); g.quadraticCurveTo(w*.85,F-3,w,F-16); g.lineTo(w,h); g.lineTo(0,h); g.fill();
+  [[24,30,0],[52,22,1],[92,26,1],[w-14,30,0]].forEach(([x,z,kind])=>ISLE_DRAW.tree(g,x,F+2,z,C,0,{kind}));
+  g.fillStyle=isleRgb(isleBlend([206,196,176],[40,48,60],C.n)); g.fillRect(0,F,w,big?24:h-F); if(big){ g.fillStyle=isleRgb(isleBlend(C.land,[70,96,62],.3*(1-C.n))); g.fillRect(0,F+24,w,h); }
+  const W=big?124:82, x=w*(big?.66:.70), real=isleRealName(name,town), o={x,kind,lit:C.n>.3?1:0,label:name}; if(real) isleReal(g,real,x,F,W,C,o.lit,d); else { isleHouse(g,x,F,W,o.kind,o.lit,C,true,o); isleSign(g,o,F,W,C); }
+  return cv.toDataURL('image/webp',.92);
+}
+Object.assign(window,{isle,isleHousePic,isleAll,isleComesUp,isleFalls,isleFav,isleGo,isleList,isleMarkTap,isleMeal,isleMore,isleOnward,isleOpen,isleOut,islePull,isleRedo,isleShut,isleStart,isleSync,isleTo,isleTold,isleUp,isleWide,isleX});
 })();

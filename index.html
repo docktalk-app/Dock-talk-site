@@ -1283,6 +1283,9 @@ html body .rd-hero{min-height:290px} .rd-hero.many{background-image:none!importa
 .rd-now{margin:6px 0 14px;padding:16px 18px 10px;border-radius:18px;cursor:pointer} .rn-k{display:flex;flex-wrap:wrap;align-items:center;gap:0 7px;font-size:12.5px;font-weight:700;color:var(--accent)} .rn-k i{width:7px;height:7px;border-radius:50%;background:var(--accent)} .rn-k span{margin-left:auto;color:var(--muted);font-weight:600}
 html[data-theme] .rd-now h3{margin:8px 0 4px} html[data-theme] body #screenDetail .rd-now h3 button{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;padding:0;border:none;background:none;color:var(--ink);font-size:24px;text-align:left;cursor:pointer} html[data-theme] body #screenDetail .rd-now h3 span{font:600 24px/1.15 'Newsreader',serif!important} .rd-now h3 button:after{content:'›';color:var(--muted);font-weight:400}
 .rd-now .pv-items{font-size:15px} html[data-theme] .rd-now .pv-items div,html[data-theme] #rdUpcoming .pv-items div{border-bottom:1px solid var(--line)} html[data-theme] .rd-now .pv-items div{padding:8px 0} html[data-theme] .rd-now .pv-items div:last-child{border:none} html[data-theme] #rdUpcoming .up-hl{font:600 22px/1.15 'Newsreader',serif!important}
+/* a place without a photo: its house from the map, the name beside it */
+html body .feed-card.x-house:before{background:linear-gradient(to right,rgba(12,22,34,.5),rgba(12,22,34,0) 62%)!important} html body .x-house .fc-name-link{max-width:50%;text-wrap:balance;font-size:18px;line-height:1.16;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+html body #screenDetail .rd-hero.longname{min-height:336px} html body #screenDetail .rd-hero.longname .page-title{font-size:25px!important;line-height:1.1}
 /* the restaurants' side: what they posted, as guests see it */
 .dh-seen .dc{pointer-events:none;margin:10px 0 12px!important} .dh-seen .dc .fav-btn{display:none!important}
 /* the opening page: what's on, in big photos to swipe */
@@ -2940,9 +2943,21 @@ function dealMetaHTMLSoon(s){
 // Feed shows only the headline. Deals posted before headlines existed fall back to their text, trimmed by CSS to two lines.
 function dealHeadline(d){ return (d.title&&d.title.trim()) || String(d.text||'').trim().split('\n')[0]; }
 const PH_GRAD=[['#F2683C','#FFB36B'],['#0E9A9A','#7FD6D0'],['#C9A227','#F5D76E'],['#2E8B57','#9BD6A8'],['#7A5CC9','#B9A6F0']];
+// A place without a photo stands there as its house from the map, with its sign, by the light of the hour. The drawings
+// are in the map's file, which is fetched only when a place needs one; until then, or without it, the plain colours stand there.
+const housePics=new Map(); let houseCome=null;
+function housePic(name,town,big){
+  if(!name||!town) return ''; const light=new LIDate().getHours(), key=[name,town,big?1:0,light].join('|'); if(housePics.has(key)) return housePics.get(key);
+  if(!window.isleHousePic){
+    if(!houseCome){ mapAsk(); houseCome=Promise.resolve(mapAsked).then(()=>document.fonts.ready).then(()=>{ if(!window.isleHousePic) return; const on=id=>document.getElementById(id).classList.contains('active'); if(on('screenExplore')) renderExplore(); else if(on('screenDetail')&&detailR&&!(detailR.info.photos||[]).length) setRdHero(detailR.info); else if(feedRows) drawFeed(); }).catch(()=>{ houseCome=null; }); }
+    return '';
+  }
+  const pic=isleHousePic(name,town,(name+town).length%4,big); housePics.set(key,pic); return pic;
+}
 function phBgStyle(s,width=PHOTO_WIDE){
   const img=(s.rphotos&&s.rphotos[0])||s.photo||'';
   if(img){ const u=photoAt(img,width).replace(/&/g,'&amp;').replace(/'/g,'%27').replace(/"/g,'%22').replace(/\)/g,'%29').replace(/\(/g,'%28'); return `background-image:url(&quot;${u}&quot;)`; }
+  const house=housePic(s.restaurant,s.town); if(house) return `background-image:url(&quot;${house}&quot;)`;
   let h=0; const n=String(s.restaurant||''); for(let i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))>>>0;
   const g=PH_GRAD[h%PH_GRAD.length]; return `background-image:linear-gradient(135deg,${g[0]},${g[1]})`;
 }
@@ -3246,7 +3261,7 @@ function renderExplore(){
     const head=r.town!==lastTown?`<div class="x-town" data-key="town-${esc(r.town||'')}">${esc(r.town||'')}</div>`:''; lastTown=r.town;
     let hs=''; try{ if(Array.isArray(r.hours_json)&&r.hours_json.length===7){ const n=new LIDate(); const st=hoursStatus(r.hours_json,(n.getDay()+6)%7,n.getHours()*60+n.getMinutes()); if(st) hs=' · '+(st.c==='closed'?st.a+' · '+st.b:st.b); } }catch(e){}
     if(r.off_season){
-      return head+`<div class="os-wrap" data-key="${r.id}"><div class="feed-card fc-ph x-ph os-x" data-open="${r.id}" style="${phBgStyle({rphotos:r.photos,restaurant:r.name})}">
+      return head+`<div class="os-wrap" data-key="${r.id}"><div class="feed-card fc-ph x-ph os-x" data-open="${r.id}" style="${phBgStyle({rphotos:r.photos,restaurant:r.name,town:r.town})}">
       <div class="fc-row">
         <button class="fc-name-link" onclick="openDetail('${r.id}')">${esc(r.name)}</button>
         <button class="fav-btn${fav?' active':''}" onclick="toggleFavorite('${r.id}',event)" title="${fav?t('favoriteRemove'):t('favoriteAdd')}">${fav?'♥':'♡'}</button>
@@ -3254,7 +3269,7 @@ function renderExplore(){
       <div class="fc-meta"><span>${esc(r.town||'')}</span></div>
     </div>${osStampHTML()}<div class="os-info"><div class="os-note">${esc(r.off_season_note||t('osNote3').replace('{month}',t('osSpring')))}</div><div class="os-ping">${esc(t('osPing'))}</div></div></div>`;
     }
-    return head+`<div class="feed-card fc-ph x-ph" data-key="${r.id}" data-open="${r.id}" style="${phBgStyle({rphotos:r.photos,restaurant:r.name})}">
+    return head+`<div class="feed-card fc-ph x-ph${(r.photos||[]).length?"":" x-house"}" data-key="${r.id}" data-open="${r.id}" style="${phBgStyle({rphotos:r.photos,restaurant:r.name,town:r.town})}">
       <div class="fc-row">
         <button class="fc-name-link" onclick="openDetail('${r.id}')">${esc(r.name)}</button>
         <button class="fav-btn${fav?' active':''}" onclick="toggleFavorite('${r.id}',event)" title="${fav?t('favoriteRemove'):t('favoriteAdd')}">${fav?'♥':'♡'}</button>
@@ -3438,9 +3453,10 @@ function navLogin(){
 }
 
 function setRdHero(info,fallback){
-  const hero=document.getElementById('rdHero'); if(!hero) return;
+  const hero=document.getElementById('rdHero'); if(!hero) return; hero.classList.remove('longname');
   const img=((info.photos||[])[0])||fallback||'';
   if(img){ hero.style.backgroundImage='linear-gradient(to top,rgba(0,0,0,.05),rgba(0,0,0,0)),url("'+photoAt(img,PHOTO_WIDE).replace(/"/g,'%22')+'")'; hero.classList.add('has-photo'); }
+  else if(housePic(info.name,info.town,true)){ hero.style.backgroundImage='linear-gradient(to top,rgba(10,18,28,.55),rgba(10,18,28,0) 52%),url("'+housePic(info.name,info.town,true)+'")'; hero.classList.add('has-photo'); hero.classList.toggle('longname',info.name.length>34); }
   else { const m=/linear-gradient\([^"]*\)/.exec(phBgStyle({restaurant:info.name})); hero.style.backgroundImage=m?m[0]:''; hero.classList.remove('has-photo'); }
 }
 /* ══════════ DETAIL ══════════ */
