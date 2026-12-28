@@ -2835,7 +2835,7 @@ async function loadFeed(arriving){
 }
 // Coming back to the page after a while (another app, a locked phone) asks for news at once.
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && Date.now()-feedAskedAt>30000 && document.getElementById('screenDiner').classList.contains('active')) loadFeed(); });
-function drawFeed(){ feedShown=feedLook(); feedDrawnAt=Date.now(); keepPlace(drawFeedNow); }
+function drawFeed(){ feedShown=feedLook(); feedDrawnAt=Date.now(); keepPlace(drawFeedNow); pvFresh(); }
 function drawFeedNow(){
   const data=feedRows.sp, rdata=feedRows.rd;
   // Coming Up in the Tonight feed only reaches through the end of tomorrow —
@@ -5551,8 +5551,9 @@ function pvFill(d){
   const hasTitle = !!(d.title&&d.title.trim());
   document.getElementById('pvTitle').textContent = hasTitle ? d.title : '';
   document.getElementById('pvTitle').style.display = hasTitle?'':'none';
-  document.getElementById('pvItems').innerHTML = pvRows(d.text);
-  document.getElementById('pvMetaRow').innerHTML = d.whenHTML ? `<div class="upcoming-when"><span class="dot"></span>${d.whenHTML}</div>` : dealMetaHTMLSoon(d);
+  document.querySelector('#pvSheet .pv-scroll').style.height='';
+  document.getElementById('pvItems').innerHTML = pvRowsShown = pvRows(d.text);
+  document.getElementById('pvMetaRow').innerHTML = pvMetaShown = d.whenHTML ? `<div class="upcoming-when"><span class="dot"></span>${d.whenHTML}</div>` : dealMetaHTMLSoon(d);
   const sc=document.querySelector('#pvSheet .pv-scroll'); if(sc) sc.scrollTop=0;
 }
 function pvDotsRender(){
@@ -5617,6 +5618,29 @@ function openPreview(d,ctx){
   document.getElementById('pvSheet').classList.add('on');
   pvLockScroll(true);
 }
+// A restaurant changed a deal that somebody is reading: its words, price and time left change in place.
+// The sheet keeps its size and the reader's place, so nothing moves under the finger.
+function pvFresh(){
+  const sheet=document.getElementById('pvSheet'); if(!pvCur||!feedRows||!sheet.classList.contains('on')) return;
+  const same=(a,b)=>String(a)===String(b);
+  const fresh=d=>{
+    const rec=/^rd-/.test(d.id), row=(rec?feedRows.rd:feedRows.sp).find(r=>same(rec?'rd-'+r.id:r.id,d.id)); if(!row) return d;
+    const live=feedCache.find(x=>same(x.id,d.id)), soon=!live&&d.sortKey!==undefined?tmUpcomingCache.find(x=>same(x.id,d.id)):null;
+    return {...d,...(live||soon||{}),...(live?{whenHTML:''}:{}),title:row.title||null,text:row.text};
+  };
+  if(pvCtx) pvCtx.deals=pvCtx.deals.map(fresh);
+  const d=pvCur=pvCtx?pvCtx.deals[pvCtx.idx]:fresh(pvCur), title=document.getElementById('pvTitle'), items=document.getElementById('pvItems'), meta=document.getElementById('pvMetaRow');
+  const words=(d.title||'').trim()?d.title:'', rows=pvRows(d.text), when=d.whenHTML?`<div class="upcoming-when"><span class="dot"></span>${d.whenHTML}</div>`:dealMetaHTMLSoon(d);
+  if(title.textContent!==words||pvRowsShown!==rows){
+    const box=sheet.querySelector('.pv-scroll'); box.style.height=box.offsetHeight+'px'; // longer words scroll, shorter ones leave room: the buttons stay
+    const topOf=e=>e.getBoundingClientRect().top, nameOf=e=>(e.querySelector('span')||e).textContent, down=box.scrollTop>0; // somebody further down keeps the line they are at
+    const line=down&&[...items.children].find(e=>topOf(e)>=topOf(box)), was=line&&topOf(line);
+    title.textContent=words; title.style.display=words?'':'none'; items.innerHTML=pvRowsShown=rows;
+    const now=line&&[...items.children].find(e=>nameOf(e)===nameOf(line)); if(now) box.scrollTop+=topOf(now)-was;
+  }
+  if(pvMetaShown!==when) meta.innerHTML=pvMetaShown=when;
+}
+let pvRowsShown='', pvMetaShown='';
 let pvScrollY=0;
 function pvLockScroll(on){
   const b=document.body;
