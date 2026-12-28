@@ -45,12 +45,23 @@
 html,body{min-height:100%;background:var(--sand-light);color:var(--ink);font-family:'Source Sans 3',sans-serif;-webkit-font-smoothing:antialiased;}
 
 .nav{position:sticky;top:0;z-index:100;background:rgba(255,249,236,0.95);
-  border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:14px 24px;}
+  border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:63px;box-sizing:border-box;padding:8px 24px;}
 .wordmark{font-family:'Fraunces',serif;font-weight:700;font-size:22px;letter-spacing:-0.3px;}
 .wordmark em{font-style:italic;font-weight:500;color:var(--sunset);}
 .nav-right{display:flex;align-items:center;gap:12px;}
-.nav-back{font-size:13px;color:var(--muted);background:none;border:none;cursor:pointer;font-family:inherit;font-weight:600;display:none;}
-.nav-back:hover{color:var(--ink);}
+/* The one way back: same shape, same corner, on every page and on an open deal */
+.nav-back{display:none;flex:none;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:44px;padding:0 14px 0 10px;box-sizing:border-box;border:1.5px solid var(--ink);background:var(--sand);color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.nav-back svg{width:1.3em;height:1.3em;flex:none;}
+.nav.back #navBack{display:flex;}
+.nav.back .wordmark{margin:0 auto 0 6px;}
+.nav.back .nav-right{gap:8px;}
+.nav.back .nav-login:not(.nav-avatar){padding:7px 12px;}
+html[data-theme] .nav.back .lang-select{padding-left:8px;}
+@media(max-width:560px){.nav.back,.nav.back .nav-right{gap:6px;}}
+.nav-back:active{background:var(--ink);color:var(--sand);}
+.nav.tight .nav-back{padding:0;}
+.nav.tight .nav-back span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);} /* no room for the word: still read aloud */
+.nav.fit>*{flex:none;white-space:nowrap;}
 .nav-login{font-size:13px;color:var(--sea);background:none;border:1px solid var(--line);padding:7px 16px;
   border-radius:20px;cursor:pointer;font-family:inherit;font-weight:600;display:none;}
 .nav-login:hover{background:var(--sea-light);}
@@ -357,7 +368,7 @@ html[data-theme="dark"] .mm{--mm-rest:#B0AA9E;--mm-on:#14130f;}
 @media(max-width:560px){
   .intro-headline{font-size:28px;}
   .row2{grid-template-columns:1fr;}
-  .nav{padding:12px 14px;}
+  .nav{min-height:57px;padding:6px 14px;}
   .lang-select{padding:6px 8px;font-size:12px;}
 }
 
@@ -725,7 +736,7 @@ html body .fc-ph .mdeal-dot.active{background:#fff;}
 #pvSheet .pv-top{position:relative;margin:-10px -20px 0;height:176px;align-items:flex-end;padding:14px 18px;background:linear-gradient(135deg,#0E9A9A,#7FD6D0) center/cover;}
 #pvSheet .pv-top:before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.7) 40%,rgba(0,0,0,.15) 80%);}
 #pvSheet .pv-top>*{position:relative;z-index:1;}
-#pvSheet .pv-top>.pv-x{position:absolute;right:12px;top:12px;width:32px;height:32px;background:rgba(0,0,0,.5);color:#fff;border:none;z-index:3;}
+#pvSheet .pv-top>.nav-back{display:flex;position:absolute;left:14px;top:14px;z-index:3;}
 #pvSheet .pv-name{color:#fff;font-size:24px;letter-spacing:-.5px;white-space:normal;text-shadow:0 2px 8px #000;}
 #pvSheet .pv-sub{color:rgba(255,255,255,.92);}
 #pvSheet .pv-open{color:#fff;}
@@ -1135,10 +1146,10 @@ html[data-theme] .zu-day{margin-left:96px}
 <h1 class="sr-only">dock talk: today's restaurant specials and happy hours on the South Fork</h1>
 <noscript><p style="padding:16px;font-family:sans-serif">dock talk shows today's restaurant specials, happy hours and recurring deals in Sag Harbor, Southampton, East Hampton, Hampton Bays and the rest of the South Fork. Turn on JavaScript to see what's on tonight.</p></noscript>
 
-<div class="nav">
+<div class="nav" id="nav">
+  <button type="button" class="nav-back" id="navBack" onclick="navBackTap()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7"/></svg><span data-i18n="navBack"></span></button>
   <div class="wordmark" id="navWordmark" role="button" tabindex="0" onclick="goHome()" onkeydown="if(event.key==='Enter')goHome()" style="cursor:pointer;">dock<em>talk</em>.</div>
   <div class="nav-right">
-    <button class="nav-back" id="navBack" onclick="window.history.back()">←</button>
     <button class="nav-login" id="navLogin" onclick="goScreen('screenGate')"></button>
     <select class="lang-select" id="regionSelect" onchange="setRegion(this.value)">
       <option value="us">🇺🇸 South Fork</option>
@@ -1199,7 +1210,7 @@ html[data-theme] .zu-day{margin-left:96px}
 <div class="pv-scrim" id="pvScrim" onclick="closePreview()"></div>
 <div class="pv" id="pvSheet" role="dialog" aria-modal="true">
   <div class="pv-grab"></div>
-  <div class="pv-top" id="pvTop"><div style="min-width:0"><span class="pv-live" id="pvLive"></span><div class="pv-name" id="pvName"></div><div class="pv-sub" id="pvSub"></div></div><button type="button" class="pv-x" onclick="closePreview()" aria-label="Close">✕</button></div>
+  <div class="pv-top" id="pvTop"><div style="min-width:0"><span class="pv-live" id="pvLive"></span><div class="pv-name" id="pvName"></div><div class="pv-sub" id="pvSub"></div></div><button type="button" class="nav-back" onclick="closePreview()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7"/></svg><span data-i18n="navBack"></span></button></div>
   <div class="pv-scroll"><div class="pv-title" id="pvTitle"></div><div class="pv-items" id="pvItems"></div><div class="pv-meta" id="pvMetaRow"></div></div>
   <div class="pv-menu" id="pvMenuRow" hidden role="button" tabindex="0"><span id="pvThumbWrap"></span><span data-i18n="pvMenuPhoto"></span><span class="pv-chev">›</span></div>
   <div class="mdeal-nav pv-nav" id="pvNav" hidden>
@@ -1555,9 +1566,6 @@ html[data-theme] .zu-day{margin-left:96px}
         <span class="dash-tag" id="dashAdminTag" style="display:none;background:var(--sunset);">ADMIN VIEW</span>
         <div class="page-title" id="dashName"></div>
         <div style="font-size:13.5px;color:var(--muted);" id="dashTown"></div>
-        <div id="adminBackRow" style="display:none;margin-top:6px;">
-          <span style="color:var(--sea);cursor:pointer;font-weight:600;font-size:12.5px;" onclick="adminBackToPicker()">← Back to restaurant list</span>
-        </div>
       </div>
       <div class="dash-acct">
         <button type="button" class="dash-av" id="dashAv" onclick="dashMenuToggle(event)" aria-haspopup="true" aria-label="Account"></button>
@@ -1832,7 +1840,6 @@ html[data-theme] .zu-day{margin-left:96px}
       <button class="btn btn-sea" onclick="submitAddRestaurant()" data-i18n="addRestSubmit"></button>
       <div class="status-msg" id="arStatus"></div>
     </div>
-    <div style="text-align:center;margin-top:10px;"><button class="btn-ghost btn-sm btn" style="width:auto;border:none;" onclick="goBack()">←</button></div>
   </div>
 </div>
 
@@ -1873,7 +1880,7 @@ specialsCount:"specials tonight",specialCount:"special tonight",
 emptyTitle:"Nothing here yet",emptySub:"Try a different filter, or check back later.",emptyTitleLate:"Even the chefs are asleep",emptySubLate:"No specials posted at this hour — check back after the sun's up.",
 hours:"Hours",location:"Location",phone:"Phone",menu:"Menu",
 notListed:"Not listed",hKitchen:"Kitchen",hKitchenCloses:"Kitchen closes",hKitchenClosed:"Kitchen closed",hBarOpen:"Bar open",hBarUntil:"Bar until",hOpen:"Open",hClosed:"Closed",hClosingSoon:"Closing soon",hCloses:"Closes",hOpens:"Opens",hReopens:"Reopens",pushAsk:"Get notified when {name} posts?",pushAskS:"We'll ping you when they post a deal or a recurring deal goes live. Quiet hours 10 PM to 9 AM.",pushOn:"Turn on alerts",pushNot:"Not now",pushGot:"Got it",pushFavs:"Favorites alerts",pushFavsS:"When a favorite posts or a recurring deal goes live",pushQuiet:"Quiet hours",pushQuietS:"No alerts 10 PM to 9 AM. Held and sent at 9 AM.",pushIos:"Add to Home Screen for alerts",pushIosS:"On iPhone, tap Share, then Add to Home Screen. Then you can turn alerts on.",pushRem:"Posting reminders",pushRemS:"If you haven't updated or confirmed a deal in 7 days",pushDenied:"Alerts are blocked in your browser settings.",pushTitle:"Notifications",cfLive:"Live",cfConfirm:"Confirm",cfStill:"Still active",cfPaused:"Paused",cfResume:"Resume",cfOff:"Off",cfAllGood:"All deals confirmed",cfNext:"Next check-in in {n} days",cfSoonT:"Still running these?",cfSoonS:"Confirm by {day} to keep them live",cfLateT:"{n} deals paused",cfLateT1:"1 deal paused",cfLateS:"Diners can't see them until you confirm",cfLateBtn:"Confirm & resume",cfSheetT:"Confirm what's live",cfSheetS:"Untick anything that's ended. Unticked deals are turned off.",cfMenuHrs:"Menu & hours",cfMenuHrsS:"Still correct",cfAllOk:"Yes, all of this is current",cfAdminT:"Confirming as admin",cfAdminS:"Confirm on their behalf",cfFor:"Confirm for {name}",cfHow:"How did they confirm?",cfText:"Text",cfCall:"Call",cfPerson:"In person",cfEmail:"Email",cfNote:"Note (optional)",cfByAdmin:"Confirmed by dock talk on {date}, by {via}",cfBulkBtn:"Confirm {n} restaurants",cfBulkS:"Confirms every live recurring deal for these restaurants.",cfEdit:"Edit",cfDoneMsg:"Confirmed.",cfByAdmin0:"Confirmed by dock talk on {date}",cfTurnOn:"Turn on",pushThis:"this restaurant",tmTime:"Time",tmOpen:"Open",tmClose:"Close",tmToday:"{t} today",tmEach:"Follows each day",tmNoHours:"Set your hours first",tmEndsAt:"Ends at close",tmStartsAt:"Starts at open",hTomorrow:"tomorrow",hSeeAll:"See all hours",hHideAll:"Hide hours",
-dinerJoin:"Get the first invite",dinerSub:"We'll tell you when restaurants near you post something good. No spam, no ads.",dinerTownHint:"We'll start with specials in your town.",dinerCta:"Join the list",restaurantInstead:"Run a restaurant?",restaurantSignIn:"Sign in as a restaurant",backToDiner:"← Back to diner sign-up",dinerDoneTitle:"You're on the list",dinerDoneBody:"We'll email you when {town} restaurants start posting.",enterEmail:"Enter a valid email.",selectTown:"Select your town.",addPhoto:"Photo (optional)",choosePhoto:"Add a photo",changePhoto:"Change photo",photoHint:"A quick phone shot works better than a stock image.",forDiners:"For *diners*",forRestaurants:"For *restaurants*",welcomeBack:"Welcome back",loginSub:"Enter your email and we'll send you a magic link.",
+dinerJoin:"Get the first invite",dinerSub:"We'll tell you when restaurants near you post something good. No spam, no ads.",dinerTownHint:"We'll start with specials in your town.",dinerCta:"Join the list",restaurantInstead:"Run a restaurant?",restaurantSignIn:"Sign in as a restaurant",backToDiner:"Back to diner sign-up",dinerDoneTitle:"You're on the list",dinerDoneBody:"We'll email you when {town} restaurants start posting.",enterEmail:"Enter a valid email.",selectTown:"Select your town.",addPhoto:"Photo (optional)",choosePhoto:"Add a photo",changePhoto:"Change photo",photoHint:"A quick phone shot works better than a stock image.",forDiners:"For *diners*",forRestaurants:"For *restaurants*",welcomeBack:"Welcome back",loginSub:"Enter your email and we'll send you a magic link.",
 sendCode:"Send magic link",newRestaurant:"New restaurant? ",signUp:"Learn more",
 claimSpot:"Mind if we talk about you?",claimSub:"Create your own login below — once we verify your restaurant you can start posting.",emailUsCta:"Email us to get set up",restaurantLoginCta:"Log in",restaurantSignUpCta:"Sign up",yourPhone:"Phone",restaurantPhone:"Restaurant phone",regionVT:"Stowe, VT",restaurantSignupCta:"Create restaurant account",restaurantWelcomeTitle:"Account created",restaurantWelcomeBody:"Log in anytime to check your status. Once we verify your restaurant, you'll be able to post specials right away.",restaurantWelcomeCta:"Go to log in",
 restaurantName:"Restaurant name",yourName:"Your name",town:"Town",email:"Email",
@@ -1912,7 +1919,7 @@ specialsCount:"especiales hoy",specialCount:"especial hoy",
 emptyTitle:"Todavía no hay nada",emptySub:"Prueba otro filtro, o vuelve más tarde.",emptyTitleLate:"Hasta los cocineros están durmiendo",emptySubLate:"No hay ofertas publicadas a esta hora — vuelve cuando salga el sol.",
 hours:"Horario",location:"Ubicación",phone:"Teléfono",menu:"Menú",
 notListed:"No indicado",hKitchen:"Cocina",hKitchenCloses:"Cocina cierra",hKitchenClosed:"Cocina cerrada",hBarOpen:"Bar abierto",hBarUntil:"Bar hasta",hOpen:"Abierto",hClosed:"Cerrado",hClosingSoon:"Cierra pronto",hCloses:"Cierra",hOpens:"Abre",hReopens:"Reabre",pushAsk:"¿Avisarte cuando {name} publique?",pushAskS:"Te avisamos cuando publique una oferta o una oferta recurrente empiece. Horas de silencio: 10 PM a 9 AM.",pushOn:"Activar avisos",pushNot:"Ahora no",pushGot:"Entendido",pushFavs:"Avisos de favoritos",pushFavsS:"Cuando un favorito publica o una oferta recurrente empieza",pushQuiet:"Horas de silencio",pushQuietS:"Sin avisos de 10 PM a 9 AM. Se envían a las 9 AM.",pushIos:"Agrega a la pantalla de inicio",pushIosS:"En iPhone, toca Compartir y luego Agregar a pantalla de inicio. Después puedes activar los avisos.",pushRem:"Recordatorios",pushRemS:"Si no actualizaste ni confirmaste una oferta en 7 días",pushDenied:"Los avisos están bloqueados en tu navegador.",pushTitle:"Notificaciones",tmTime:"Hora",tmOpen:"Apertura",tmClose:"Cierre",tmToday:"{t} hoy",tmEach:"Sigue cada día",tmNoHours:"Primero configura tus horarios",tmEndsAt:"Termina al cierre",tmStartsAt:"Empieza a la apertura",hTomorrow:"mañana",hSeeAll:"Ver todos los horarios",hHideAll:"Ocultar horarios",
-dinerJoin:"Recibe la primera invitación",dinerSub:"Te avisamos cuando los restaurantes cerca tuyo publiquen algo bueno. Sin spam, sin anuncios.",dinerTownHint:"Empezamos con los especiales de tu pueblo.",dinerCta:"Unirme a la lista",restaurantInstead:"¿Tienes un restaurante?",restaurantSignIn:"Ingresar como restaurante",backToDiner:"← Volver al registro de comensales",dinerDoneTitle:"Ya estás en la lista",dinerDoneBody:"Te escribimos cuando los restaurantes de {town} empiecen a publicar.",enterEmail:"Ingresa un correo válido.",selectTown:"Selecciona tu pueblo.",addPhoto:"Foto (opcional)",choosePhoto:"Agregar foto",changePhoto:"Cambiar foto",photoHint:"Una foto rápida del celular funciona mejor que una imagen de stock.",forDiners:"Para *comensales*",forRestaurants:"Para *restaurantes*",welcomeBack:"Bienvenido de nuevo",loginSub:"Ingresa tu correo y te enviamos un enlace mágico.",
+dinerJoin:"Recibe la primera invitación",dinerSub:"Te avisamos cuando los restaurantes cerca tuyo publiquen algo bueno. Sin spam, sin anuncios.",dinerTownHint:"Empezamos con los especiales de tu pueblo.",dinerCta:"Unirme a la lista",restaurantInstead:"¿Tienes un restaurante?",restaurantSignIn:"Ingresar como restaurante",backToDiner:"Volver al registro de comensales",dinerDoneTitle:"Ya estás en la lista",dinerDoneBody:"Te escribimos cuando los restaurantes de {town} empiecen a publicar.",enterEmail:"Ingresa un correo válido.",selectTown:"Selecciona tu pueblo.",addPhoto:"Foto (opcional)",choosePhoto:"Agregar foto",changePhoto:"Cambiar foto",photoHint:"Una foto rápida del celular funciona mejor que una imagen de stock.",forDiners:"Para *comensales*",forRestaurants:"Para *restaurantes*",welcomeBack:"Bienvenido de nuevo",loginSub:"Ingresa tu correo y te enviamos un enlace mágico.",
 sendCode:"Enviar enlace mágico",newRestaurant:"¿Restaurante nuevo? ",signUp:"Más información",
 claimSpot:"¿Quieres dock talk en tu restaurante?",claimSub:"Incorporamos restaurantes personalmente — escríbenos y te configuramos un acceso en minutos.",emailUsCta:"Escríbenos para empezar",
 restaurantName:"Nombre del restaurante",yourName:"Tu nombre",town:"Pueblo",email:"Correo",
@@ -1945,7 +1952,7 @@ specialsCount:"offres ce soir",specialCount:"offre ce soir",
 emptyTitle:"Rien pour l'instant",emptySub:"Essayez un autre filtre, ou revenez plus tard.",emptyTitleLate:"Même les chefs dorment",emptySubLate:"Aucune offre publiée à cette heure — revenez au lever du soleil.",
 hours:"Horaires",location:"Adresse",phone:"Téléphone",menu:"Menu",
 notListed:"Non indiqué",hKitchen:"Cuisine",hKitchenCloses:"Cuisine ferme à",hKitchenClosed:"Cuisine fermée",hBarOpen:"Bar ouvert",hBarUntil:"Bar jusqu'à",hOpen:"Ouvert",hClosed:"Fermé",hClosingSoon:"Ferme bientôt",hCloses:"Ferme à",hOpens:"Ouvre",hReopens:"Rouvre",pushAsk:"Être averti quand {name} publie ?",pushAskS:"Nous vous prévenons quand une offre est publiée ou qu'une offre récurrente commence. Silence de 22 h à 9 h.",pushOn:"Activer les alertes",pushNot:"Pas maintenant",pushGot:"Compris",pushFavs:"Alertes favoris",pushFavsS:"Quand un favori publie ou qu'une offre récurrente commence",pushQuiet:"Heures calmes",pushQuietS:"Pas d'alertes de 22 h à 9 h. Envoyées à 9 h.",pushIos:"Ajoutez à l'écran d'accueil",pushIosS:"Sur iPhone, touchez Partager puis Sur l'écran d'accueil. Vous pourrez ensuite activer les alertes.",pushRem:"Rappels de publication",pushRemS:"Si vous n'avez pas mis à jour ou confirmé une offre en 7 jours",pushDenied:"Les alertes sont bloquées dans votre navigateur.",pushTitle:"Notifications",tmTime:"Heure",tmOpen:"Ouverture",tmClose:"Fermeture",tmToday:"{t} aujourd'hui",tmEach:"Suit chaque jour",tmNoHours:"Définissez d'abord vos horaires",tmEndsAt:"Finit à la fermeture",tmStartsAt:"Commence à l'ouverture",hTomorrow:"demain",hSeeAll:"Voir tous les horaires",hHideAll:"Masquer les horaires",
-dinerJoin:"Recevez la première invitation",dinerSub:"Nous vous prévenons quand les restaurants près de chez vous publient quelque chose de bien. Pas de spam, pas de pub.",dinerTownHint:"Nous commencerons par les offres de votre ville.",dinerCta:"Rejoindre la liste",restaurantInstead:"Vous gérez un restaurant ?",restaurantSignIn:"Se connecter en tant que restaurant",backToDiner:"← Retour à l'inscription client",dinerDoneTitle:"Vous êtes sur la liste",dinerDoneBody:"Nous vous écrirons quand les restaurants de {town} commenceront à publier.",enterEmail:"Entrez une adresse e-mail valide.",selectTown:"Sélectionnez votre ville.",addPhoto:"Photo (facultatif)",choosePhoto:"Ajouter une photo",changePhoto:"Changer la photo",photoHint:"Une photo prise au téléphone marche mieux qu'une image de stock.",forDiners:"Pour les *clients*",forRestaurants:"Pour les *restaurants*",welcomeBack:"Bon retour",loginSub:"Entrez votre e-mail, nous vous enverrons un lien magique.",
+dinerJoin:"Recevez la première invitation",dinerSub:"Nous vous prévenons quand les restaurants près de chez vous publient quelque chose de bien. Pas de spam, pas de pub.",dinerTownHint:"Nous commencerons par les offres de votre ville.",dinerCta:"Rejoindre la liste",restaurantInstead:"Vous gérez un restaurant ?",restaurantSignIn:"Se connecter en tant que restaurant",backToDiner:"Retour à l'inscription client",dinerDoneTitle:"Vous êtes sur la liste",dinerDoneBody:"Nous vous écrirons quand les restaurants de {town} commenceront à publier.",enterEmail:"Entrez une adresse e-mail valide.",selectTown:"Sélectionnez votre ville.",addPhoto:"Photo (facultatif)",choosePhoto:"Ajouter une photo",changePhoto:"Changer la photo",photoHint:"Une photo prise au téléphone marche mieux qu'une image de stock.",forDiners:"Pour les *clients*",forRestaurants:"Pour les *restaurants*",welcomeBack:"Bon retour",loginSub:"Entrez votre e-mail, nous vous enverrons un lien magique.",
 sendCode:"Envoyer le lien magique",newRestaurant:"Nouveau restaurant ? ",signUp:"En savoir plus",
 claimSpot:"Envie de dock talk dans votre restaurant ?",claimSub:"Nous accompagnons chaque restaurant personnellement — contactez-nous, accès prêt en quelques minutes.",emailUsCta:"Écrivez-nous pour démarrer",
 restaurantName:"Nom du restaurant",yourName:"Votre nom",town:"Ville",email:"E-mail",
@@ -1978,7 +1985,7 @@ specialsCount:"个今晚特色",specialCount:"个今晚特色",
 emptyTitle:"暂时还没有",emptySub:"换个筛选条件，或稍后再来看看。",emptyTitleLate:"厨师们都睡着了",emptySubLate:"这个时间还没有特价发布 — 太阳出来后再来看看吧。",
 hours:"营业时间",location:"地址",phone:"电话",menu:"菜单",
 notListed:"未提供",hKitchen:"厨房",hKitchenCloses:"厨房打烊",hKitchenClosed:"厨房已打烊",hBarOpen:"酒吧营业中",hBarUntil:"酒吧营业至",hOpen:"营业中",hClosed:"已打烊",hClosingSoon:"即将打烊",hCloses:"打烊时间",hOpens:"开门时间",hReopens:"重新营业",pushAsk:"{name} 发布时通知你？",pushAskS:"他们发布优惠或循环优惠开始时我们会提醒你。免打扰时间：晚上10点到早上9点。",pushOn:"开启提醒",pushNot:"暂不",pushGot:"知道了",pushFavs:"收藏提醒",pushFavsS:"收藏的餐厅发布或循环优惠开始时",pushQuiet:"免打扰时间",pushQuietS:"晚上10点到早上9点不提醒，早上9点统一发送。",pushIos:"添加到主屏幕以接收提醒",pushIosS:"在 iPhone 上，点分享，再点添加到主屏幕，然后即可开启提醒。",pushRem:"发布提醒",pushRemS:"如果7天内没有更新或确认优惠",pushDenied:"浏览器已屏蔽提醒。",pushTitle:"通知",tmTime:"时间",tmOpen:"开门",tmClose:"打烊",tmToday:"今天 {t}",tmEach:"按每天营业时间",tmNoHours:"请先设置营业时间",tmEndsAt:"打烊时结束",tmStartsAt:"开门时开始",hTomorrow:"明天",hSeeAll:"查看全部营业时间",hHideAll:"收起营业时间",
-dinerJoin:"抢先获得邀请",dinerSub:"附近餐厅发布好消息时我们会通知你。没有垃圾信息，没有广告。",dinerTownHint:"我们会从你所在城镇的特色菜开始。",dinerCta:"加入名单",restaurantInstead:"经营餐厅？",restaurantSignIn:"以餐厅身份登录",backToDiner:"← 返回食客注册",dinerDoneTitle:"你已加入名单",dinerDoneBody:"{town}的餐厅开始发布时，我们会给你发邮件。",enterEmail:"请输入有效的邮箱。",selectTown:"请选择你的城镇。",addPhoto:"照片（可选）",choosePhoto:"添加照片",changePhoto:"更换照片",photoHint:"随手用手机拍的照片比图库图片效果更好。",forDiners:"*食客*专用",forRestaurants:"*餐厅*专用",welcomeBack:"欢迎回来",loginSub:"输入邮箱，我们会发送登录链接。",
+dinerJoin:"抢先获得邀请",dinerSub:"附近餐厅发布好消息时我们会通知你。没有垃圾信息，没有广告。",dinerTownHint:"我们会从你所在城镇的特色菜开始。",dinerCta:"加入名单",restaurantInstead:"经营餐厅？",restaurantSignIn:"以餐厅身份登录",backToDiner:"返回食客注册",dinerDoneTitle:"你已加入名单",dinerDoneBody:"{town}的餐厅开始发布时，我们会给你发邮件。",enterEmail:"请输入有效的邮箱。",selectTown:"请选择你的城镇。",addPhoto:"照片（可选）",choosePhoto:"添加照片",changePhoto:"更换照片",photoHint:"随手用手机拍的照片比图库图片效果更好。",forDiners:"*食客*专用",forRestaurants:"*餐厅*专用",welcomeBack:"欢迎回来",loginSub:"输入邮箱，我们会发送登录链接。",
 sendCode:"发送登录链接",newRestaurant:"新餐厅？",signUp:"了解更多",
 claimSpot:"想让你的餐厅加入 dock talk？",claimSub:"我们会亲自为每家餐厅开通 — 联系我们，几分钟内为你设置好登录。",emailUsCta:"发邮件联系我们开通",
 restaurantName:"餐厅名称",yourName:"你的姓名",town:"城镇",email:"邮箱",
@@ -2011,7 +2018,7 @@ specialsCount:"Angebote heute",specialCount:"Angebot heute",
 emptyTitle:"Noch nichts da",emptySub:"Anderen Filter probieren oder später wiederkommen.",emptyTitleLate:"Sogar die Köche schlafen schon",emptySubLate:"Um diese Uhrzeit gibt es keine Angebote — schau nach Sonnenaufgang wieder vorbei.",
 hours:"Öffnungszeiten",location:"Adresse",phone:"Telefon",menu:"Speisekarte",
 notListed:"Nicht angegeben",hKitchen:"Küche",hKitchenCloses:"Küche schließt",hKitchenClosed:"Küche geschlossen",hBarOpen:"Bar geöffnet",hBarUntil:"Bar bis",hOpen:"Geöffnet",hClosed:"Geschlossen",hClosingSoon:"Schließt bald",hCloses:"Schließt",hOpens:"Öffnet",hReopens:"Öffnet wieder",pushAsk:"Benachrichtigen, wenn {name} etwas postet?",pushAskS:"Wir melden uns, wenn ein Angebot gepostet wird oder ein wiederkehrendes Angebot startet. Ruhezeit 22 bis 9 Uhr.",pushOn:"Hinweise aktivieren",pushNot:"Nicht jetzt",pushGot:"Verstanden",pushFavs:"Favoriten-Hinweise",pushFavsS:"Wenn ein Favorit postet oder ein wiederkehrendes Angebot startet",pushQuiet:"Ruhezeit",pushQuietS:"Keine Hinweise von 22 bis 9 Uhr. Versand um 9 Uhr.",pushIos:"Zum Home-Bildschirm hinzufügen",pushIosS:"Auf dem iPhone auf Teilen tippen, dann Zum Home-Bildschirm. Danach lassen sich Hinweise aktivieren.",pushRem:"Post-Erinnerungen",pushRemS:"Wenn du 7 Tage lang kein Angebot aktualisiert oder bestätigt hast",pushDenied:"Hinweise sind in deinem Browser blockiert.",pushTitle:"Benachrichtigungen",tmTime:"Zeit",tmOpen:"Öffnung",tmClose:"Schließung",tmToday:"{t} heute",tmEach:"Folgt jedem Tag",tmNoHours:"Zuerst Öffnungszeiten festlegen",tmEndsAt:"Endet bei Schließung",tmStartsAt:"Beginnt bei Öffnung",hTomorrow:"morgen",hSeeAll:"Alle Öffnungszeiten",hHideAll:"Öffnungszeiten ausblenden",
-dinerJoin:"Sichere dir die erste Einladung",dinerSub:"Wir sagen dir Bescheid, wenn Restaurants in deiner Nähe etwas Gutes posten. Kein Spam, keine Werbung.",dinerTownHint:"Wir starten mit den Angeboten in deinem Ort.",dinerCta:"Zur Liste hinzufügen",restaurantInstead:"Betreibst du ein Restaurant?",restaurantSignIn:"Als Restaurant anmelden",backToDiner:"← Zurück zur Gäste-Anmeldung",dinerDoneTitle:"Du bist auf der Liste",dinerDoneBody:"Wir melden uns, sobald Restaurants in {town} anfangen zu posten.",enterEmail:"Bitte gültige E-Mail eingeben.",selectTown:"Bitte Ort auswählen.",addPhoto:"Foto (optional)",choosePhoto:"Foto hinzufügen",changePhoto:"Foto ändern",photoHint:"Ein schnelles Handyfoto wirkt besser als ein Stockbild.",forDiners:"Für *Gäste*",forRestaurants:"Für *Restaurants*",welcomeBack:"Willkommen zurück",loginSub:"E-Mail eingeben, wir senden einen Magic Link.",
+dinerJoin:"Sichere dir die erste Einladung",dinerSub:"Wir sagen dir Bescheid, wenn Restaurants in deiner Nähe etwas Gutes posten. Kein Spam, keine Werbung.",dinerTownHint:"Wir starten mit den Angeboten in deinem Ort.",dinerCta:"Zur Liste hinzufügen",restaurantInstead:"Betreibst du ein Restaurant?",restaurantSignIn:"Als Restaurant anmelden",backToDiner:"Zurück zur Gäste-Anmeldung",dinerDoneTitle:"Du bist auf der Liste",dinerDoneBody:"Wir melden uns, sobald Restaurants in {town} anfangen zu posten.",enterEmail:"Bitte gültige E-Mail eingeben.",selectTown:"Bitte Ort auswählen.",addPhoto:"Foto (optional)",choosePhoto:"Foto hinzufügen",changePhoto:"Foto ändern",photoHint:"Ein schnelles Handyfoto wirkt besser als ein Stockbild.",forDiners:"Für *Gäste*",forRestaurants:"Für *Restaurants*",welcomeBack:"Willkommen zurück",loginSub:"E-Mail eingeben, wir senden einen Magic Link.",
 sendCode:"Magic Link senden",newRestaurant:"Neues Restaurant? ",signUp:"Mehr erfahren",
 claimSpot:"dock talk für dein Restaurant?",claimSub:"Wir richten jedes Restaurant persönlich ein — melde dich, und du hast in wenigen Minuten einen Zugang.",emailUsCta:"Schreib uns, um loszulegen",
 restaurantName:"Name des Restaurants",yourName:"Dein Name",town:"Ort",email:"E-Mail",
@@ -2035,6 +2042,7 @@ linkSent:"Link gesendet — prüfe dein Postfach (und den Spam-Ordner).",pending
 loadError:"Konnte das gerade nicht laden — versuch es gleich nochmal.",alreadyHaveAccount:"Schon ein Konto?",badLogin:"Diese E-Mail und dieses Passwort passen nicht zusammen. Versuch es erneut oder registriere dich unten.",confirmPassword:"Passwort bestätigen",dashProfileTitle:"Restaurant-Infos",dinerAcctCta:"Anmelden",dinerAcctSub:"Melde dich an, um Restaurants zu speichern, denen du vertraust, und jederzeit wiederzukommen.",dinerAcctTitle:"Willkommen zurück",dinerEditInfo:"Musst du etwas korrigieren? Gib deine Infos erneut ein",dinerLogIn:"Anmelden",dinerSignUp:"Konto erstellen",dinerSignupCta:"Konto erstellen",dinerSignupSub:"Erzähl uns kurz etwas über dich — dauert nur eine Minute.",dinerSignupTitle:"Erstelle dein Konto",dinerWelcomeBody:"Melde dich mit deiner neuen E-Mail und deinem Passwort an, um Favoriten zu durchstöbern und zu speichern.",dinerWelcomeCta:"Zur Anmeldung",dinerWelcomeTitle:"Konto erstellt",emailInUse:"Diese E-Mail hat bereits ein Konto — versuch dich stattdessen anzumelden.",enterPassword:"Gib dein Passwort ein.",favoriteAdd:"Zu Favoriten hinzufügen",favoriteRemove:"Aus Favoriten entfernen",favoritesEmpty:"Noch keine Favoriten — tippe auf das ♡ bei einem Restaurant, um es hier zu speichern.",favoritesTitle:"Deine Favoriten",hidePw:"Verbergen",menuEditLabel:"Speisekarte",menuFormatHint:"Eine Kategorie pro Zeile, darunter die Gerichte als \"Gericht — Preis\" (Leerzeile zwischen den Kategorien). Das Scannen erfasst das meiste von der Seite — korrigiere vor dem Speichern einfach, was nicht stimmt.",menuSaved:"Speisekarte gespeichert.",myFavorites:"Meine Favoriten",navLogIn:"Anmelden",newDiner:"Neu hier?",password:"Passwort",passwordMismatch:"Die Passwörter stimmen nicht überein.",passwordTooShort:"Das Passwort muss mindestens 6 Zeichen lang sein.",profileSaved:"Gespeichert.",recurringDaysLabel:"Tage",recurringEnabled:"Aktiviert",recurringEndLabel:"Endet",recurringMetaLabel:"Dauerhaft",recurringNote:"Das erscheint automatisch auf deiner Seite an den Tagen und zu den Zeiten, die du unten festlegst — kein tägliches Anmelden nötig.",recurringSaved:"Hinzugefügt.",recurringStartLabel:"Beginnt",recurringTab:"Dauerangebot",recurringTag:"Dauerhaft",recurringTextLabel:"Das Angebot",recurringToggleHint:"Erscheint auf deiner Seite als Dauerangebot während der unten festgelegten Tage/Zeiten.",recurringListTitle:"Deine Dauerangebote",noRecurringDeals:"Noch keine Dauerangebote.",everyDay:"Jeden Tag",comingUpLabel:"Demnächst",upcomingStartsAt:"Beginnt um {time}",menuNamePh:"Menüname, z. B. Frühstück",addMenu:"+ Weitere Karte hinzufügen",removeMenu:"Karte entfernen",menuTimesHint:"Zeiten sind optional. Leer lassen, wenn die Karte immer gilt.",servingNow:"Jetzt serviert",mUntil:"bis {t}",mFrom:"ab {t}",allDayCheck:"Ganztägig (nutzt die Zeiten aus Restaurant-Infos)",allDayNote:"Folgt den Zeiten aus Restaurant-Infos:",editHours:"Zeiten bearbeiten →",noHoursYet:"Noch keine Zeiten. Trage sie unter Restaurant-Infos ein.",mTodayHrs:"Heute {t}",allDayPost:"Ganztägig (bis Schluss, laut Restaurant-Infos)",allDayPostNote:"Jetzt live bis Ladenschluss:",allDayCloseToday:"Schließt heute um {t}",allDayRecNote:"Läuft während der Zeiten aus Restaurant-Infos:",allDayShort:"Ganztägig",photoFailed:"Das Foto konnte nicht hochgeladen werden, es wurde nichts gespeichert. Bitte erneut versuchen.",pdfFailed:"Die PDF konnte nicht gelesen werden. Versuche stattdessen einen Screenshot oder ein Foto.",offlineBar:"Du bist offline. Zeigt das letzte Update.",delTitle:"Konto löschen",delDinerBody:"Lösche dein Konto und deine gespeicherten Favoriten dauerhaft. Das lässt sich nicht rückgängig machen.",delRestBody:"Lösche dein Konto und dein Restaurant dauerhaft, samt aller Angebote, Speisekarten und Fotos. Das lässt sich nicht rückgängig machen.",delBtn:"Mein Konto löschen",delConfD:"Dein Konto löschen?",delConfR:"Dein Konto und dein Restaurant löschen?",delSubD:"Dein Konto wird dauerhaft entfernt. Das lässt sich nicht rückgängig machen.",delSubR:"Dein Konto und dein Restaurant werden dauerhaft von dock talk entfernt. Das lässt sich nicht rückgängig machen.",delWhat:"Was gelöscht wird",delItLogin:"Dein Login und Profil",delItFav:"Deine gespeicherten Favoriten",delItList:"Dein Restaurant-Eintrag, Zeiten und Speisekarten",delItDeals:"Alle deine Angebote, auch Dauerangebote",delItPhotos:"Deine hochgeladenen Fotos",delType:"Tippe DELETE zur Bestätigung.",delGo:"Endgültig löschen",delCancel:"Abbrechen",delWorking:"Wird gelöscht…",delErr:"Das Konto konnte nicht gelöscht werden. Versuch es erneut oder schreib an southforkdocktalk@gmail.com.",delDone:"Konto gelöscht",delDoneSub:"Dein Konto und deine Daten wurden entfernt.",delOk:"OK",headlineLabel:"Überschrift",headlineHint:"Erscheint im Feed. Kurz halten, z. B. „Taco-Dienstag“.",detailsLabel:"Details",detailsHint:"Erscheint beim Antippen der Karte. Ein Eintrag pro Zeile. Ende die Zeile mit „- 3 $“, um den Preis zu zeigen.",viewRestaurant:"Restaurant ansehen →",pvClose:"Schließen",tourSkip:"Überspringen",tourNext:"Weiter",tourGo:"Los geht's",tourHow:"So funktioniert's",t1T:"Sieh, was heute Abend los ist",t1P:"Angebote von Restaurants in der Nähe, sortiert nach dem baldigsten Ende. Rot heißt: endet in unter einer Stunde.",t2T:"Tippen für Details",t2P:"Jedes Angebot öffnet eine Kurzansicht mit Gerichten und Preisen. Zum Schließen nach unten wischen.",t3T:"Finde einen Ort",t3P:"Der Tab Entdecken listet alle Restaurants. Filtere nach Ort, Angeboten heute oder jetzt geöffnet.",t4T:"Immer griffbereit",t4P:"Speichere Favoriten und füge dock talk zum Home-Bildschirm hinzu, damit es sich wie eine App öffnet.",tourHeart:"Tippe bei einem Restaurant auf das Herz, um es zu speichern",tourAddIos:"Zum Home-Bildschirm · iPhone",tourAddAnd:"Zum Startbildschirm · Android",tourIos1:"Öffne docktalk.chat in <u>Safari</u>",tourIos2:"Tippe unten auf Teilen {share}",tourIos3:"Scrolle nach unten, tippe auf <u>Zum Home-Bildschirm</u>",tourIos4:"Tippe oben auf <u>Hinzufügen</u>",tourAnd1:"Öffne docktalk.chat in <u>Chrome</u>",tourAnd2:"Tippe oben rechts auf das Menü {menu}",tourAnd3:"Tippe auf <u>App installieren</u> (oder <u>Zum Startbildschirm hinzufügen</u>)",tourAnd4:"Tippe auf <u>Installieren</u>",tourWarnIos:"Funktioniert nicht über Links in Instagram, Facebook oder Gmail. Öffne zuerst Safari.",tourWarnAnd:"Funktioniert nicht über Links in Instagram, Facebook oder Gmail. Öffne zuerst Chrome.",shareBtn:"Teilen",shareTitle:"Dieses Angebot teilen",shareText:"Nachricht",shareEmail:"E-Mail",shareCopy:"Link kopieren",shareCopied:"Link kopiert",shareMsg:"Schau dir dieses {deal}-Angebot bei {rest} auf dock talk an 🍽️",shareEnded:"Dieses Angebot ist beendet.",rt1T:"Angebot in 30 Sekunden posten",rt1P:"Tippe auf ＋ Posten. Gib eine kurze Überschrift, die Details und, falls vorhanden, ein Foto an. Es ist sofort live oder zur eingestellten Startzeit.",rt2T:"Einmal einrichten, jede Woche aktiv",rt2P:"Wöchentliche Angebote wie Taco-Dienstag gehören unter Dauerangebot. Wähle Tage und Zeiten, und es erscheint von selbst. Kein tägliches Anmelden nötig.",rt3T:"Zeiten und Karte, nur einmal",rt3P:"Trage deine Zeiten unter Restaurant-Infos ein und scanne deine Karte per Foto oder PDF. Ganztägige Angebote folgen automatisch deinen Zeiten.",rt4T:"Kurze Überschrift, volle Details",rt4P:"Im Feed erscheint nur deine Überschrift. Gäste tippen auf die Karte für Details und Foto und können sie mit Freunden teilen. Halte die Überschrift kurz.",navAdmin:"Admin ›",navDash:"Dashboard ›",themeTitle:"Darstellung",themeSub:"Hell ist Standard. Dunkel schont nachts die Augen.",themeLight:"Hell",themeDark:"Dunkel",guestCta:"Konto erstellen",guestTitle:"Profil",guestH:"Speichere deine Lieblingsorte",guestSub:"Erstelle ein kostenloses Konto, um Lieblingsrestaurants zu speichern und zu sehen, was als Nächstes kommt.",endsIn:"Endet in {dur}",fDeal:"Angebot heute",fOpen:"Jetzt geöffnet",fNone:"Keine passenden Restaurants.",upcomingToday:"Heute · {time}",upcomingIn:"in {dur}",upcomingNextIn:"das nächste in {dur}",upcomingSetByRestaurant:"(vom Restaurant beim Posten festgelegt)",startTimeLabel:"Beginnt um",startTimeHint:"Leer lassen, um das bisherige Verhalten beizubehalten — live, sobald gepostet.",recurringPhotoHint:"Völlig optional — ein reines Textangebot funktioniert genau wie bisher, wenn du das überspringst.",restaurantLoginCta:"Anmelden",restaurantSignUpCta:"Registrieren",restaurantSignupCta:"Restaurant-Konto erstellen",restaurantWelcomeBody:"Melde dich jederzeit an, um deinen Status zu prüfen. Sobald wir dein Restaurant verifiziert haben, kannst du sofort Angebote posten.",restaurantWelcomeCta:"Zur Anmeldung",restaurantWelcomeTitle:"Konto erstellt",saveMenu:"Speisekarte speichern",saveProfile:"Infos speichern",saveRecurring:"Dauerangebot hinzufügen",scanDone:"Fertig — überprüfe den Text unten und korrigiere, was nicht stimmt.",scanMenu:"Speisekartenseiten scannen",scanMenuLabel:"Scanne deine Speisekarte",scanningMenu:"Speisekartenfotos werden gelesen...",showPw:"Anzeigen",yourPhone:"Telefon",restaurantPhone:"Telefon des Restaurants",regionVT:"Stowe, VT",yourTown:"Deine Stadt",yourRegion:"Region",regionUS:"South Fork, NY",regionCR:"Costa Rica"}
 };
 
+for(const [l,w] of Object.entries({en:'Back',es:'Volver',fr:'Retour',zh:'返回',de:'Zurück'})) I18N[l].navBack=w; // the Back button
 let lang = 'en';
 function t(key){ return I18N[lang][key] ?? I18N.en[key] ?? key; }
 // Renders a tagline i18n string, turning a *word* marked with asterisks into a highlighted span.
@@ -2439,7 +2447,8 @@ function goScreen(id,push=true){
     // all — see the popstate listener in the INIT section below).
     window.history.pushState({navDepth:navStack.length}, '', location.href);
   }
-  document.getElementById('navBack').style.display=id==='screenIntro'?'none':'block';
+  document.getElementById('nav').classList.toggle('back',id!=='screenIntro');
+  gateTrail=null; setTimeout(()=>{ gateTrail=[]; },0); navFit();
   if(id==='screenDiner' && typeof maybeTour==='function') maybeTour();
   document.getElementById('navLogin').style.display=(id in TAB_SCREENS)?'block':'none';
   const tb=document.getElementById('tabbar');
@@ -2458,6 +2467,24 @@ function goHome(){
   navStack=['screenIntro'];
   goScreen('screenDiner');
 }
+// The Back button. It takes one step inside a page first (a step of signing in, one restaurant's
+// numbers, a restaurant opened from the admin page); everything else goes the way of the phone's own back.
+try{ sessionStorage.setItem('dt_in','1'); }catch(e){} // tells About, Privacy and Terms that there is a page to go back to
+let gateTrail=null; // the steps of signing in that somebody went through by hand
+const GATE_FORMS=['stepDiner','stepDinerSignup','stepLogin','stepSignup','stepForgotPassword'];
+function navBackTap(){
+  const at=document.querySelector('.screen.active')?.id, step=document.querySelector('.r-card.step.active')?.id;
+  if(at==='screenGate' && gateTrail?.length && GATE_FORMS.includes(step)){ const to=gateTrail.pop(), left=gateTrail; showStep(to); gateTrail=left.slice(0,left.lastIndexOf(step)<0?left.length:left.lastIndexOf(step)); window.scrollTo(0,0); return; }
+  if(at==='screenAdmin' && anRest && document.getElementById('adminAnalyticsPane').style.display!=='none'){ anRest=null; loadAnalytics(); window.scrollTo(0,0); return; }
+  if(at==='screenDashboard' && adminMode){
+    if(navStack[navStack.length-2]!=='screenAdmin'){ adminBackToPicker(); return; }
+    adminMode=false; currentRestaurant=null; loadAdminPicker();
+  }
+  window.history.back();
+}
+// Where a long language or large letters leave no room for the word, the arrow stands alone.
+function navFit(){ const n=document.getElementById('nav'); n.classList.remove('tight'); n.classList.add('fit'); const over=n.lastElementChild.getBoundingClientRect().right>n.getBoundingClientRect().right-parseFloat(getComputedStyle(n).paddingRight)+.5; n.classList.remove('fit'); n.classList.toggle('tight',over); }
+window.addEventListener('resize',navFit); if(document.fonts) document.fonts.ready.then(()=>navFit());
 function goBack(){
   // The sign-in/sign-up screen holds several steps (diner and restaurant, login and
   // signup) that don't each get their own history entry, so popping the generic
@@ -3182,7 +3209,8 @@ function gwDraw(){
   const w=pool[r%n];
   document.getElementById('gwWinner').innerHTML=`<div class="gw-win"><div class="r-sub" style="margin:0 0 4px;">Winner (drawn from ${n} entries${w.bonus>0?', had a bonus':''})</div><div class="e">${esc(w.email)}</div><div class="r-sub" style="margin:6px 0 0;">Entered ${esc(new Date(w.created_at).toLocaleString())}. Check it is a real person before sending the card. Draw again if not.</div></div>`;
 }
-function refreshNavLogin(){
+function refreshNavLogin(){ navLogin(); navFit(); }
+function navLogin(){
   gwRefresh();
   const btn=document.getElementById('navLogin');
   if(!btn) return;
@@ -3791,6 +3819,8 @@ async function adminCreateRestaurant(){
 }
 /* ══════════ AUTH (Supabase, email+password for both diners and restaurants — magic link reserved for future use) ══════════ */
 function showStep(id){
+  const was=document.querySelector('.r-card.step.active')?.id;
+  if(gateTrail){ if(!GATE_FORMS.includes(id)) gateTrail=[]; else if(was!==id && GATE_FORMS.includes(was)) gateTrail.push(was); }
   document.querySelectorAll('.r-card.step').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   if(id==='stepDiner' || id==='stepDinerSignup' || id==='stepDinerWelcome') gateIntent='diner';
@@ -4103,7 +4133,6 @@ async function loadDashboard(){
   try{ if(typeof resetSpecialForm==='function') resetSpecialForm(); }catch(e){}
   document.getElementById('dashAdminTag').style.display = adminMode?'inline-block':'none';
   document.getElementById('dashApprovedTag').style.display = adminMode?'none':'inline-block';
-  document.getElementById('adminBackRow').style.display = adminMode?'block':'none';
   document.getElementById('dashName').textContent=currentRestaurant.name;
   try{ const av=document.getElementById('dashAv'); const w=String(currentRestaurant.name||'').replace(/^the\s+/i,'').split(/\s+/).filter(Boolean); av.textContent=((w[0]||'?')[0]+((w[1]||'')[0]||'')).toUpperCase(); }catch(e){}
   renderDashSwitcher();
@@ -6192,7 +6221,6 @@ async function loadAnalyticsRestaurant(id){
   const dd=d.daily||[], hrs=d.hours||[];
   const impr=c('impression'), ctr=impr?Math.round(c('card_tap')/impr*100):0;
   body.innerHTML=`
-  <div style="margin-bottom:10px;"><span style="color:var(--accent);cursor:pointer;font-weight:600;font-size:12.5px;" onclick="anRest=null;loadAnalytics()">← All restaurants</span></div>
   <div class="page-title" style="font-size:22px;margin-bottom:2px;">${esc(d.name||'Restaurant')}</div>
   <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">${esc(d.town||'')}</div>
   <div class="an-tiles">
