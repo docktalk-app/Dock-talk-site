@@ -1219,6 +1219,7 @@ html[data-theme] body #screenDashboard .dh-pane .card{background:none!important;
 html[data-theme] body #screenDashboard .dp-save{position:sticky;bottom:0;z-index:3;margin-top:18px;padding:10px 0 max(14px,env(safe-area-inset-bottom));background:var(--sand-light);}
 html[data-theme] body #screenDashboard .dp-save .status-msg{min-height:0;margin:0 0 8px;font-size:15px;font-weight:600;}
 html[data-theme] body #screenDashboard .dp-save .status-msg:empty{display:none;}
+html[data-theme] body #screenDashboard .dp-save .status-msg:not(.err){color:var(--ink);}
 .dh-row.dh-done{scroll-margin:96px 0 24px;}
 .dh-row .dh-yes{color:var(--ink);font-weight:600;}
 html[data-theme] body #screenDashboard .dh-pane #menuOther{border:1px solid var(--line)!important;border-radius:12px!important;padding:14px 16px!important;}
@@ -2447,8 +2448,9 @@ function setLang(l){
   fillSelect('dsTown',TOWNS,t('selectTown'));
   fillRsRegion();
   fillSelect('rsTown',(REGIONS[document.getElementById('rsRegion').value]||REGIONS[region]).towns,t('selectTown'));
-  buildSample(); buildFilters(); gwRefresh();
+  buildSample(); buildFilters(); gwRefresh(); if(introDraw) introDraw();
   if(document.getElementById('screenDiner').classList.contains('active')) loadFeed();
+  if(document.getElementById('screenExplore').classList.contains('active')) loadExplore();
   if(detailR && document.getElementById('screenDetail').classList.contains('active')) openDetail(detailR.id);
   if(currentRestaurant && document.getElementById('screenDashboard').classList.contains('active')) dhLang();
   if(currentDiner && document.getElementById('screenFavorites').classList.contains('active')) loadFavoritesScreen();
@@ -2542,6 +2544,7 @@ async function loadIntroSample(forRegion){
   startIntroSampleRotation(finalPool);
   loadIntroHook(forRegion, rows);
 }
+let introDraw=null; // the photos and the counts on the opening page, once more in another language
 async function loadIntroHook(forRegion, rows){
   const mos=document.getElementById('introMos'), stats=document.getElementById('introStats');
   if(!mos||!stats||!sbReady()) return;
@@ -2567,11 +2570,13 @@ async function loadIntroHook(forRegion, rows){
     const words=x=>{ const n=dealName(x), L=dealLines(x,42), all=L.join('\n').match(/\$\s?\d[\d.,]*/g)||[], has=l=>/\$\s?\d/.test(l); if(has(n)||!L.length) return dealPrice(n); const sale=L.find(l=>WAS.test(l)&&has(l)); if(all.length>1&&!sale) return dealGist(x,42);
       const l=sale||L.find(has)||L[0]; if(all.length===1&&L.length===1&&(/^\$\s?\d[\d.,]*$/.test(l)||l.length>42&&/\b(for|only|just)\s+\$\s?\d|\$\s?\d[\d.,]*$/i.test(l))) return esc(n)+' '+dealPrice(all[0].replace(/[.,]+$/,''));
       return l.length>42&&!sale?dealPrice(n):`<span class="gl"><span>${dealPrice(n)}</span> <span>${dealPrice(l)}</span></span>`; };
+    introDraw=()=>{
     mos.innerHTML = door.length>=3 ? door.map(({r,x})=>`<button type="button" onclick="openDetail('${r.id}')" style="${phBgStyle({rphotos:[r.photos[r.photos.length>=4?1:0]]},PHOTO_TILE)}">${x&&x.end?`<span class="on"><i></i>${esc(t('tmUntilWord'))} ${esc(formatTime12(x.end).replace(':00',''))}</span>`:''}<b>${esc(r.name)}</b><small>${x?words(x):esc(r.town||'')}</small></button>`).join('') : '';
     const live=on.size;
     const towns=new Set(rs.map(r=>r.town).filter(Boolean)).size;
-    stats.innerHTML = rs.length ? [live?`<span><b>${live}</b> ${esc(t('introLive'))}</span>`:'', `<span><b>${rs.length}</b> ${esc(t('introRest'))}</span>`, towns>1?`<span><b>${towns}</b> ${esc(t('introTowns'))}</span>`:''].join('') : '';
-  }catch(e){ console.error(e); mos.innerHTML=stats.innerHTML=''; }
+    stats.innerHTML = rs.length ? [live?`<span><b>${live}</b> ${esc(t('introLive'))}</span>`:'', `<span><b>${rs.length}</b> ${esc(t('introRest'))}</span>`, towns>1?`<span><b>${towns}</b> ${esc(t('introTowns'))}</span>`:''].join('') : ''; };
+    introDraw();
+  }catch(e){ console.error(e); introDraw=null; mos.innerHTML=stats.innerHTML=''; }
 }
 
 /* ══════════ NAV ══════════ */
