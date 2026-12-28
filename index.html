@@ -4630,7 +4630,7 @@ async function wkSave(){
   try{ await saveRecurring(); }catch(e){ console.error(e); st.textContent=t('loadError'); st.className='status-msg err'; }
   form.busy=false; if(!currentRestaurant||currentRestaurant.id!==forId||wk!==form) return;
   if(st.classList.contains('err')||!st.textContent){ wkSay(!st.textContent||st.textContent.startsWith(t('loadError'))?t('dhNot'):st.textContent); wkMore(); return; }
-  st.textContent=''; document.getElementById('wkText').value=''; if(dhTab==='recurring') dhHome();
+  st.textContent=''; document.getElementById('wkText').value=''; draftSoon(); if(dhTab==='recurring') dhHome();
 }
 /* ---- your page ---- */
 function dhPageDraw(){
@@ -4645,26 +4645,35 @@ function dhPageDraw(){
    +(adminMode||switcherList().length>1?'':row('dhMore','','openAddRestaurant()'))+row('dhGuest','','viewAsDiner()')+row('dhOut','','signOut()');
 }
 /* ---- half written: stays on this phone for the login that wrote it, until it is saved, put away or signed out ---- */
-let draftOn=false, draftT=0;
+let draftOn=false, draftT=0, draftMine=false; // draftMine: what lies there is this page's own, so another tab with nothing typed doesn't clear it
 const draftKey=()=>{ const u=savedLogin(); return u&&currentRestaurant?`dt_draft:${u}:${currentRestaurant.id}`:''; }, draftDay=x=>{ const n=new LIDate(x); n.setHours(n.getHours()-5); return n.toLocaleDateString('en-CA'); }; // the day turns over at five in the morning
 const menuTouched=()=>sameJson(menuFromForm())!==menuMine;
 function draftSoon(){ if(!draftOn) return; clearTimeout(draftT); draftT=setTimeout(draftKeep,300); }
 function draftKeep(){
   clearTimeout(draftT); draftT=0; const k=draftKey(); if(!draftOn||!k||!tn.slots||!infoWas) return;
-  const f=id=>document.getElementById(id).value, d={}, now=infoNow(), week=readHoursFromForm(), days={}; now.days.forEach((x,i)=>{ if(x!==infoWas.days[i]) days[i]=week[i]; });
-  if(f('tnText').trim()) d.tn={...tn,slots:[...tn.slots],busy:false,txt:f('tnText')};
+  const f=id=>document.getElementById(id).value, d={}, now=infoNow(), week=readHoursFromForm(), days={}, put=(x,txt,photo)=>({...x,slots:[...x.slots],busy:false,txt,bare:!photo});
+  now.days.forEach((x,i)=>{ if(x===infoWas.days[i]) return; const w=JSON.parse(infoWas.days[i]); days[i]=Object.fromEntries(Object.entries(week[i]).filter(([k,v])=>(v??null)!==(w[k]??null))); }); // of a day only what was changed, as in a save
+  if(f('tnText').trim()) d.tn=put(tn,f('tnText'),pendingPhoto); if(dhDraft) d.next=put(dhDraft.tn,dhDraft.txt);
   if(f('wkText').trim()&&wk.days&&!wk.id) d.wk={...wk,days:[...wk.days],slots:[...wk.slots],busy:false,txt:f('wkText')};
   if(now.phone!==infoWas.phone) d.phone=f('dpPhone'); if(now.address!==infoWas.address) d.address=f('dpAddress'); if(Object.keys(days).length) d.days=days;
   if(menuTouched()) d.menu={blocks:menuBlocks,was:menuWas};
-  try{ if(Object.keys(d).length) localStorage.setItem(k,JSON.stringify({at:Date.now(),...d})); else localStorage.removeItem(k); }catch(e){}
+  try{ if(Object.keys(d).length){ localStorage.setItem(k,JSON.stringify({at:Date.now(),...d})); draftMine=true; } else if(draftMine){ localStorage.removeItem(k); draftMine=false; } }catch(e){}
 }
 function draftBack(){
-  draftOn=true; const k=draftKey(), set=(id,v)=>{ document.getElementById(id).value=v; }; let d=null; try{ d=JSON.parse(localStorage.getItem(k)||'null'); }catch(e){}
+  draftOn=true; const k=draftKey(), set=(id,v)=>{ document.getElementById(id).value=v; }; let d=null; try{ d=JSON.parse(localStorage.getItem(k)||'null'); }catch(e){} draftMine=!!d;
   if(!d) return; if(Date.now()-d.at>7*864e5){ draftSoon(); return; }
-  if(d.tn&&draftDay(d.at)===draftDay(Date.now())&&(!d.tn.edit||specialsCache.some(p=>String(p.id)===String(d.tn.edit)))){ tn={...d.tn,slots:new Set(d.tn.slots),open:false}; set('tnText',d.tn.txt); }
-  if(d.wk){ wk={...d.wk,days:new Set(d.wk.days),slots:new Set(d.wk.slots)}; set('wkText',d.wk.txt); }
-  if('phone' in d) set('dpPhone',d.phone); if('address' in d) set('dpAddress',d.address); if(d.days) renderHoursEditor(readHoursFromForm().map((x,i)=>d.days[i]||x));
-  if(d.menu){ menuBlocks=d.menu.blocks; menuWas=d.menu.was; renderMenuBlocks(); }
+  const up=txt=>{ const [title,text]=dhSplit(txt), all=dhJoin({title,text}); return p=>dhJoin(p)===all; };
+  if(draftDay(d.at)===draftDay(Date.now())){
+    let one=d.tn, next=d.next; const now=one&&one.edit&&specialsCache.find(p=>String(p.id)===String(one.edit)), open=x=>({...x,slots:new Set(x.slots),open:false}), wait=x=>x?{txt:x.txt,tn:open(x),photo:null,file:null}:null;
+    if(one&&one.edit&&!now&&!dhLost.today) one=one.txt.trim()===one.had.text?null:{...tn,slots:one.slots,txt:one.txt}; // deleted meanwhile: what was written into it stays, as a new one
+    if(one&&!one.edit&&specialsCache.some(up(one.txt))) one=null; // it went up, only the answer didn't come any more
+    if(!one){ one=next; next=null; }
+    if(document.getElementById('tnText').value.trim()) dhDraft=wait(one&&one.edit?next:one); // written while the page was still loading: that stays, the older one comes afterwards
+    else if(one){ tn=open(one); pendingPhoto=one.edit&&!one.bare?(now||one.was).photo_url||null:null; dhDraft=wait(next); set('tnText',one.txt); } // the photo of a deal that is being changed stays on it
+  }
+  if(d.wk&&!recurringDealsCache.some(x=>up(d.wk.txt)(x)&&sameSet(x.days&&x.days.length?x.days:[0,1,2,3,4,5,6],d.wk.days))){ wk={...d.wk,days:new Set(d.wk.days),slots:new Set(d.wk.slots)}; set('wkText',d.wk.txt); }
+  if('phone' in d) set('dpPhone',d.phone); if('address' in d) set('dpAddress',d.address); if(d.days) renderHoursEditor(readHoursFromForm().map((x,i)=>({...x,...d.days[i]})));
+  if(d.menu){ menuBlocks=d.menu.blocks; menuWas=d.menu.was; if(menuTouched()) renderMenuBlocks(); else loadMenuForm(); }
 }
 function draftsGone(){ clearTimeout(draftT); draftOn=false; try{ Object.keys(localStorage).filter(k=>k.startsWith('dt_draft:')).forEach(k=>localStorage.removeItem(k)); }catch(e){} }
 ['input','change','click'].forEach(w=>document.getElementById('screenDashboard').addEventListener(w,draftSoon)); window.addEventListener('pagehide',()=>{ if(draftT) draftKeep(); });
@@ -5195,7 +5204,7 @@ async function handleMenuScan(e){
     const combined = chunks.filter(Boolean).join('\n\n');
     const mb = menuBlocks[menuScanTarget] || menuBlocks[0];
     mb.text = (mb.text||'').trim() ? mb.text.trim()+'\n\n'+combined : combined;
-    renderMenuBlocks();
+    renderMenuBlocks(); draftSoon();
     st.textContent = t('scanDone');
     setTimeout(()=>{ if(st.textContent===t('scanDone')) st.textContent=''; },3000);
   }catch(err){
@@ -5447,7 +5456,7 @@ async function saveInfo(){
     if(still.phone===now.phone) document.getElementById('dpPhone').value=rest.phone||'';
     if(still.address===now.address) document.getElementById('dpAddress').value=rest.address||'';
     const same=sameJson(still.days)===sameJson(now.days); if(same && weekOf(rest.hours_json) && sameJson(rest.hours_json)!==sameJson(hoursDays)) renderHoursEditor(rest.hours_json);
-    dpPhotos=(rest.photos||[]).map(url=>({url,file:null,preview:url})); const all=infoNow(); infoWas={days:same?all.days:now.days,phone:rest.phone||'',address:rest.address||'',photos:rest.photos||[]};
+    dpPhotos=(rest.photos||[]).map(url=>({url,file:null,preview:url})); const all=infoNow(); infoWas={days:same?all.days:now.days,phone:(rest.phone||'').trim(),address:(rest.address||'').trim(),photos:rest.photos||[]};
     dpPhotos=[...dpPhotos.filter(p=>!out.includes(p.url)),...late]; renderProfilePhotoGrid(); draftSoon(); }
   }
   if(!here()) return;
