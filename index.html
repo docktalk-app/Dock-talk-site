@@ -1209,6 +1209,10 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
 #tnStatus,#wkStatus{text-align:left;margin:8px 0 0;}
 .dh-pay{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;}
 .dh-a:focus-visible,.dh-go:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:3px;}
+/* The admin's page (admin.js, admin.css) stands in front of the one before it, which shows only if those files don't come */
+#screenAdmin>.inner{display:none}
+#screenAdmin.plain>.inner{display:block}
+body:has(#screenAdmin.active:not(.plain)) .nav .lang-select,body:has(#screenAdmin.active:not(.plain) #desk:not([data-view=place])) #navBack{display:none!important} /* Back only where there is a step back: from one place to the list */
 </style>
 <style>.wordmark,html[data-theme] .wordmark,.r-wordmark,html[data-theme] body .r-wordmark{text-transform:none !important}.acct-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:650;width:min(420px,calc(100% - 32px));box-sizing:border-box;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--onink,#fff);border-radius:4px;padding:10px 10px 10px 16px;font-size:14px;line-height:1.35;}
 .acct-bar[hidden]{display:none;}
@@ -1884,6 +1888,7 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
 
 <!-- ADMIN: pick any restaurant and post specials/recurring deals on its behalf -->
 <div class="screen" id="screenAdmin">
+  <div id="desk"><p style="margin:0;padding:24px 18px;">…</p></div>
   <div class="inner">
     <div class="dash-header">
       <div>
@@ -2574,6 +2579,7 @@ function goScreen(id,push=true){
   if(id==='screenDiner'){ if(!feedRows||feedShown!==feedLook()) buildFilters(); loadFeed(true); }
   if(id==='screenExplore'){loadExplore();}
   if(id==='screenFavorites'){loadFavoritesScreen();}
+  if(id==='screenAdmin'&&window.deskShow) deskShow();
   updateDeleteCards();
 }
 function goHome(){
@@ -2603,7 +2609,8 @@ window.addEventListener('resize',navFit); if(document.fonts) document.fonts.read
 // Safari's "aA" makes the letters bigger on a page that is open already: then the bar and the restaurant's fields are measured again.
 if(window.ResizeObserver){ let tall=0; new ResizeObserver(()=>{ const x=document.getElementById('navWordmark').offsetHeight; if(x===tall) return; tall=x; navFit(); ['tnText','wkText'].forEach(i=>{ const ta=document.getElementById(i); if(ta.offsetHeight) dhTall(ta); }); }).observe(document.getElementById('navWordmark')); }
 function goBack(){
-  if(dhTab!=='home'&&document.querySelector('.screen.active')?.id==='screenDashboard'){ showDashTab('home'); return; } // back to the restaurant's page first
+  if(window.deskBack&&deskBack()) return; // from one restaurant back to the list
+  if(dhTab!=='home'&&!dhFrom&&document.querySelector('.screen.active')?.id==='screenDashboard'){ showDashTab('home'); return; } // back to the restaurant's page first
   // The sign-in/sign-up screen holds several steps (diner and restaurant, login and
   // signup) that don't each get their own history entry, so popping the generic
   // history stack from here can land on a stale, unrelated step. Simplest fix:
@@ -3846,13 +3853,23 @@ async function submitRestaurantSignup(){
 }
 
 /* ══════════ ADMIN (select any restaurant, post on its behalf; also creates unclaimed listings) ══════════ */
+// The admin's page: two files of its own, loaded only for an admin. If one doesn't come, the page before it is still there.
+let deskGot=null;
+function deskReady(){
+  const get=(tag,at)=>new Promise((ok,no)=>{ const e=Object.assign(document.createElement(tag),at); e.onload=ok; e.onerror=()=>{ e.remove(); no(new Error(tag)); }; document.head.append(e); }), plain=on=>document.getElementById('screenAdmin').classList.toggle('plain',on);
+  if(!deskGot){ let late=false; const come=get('link',{rel:'stylesheet',href:'/admin.css'}).then(()=>get('script',{src:'/admin.js'})).then(()=>{ plain(!window.desk); if(late) loadAdminPicker(); },e=>{ console.warn('admin',e); deskGot=null; plain(true); });
+    deskGot=Promise.race([come,new Promise(ok=>setTimeout(ok,12000)).then(()=>{ if(!window.desk){ late=true; plain(true); } })]); } // on a very slow line, too, the page before it stands in
+  return deskGot;
+}
 async function loadAdminPicker(){
   if(!isAdmin) return;
+  { const run=routeRun; await deskReady(); if(run!==routeRun||!isAdmin) return; }
   try{ renderAdminPushCard(); }catch(e){}
   const say=h=>{ if(!adminRestaurants.length) ['adminRestaurantList','adminLiveBody'].forEach(id=>{ document.getElementById(id).innerHTML=`<div class="hint" style="padding:14px 0;">${h}</div>`; }); };
   say('…');
   const run=routeRun, got=await askSure(stop=>allRestaurants(stop));
   if(run!==routeRun||!isAdmin) return;
+  if((!got||!got.data.length)&&window.deskFail) return deskFail();
   if(!got||!got.data.length){ if(adminRestaurants.length){ renderAdminList(); const st=document.getElementById('adminListStatus'); st.textContent=t('loadError'); st.className='status-msg err'; } say(esc(t('loadError'))+` <button type="button" class="btn-ghost btn-sm btn" style="width:auto;margin-top:10px;display:block;" onclick="loadAdminPicker()">${esc(t('acctAgain'))}</button>`); return; }
   adminRestaurants=got.data||[]; { const st=document.getElementById('adminListStatus'); st.textContent=''; st.className='status-msg'; }
   const rSel=document.getElementById('admNewRegion');
@@ -3945,6 +3962,7 @@ async function adminDeleteRestaurant(id, btn){
   await loadAdminPicker();
 }
 function adminBackToPicker(){
+  if(window.desk){ window.history.back(); return; }
   adminMode=false; currentRestaurant=null;
   goScreen('screenAdmin'); loadAdminPicker();
 }
@@ -4150,6 +4168,7 @@ async function handleSession(session){
 function forgetPerson(){
   routeRun++; asking.forEach(stop=>stop.abort()); closeConfirmSheet();
   currentRestaurant=null; currentDiner=null; favoritesSet=new Set(); isAdmin=false; adminMode=false; dinerPreviewActive=false; authRouted=false; routedUid=null; ownerRestaurants=[]; ownerEmail='';
+  if(window.deskEnd) deskEnd();
   adminRestaurants=[]; liveItems=[]; adminDealsByRest={}; adminCfSel=new Set(); ['adminRestaurantList','adminLiveBody','anBody','gwAdminBody'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=''; });
 }
 // One line with one button: the login is there but the account didn't load, or the login has ended by itself.
@@ -4276,6 +4295,7 @@ function exitDinerPreview(){
 
 /* ══════════ DASHBOARD ══════════ */
 async function loadDashboard(){
+  dhFrom=false;
   // Whatever was half-typed or being edited for the previous restaurant must not carry over to this one.
   try{ resetRecurringForm(); }catch(e){}
   try{ if(typeof resetSpecialForm==='function') resetSpecialForm(); }catch(e){}
@@ -4693,10 +4713,12 @@ function dhPageDraw(){
    +(adminMode||switcherList().length>1?'':row('dhMore','','openAddRestaurant()'))+row('dhGuest','','viewAsDiner()')+row('dhOut','','signOut()');
 }
 /* ---- opening one thing, and back ---- */
-function dhHome(){ if(window.history.state?.dash) window.history.back(); else showDashTab('home'); } // the same way back as the Back button, so none is left over
+function dhHome(){ if(!dhFrom&&window.history.state?.dash) window.history.back(); else showDashTab('home'); } // the same way back as the Back button, so none is left over
+let dhFrom=false; // a weekly deal opened from the admin's list: one step back is the list
 function showDashTab(tab,part){
   try{ syncAllDayForms(); }catch(e){} try{ updateDeleteCards(); }catch(e){}
   const was=dhTab, home=tab==='home'; if(was==='home'&&!home) dhY=scrollY; dhTab=tab; dhPart=tab==='profile'?part||'hours':'';
+  if(home&&dhFrom){ dhFrom=false; window.history.replaceState({navDepth:navStack.length},'',location.href); }
   if(home&&was!=='home'){ if(editingRecurringId){ resetRecurringForm(); document.getElementById('wkText').value=''; } if(editingSpecialId) resetSpecialForm(); }
   if(tab==='recurring'){ if(editingRecurringId) resetRecurringForm(); if(!wk.days||wk.id||wk.busy||!document.getElementById('wkText').value.trim()) wkStart(null); else wkMore(); }
   if(tab==='post') return showDashTab('home');
@@ -4706,7 +4728,7 @@ function showDashTab(tab,part){
   if(tab==='stats') renderRestStats();
   if(home){ if(dhStale){ dhStale=false; dhRefill(); } renderDashHome(); if(was!=='home') window.scrollTo(0,dhY); return; }
   dhTitle(); window.scrollTo(0,0);
-  if(was==='home') window.history.pushState({navDepth:navStack.length,dash:tab},'',location.href);
+  if(was==='home') window.history[dhFrom?'replaceState':'pushState']({navDepth:navStack.length,dash:tab},'',location.href);
 }
 // Another language: the page speaks it at once, and what somebody has typed stays.
 let dhStale=false;
@@ -5872,7 +5894,7 @@ async function adminLiveConfirmFresh(){
 }
 async function adminLiveEdit(rid,kind,id){
   await adminSelectRestaurant(rid); if(!currentRestaurant||String(currentRestaurant.id)!==String(rid)) return;
-  if(kind==='rd'){ showDashTab('recurring'); editRecurringDeal(id); } else dhEdit(id);
+  if(kind==='rd'){ dhFrom=true; showDashTab('recurring'); editRecurringDeal(id); } else dhEdit(id);
 }
 /* ---- push ---- */
 function pushSupported(){ return ('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window); }
