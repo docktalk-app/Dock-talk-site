@@ -2644,7 +2644,7 @@ function mayOpen(id){ return id==='screenAdmin'?isAdmin : id==='screenDashboard'
 function goScreen(id,push=true){
   if(document.getElementById('acctAgain').dataset.ended) accountMissing(false);
   if(!mayOpen(id)){ id=isAdmin?'screenAdmin':'screenIntro'; navStack=isAdmin?['screenIntro',id]:[id]; push=false; }
-  try{ closePreview(); }catch(e){}
+  try{ while(layers.length) layers[layers.length-1](); closePreview(); }catch(e){}
   const leaving=document.querySelector('.screen.active'); if(leaving) screenY[leaving.id]=window.scrollY;
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
@@ -2700,6 +2700,22 @@ function navFit(){ const n=document.getElementById('nav'); n.classList.remove('t
 window.addEventListener('resize',navFit); if(document.fonts) document.fonts.ready.then(()=>navFit());
 // Safari's "aA" makes the letters bigger on a page that is open already: then the bar and the restaurant's fields are measured again.
 if(window.ResizeObserver){ let tall=0; new ResizeObserver(()=>{ const x=document.getElementById('navWordmark').offsetHeight; if(x===tall) return; tall=x; navFit(); ['tnText','wkText'].forEach(i=>{ const ta=document.getElementById(i); if(ta.offsetHeight) dhTall(ta); }); }).observe(document.getElementById('navWordmark')); }
+// What lies over a page (a photo, a deal, a choice) closes with the phone's Back, one at a time. While it is open it has an
+// entry of its own in the browser's history. Closed by hand, its entry stays behind; the next Back passes over it.
+const layers=[]; let hereWas=window.history.state||{}, passOver=0;
+for(const f of ['pushState','replaceState']){ const real=window.history[f]; window.history[f]=function(...a){ real.apply(this,a); hereWas=window.history.state||{}; }; }
+const layerAt=()=>(window.history.state||{}).layer||0;
+function layerOn(close){ if(layers.includes(close)) return; layers.push(close); if(layerAt()<layers.length) window.history.pushState({...window.history.state,layer:layerAt()+1},'',location.href); }
+function layerOff(close){ const i=layers.indexOf(close); if(i>=0) layers.length=i; } // and whatever lay over it
+function backBy(n){ window.history.go(-n-layerAt()); } // so many steps back by the page itself, entries left behind not counted
+function backPressed(){
+  const from=hereWas, at=hereWas=window.history.state||{}, page=x=>JSON.stringify({...x,layer:0}), same=page(from)===page(at), a=at.layer||0, b=from.layer||0;
+  if(Date.now()<passOver){ passOver=0; return; }
+  if(same&&a>b) return; // the browser's forward button
+  if(layers.length){ layers[layers.length-1](); return; }
+  if(same&&b>a){ passOver=Date.now()+1000; window.history.go(-a-1); }
+  goBack();
+}
 function goBack(){
   if(mapBack()) return;
   if(dhTab!=='home'&&document.querySelector('.screen.active')?.id==='screenDashboard'){ showDashTab('home'); return; } // back to the restaurant's page first
@@ -2751,10 +2767,11 @@ function openTownSheet(){
   const tb=document.getElementById('tabbar'); const bh=tb&&tb.classList.contains('show')?tb.offsetHeight:0;
   const sh=document.getElementById('tsSheet'), sc=document.getElementById('tsScrim');
   sh.style.bottom=bh+'px'; sc.style.bottom=bh+'px'; sh.style.maxHeight='calc(78vh - '+bh+'px)';
-  sc.classList.add('on'); sh.classList.add('on');
+  sc.classList.add('on'); sh.classList.add('on'); layerOn(closeTownSheet);
 }
 function tsClear(){ tsTemp=new Set(); renderTownSheet(); }
 function closeTownSheet(apply){
+  layerOff(closeTownSheet);
   document.getElementById('tsScrim').classList.remove('on'); document.getElementById('tsSheet').classList.remove('on');
   if(apply && tsTemp){ selTowns.clear(); tsTemp.forEach(x=>selTowns.add(x)); buildFilters(); loadFeed(); }
 }
@@ -2868,10 +2885,10 @@ function openLightbox(url){
   const lb=document.getElementById('lightbox'); const img=document.getElementById('lightboxImg');
   if(!lb||!img) return;
   img.src=url;
-  lb.classList.add('show');
+  lb.classList.add('show'); layerOn(closeLightbox);
 }
 function closeLightbox(){
-  const lb=document.getElementById('lightbox'); if(!lb) return;
+  const lb=document.getElementById('lightbox'); if(!lb) return; layerOff(closeLightbox);
   lb.classList.remove('show');
   document.getElementById('lightboxImg').src='';
 }
@@ -3409,9 +3426,9 @@ function gwRules(){
   const sh=document.getElementById('gwSheet'), sc=document.getElementById('gwScrim');
   const tb=document.getElementById('tabbar'); const bh=tb&&tb.classList.contains('show')?tb.offsetHeight:0;
   sh.style.bottom=bh+'px'; sc.style.bottom=bh+'px';
-  sc.classList.add('on'); sh.classList.add('on');
+  sc.classList.add('on'); sh.classList.add('on'); layerOn(gwRulesClose);
 }
-function gwRulesClose(){ document.getElementById('gwScrim').classList.remove('on'); document.getElementById('gwSheet').classList.remove('on'); }
+function gwRulesClose(){ layerOff(gwRulesClose); document.getElementById('gwScrim').classList.remove('on'); document.getElementById('gwSheet').classList.remove('on'); }
 function gwToastShow(){
   const el=document.getElementById('gwToast'); if(!el) return;
   el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),6500);
@@ -5832,9 +5849,9 @@ function cfOpen(o){
   cf=Object.assign({ticks:{},via:'text',busy:false},o);
   (o.deals||[]).forEach(d=>{ cf.ticks[d.id]=true; });
   cfRender();
-  document.getElementById('cfSheet').classList.add('on'); document.getElementById('cfScrim').classList.add('on');
+  document.getElementById('cfSheet').classList.add('on'); document.getElementById('cfScrim').classList.add('on'); layerOn(closeConfirmSheet);
 }
-function closeConfirmSheet(){ document.getElementById('cfSheet').classList.remove('on'); document.getElementById('cfScrim').classList.remove('on'); cf=null; }
+function closeConfirmSheet(){ layerOff(closeConfirmSheet); document.getElementById('cfSheet').classList.remove('on'); document.getElementById('cfScrim').classList.remove('on'); cf=null; }
 function cfTick(id){ if(!cf) return; cf.ticks[id]=!cf.ticks[id]; cfRender(); }
 function cfVia(v){ if(!cf) return; const n=document.getElementById('cfNote'); cf.note=n?n.value:''; cf.via=v; cfRender(); }
 function cfEdit(id,tab){ closeConfirmSheet(); showDashTab(tab||'recurring'); if(id) editRecurringDeal(id); }
@@ -6341,7 +6358,7 @@ function openPreview(d,ctx){
   document.getElementById('pvSheet').style.maxHeight='82vh';
   document.getElementById('pvScrim').classList.add('on');
   document.getElementById('pvSheet').classList.add('on');
-  pvLockScroll(true);
+  pvLockScroll(true); layerOn(closePreview);
 }
 // A restaurant changed a deal that somebody is reading: its words, price and time left change in place.
 // The sheet keeps its size and the reader's place, so nothing moves under the finger.
@@ -6372,7 +6389,7 @@ function pvLockScroll(on){
   if(on){ if(b.classList.contains('pv-lock')) return; pvScrollY=window.pageYOffset||document.documentElement.scrollTop||0; b.style.top=(-pvScrollY)+'px'; b.classList.add('pv-lock'); }
   else{ if(!b.classList.contains('pv-lock')) return; b.classList.remove('pv-lock'); b.style.top=''; window.scrollTo(0,pvScrollY); }
 }
-function closePreview(){ closeLightbox(); if(document.getElementById('rpSheet').classList.contains('on')) closeReport(); document.getElementById('pvScrim').classList.remove('on'); document.getElementById('pvSheet').classList.remove('on'); pvLockScroll(false); }
+function closePreview(){ layerOff(closePreview); closeLightbox(); if(document.getElementById('rpSheet').classList.contains('on')) closeReport(); document.getElementById('pvScrim').classList.remove('on'); document.getElementById('pvSheet').classList.remove('on'); pvLockScroll(false); }
 let leaving=''; // while somebody signs out here by their own choice: 'home' ends on the opening page, 'stay' where they are
 async function signOut(){ await endLogin('home'); }
 // Ends the login on this phone; another phone or computer stays signed in. The library forgets it
@@ -6443,7 +6460,7 @@ setLang(lang);
 // of the phone/browser's actual back button exited docktalk immediately. Only once
 // navStack is back down to the intro screen does a further back press fall through
 // to the browser's real, default back behavior (actually leaving the site).
-window.addEventListener('popstate', ()=>{ if(!isPasswordRecoveryLink||resetReady||/type=recovery/.test(location.hash)) goBack(); }); // a reset link's address is cleared by the library, and that isn't Back
+window.addEventListener('popstate', ()=>{ if(!isPasswordRecoveryLink||resetReady||/type=recovery/.test(location.hash)) backPressed(); }); // a reset link's address is cleared by the library, and that isn't Back
 // Supabase redirects back with "#error=...&error_code=otp_expired..." when a
 // password-reset (or magic-link) link is expired or has already been used —
 // most often because it's single-use and either sat too long before being
@@ -6629,7 +6646,7 @@ function openReport(){
   box.querySelectorAll('button').forEach(b=>{ b.onclick=()=>{ if(box.classList.contains('picked')) box.classList.remove('picked'); else rpPick(b.dataset.k); }; }); // a tap on the chosen one brings the others back
   box.classList.remove('picked');
   document.getElementById('rpMail').hidden=true; document.querySelector('#rpSheet .rp-scroll').scrollTop=0;
-  document.getElementById('rpScrim').classList.add('on'); document.getElementById('rpSheet').classList.add('on');
+  document.getElementById('rpScrim').classList.add('on'); document.getElementById('rpSheet').classList.add('on'); layerOn(closeReport);
   document.getElementById('rpTitle').focus({preventScroll:true});
 }
 function rpPick(k){
@@ -6641,7 +6658,7 @@ function rpPick(k){
   document.getElementById('rpSend').href='mailto:'+document.getElementById('rpToText').textContent+'?subject='+encodeURIComponent(I18N.en.rpBtn+': '+dealHeadline(d)+' · '+(d.restaurant||''))+'&body='+encodeURIComponent(text+'\n\n');
   document.getElementById('rpMail').hidden=false;
 }
-function closeReport(){ document.getElementById('rpScrim').classList.remove('on'); document.getElementById('rpSheet').classList.remove('on'); document.getElementById('rpOpen').focus({preventScroll:true}); }
+function closeReport(){ layerOff(closeReport); document.getElementById('rpScrim').classList.remove('on'); document.getElementById('rpSheet').classList.remove('on'); document.getElementById('rpOpen').focus({preventScroll:true}); }
 async function rpCopy(id){
   const text=document.getElementById(id).textContent;
   try{ await navigator.clipboard.writeText(text); }

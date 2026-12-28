@@ -258,14 +258,14 @@ function isleClosing(name){
 /* ---- picking ---- */
 function isleGo(name){ if(!name) return; if(isle.road&&name===isle.at&&selTowns.has(name)) return void isleRideTo(name); const was=selTowns.size===1; selTowns=new Set([name]); if(!was&&!isle.pushed){ isle.pushed=true; window.history.pushState({isle:1},'',location.href); } isleRedo(); }
 function isleOnward(){ if(isle.road) isleGo(isle.at); }
-function isleOut(){ if(!isle.close&&!isle.at) return; if(isle.pushed) window.history.back(); else isleClear(); }
+function isleOut(){ if(!isle.close&&!isle.at) return; if(isle.pushed) backBy(1); else isleClear(); }
 function isleClear(){ selTowns=new Set(); isle.pushed=false; isleRedo(); }
 // The phone's own Back leads from the town to the whole fork before it leaves the page.
-function isleBackKey(){ if(!isleActive()) return false; if(isle.wide&&!isle.pushed){ isle.wideState=false; isleWide(false); return true; } if(!isle.pushed) return false; isle.pushed=false; if(isle.wideState&&!isle.wide){ isle.wideState=false; isle.skip=true; window.history.back(); } if(selTowns.size){ isleClear(); return true; } return false; }
+function isleBackKey(){ if(!isleActive()) return false; if(isle.wide&&!isle.pushed){ isle.wideState=false; isleWide(false); return true; } if(!isle.pushed) return false; isle.pushed=false; if(isle.wideState&&!isle.wide){ isle.wideState=false; isle.skip=true; backBy(1); } if(selTowns.size){ isleClear(); return true; } return false; }
 // Every step stands in the phone's history, so Back closes them one at a time: full screen, town, map.
 function isleBackStep(){ if(isle.skip){ isle.skip=false; return true; } if(document.querySelector('.screen.active')?.id!=='screenDiner') return false; if(isle.goal!==undefined){ const to=isle.goal; isle.goal=undefined; isleLand2(to); return true; } if(isleBackKey()) return true; if(isleStep<2) return false; isleTo(1); return true; }
 function isleLand2(to){ isle.wideState=false; if(isle.wide){ isle.wide=false; document.documentElement.classList.remove('isle-wide'); } isle.pushed=false; isle.close=''; isleTo(to); }
-function isleList(){ isle.goal=1; window.history.go(-(1+(isle.pushed?1:0)+(isle.wideState?1:0))); } // straight back to the list, and the history with it
+function isleList(){ isle.goal=1; backBy(1+(isle.pushed?1:0)+(isle.wideState?1:0)); } // straight back to the list, and the history with it
 function isleKindsRow(){ // what is picked
   const row=document.getElementById('isleKinds'); if(!row||isleStep<2) return;
   const b=(key,on,go,name,say)=>`<button type="button" class="isle-kind${on?' on':''}" data-key="${key}" aria-pressed="${on}"${say?` aria-label="${esc(say)}"`:''} onclick="${go}">${esc(name)}</button>`;
@@ -393,7 +393,7 @@ function isleArrived(){
   if(!isle.ahead) isle.ahead=setTimeout(isleAhead,120);
   if(isle.held||isle.closing){ isle.rest=setTimeout(isleArrived,200); return; } isleCards(true); islePops(); { const k=isle.card, x=k&&k.s?k.s.x+k.h.x-isle.ride.scrollLeft:0; if(k&&(k.s?x<0||x>isle.W:isle.at)) isleShut(); } if(isle.at===isle.close) return; const to=isle.at; isle.t.touched=true;
   selTowns=to?new Set([to]):new Set();
-  if(to&&!isle.pushed){ isle.pushed=true; window.history.pushState({isle:1},'',location.href); } else if(!to&&isle.pushed){ const both=isle.wideState&&!isle.wide; if(both) isle.wideState=false; isle.pushed=false; isle.skip=true; window.history.go(both?-2:-1); }
+  if(to&&!isle.pushed){ isle.pushed=true; window.history.pushState({isle:1},'',location.href); } else if(!to&&isle.pushed){ const both=isle.wideState&&!isle.wide; if(both) isle.wideState=false; isle.pushed=false; isle.skip=true; backBy(both?2:1); }
   isleRedo();
 }
 function isleTouch(){
@@ -410,7 +410,7 @@ function isleNear(x,y){ let best='',d=44; Object.entries(ISLE_TOWNS).forEach(([n
    Bars and list step aside, and in every town the two deals that end first stand under their houses, with a tap for the rest. */
 function isleWide(on){
   if(!!isle.wide===on) return; isle.wide=on; if(on) window.scrollTo(0,0); document.documentElement.classList.toggle('isle-wide',on);
-  if(on){ isle.wideState=true; window.history.pushState({isle:2},'',location.href); } else if(isle.wideState&&!isle.pushed){ isle.wideState=false; isle.skip=true; window.history.back(); }
+  if(on){ isle.wideState=true; window.history.pushState({isle:2},'',location.href); } else if(isle.wideState&&!isle.pushed){ isle.wideState=false; isle.skip=true; backBy(1); }
   isleResize(); if(!isleCalm()) [isle.el,isle.el.nextElementSibling].forEach(e=>e.animate([{opacity:.3},{opacity:1}],{duration:560,easing:'ease-out'}));
 }
 function isleMore(name){ isle.leaf[name]=(isle.leaf[name]||0)+2; const s=isle.secs.find(q=>q.name===name), show=()=>{ islePops(); s.pops.animate([{opacity:0},{opacity:1}],{duration:320}); }; isleCalm()?islePops():s.pops.animate([{opacity:1},{opacity:0}],{duration:180}).onfinish=show; }
