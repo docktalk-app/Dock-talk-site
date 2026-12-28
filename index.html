@@ -22,6 +22,8 @@
   <link rel="shortcut icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/images/icon-180.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<style>/* An iPhone zooms the whole page in when somebody types into a field with letters under 16px, and stays zoomed. So on iPhones only, typed fields have 16. Menus and times don't zoom. Two quick taps on an arrow zoomed in as well; two fingers still do. An iPhone also adds a time field's edges to its width, so it stood out past its card. */
+@supports (-webkit-touch-callout:none){html{touch-action:manipulation;}html[data-theme] input:not([type=checkbox]):not([type=range]):not([type=file]):not([type=time]),html[data-theme] textarea{font-size:16px;}html[data-theme] .field input[type=time]{-webkit-appearance:none;appearance:none;min-height:51px;}}</style>
 <link href="/fonts/fonts.css" rel="stylesheet">
 <script>try{var __m=localStorage.getItem("dt_theme")||"light";document.documentElement.setAttribute("data-theme",__m);}catch(e){document.documentElement.setAttribute("data-theme","light");}</script>
 <style>
