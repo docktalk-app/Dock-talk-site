@@ -2514,11 +2514,11 @@ function addChip(parent,label,active,fn){
 // it. netlify.toml allows it to read our storage.
 const PHOTO_SITE=/^https?:$/.test(location.protocol)?'':'https://www.docktalk.chat'; // inside an app there is no Netlify next door
 const PHOTO_WIDE=1200, PHOTO_SMALL=600; // widest phone: 440 points at 3 pixels each
-const photoBad=new Set(), photoAsked=new Map(); // the pictures are held on to, so the page takes the same one instead of loading it again
+const photoBad=new Set(), photoLost=new Set(), photoAsked=new Map(); // the pictures are held on to, so the page takes the same one instead of loading it again
 function photoAt(url,width){
   const u=String(url||''); if(photoBad.has(u) || !u.startsWith(SUPABASE_URL+'/storage/v1/object/public/')) return u;
   const small=PHOTO_SITE+'/.netlify/images?url='+encodeURIComponent(u).replace(/[()']/g,c=>'%'+c.charCodeAt(0).toString(16))+'&w='+width+'&q=85'; // at Netlify's usual 75, food looked blocky up close
-  if(!photoAsked.has(small)){ const i=new Image(); photoAsked.set(small,i); i.onerror=()=>{ if(navigator.onLine!==false) photoFailed(u); else photoAsked.delete(small); }; i.src=small; }
+  if(!photoAsked.has(small)){ const i=new Image(); photoAsked.set(small,i); i.onerror=()=>{ if(navigator.onLine!==false) photoFailed(u); else { photoAsked.delete(small); photoLost.add(small); } }; i.src=small; }
   return small;
 }
 // A small photo that doesn't come is replaced by its original everywhere it is on screen: the list, a restaurant's page, a deal's sheet.
@@ -2527,6 +2527,18 @@ function photoFailed(u){
   const of=s=>{ const m=/\/\.netlify\/images\?url=([^&"]+)&/.exec(s||''); return !!m && decodeURIComponent(m[1])===u; };
   document.querySelectorAll('[style*=".netlify/images"]').forEach(e=>{ if(of(e.style.backgroundImage)) e.style.backgroundImage=e.style.backgroundImage.replace(/url\("[^"]*"\)/,'url("'+u.replace(/"/g,'%22')+'")'); });
   document.querySelectorAll('img[src*=".netlify/images"]').forEach(e=>{ if(of(e.getAttribute('src'))) e.src=u; });
+  // Neither came: that is the signal, not the photo.
+  if(!photoAsked.has(u)){ const i=new Image(); photoAsked.set(u,i); i.onerror=()=>{ photoAsked.delete(u); photoLost.add(u); }; i.src=u; }
+}
+// Photos that failed without a signal are asked for again when it is back; the page would leave their places dark.
+function photosAgain(){
+  const lost=[...photoLost]; photoLost.clear();
+  const at=s=>{ const m=/url\("([^"]*)"\)/.exec(s||''); return m?m[1]:''; };
+  lost.forEach(src=>{ const i=new Image(); photoAsked.set(src,i); i.onerror=()=>{ photoAsked.delete(src); photoLost.add(src); };
+    i.onload=()=>{ const plain=s=>String(s).replace(/%2[2789]/g,c=>String.fromCharCode(parseInt(c.slice(1),16))), same=v=>plain(v)===plain(src);
+      document.querySelectorAll('[style*="url("]').forEach(e=>{ if(!same(at(e.style.backgroundImage))) return; const was=e.getAttribute('style'); e.style.backgroundImage='none'; void e.offsetWidth; e.setAttribute('style',was); });
+      document.querySelectorAll('img').forEach(e=>{ if(!e.naturalWidth && same(e.getAttribute('src'))){ e.removeAttribute('src'); e.src=src; } }); };
+    i.src=src; });
 }
 
 /* ══════════ CALM REDRAWS ══════════ */
@@ -2788,13 +2800,14 @@ function updateOfflineBar(){
   tm.textContent = ts ? new Date(ts).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}) : '';
 }
 window.addEventListener('offline', updateOfflineBar);
-window.addEventListener('online', ()=>{ updateOfflineBar(); const f=document.getElementById('screenDiner'); if(f && f.classList.contains('active')) loadFeed(); });
+window.addEventListener('online', ()=>{ updateOfflineBar(); photosAgain(); const f=document.getElementById('screenDiner'); if(f && f.classList.contains('active')) loadFeed(); });
 document.addEventListener('DOMContentLoaded', updateOfflineBar);
 // The last answer from the database. The list is drawn from it at once (a filter tap, a
 // new minute, coming back to the feed) and drawn again only if a fresh answer differs,
 // so the feed is never emptied while a request is on its way.
 let feedRows=null, feedAsk=0, feedAskedAt=0, feedShown='', feedDrawnAt=0;
 function feedLook(){ return JSON.stringify([lang,region,[...selTowns],[...selSlots],showFavoritesOnly,[...favoritesSet],tmUnlocked()]); }
+let feedMissed=false; // the last look at the list got no answer
 async function loadFeed(arriving){
   const el=document.getElementById('feed');
   if(!sbReady()){ el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
@@ -2807,8 +2820,9 @@ async function loadFeed(arriving){
   const from=(table,fields)=>sb.from(table).select(`${fields},restaurants!inner(${R_CARD})`).eq('restaurants.status','approved').eq('restaurants.region',forRegion);
   const [sp,rd] = await Promise.all([from('specials',SPECIAL).order('created_at',{ascending:false}), from('recurring_deals',DEAL).order('id')]);
   if(ask!==feedAsk) return; // a newer request is already on its way
-  if(sp.error){ console.error(sp.error); if(!feedRows) el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
+  if(sp.error){ feedMissed=true; console.error(sp.error); if(!feedRows) el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
   if(rd.error) console.error(rd.error);
+  if(feedMissed){ feedMissed=false; photosAgain(); }
   if(navigator.onLine){ try{ localStorage.setItem('dt_feed_ts', String(Date.now())); }catch(e){} }
   updateOfflineBar();
   const text=JSON.stringify([sp.data,rd.data]);
