@@ -4308,7 +4308,7 @@ function upcomingSpecialInfo(s, cutoff){
   if(startsAt <= now) return null;
   if(cutoff && startsAt > cutoff) return null;
   const whenHTML = `<span>${t('upcomingToday').replace('{time}', esc(formatTime12(s.start_time)))}</span><span class="up-pill">${t('upcomingIn').replace('{dur}', formatDurationUntil(startsAt-now))}</span>`;
-  return { sortKey: startsAt-now, whenHTML, startMs: startsAt.getTime() };
+  return { sortKey: startsAt.getTime(), whenHTML, startMs: startsAt.getTime() }; // the hour itself: with each deal's own "now" in it, two that start together swapped places
 }
 // A recurring deal that is not currently active — either it runs today but
 // hasn't started yet, or its next occurrence is on a future day of the week.
@@ -4331,7 +4331,7 @@ function upcomingRecurringInfo(rd, cutoff){
     const startsAt = new LIDate(now.getFullYear(), now.getMonth(), now.getDate(), sh, sm, 0, 0);
     if(cutoff && startsAt > cutoff) return null;
     const whenHTML = `<span>${t('upcomingToday').replace('{time}', esc(formatTime12(todayT.start)))}</span><span class="up-pill">${t('upcomingIn').replace('{dur}', formatDurationUntil(startsAt-now))}</span>`;
-    return { sortKey: startsAt-now, whenHTML, startMs: startsAt.getTime(), win:[dtMin(todayT.start),dtMin(todayT.end)] };
+    return { sortKey: startsAt.getTime(), whenHTML, startMs: startsAt.getTime(), win:[dtMin(todayT.start),dtMin(todayT.end)] };
   }
   // Otherwise, find the soonest future day (1-7 days out) it runs on.
   const sortedDays=[...rd.days].sort((a,b)=>a-b);
@@ -4348,7 +4348,7 @@ function upcomingRecurringInfo(rd, cutoff){
   if(cutoff && nextDate > cutoff) return null;
   const dayLbl = daysOut===1 ? 'Tomorrow' : DAY_ABBR[(curDay+daysOut)%7];
   const whenHTML = esc('Next: '+dayLbl+', '+formatTime12(nextT.start)+'–'+formatTime12(nextT.end));
-  return { sortKey: nextDate-now, whenHTML, startMs: nextDate.getTime(), win:[dtMin(nextT.start),dtMin(nextT.end)] };
+  return { sortKey: nextDate.getTime(), whenHTML, startMs: nextDate.getTime(), win:[dtMin(nextT.start),dtMin(nextT.end)] };
 }
 // One upcoming feed-card's markup — visually dimmed, no favorite/fav-count
 // chrome needed since these aren't live yet; tapping the name still opens
