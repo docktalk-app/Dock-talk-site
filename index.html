@@ -1212,6 +1212,7 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
 /* The admin's page (admin.js, admin.css) stands in front of the one before it, which shows only if those files don't come */
 #screenAdmin>.inner{display:none}
 #screenAdmin.plain>.inner{display:block}
+#screenAdmin.plain>#desk{display:none}
 body:has(#screenAdmin.active:not(.plain)) .nav .lang-select,body:has(#screenAdmin.active:not(.plain) #desk:not([data-view=place])) #navBack{display:none!important} /* Back only where there is a step back: from one place to the list */
 </style>
 <style>.wordmark,html[data-theme] .wordmark,.r-wordmark,html[data-theme] body .r-wordmark{text-transform:none !important}.acct-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:650;width:min(420px,calc(100% - 32px));box-sizing:border-box;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--onink,#fff);border-radius:4px;padding:10px 10px 10px 16px;font-size:14px;line-height:1.35;}
