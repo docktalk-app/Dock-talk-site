@@ -55,8 +55,8 @@ export default async (request) => {
     .replace(/<meta name="twitter:[^>]*>\s*/g, "")
     .replace(/<meta name="description"[^>]*>\s*/g, "")
     .replace(/<link rel="canonical"[^>]*>\s*/g, "")
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
-    .replace(/<head>/i, `<head>\n${tags}`);
+    .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(title)}</title>`)
+    .replace(/<head>/i, () => `<head>\n${tags}`);
   return new Response(html, { status: 200, headers });
 };
 
