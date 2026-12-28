@@ -98,7 +98,7 @@ html[data-theme] body #desk .dk-town{display:flex;align-items:center;gap:12px;ma
 .dk-town::after{content:"";flex:1;height:1px;background:var(--line)}
 .dk-prow .dk-pl{align-items:flex-start;padding:14px 0 10px;min-height:0}
 .dk-still{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:-4px 0 12px 78px;font-size:15px;color:var(--muted)}
-.dk-still span{flex:1 1 9em}
+.dk-still span{flex:1 1 9em;text-wrap:balance}
 .dk-place>.dk-say{margin-left:78px}
 #desk .dk-mail{overflow-wrap:anywhere;color:var(--muted)}
 .dk-also{padding:6px 0;border:0;background:none;color:var(--ink);font:600 15.5px/1.35 'Libre Franklin',sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
