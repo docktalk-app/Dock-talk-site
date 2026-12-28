@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>About dock talk</title>
-<meta name="description" content="dock talk shows what South Fork restaurants are running tonight: specials, happy hours and weekly deals, posted by the restaurants themselves.">
+<title>About docktalk</title>
+<meta name="description" content="docktalk shows what South Fork restaurants are running tonight: specials, happy hours and weekly deals, posted by the restaurants themselves.">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png">
 <link rel="apple-touch-icon" href="/images/icon-180.png">
 <link href="/fonts/fonts.css" rel="stylesheet">
@@ -52,13 +52,13 @@ footer a{color:var(--muted)}
 <body>
 <nav class="nav"><a class="bk" id="bk" href="/" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7"/></svg><span>Back</span></a><a class="wm" href="/">dock<em>talk</em>.</a><a class="back" id="tonight" href="/">What's on tonight →</a></nav>
 <script>
-// Whoever comes from Dock Talk gets the same Back as there; whoever comes from a search or a link gets the way in.
+// Whoever comes from docktalk gets the same Back as there; whoever comes from a search or a link gets the way in.
 try{ if(sessionStorage.getItem('dt_in')){ const b=document.getElementById('bk'); b.hidden=false; b.parentNode.classList.add('has-bk'); document.getElementById('tonight').hidden=true; b.onclick=e=>{ if(history.length>1){ e.preventDefault(); history.back(); } }; } }catch(e){}
 </script>
 <main>
   <div class="kick">About</div>
   <h1>Your friend who always knows <i>where the deals are.</i></h1>
-  <p class="lede">dock talk shows every special, happy hour and weekly deal running at South Fork restaurants right now. The restaurants post them themselves, so nobody's guessing, and nobody has to call and ask "is wing night still a thing?"</p>
+  <p class="lede">docktalk shows every special, happy hour and weekly deal running at South Fork restaurants right now. The restaurants post them themselves, so nobody's guessing, and nobody has to call and ask "is wing night still a thing?"</p>
 
   <h2>Why this exists</h2>
   <p>Out here, a good deal is basically a scavenger hunt. One's written in chalk by the door. One was on an Instagram story that vanished Tuesday. One only exists if you make eye contact with the right bartender.</p>
