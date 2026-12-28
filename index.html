@@ -3036,7 +3036,8 @@ function renderExplore(){
 /* ══════════ FAVORITES ══════════ */
 async function loadFavorites(){
   if(!currentDiner){ favoritesSet=new Set(); return; }
-  const {data,error} = await sb.from('diner_favorites').select('restaurant_id').eq('diner_id',currentDiner.id);
+  const run=routeRun, {data,error} = await sb.from('diner_favorites').select('restaurant_id').eq('diner_id',currentDiner.id);
+  if(run!==routeRun) return; // somebody else by now
   if(error){ console.error(error); return; }
   favoritesSet = new Set((data||[]).map(f=>f.restaurant_id));
 }
@@ -3065,12 +3066,14 @@ function updateFavBtn(){
   btn.classList.toggle('active',fav);
 }
 async function loadFavoritesScreen(){
+  const run=routeRun;
   try{ renderPushCards(); }catch(e){}
   const ttl=document.getElementById('favTitle'), so=document.getElementById('favSignOut'), em=document.getElementById('favEmail'), list0=document.getElementById('favoritesList');
   if(!currentDiner && (isAdmin || adminMode || currentRestaurant || (ownerRestaurants&&ownerRestaurants.length))){
     // Signed-in admin / restaurant owner: no diner profile, so show who is signed in + a way back
     ttl.setAttribute('data-i18n','guestTitle'); ttl.textContent=t('guestTitle'); if(so) so.style.display='';
     let mail=ownerEmail||''; try{ if(!mail){ const {data:{session}}=await sb.auth.getSession(); mail=(session&&session.user&&session.user.email)||''; } }catch(e){}
+    if(run!==routeRun) return;
     em.textContent=mail;
     const lbl=isAdmin?t('backAdmin'):t('backDash');
     list0.innerHTML=`<div class="card guest-card"><div class="th-h">${isAdmin?'Signed in as admin':'Signed in as a restaurant'}</div><div class="th-s">${esc(mail)}</div><button type="button" class="btn btn-sea" style="margin-top:14px" onclick="returnToDashboard()">${lbl}</button></div>`;
@@ -3090,6 +3093,7 @@ async function loadFavoritesScreen(){
     return;
   }
   const {data,error} = await sb.from('restaurants').select('id,name,town').in('id',[...favoritesSet]);
+  if(run!==routeRun) return;
   if(error){ console.error(error); el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
   el.innerHTML=(data||[]).map(r=>`<div class="feed-card" data-open="${r.id}">
       <div class="fc-row">
@@ -3670,8 +3674,8 @@ async function loadAdminPicker(){
   say('…');
   const run=routeRun, got=await askSure(stop=>allRestaurants(stop));
   if(run!==routeRun||!isAdmin) return;
-  if(!got||!got.data.length){ if(adminRestaurants.length){ renderAdminList(); const st=document.getElementById('adminListStatus'); st.textContent=t('loadError'); st.className='status-msg err'; liveSay(t('loadError'),true); } say(esc(t('loadError'))+` <button type="button" class="btn-ghost btn-sm btn" style="width:auto;margin-top:10px;display:block;" onclick="loadAdminPicker()">${esc(t('acctAgain'))}</button>`); return; }
-  adminRestaurants=got.data||[];
+  if(!got||!got.data.length){ if(adminRestaurants.length){ renderAdminList(); const st=document.getElementById('adminListStatus'); st.textContent=t('loadError'); st.className='status-msg err'; } say(esc(t('loadError'))+` <button type="button" class="btn-ghost btn-sm btn" style="width:auto;margin-top:10px;display:block;" onclick="loadAdminPicker()">${esc(t('acctAgain'))}</button>`); return; }
+  adminRestaurants=got.data||[]; { const st=document.getElementById('adminListStatus'); st.textContent=''; st.className='status-msg'; }
   const rSel=document.getElementById('admNewRegion');
   if(rSel && !rSel.options.length){
     rSel.innerHTML=ACTIVE_REGIONS.map(k=>`<option value="${k}">${REGIONS[k].flag} ${REGIONS[k].label.en}</option>`).join('');
@@ -3844,7 +3848,8 @@ async function submitNewPassword(){
   if(p1.length<6){ st.textContent=t('passwordTooShort'); st.className='status-msg err'; return; }
   if(p1!==p2){ st.textContent=t('passwordMismatch'); st.className='status-msg err'; return; }
   if(!sbReady()){ st.textContent=t('loadError'); st.className='status-msg err'; return; }
-  if(!resetReady){ st.textContent=''; showStep('stepForgotPassword'); const f=document.getElementById('forgotPasswordStatus'); f.textContent=t('resetLinkExpiredMsg'); f.className='status-msg err'; return; } // the link hasn't signed anybody in, so a login that is here is somebody else's
+  const now=(await sb.auth.getSession()).data.session;
+  if(!resetReady||now?.user.id!==resetFor){ st.textContent=''; showStep('stepForgotPassword'); const f=document.getElementById('forgotPasswordStatus'); f.textContent=t('resetLinkExpiredMsg'); f.className='status-msg err'; return; } // the login that is here isn't the one the link was sent to
   st.textContent=t('checking'); st.className='status-msg';
   const {error} = await sb.auth.updateUser({password:p1});
   if(error){ console.error(error); st.textContent=t('loadError'); st.className='status-msg err'; return; }
@@ -3920,6 +3925,7 @@ async function handleSession(session){
   if(!mayOpen(document.querySelector('.screen.active')?.id)) goScreen('screenIntro');
   authRouted=true; routedUid=uid;
   const run=routeRun, email=session.user.email;
+  setTimeout(()=>{ if(run===routeRun&&!currentDiner&&!isAdmin&&!ownerRestaurants.length) accountMissing(true); },9000);
   const [owned,admin]=await Promise.all([askSure(stop=>myRestaurants(email,stop)), askSure(stop=>sb.from('admins').select('email').eq('email',email).abortSignal(stop).maybeSingle())]);
   const still=(await sb.auth.getSession()).data.session; // without a valid login the database answers "nothing here"
   if(run!==routeRun) return;
@@ -5707,6 +5713,7 @@ async function endLogin(how){
 function signedOutHere(){
   const had=!!(currentDiner||isAdmin||currentRestaurant||ownerRestaurants.length), how=leaving; leaving='';
   if(had||how) ['dPassword','lPassword','dsPassword','dsPassword2','rsPassword','rsPassword2','npPassword','npPassword2','dpNewPassword','dpNewPassword2'].forEach(id=>{ document.getElementById(id).value=''; });
+  if(how) ['lEmail','dEmail','fpEmail'].forEach(id=>{ document.getElementById(id).value=''; });
   forgetPerson(); showFavoritesOnly=false; dinerPreviewActive=false; navStack=navStack.filter(mayOpen); if(!navStack.length) navStack=['screenIntro'];
   document.getElementById('dinerPreviewBanner').style.display='none';
   const at=document.querySelector('.screen.active')?.id;
@@ -5728,7 +5735,7 @@ setLang(lang);
 // of the phone/browser's actual back button exited dock talk immediately. Only once
 // navStack is back down to the intro screen does a further back press fall through
 // to the browser's real, default back behavior (actually leaving the site).
-window.addEventListener('popstate', ()=>{ if(!isPasswordRecoveryLink||resetReady) goBack(); }); // a reset link's address is cleared by the library, and that isn't Back
+window.addEventListener('popstate', ()=>{ if(!isPasswordRecoveryLink||resetReady||/type=recovery/.test(location.hash)) goBack(); }); // a reset link's address is cleared by the library, and that isn't Back
 // Supabase redirects back with "#error=...&error_code=otp_expired..." when a
 // password-reset (or magic-link) link is expired or has already been used —
 // most often because it's single-use and either sat too long before being
@@ -5747,7 +5754,7 @@ window.addEventListener('popstate', ()=>{ if(!isPasswordRecoveryLink||resetReady
 // Detected synchronously, before Supabase's client has a chance to establish
 // anything from the URL — see the big comment further down at isPasswordRecoveryLink's
 // use for why this matters.
-let isPasswordRecoveryLink = /type=recovery/.test(location.hash), resetReady=false;
+let isPasswordRecoveryLink = /type=recovery/.test(location.hash), resetReady=false, resetFor=''; // whose link it is
 if(isPasswordRecoveryLink){
   goScreen('screenGate'); showStep('stepSetNewPassword');
 }
@@ -5795,7 +5802,7 @@ if(sbReady()){
     // routing them into their dashboard right away. (Also shown synchronously
     // above the instant the link is detected — this is a second, redundant
     // trigger in case that event fires on its own, e.g. a slower client.)
-    if(event==='PASSWORD_RECOVERY' && session){ goScreen('screenGate'); showStep('stepSetNewPassword'); setTimeout(()=>{ resetReady=true; },200); }
+    if(event==='PASSWORD_RECOVERY' && session){ resetFor=session.user.id; if(routedUid!==resetFor) forgetPerson(); goScreen('screenGate'); showStep('stepSetNewPassword'); setTimeout(()=>{ resetReady=true; },200); }
   });
 } else {
   console.warn('dock talk: Supabase is not configured yet. Set SUPABASE_URL and SUPABASE_ANON_KEY at the top of the <script> block.');
