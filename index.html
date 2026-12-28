@@ -2482,7 +2482,7 @@ async function loadIntroSample(forRegion){
     const {data,error} = await sb.from('recurring_deals')
       .select(DEAL+',restaurants!inner(id,name,town,region,status,hours_json)')
       .eq('restaurants.status','approved')
-      .eq('restaurants.region',forRegion);
+      .eq('restaurants.region',forRegion).order('id'); // in the list's own order: of two that start together, both pick the same one as the very next
     if(!error && data){ data.forEach(x=>{ x._hours=x.restaurants&&x.restaurants.hours_json; }); rows=data; }
   }catch(e){ console.error(e); }
   if(forRegion!==region) return; // region changed while this was in flight — stale, ignore
@@ -4886,7 +4886,8 @@ function upGroupBy(list,startKey){
 // none of its words, places or times: that is what the free account opens. The map asks the same.
 function laterOpen(id){ return tmUnlocked()||(!!feedNextId&&String(id)===String(feedNextId)); }
 // Whoever logs in through the shut time machine was promised what is coming: it stands first for them, what is on now after it, until they pull a handle.
-function tmCame(x){ try{ if(x===undefined) return sessionStorage.getItem('dt_tm')==='1'; x?sessionStorage.setItem('dt_tm','1'):sessionStorage.removeItem('dt_tm'); }catch(e){} return false; }
+// 1: the page still has to take them there; 2: it has.
+function tmCame(x){ try{ if(x===undefined) return sessionStorage.getItem('dt_tm')||''; x?sessionStorage.setItem('dt_tm',x):sessionStorage.removeItem('dt_tm'); }catch(e){} return ''; }
 function laterShutHTML(){
   const pics=feedRows?[...new Set([...feedRows.rd,...feedRows.sp].map(x=>x.restaurants&&(x.restaurants.photos||[])[0]).filter(Boolean))].slice(0,3):[]; // any three places, not the ones that come
   const bar=(w,k='')=>`<i class="zu-shape${k}" style="width:${w}%"></i>`;
@@ -4921,6 +4922,7 @@ function renderComingUpFeed(upcomingList){
     hi.oninput=()=>{ tmCame(0); if(+hi.value<+lo.value) hi.value=lo.value; tmHi=+hi.value; tmRenderBody(); };
     lo.onchange=hi.onchange=()=>{ try{ trackEvent('tm_slide',{meta:{a:tmLo,b:tmHi}}); }catch(e){} };
     tmRenderBody();
+    if(tmCame()==='1'&&el.closest('.active')){ tmCame(2); setTimeout(()=>{ if(scrollY<5) window.scrollTo(0,el.getBoundingClientRect().top+scrollY-document.querySelector('.nav').offsetHeight-24); }); } // the time machine stands below everything that is on now
     return;
   }
   const next=groups[0]&&laterOpen(groups[0].deals[0].id)?{...groups[0],deals:groups[0].deals.slice(0,1)}:null, later=groups.length>(next?1:0)||!!next&&groups[0].deals.length>1;
@@ -4950,7 +4952,8 @@ function tmRenderBody(){
   // What starts after the later handle follows by itself, up to the end of tomorrow: with an account nothing that comes is hidden.
   const after=upGroupBy(tmUpcomingCache.filter(d=>d.startMs>tmDateAt(tmHi).getTime())), next=upDayHTML(after,0,after.length), t0=tmDateAt(tmLo).getTime()+1;
   lab.innerHTML=esc(t(deals.length===1?'tmWin1':'tmWin').replace('{n}','\u0001').replace('{a}',a).replace('{b}',b)).replace('\u0001','<b>'+deals.length+'</b>');
-  patchHTML(body,tmCame()?rows(deals.filter(d=>d.firstMs>t0),'s')+next+rows(deals.filter(d=>d.firstMs<=t0),'t'):(rows(deals,'t')||`<div class="tm-empty">${esc(t('tmNone'))}</div>`)+next);
+  const first=rows(deals.filter(d=>d.firstMs>t0),'s')+next, then=rows(deals.filter(d=>d.firstMs<=t0),'t');
+  patchHTML(body,tmCame()&&first?first+(then?`<div class="zu-day">${esc(a)}</div>`+then:''):(rows(deals,'t')||`<div class="tm-empty">${esc(t('tmNone'))}</div>`)+next);
 }
 function renderUpcomingSectionInto(elId, upcomingList, shut=''){ // shut: what stands below for somebody without an account
   if(elId==='feedUpcoming') return renderComingUpFeed(upcomingList);
