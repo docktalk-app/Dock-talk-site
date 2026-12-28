@@ -2722,7 +2722,7 @@ function backBy(n){ window.history.go(-n-layerAt()); } // so many steps back by 
 function backPressed(){
   const from=hereWas, at=hereWas=window.history.state||{}, page=x=>(x.at||0)-(x.layer||0), same=page(from)===page(at), a=at.layer||0, b=from.layer||0;
   if(Date.now()<passOver){ passOver=0; return; }
-  if(same&&a>b) return; // the browser's forward button
+  const ahead=(at.at||0)-(from.at||0); if(ahead>0){ passOver=Date.now()+1000; window.history.go(-ahead); return; } // the browser's forward button: what was closed stays closed, and the page stays where it is
   if(layers.length){ layers[layers.length-1](); return; }
   if(same&&b>a){ passOver=Date.now()+1000; window.history.go(-a-1); }
   goBack();
