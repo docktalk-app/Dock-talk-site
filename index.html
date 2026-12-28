@@ -3925,6 +3925,9 @@ async function handleSession(session){
   if(!mayOpen(document.querySelector('.screen.active')?.id)) goScreen('screenIntro');
   authRouted=true; routedUid=uid;
   const run=routeRun, email=session.user.email;
+  // Safari tells this tab about a login in another one a moment before it hands it over. Asked in between, the answers would be the last person's.
+  for(let i=0;i<20&&savedLogin()!==uid;i++){ await new Promise(ok=>setTimeout(ok,100)); if(run!==routeRun) return; }
+  if(savedLogin()&&savedLogin()!==uid){ authRouted=false; routedUid=null; accountMissing(true); return; }
   setTimeout(()=>{ if(run===routeRun&&!currentDiner&&!isAdmin&&!ownerRestaurants.length) accountMissing(true); },9000);
   const [owned,admin]=await Promise.all([askSure(stop=>myRestaurants(email,stop)), askSure(stop=>sb.from('admins').select('email').eq('email',email).abortSignal(stop).maybeSingle())]);
   const still=(await sb.auth.getSession()).data.session; // without a valid login the database answers "nothing here"
