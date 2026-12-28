@@ -25,6 +25,13 @@
 .nav .bk[hidden],.nav a[hidden]{display:none}
 .nav.has-bk{box-sizing:border-box;padding:calc(6px + env(safe-area-inset-top)) 14px 6px}
 .nav.has-bk .wm{margin:0 auto 0 12px}
+p a,li a{overflow-wrap:anywhere;}
+.stat{display:flex;align-items:center;gap:12px;font-weight:700;}
+#statBtn{flex:none;width:52px;height:32px;border:0;border-radius:100px;background:#8A8F96;padding:0;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+#statBtn[aria-checked="true"]{background:var(--ink);}
+#statBtn i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s;}
+#statBtn[aria-checked="true"] i{transform:translateX(20px);}
+@media (prefers-reduced-motion:reduce){#statBtn i{transition:none;}}
 </style>
 </head>
 <body>
@@ -45,7 +52,9 @@ try{ if(sessionStorage.getItem('dt_in')){ const b=document.getElementById('bk');
   <p>If you create a diner account: your name, email address, town, and a password (stored securely — we never see or store your password in readable form; it is hashed by our authentication provider). If you favorite restaurants, we store which restaurants you've favorited against your account.</p>
   <p>If you create a restaurant account: your name, restaurant name, town, phone number, email address, and password, plus anything you choose to add to your restaurant profile — hours, address, menu text, photos you upload, and the specials you post (text, time slot, expiration, and an optional photo).</p>
   <p><strong>If you turn on notifications:</strong> the address your phone or browser gives us to send them to, your account and email, which notifications you chose, and your phone's time zone, so we can keep quiet hours. You can turn them off at any time.</p>
-  <p>We do not use tracking pixels or third-party advertising networks. We do keep our own usage statistics, tied to a random ID stored on your device rather than to your name or email: which screens are viewed and for how long, which restaurants, deals, phone numbers and map links are tapped, and general device type, language and where a visit came from (for example, a link you followed). We use this to improve Dock Talk, and aggregated, anonymous counts (such as how many people viewed a restaurant's listing) may be shared with restaurants and local partners.</p>
+  <p id="statistics"><strong>Our own statistics.</strong> We count how Dock Talk is used, so we know what to make better: which screens, restaurants and deals are opened and for how long, which towns and filters are picked, taps on a phone number or on directions, favorites, shares, and errors.</p>
+  <p>With it goes a random number your browser or phone made for this, your language and time zone, the kind and width of your screen, whether you've been here before, whether you opened Dock Talk from your Home Screen, and where you came from, such as a link on Instagram. No name and no email, and we never ask your phone where you are. We don't use ad trackers and we don't sell any of it. We may tell a restaurant or a local partner how many people opened a page, called or asked for directions, never who. You can switch this off right here, for this phone or browser:</p>
+  <p class="stat"><button type="button" id="statBtn" role="switch" aria-checked="true" aria-labelledby="statWord"><i></i></button> <span id="statWord">Count my visits</span></p>
 
   <h2>How we use it</h2>
   <ul>
@@ -64,6 +73,14 @@ try{ if(sessionStorage.getItem('dt_in')){ const b=document.getElementById('bk');
   <h2>Restaurant-posted content</h2>
   <p>Menus, specials, and photos posted by restaurants are visible to the public on the diner-facing feed. Restaurants are responsible for the accuracy of what they post — see our <a href="terms.html">Terms of Use</a> for details.</p>
 
+  <h2>How long we keep it</h2>
+  <ul>
+    <li>Your account, your favorites and your notifications: until you delete your account. Then they go at once.</li>
+    <li>A restaurant's page, deals and photos: until the restaurant deletes them or its account.</li>
+    <li>Our statistics: for as long as Dock Talk runs, with no name in them.</li>
+    <li>Our providers may keep their own logs and backups a little longer, for security.</li>
+  </ul>
+
   <h2>Your choices</h2>
   <ul>
     <li>You can update or remove information from your restaurant profile at any time from your dashboard.</li>
@@ -81,5 +98,14 @@ try{ if(sessionStorage.getItem('dt_in')){ const b=document.getElementById('bk');
   <h2>Contact</h2>
   <p>Questions about this policy, or requests about your data: <a href="mailto:southforkdocktalk@gmail.com">southforkdocktalk@gmail.com</a></p>
 </div>
+<script>
+// Off: the random number is thrown away and nothing is counted from this phone or browser any more (see trackEvent in index.html).
+(function(){
+  var b=document.getElementById('statBtn'), w=document.getElementById('statWord'), off=function(){ try{ return localStorage.getItem('dt_nocount')==='1'; }catch(e){ return false; } };
+  function show(){ b.setAttribute('aria-checked',String(!off())); w.textContent=off()?'Your visits are not counted':'Count my visits'; }
+  b.onclick=function(){ try{ if(off()) localStorage.removeItem('dt_nocount'); else { localStorage.setItem('dt_nocount','1'); localStorage.removeItem('dt_anon'); sessionStorage.removeItem('dt_sess'); } }catch(e){} show(); };
+  show(); addEventListener('pageshow',show);
+})();
+</script>
 </body>
 </html>
