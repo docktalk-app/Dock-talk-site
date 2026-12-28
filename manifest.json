@@ -1,6 +1,6 @@
 {
-  "name": "dock talk",
-  "short_name": "dock talk",
+  "name": "docktalk",
+  "short_name": "docktalk",
   "description": "Know what's good tonight before you head out. Browse specials from restaurants in your area.",
   "start_url": "/",
   "display": "standalone",
