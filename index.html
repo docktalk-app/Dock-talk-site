@@ -6386,7 +6386,7 @@ function mapKeep(how){ try{ localStorage.setItem('dt_map',how); }catch(e){} }
 function mapComes(){ if(mapAsked||mapSoon||!feedRows||!mapOpen()||!document.getElementById('screenDiner').classList.contains('active')) return; mapSoon=true; (window.requestIdleCallback||(f=>setTimeout(f,400)))(()=>{ mapSoon=false; if(mapOpen()) mapAsk(); },{timeout:2000}); }
 function mapAsk(){
   if(!mapAsked) mapAsked=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='/map.js'; s.fetchPriority='low'; s.onload=ok; s.onerror=no; document.head.append(s); });
-  mapAsked.then(()=>{ if(mapOpen()) window.isleStart(); if(mapWant) window.isleUp(); mapWant=false; },()=>{ mapAsked=null; mapWant=false; }); // no map today: its small picture stays, and a tap asks again
+  mapAsked.then(()=>{ if(mapOpen()&&feedRows) window.isleStart(); if(mapWant) window.isleUp(); mapWant=false; },()=>{ mapAsked=null; mapWant=false; }); // here before the list (a house was wanted): it starts once the deals stand. No map today: its small picture stays, and a tap asks again
 }
 function mapCard(){ if(window.isleUp) return window.isleUp(); mapWant=true; mapAsk(); }
 function mapTap(){ // the small tab grows into the card
