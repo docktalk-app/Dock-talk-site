@@ -1196,7 +1196,6 @@ const ISLE_SERIF="Newsreader,Georgia,serif", ISLE_SANS="'Libre Franklin',sans-se
 // how: roof (stands on the eaves), hang (from an arm), post (beside the door); then breadth and height in hundredths of the house, colours of board, edge and letters, and the lines: words, size, font, how far down (0 to 1), spread
 const ISLE_SIGNS={
   'six corners fine wines & spirits':{how:'roof',w:88,h:56,shape:'six',board:[38,74,58],edge:[222,178,84],ink:[246,222,160],lines:[['Six Corners','700 19',ISLE_SERIF,.44],['WINES & SPIRITS','700 8.4',ISLE_SANS,.68,.6]]},
-  'funchos':{how:'roof',w:92,h:42,shape:'arch',board:[232,70,140],edge:[250,206,56],ink:[255,246,214],lines:[['FUNCHOS','900 20',ISLE_SANS,.66,1.2]]},
   'sushi by bou':{how:'hang',w:52,h:62,shape:'disc',board:[34,48,92],edge:[232,226,208],ink:[250,244,228],lines:[['sushi','600 18',ISLE_SERIF,.45],['by bou','600 14',ISLE_SERIF,.7]]},
   'hampton bays wine & spirits':{how:'roof',w:98,h:48,shape:'oval',board:[122,34,52],edge:[226,190,120],ink:[252,232,196],lines:[['Hampton Bays','600 16.5',ISLE_SERIF,.47],['WINE & SPIRITS','700 8.6',ISLE_SANS,.72,.7]]},
   'k pasa':{how:'roof',w:84,h:42,shape:'wave',board:[250,190,52],edge:[30,132,138],ink:[24,104,112],lines:[['K PASA','900 22',ISLE_SANS,.7,1]]},
@@ -1333,8 +1332,8 @@ const ISLE_REAL={
     [[-46,42],[8,38]].forEach(([x,W])=>{ P.box(g,frame,x,-30,W,20); P.glass(g,C,lit,x+1.2,-28.8,W/2-1.8,17.6); P.glass(g,C,lit,x+W/2+.6,-28.8,W/2-1.8,17.6); });
     P.wash(g,C,lit,-26,-58,60,26); P.box(g,gold,-22,-51,48,13.6); if(big){ P.words(g,'CRUUST',2,-46.2,w>60?8:9.4,red,'600'); w>60&&P.words(g,'SAG HARBOR, NY',2,-40.2,3,m([54,70,80],[34,42,56],[62,66,66]),'600'); [-17,0,17].forEach(x=>P.arm(g,C,lit,x-2,-52,m([40,42,46],[12,16,24]))); } else P.box(g,red,-15,-47.6,34,6);
     if(big){ P.heads(g,C,lit,[[-34,-15,1.6],[-18,-14.6,1.5],[20,-15,1.6],[36,-14.6,1.5]]); g.fillStyle=m([238,178,70],[134,104,60],[250,188,78]); g.beginPath(); g.arc(-40,-15.4,3.1,0,7); g.fill(); g.strokeStyle=frame; g.lineWidth=.6; g.beginPath(); g.arc(-40,-15.6,1.8,.3,2.84); g.stroke(); g.fillStyle=frame; g.fillRect(-41.4,-17,.7,1.3); g.fillRect(-39.3,-17,.7,1.3); } },{hang:[-45,-70,45,-70],tall:13,top:71,from:'docktalk.chat'}),
-  // Funchos in Riverhead (there is one in Westhampton too, which looks different). Drawn after the picture on its page on docktalk.chat.
-  'Funchos, Riverhead':Object.assign((g,C,lit,w=100)=>{ const P=ISLE_PART, m=(a,b,c)=>P.mix(C,a,b,lit,c), big=w>=27, black=m([46,46,50],[16,20,30]), pink=m([232,70,140],[132,48,92],[232,76,140]), sea=m([42,186,158],[26,84,84],[44,158,136]), wood=m([170,100,62],[62,46,44],[136,84,54]), yellow=m([250,206,56],[140,118,58],[255,212,80]);
+  // Funchos, in Riverhead and in Westhampton: both look like this. Drawn after the picture of the one in Riverhead on docktalk.chat.
+  'Funchos':Object.assign((g,C,lit,w=100)=>{ const P=ISLE_PART, m=(a,b,c)=>P.mix(C,a,b,lit,c), big=w>=27, black=m([46,46,50],[16,20,30]), pink=m([232,70,140],[132,48,92],[232,76,140]), sea=m([42,186,158],[26,84,84],[44,158,136]), wood=m([170,100,62],[62,46,44],[136,84,54]), yellow=m([250,206,56],[140,118,58],[255,212,80]);
     P.shape(g,m([70,72,78],[20,26,36]),[-26,-42,-18,-49,46,-49,51,-42]); P.box(g,pink,-27,-43,78.6,1.9); P.box(g,black,-25,-41.2,75,41.2);
     [-4,10,24,38].forEach(x=>{ P.box(g,m([140,40,56],[62,32,46]),x-.8,-36.4,12.2,16.4); P.glass(g,C,lit,x,-35.4,10.6,15); }); if(big) P.heads(g,C,lit,[[2,-24,1.6],[16,-24.4,1.5],[30,-24,1.6],[44,-24.4,1.5]]);
     // the turquoise bar with its yellow stools
@@ -1345,7 +1344,7 @@ const ISLE_REAL={
     P.box(g,pink,-52,-62,21,45); P.box(g,black,-50.2,-60.2,17.4,33); P.box(g,pink,-52,-19,2,19); P.box(g,pink,-33,-19,2,19); if(big) P.words(g,'FUNCHOS',-41.5,-55.4,3.5,yellow,'900',15.6); const bone=m([246,244,236],[134,138,146],[255,240,206]); g.fillStyle=bone; g.beginPath(); g.arc(-41.5,-43.4,5.4,0,7); g.fill(); g.fillRect(-44.3,-40,5.6,5); g.fillStyle=black; [[-43.7,-43.2],[-39.3,-43.2]].forEach(([x,y])=>{ g.beginPath(); g.arc(x,y,1.5,0,7); g.fill(); }); if(big){ g.fillRect(-42.9,-37.6,.6,2.6); g.fillRect(-41.8,-37.6,.6,2.6); g.fillRect(-40.7,-37.6,.6,2.6); P.box(g,sea,-47,-31.4,11,1.6); }
     if(big){ for(let x=-55;x<-31;x+=3.4) P.box(g,black,x,-12,1.5,12); P.box(g,black,-55,-9.4,24,1.2); P.box(g,black,-55,-4,24,1.2); P.box(g,wood,48.6,-66,1.8,24); } P.wash(g,C,lit,-25,-42,75,20); },{hang:[-30,-64,49,-64],tall:13,top:66,from:'docktalk.chat'}),
 };
-// Two restaurants can share a name; then the town belongs to it ('Funchos, Riverhead').
+// Two restaurants can share a name; then the town belongs to it ('Funchos, Riverhead' would be the one there alone).
 function isleRealName(name,town){ const plain=x=>String(x||'').toLowerCase().replace(/[’']/g,"'").trim(), n=plain(name); return Object.keys(ISLE_REAL).find(k=>plain(k)===n+', '+plain(town))||Object.keys(ISLE_REAL).find(k=>plain(k)===n); }
 /* A house is painted once for each size and light and then only copied, so forty of them cost what forty plain ones do.
    x, y: the middle of its foot, w: its width in points. Gives back its height. */
