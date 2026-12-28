@@ -23,6 +23,7 @@ export default async () => {
   const keep = body.now || body.hours.length ? 600 : 60;
   return new Response(JSON.stringify(body), { headers: {
     "content-type": "application/json",
+    "access-control-allow-origin": "*", // public weather, nothing about anybody: the iPhone app asks from an address of its own
     "cache-control": "public, max-age=0, must-revalidate",
     "netlify-vary": "query=none", // one kept answer: ?x=1 does not ask the Weather Service again
     "netlify-cdn-cache-control": `public, durable, max-age=${keep}, stale-while-revalidate=${keep}`,
