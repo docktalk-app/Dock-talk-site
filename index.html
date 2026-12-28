@@ -2157,7 +2157,7 @@ loadError:"Konnte das gerade nicht laden — versuch es gleich nochmal.",already
 };
 
 for(const [l,w] of Object.entries({en:'Back',es:'Volver',fr:'Retour',zh:'返回',de:'Zurück'})) I18N[l].navBack=w; // the Back button
-let lang = 'en';
+let lang = (()=>{ try{ const l=localStorage.getItem('dt_lang'); return Object.keys(I18N).includes(l)?l:'en'; }catch(e){ return 'en'; } })(); // the one somebody picked last on this phone
 function t(key){ return I18N[lang][key] ?? I18N.en[key] ?? key; }
 // Renders a tagline i18n string, turning a *word* marked with asterisks into a highlighted span.
 function taglineHTML(key){ return t(key).replace(/\*(.+?)\*/, '<span class="tagline-hl">$1</span>'); }
@@ -6241,6 +6241,7 @@ function signedOutHere(){
 /* ══════════ INIT ══════════ */
 document.getElementById('regionSelect').value=region;
 if(ACTIVE_REGIONS.length<2) document.getElementById('regionSelect').style.display='none';
+{ const s=document.getElementById('langSelect'); s.value=lang; s.addEventListener('change',()=>{ try{ localStorage.setItem('dt_lang',s.value); }catch(e){} }); }
 setLang(lang);
 // The in-app ← arrow (above) triggers this indirectly too, via window.history.back()
 // — routing both the phone/browser's own back button and the in-app arrow through
