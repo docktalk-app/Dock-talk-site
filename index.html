@@ -1195,6 +1195,17 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
 .acct-bar span{flex:1;min-width:0;}
 .acct-bar button{flex:none;min-height:44px;padding:8px 14px;border:1px solid currentColor;border-radius:4px;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer;}
 .acct-bar button:disabled{opacity:.5;}
+/* iPhone Settings > Accessibility > Reduce Motion: things fade in where they are, nothing slides */
+@media (prefers-reduced-motion:reduce){
+  @keyframes fadeUp{from{opacity:0;}to{opacity:1;}}
+  @keyframes mdealFade{from{opacity:0;}to{opacity:1;}}
+  .fc-end:before{animation:none;}
+  .sc{transform:none;}
+  .pv,.pv.on{transform:none;}
+  .pv{opacity:0;transition:opacity .2s ease,visibility 0s linear .2s;}
+  .pv.on{opacity:1;transition:opacity .2s ease,visibility 0s;}
+  .gw-toast,.gw-toast.on{transform:translate(-50%,0);transition:opacity .25s;}
+}
 </style>
 </head>
 <body>
