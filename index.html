@@ -5900,8 +5900,10 @@ if(sbReady()){
 /* ══════════ ANALYTICS: anonymous tracking (events table) ══════════ */
 const TRACK_SCREEN_NAMES={screenIntro:'Intro',screenDiner:'Feed (Tonight)',screenExplore:'Explore',screenDetail:'Restaurant page',screenGate:'Sign in / sign up',screenFavorites:'Profile',screenDashboard:'Restaurant dashboard'};
 const trk={q:[],cur:null,start:null,anon:null,sess:null};
+function countOff(){ try{ return localStorage.getItem('dt_nocount')==='1'; }catch(e){ return false; } }
 (function(){
   const rid=()=>(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());
+  if(countOff()) return; // switched off on the privacy page
   try{ trk.anon=localStorage.getItem('dt_anon'); if(!trk.anon){trk.anon=rid(); localStorage.setItem('dt_anon',trk.anon);} }catch(e){ trk.anon=rid(); }
   try{ trk.sess=sessionStorage.getItem('dt_sess'); if(!trk.sess){trk.sess=rid(); sessionStorage.setItem('dt_sess',trk.sess);} }catch(e){ trk.sess=rid(); }
 })();
@@ -5917,6 +5919,7 @@ function trackEvent(name,extra){
 }
 function trackFlush(){
   if(!trk.q.length || isAdmin) { if(isAdmin) trk.q=[]; return; }
+  if(countOff()){ trk.q=[]; trk.anon=null; return; } // switched off while this page lay open behind it
   const body=JSON.stringify(trk.q); trk.q=[];
   try{
     // The columns are named, because the database refuses a mix of events with different fields otherwise, and all of them were lost.
