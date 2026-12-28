@@ -4013,7 +4013,7 @@ async function submitRestaurantSignup(){
     st.textContent=t('emailInUse'); st.className='status-msg err'; return;
   }
   const {error:insertError} = await sb.from('restaurants').insert({region:rsRegion, name, town, phone: phone||null, email, status:'pending'});
-  if(insertError){ console.error(insertError); st.textContent=t('loadError'); st.className='status-msg err'; return; }
+  if(insertError){ console.error(insertError); st.textContent=t('dhNot'); st.className='status-msg err'; return; }
   await endLogin('stay');
   st.textContent='';
   showStep('stepRestaurantWelcome');
@@ -4222,7 +4222,7 @@ async function submitNewPassword(){
   if(!resetReady||now?.user.id!==resetFor){ st.textContent=''; showStep('stepForgotPassword'); const f=document.getElementById('forgotPasswordStatus'); f.textContent=t('resetLinkExpiredMsg'); f.className='status-msg err'; return; } // the link isn't there, or isn't this login's: a new one, please
   st.textContent=t('checking'); st.className='status-msg';
   const {error} = await sb.auth.updateUser({password:p1});
-  if(error){ console.error(error); st.textContent=t('loadError'); st.className='status-msg err'; return; }
+  if(error){ console.error(error); st.textContent=t('dhNot'); st.className='status-msg err'; return; }
   st.textContent=t('passwordUpdatedMsg'); st.className='status-msg';
   // Route them straight into their dashboard/admin panel/feed, same as a
   // normal login — the recovery session Supabase just gave them is a real,
@@ -4243,7 +4243,7 @@ async function submitChangePassword(){
   if(!sbReady()){ st.textContent=t('loadError'); st.className='status-msg err'; return; }
   st.textContent=t('checking'); st.className='status-msg';
   const {error} = await sb.auth.updateUser({password:p1});
-  if(error){ console.error(error); st.textContent=t('loadError'); st.className='status-msg err'; return; }
+  if(error){ console.error(error); st.textContent=t('dhNot'); st.className='status-msg err'; return; }
   document.getElementById('dpNewPassword').value='';
   document.getElementById('dpNewPassword2').value='';
   st.textContent=t('passwordUpdatedMsg'); st.className='status-msg';
@@ -4870,7 +4870,7 @@ async function wkSave(){
   dealHad=wk.id&&wk.was?{id:wk.id,row:wk.was,text:wk.had.text===txt,days:sameSet(wk.days,wk.had.days),slots:sameSet(S,wk.had.slots),times:['a','b','open','close'].every(k=>wk[k]===wk.had[k])}:null;
   try{ await saveRecurring(); }catch(e){ console.error(e); st.textContent=t('loadError'); st.className='status-msg err'; }
   form.busy=false; if(!currentRestaurant||currentRestaurant.id!==forId||wk!==form) return;
-  if(st.classList.contains('err')||!st.textContent){ wkSay(!st.textContent||st.textContent.startsWith(t('loadError'))?t('dhNot'):st.textContent); wkMore(); return; }
+  if(st.classList.contains('err')||!st.textContent){ wkSay(!st.textContent||st.textContent.startsWith(t('loadError'))||st.textContent.startsWith(t('dhNot'))?t('dhNot'):st.textContent); wkMore(); return; }
   st.textContent=''; document.getElementById('wkText').value=''; draftSoon(); if(dhTab==='recurring') dhHome();
 }
 /* ---- your page ---- */
@@ -5155,7 +5155,7 @@ async function saveRecurring(){
     if(!ch) break;
     ({data:savedRows, error} = await saveRd(plc));
   }
-  if(error){ console.error(error); st.textContent=t('loadError')+' ('+(error.message||'error')+')'; st.className='status-msg err'; return; }
+  if(error){ console.error(error); st.textContent=t('dhNot')+' ('+(error.message||'error')+')'; st.className='status-msg err'; return; }
   if(!savedRows || !savedRows.length){ st.textContent=t(editId?'dealGone':'notSavedDeal'); st.className='status-msg err'; if(editId&&open()) loadRecurringList(); return; }
   if(!open()) return;
   const wasEditing = !!editId;
@@ -5234,7 +5234,7 @@ async function delRecurringDeal(id){
   const {data:deletedRows, error} = await sb.from('recurring_deals').delete().eq('id',id).select('id');
   if(error){
     console.error(error);
-    if(el) el.insertAdjacentHTML('afterbegin', `<p class="status-msg err" style="margin-bottom:10px;">${t('loadError')}</p>`);
+    if(el) el.insertAdjacentHTML('afterbegin', `<p class="status-msg err" style="margin-bottom:10px;">${t('dhNot')}</p>`);
     return;
   }
   if(!deletedRows || !deletedRows.length){
@@ -5242,7 +5242,7 @@ async function delRecurringDeal(id){
     // row-level-security policy blocking the delete silently. Surface this
     // instead of pretending it worked.
     console.error('delRecurringDeal: delete matched 0 rows (likely blocked by RLS policy) for id', id);
-    if(el) el.insertAdjacentHTML('afterbegin', `<p class="status-msg err" style="margin-bottom:10px;">${t('loadError')}</p>`);
+    if(el) el.insertAdjacentHTML('afterbegin', `<p class="status-msg err" style="margin-bottom:10px;">${t('dhNot')}</p>`);
     return;
   }
   if(String(editingRecurringId)===String(id)) resetRecurringForm();
@@ -5493,7 +5493,7 @@ async function saveMenu(){
   if(!sbReady()){ st.textContent=t('loadError'); st.className='status-msg err'; return; }
   st.textContent=t('checking'); st.className='status-msg';
   const now=await restaurantNow(rest.id,'menu'); if(!here()) return;
-  if(!now){ st.textContent=t('loadError'); st.className='status-msg err'; return; }
+  if(!now){ st.textContent=t('dhNot'); st.className='status-msg err'; return; }
   const theirs=sameJson(now.menu||{}), mine=sameJson(menu);
   if(theirs!==menuWas && theirs!==mine && mine!==menuMine){ // changed elsewhere and here: show theirs, keep what is typed, save nothing yet
     menuOtherShow(now.menu); menuWas=theirs; return;
@@ -5501,7 +5501,7 @@ async function saveMenu(){
   const keep=theirs!==menuWas && mine===menuMine; // nothing changed here: what stands there stays
   if(!keep){
     const {data:upd,error} = await sb.from('restaurants').update({menu}).eq('id', rest.id).select('id'); if(!here()) return;
-    if(error){ console.error(error); st.textContent=t('loadError'); st.className='status-msg err'; return; }
+    if(error){ console.error(error); st.textContent=t('dhNot'); st.className='status-msg err'; return; }
     if(!upd || !upd.length){ st.textContent=t('saveBlocked'); st.className='status-msg err'; return; }
   }
   currentRestaurant.menu = keep?now.menu:menu;
@@ -5771,7 +5771,7 @@ async function postSpecial(){
     : sb.from('specials').insert({ restaurant_id: forId, photo_url:photoUrl, ...pl });
   let {data:rows,error} = await saveSp(payload);
   if(error && /slots/i.test(error.message||'')){ const pl2={...payload}; delete pl2.slots; ({data:rows,error} = await saveSp(pl2)); }  // before slots_migration.sql has been run
-  if(error){ console.error(error); st.textContent=t('loadError'); st.className='status-msg err'; return; }
+  if(error){ console.error(error); st.textContent=t('dhNot'); st.className='status-msg err'; return; }
   if(editId && !(rows&&rows.length)){ st.textContent=t('dealGone'); st.className='status-msg err'; if(currentRestaurant&&currentRestaurant.id===forId) loadPosted(); return; } // somebody deleted it meanwhile
   if(!currentRestaurant||currentRestaurant.id!==forId) return;
   const wasEditing=!!editId;
@@ -5840,12 +5840,12 @@ async function delPost(id){
   const {data:deletedRows, error} = await sb.from('specials').delete().eq('id',id).select('id');
   if(error){
     console.error(error);
-    if(el) el.insertAdjacentHTML('afterbegin', `<p class="status-msg err" style="margin-bottom:10px;">${t('loadError')}</p>`);
+    if(el) el.insertAdjacentHTML('afterbegin', `<p class="status-msg err" style="margin-bottom:10px;">${t('dhNot')}</p>`);
     return;
   }
   if(!deletedRows || !deletedRows.length){
     console.error('delPost: delete matched 0 rows (likely blocked by RLS policy) for id', id);
-    if(el) el.insertAdjacentHTML('afterbegin', `<p class="status-msg err" style="margin-bottom:10px;">${t('loadError')}</p>`);
+    if(el) el.insertAdjacentHTML('afterbegin', `<p class="status-msg err" style="margin-bottom:10px;">${t('dhNot')}</p>`);
     return;
   }
   if(String(editingSpecialId)===String(id)) resetSpecialForm();
@@ -5950,7 +5950,7 @@ async function cfDo(){
     if(drop.length){ const r=await sb.from('recurring_deals').update({enabled:false}).in('id',drop).select('id'); err=err||r.error; }
   }
   const r2=await sb.from('restaurants').update({confirmed_at:now,confirmed_by:by,confirm_via:via,confirm_note:note}).in('id',rids).select('id'); err=err||r2.error;
-  if(err){ console.error(err); sheet.busy=false; if(run!==routeRun) return; if(cf!==sheet){ if(cf){ const o=document.getElementById('cfStatus'); o.textContent=(sheet.name?sheet.name+': ':'')+t('loadError'); o.className='status-msg err'; return; } cf=sheet; cfRender(); cfShow(); document.getElementById('cfStatus').textContent=t('loadError'); document.getElementById('cfStatus').className='status-msg err'; return; } st.textContent=t('loadError')+' ('+(err.message||'error')+')'; st.className='status-msg err'; document.getElementById('cfGo').disabled=false; return; }
+  if(err){ console.error(err); sheet.busy=false; if(run!==routeRun) return; if(cf!==sheet){ if(cf){ const o=document.getElementById('cfStatus'); o.textContent=(sheet.name?sheet.name+': ':'')+t('dhNot'); o.className='status-msg err'; return; } cf=sheet; cfRender(); cfShow(); document.getElementById('cfStatus').textContent=t('dhNot'); document.getElementById('cfStatus').className='status-msg err'; return; } st.textContent=t('dhNot')+' ('+(err.message||'error')+')'; st.className='status-msg err'; document.getElementById('cfGo').disabled=false; return; }
   const fromDash=sheet.fromDash;
   if(currentRestaurant && rids.includes(currentRestaurant.id)){ Object.assign(currentRestaurant,{confirmed_at:now,confirmed_by:by,confirm_via:via,confirm_note:note}); }
   if(cf===sheet) closeConfirmSheet(); // Back may have shut it while this was saving; not saved, it opens again and says so
