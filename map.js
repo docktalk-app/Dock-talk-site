@@ -517,7 +517,7 @@ function isleThread(){
 const ISLE_SOFT=700, ISLE_STAND=450; // milliseconds
 function isleCardHTML(d){
   const fav=favoritesSet.has(d.rid), soon=d.to-isle.t.shown<=36e5, until=d.endLabel?t('tmUntil').replace('{t}',d.endLabel):'';
-  return `<div class="feed-card isle-card" data-key="${esc(d.id)}"${isleCounts(d)} role="button" tabindex="0" onclick="isleTold('${esc(d.rid)}',event)"><i style="${phBgStyle(d,PHOTO_SMALL)}"></i><div><b>${esc(d.restaurant)}</b><span>${esc(dealHeadline(d))}</span><small><em>${esc(d.town||'')}</em>${until?`<em${soon?' class="soon"':''}>${esc(until)}</em>`:''}</small></div><button type="button" class="fav-btn${fav?' active':''}" onclick="toggleFavorite('${esc(d.rid)}',event)" aria-label="${esc(t(fav?'favoriteRemove':'favoriteAdd'))}">${fav?'♥':'♡'}</button></div>`;
+  return `<div class="feed-card isle-card" data-key="${esc(d.id)}"${isleCounts(d)} role="button" tabindex="0" onclick="isleTold('${esc(d.rid)}',event)">${islePic(d)}<div><b>${esc(d.restaurant)}</b><span>${esc(dealHeadline(d))}</span><small><em>${esc(d.town||'')}</em>${until?`<em${soon?' class="soon"':''}>${esc(until)}</em>`:''}</small></div><button type="button" class="fav-btn${fav?' active':''}" onclick="toggleFavorite('${esc(d.rid)}',event)" aria-label="${esc(t(fav?'favoriteRemove':'favoriteAdd'))}">${fav?'♥':'♡'}</button></div>`;
 }
 // The town in the middle of the ride decides, already while the finger slides (now): the list never waits for the ride to come to rest.
 function isleCards(now0){
@@ -643,10 +643,16 @@ function isleHouseAt(x,y){ // the lit house a finger means on the still map
   const town=isleNear(x,y), c=isleHome(); let best=null, d=1e9; if(town) isle.houses.forEach(h=>{ if(h.town!==town||!h.want) return; const p=isleSee(c,...h.at), q=isleLamp(h,p), k=Math.hypot(q[0]-x,(q[1]-5-y)*.6); if(k<d){ d=k; best=h; } }); return best;
 }
 function isleOpen(rid){ const h=isle.houses.find(q=>q.rid===rid); if(!h) return; const again=isle.card&&isle.card.h.rid===rid; isleShut(); if(!again) isleGrow(h); }
+// the picture beside a deal: its own photo, else the restaurant's; a wide one of those, mostly a logo, stands whole
+function islePic(d){
+  const L=isle.logos||(isle.logos={}), own=d.photo, p=own||d.rphotos&&d.rphotos[0]||'';
+  if(p&&!own&&!(p in L)){ L[p]=false; const im=new Image(); im.onload=()=>{ if(im.naturalWidth<=im.naturalHeight*1.7) return; L[p]=true; document.querySelectorAll('.isle-card>i,.isle-grown-in>i').forEach(i=>{ if(i.dataset.pic===p) i.classList.add('whole'); }); }; im.src=photoAt(p,PHOTO_SMALL); }
+  return `<i${!own&&L[p]?' class="whole"':''} data-pic="${esc(p)}" style="${phBgStyle(own?{...d,rphotos:[]}:d,PHOTO_SMALL)}${p?'':';background-position:81% center'}"></i>`; // without any, its house: it stands right of the middle
+}
 function isleCardFill(k){ // what stands on it; the hour may have moved on
-  const h=k.h, at=isle.t.shown, on=isle.live.filter(d=>String(d.rid)===h.rid).sort((a,b)=>a.to-b.to).slice(0,2), next=on.length?null:isleAllDay.filter(d=>String(d.rid)===h.rid&&d.from>at).sort((a,b)=>a.from-b.from)[0], show=on[0]||next||isleAllDay.find(d=>String(d.rid)===h.rid), pic=show?phBgStyle(show,PHOTO_SMALL):'';
+  const h=k.h, at=isle.t.shown, on=isle.live.filter(d=>String(d.rid)===h.rid).sort((a,b)=>a.to-b.to).slice(0,2), next=on.length?null:isleAllDay.filter(d=>String(d.rid)===h.rid&&d.from>at).sort((a,b)=>a.from-b.from)[0], show=on[0]||next||isleAllDay.find(d=>String(d.rid)===h.rid);
   const line=(d,small)=>`<span>${esc(dealHeadline(d))}</span>${small?`<small>${esc(small)}</small>`:''}`;
-  patchHTML(k.el,`<div class="isle-grown-in">${pic?`<i style="${pic}"></i>`:''}<div><b>${esc(h.label)}</b>${on.length?on.map(d=>line(d,d.endLabel?t('tmUntil').replace('{t}',d.endLabel):'')).join(''):`<small>${esc(isleSays(0))}</small>${next?line(next,t('isleNext').replace('{t}',tmClock(next.from))):''}`}</div></div><button type="button" class="isle-full" onclick="openDetail('${esc(h.rid)}')">${esc(t('isleFull'))}<i aria-hidden="true">›</i></button><button type="button" class="sr-only" onclick="isleShut()">${esc(t('isleShutIt'))}</button>`);
+  patchHTML(k.el,`<div class="isle-grown-in">${show?islePic(show):''}<div><b>${esc(h.label)}</b>${on.length?on.map(d=>line(d,d.endLabel?t('tmUntil').replace('{t}',d.endLabel):'')).join(''):`<small>${esc(isleSays(0))}</small>${next?line(next,t('isleNext').replace('{t}',tmClock(next.from))):''}`}</div></div><button type="button" class="isle-full" onclick="openDetail('${esc(h.rid)}')">${esc(t('isleFull'))}<i aria-hidden="true">›</i></button><button type="button" class="sr-only" onclick="isleShut()">${esc(t('isleShutIt'))}</button>`);
 }
 function isleGrow(h){
   if(isleAllDay.some(d=>String(d.rid)===h.rid)) trackEvent('preview_open',{restaurant_id:h.rid});
@@ -1651,6 +1657,7 @@ button.isle-mark:focus-visible{outline:3px solid #fff;outline-offset:4px;border-
 .isle-grown.down:after{bottom:auto;top:-6px;}
 .isle-grown-in{display:flex;gap:11px;align-items:center;padding:10px 14px 10px 10px;}
 .isle-grown-in>i{flex:none;width:60px;height:60px;border-radius:7px;background-size:cover;background-position:center;}
+.isle-card>i.whole,.isle-grown-in>i.whole{background-size:contain;background-repeat:no-repeat;background-color:#fff;}
 .isle-grown-in>div{min-width:0;}
 html[data-theme] body .isle-grown b{display:block;font:500 19px/1.15 'Newsreader',serif!important;letter-spacing:-.2px;color:inherit;}
 .isle-grown span{display:block;margin-top:2px;font-size:15px;font-weight:600;line-height:1.25;color:#B8281E;}
