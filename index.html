@@ -1306,6 +1306,7 @@ html body #screenDetail .rd-hero.longname{min-height:336px} html body #screenDet
 /* the restaurants' side: what they posted, as guests see it */
 .dh-seen .dc{pointer-events:none;margin:10px 0 12px!important} .dh-seen .dc .fav-btn{display:none!important}
 /* the opening page: what's on, in big photos to swipe */
+@font-face{font-family:'Newsreader';font-style:italic;font-weight:400 700;font-display:swap;src:url(/fonts/newsreader-italic-latin.woff2) format('woff2')} /* here too: whoever has been on the site keeps their stored fonts.css, which doesn't have it */
 html[data-theme] body .intro-headline em,html[data-theme] body .tour-h em{font-family:'Newsreader',serif!important;font-style:italic!important;font-weight:500!important;letter-spacing:-.02em}
 html body .intro{padding-top:26px} html body .intro-mos{display:flex;gap:12px;margin:10px -24px 26px;padding:0 24px 6px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 24px;scrollbar-width:none} .intro-mos::-webkit-scrollbar,html body .intro-mos:after{display:none}
 html body .intro-mos>*{flex:none;width:min-content;min-width:158px;min-height:214px;height:auto;border-radius:18px;transform:none} .intro-mos button{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:46px 12px 12px;border:none;overflow:hidden;background:#222 center/cover;color:#fff;font-family:inherit;cursor:pointer;scroll-snap-align:start;-webkit-tap-highlight-color:transparent} .intro-mos button:before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.84),rgba(0,0,0,.3) 48%,rgba(0,0,0,0) 70%)} .intro-mos button>*{position:relative} .intro-mos button:active{filter:brightness(.92)}
@@ -6279,7 +6280,7 @@ function voteDraw(tapped){
 function vote(v){
   const d=pvCur, id=d&&d.id; if(!id) return; const now=votes[id]===v?0:v; delete votes[id]; if(now) votes[id]=now;
   const ids=Object.keys(votes); if(ids.length>400) ids.slice(0,ids.length-400).forEach(k=>delete votes[k]); try{ localStorage.setItem('dt_votes',JSON.stringify(votes)); }catch(e){}
-  voteDraw(v); if(!ownerRestaurants.some(x=>String(x.id)===String(d.rid))) trackEvent('deal_vote',{restaurant_id:d.rid,meta:{did:String(id),v:now,t:dealName(d).slice(0,60)}}); // an owner's own deals don't count
+  voteDraw(v); if(!ownerRestaurants.some(x=>String(x.id)===String(d.rid))) trackEvent('deal_vote',{restaurant_id:d.rid,meta:{did:String(id),v:now,at:Date.now(),t:dealName(d).slice(0,60)}}); // an owner's own deals don't count
 }
 function pvFill(d){
   pvRid=d.rid; pvCur=d; voteDraw();
@@ -6395,7 +6396,7 @@ function pvLockScroll(on){
   if(on){ if(b.classList.contains('pv-lock')) return; pvScrollY=window.pageYOffset||document.documentElement.scrollTop||0; b.style.top=(-pvScrollY)+'px'; b.classList.add('pv-lock'); }
   else{ if(!b.classList.contains('pv-lock')) return; b.classList.remove('pv-lock'); b.style.top=''; window.scrollTo(0,pvScrollY); }
 }
-function closePreview(){ if(document.getElementById('rpSheet').classList.contains('on')) closeReport(); document.getElementById('pvScrim').classList.remove('on'); document.getElementById('pvSheet').classList.remove('on'); pvLockScroll(false); }
+function closePreview(){ closeLightbox(); if(document.getElementById('rpSheet').classList.contains('on')) closeReport(); document.getElementById('pvScrim').classList.remove('on'); document.getElementById('pvSheet').classList.remove('on'); pvLockScroll(false); }
 let leaving=''; // while somebody signs out here by their own choice: 'home' ends on the opening page, 'stay' where they are
 async function signOut(){ await endLogin('home'); }
 // Ends the login on this phone; another phone or computer stays signed in. The library forgets it
@@ -6434,9 +6435,9 @@ function mapKeep(how){ try{ localStorage.setItem('dt_map',how); }catch(e){} }
 function mapComes(){ if(mapAsked||mapSoon||!feedRows||!mapOpen()||!document.getElementById('screenDiner').classList.contains('active')) return; mapSoon=true; (window.requestIdleCallback||(f=>setTimeout(f,400)))(()=>{ mapSoon=false; if(mapOpen()) mapAsk(); },{timeout:2000}); }
 function mapAsk(){
   if(!mapAsked) mapAsked=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='/map.js'; s.fetchPriority='low'; s.onload=ok; s.onerror=no; document.head.append(s); });
-  mapAsked.then(()=>{ if(mapOpen()&&feedRows) window.isleStart(); if(mapWant) window.isleUp(); mapWant=false; },()=>{ mapAsked=null; mapWant=false; }); // here before the list (a house was wanted): it starts once the deals stand. No map today: its small picture stays, and a tap asks again
+  mapAsked.then(()=>{ if(!feedRows) return; if(mapOpen()) window.isleStart(); if(mapWant) window.isleUp(); mapWant=false; },()=>{ mapAsked=null; mapWant=false; }); // here before the list (a house was wanted): it starts once the deals stand. No map today: its small picture stays, and a tap asks again
 }
-function mapCard(){ if(window.isleUp) return window.isleUp(); mapWant=true; mapAsk(); }
+function mapCard(){ if(window.isleUp&&feedRows) return window.isleUp(); mapWant=true; mapAsk(); }
 function mapTap(){ // the small tab grows into the card
   const page=document.documentElement, el=document.getElementById('isle'), tab=document.getElementById('mapTab'), a=tab.getBoundingClientRect(); if(mapOpen()) return;
   page.classList.toggle('map-late',mapLate()); page.classList.add('isle-peek'); mapSay(); mapKeep('card');
@@ -6892,8 +6893,9 @@ function anMonthly(d){
 async function anVotes(){ // the last answer of each phone to each deal
   const since=new LIDate(); since.setHours(0,0,0,0); since.setDate(since.getDate()-((anRange||1)-1));
   let q=sb.from('events').select('anon_id,restaurant_id,meta').eq('name','deal_vote'); if(anRange) q=q.gte('created_at',since.toISOString()); if(anRegion) q=q.eq('region',anRegion);
-  const [{data,error},{data:rs}]=await Promise.all([q.order('id',{ascending:false}).limit(1000),sb.from('restaurants').select('id,name')]).catch(e=>[{error:e},{}]);
+  const [{data,error},{data:rs}]=await Promise.all([q.order('created_at',{ascending:false}).limit(1000),sb.from('restaurants').select('id,name')]).catch(e=>[{error:e},{}]);
   if(error||!data){ console.error(error); return ''; }
+  data.sort((a,b)=>((b.meta||{}).at||0)-((a.meta||{}).at||0)); // several taps come in one bundle, with one time from the database: the phone's own clock says which was last
   const seen=new Set(), deals=new Map(), name=new Map((rs||[]).map(r=>[String(r.id),r.name]));
   data.forEach(e=>{ const m=e.meta||{}, k=e.anon_id+'|'+m.did; if(!m.did||seen.has(k)) return; seen.add(k); if(!m.v) return; const d=deals.get(m.did)||{t:m.t,r:name.get(String(e.restaurant_id))||'',up:0,down:0}; m.v>0?d.up++:d.down++; deals.set(m.did,d); });
   const list=[...deals.values()].sort((a,b)=>b.up+b.down-a.up-a.down||b.up-a.up).slice(0,20);
