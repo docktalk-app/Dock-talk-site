@@ -2550,6 +2550,8 @@ function navBackTap(){
 // Where a long language or large letters leave no room for the word, the arrow stands alone.
 function navFit(){ const n=document.getElementById('nav'); n.classList.remove('tight'); n.classList.add('fit'); const over=n.lastElementChild.getBoundingClientRect().right>n.getBoundingClientRect().right-parseFloat(getComputedStyle(n).paddingRight)+.5; n.classList.remove('fit'); n.classList.toggle('tight',over); }
 window.addEventListener('resize',navFit); if(document.fonts) document.fonts.ready.then(()=>navFit());
+// Safari's "aA" makes the letters bigger on a page that is open already: then the bar and the restaurant's fields are measured again.
+if(window.ResizeObserver){ let tall=0; new ResizeObserver(()=>{ const x=document.getElementById('navWordmark').offsetHeight; if(x===tall) return; tall=x; navFit(); ['tnText','wkText'].forEach(i=>{ const ta=document.getElementById(i); if(ta.offsetHeight) dhTall(ta); }); }).observe(document.getElementById('navWordmark')); }
 function goBack(){
   if(dhTab!=='home'&&document.querySelector('.screen.active')?.id==='screenDashboard'){ showDashTab('home'); return; } // back to the restaurant's page first
   // The sign-in/sign-up screen holds several steps (diner and restaurant, login and
@@ -4468,21 +4470,29 @@ function tnDraw(focus){
   const ta=document.getElementById('tnText'); if(!ta||!tn.slots) return;
   const more=document.getElementById('tnMore'), h=new LIDate().getHours(), eg=t('dhEg');
   ta.placeholder=t(specialsCache.length?'dhAskMore':h>=14||h<5?'dhAskNight':'dhAskDay')+(specialsCache.length?'':'\n'+eg); ta.setAttribute('aria-label',t(specialsCache.length?'dhAskMore':'dhAskNight'));
-  ta.style.height='auto'; ta.style.height=Math.max(76,ta.scrollHeight+3)+'px';
+  dhTall(ta);
   if((focus||ta.value.trim())&&!tn.open){ tn.open=true; tnMore(); }
   more.hidden=!tn.open;
 }
-function tnMore(){
+// An iPhone's time wheel stays open only while its box stays the same box, so a turn of it changes everything around the box, never the box itself.
+function dhAround(el,html,at){
+  if(!at){ el.innerHTML=html; return; } const n=document.createElement('div'); n.innerHTML=html; const twin=n.querySelector('#'+at.id), old=[...el.children], now=[...n.children];
+  if(!twin||old.length!==now.length){ el.innerHTML=html; return; }
+  old.forEach((x,i)=>{ if(!x.contains(at)){ x.replaceWith(now[i]); return; }
+    const a=[...x.children], b=[...now[i].children]; a.forEach((f,k)=>{ if(!f.contains(at)) f.replaceWith(b[k]); else { while(at.nextSibling) at.nextSibling.remove(); while(twin.nextSibling) at.after(twin.parentNode.lastChild); } }); });
+}
+function tnMore(at){
   const el=document.getElementById('tnMore'); if(!tn.slots) return; const names=t('slots');
   const says=tn.from?dhT('dhFromUntil',{a:dhHm(tn.from),t:tn.until?dhHm(tn.until):'…'}):!tn.until?dhT('dhNoEnd'):dhT(tn.close?'dhUntilClose':'dhUntil',{t:'\u0001'}).replace('\u0001',dhAt(tn.until));
-  el.innerHTML=`<div class="f-seg">${SLOT_KEYS.map((k,i)=>`<button type="button" class="${tn.slots.has(k)?'on':''}" aria-pressed="${tn.slots.has(k)}" onclick="tnSlot('${k}')">${esc(names[i])}</button>`).join('')}</div>
+  dhAround(el,`<div class="f-seg">${SLOT_KEYS.map((k,i)=>`<button type="button" class="${tn.slots.has(k)?'on':''}" aria-pressed="${tn.slots.has(k)}" onclick="tnSlot('${k}')">${esc(names[i])}</button>`).join('')}</div>
     <button type="button" class="btn btn-sunset" style="margin-top:10px;" onclick="tnPost()" ${tn.busy?'disabled':''}>${dhT(tn.busy?tn.edit?'dhSaving':'dhPosting':tn.edit?'dhSaveIt':'dhPost')}</button>
     <div class="dh-line" style="margin-top:8px;"><span>${says}</span><button type="button" class="dh-a" onclick="tn.time=!tn.time;tnMore()" aria-expanded="${tn.time}">${dhT('dhTime')}</button></div>
-    ${tn.time?`<div class="dh-times"><div class="field"><label for="tnFrom">${dhT('dhFrom')}</label>${tn.from||tn.set?`<input type="time" id="tnFrom" value="${esc(tn.from)}" onchange="tn.from=this.value;tnMore()">`:`<div class="dh-auto">${dhT('dhNow')}</div>`}<button type="button" class="dh-a" onclick="${tn.from||tn.set?"tn.from='';tn.set=false":'tn.set=true;tn.from=tnNext()'};tnMore()">${dhT(tn.from||tn.set?'dhNow':'wkSetTime')}</button></div><div class="field"><label for="tnUntil">${dhT('dhTo')}</label><input type="time" id="tnUntil" value="${esc(tn.until||'')}" onchange="tn.until=this.value;tn.close=false;tnMore()">${!tn.close&&todayHoursOf(currentRestaurant)?`<button type="button" class="dh-a" onclick="tn.until=hLast(todayHoursOf(currentRestaurant));tn.close=true;tnMore()">${dhT('wkCloses')}</button>`:''}</div></div>`:''}
+    ${tn.time?`<div class="dh-times"><div class="field"><label for="tnFrom">${dhT('dhFrom')}</label>${tn.from||tn.set?`<input type="time" id="tnFrom" value="${esc(tn.from)}" onchange="tn.from=this.value;tnMore(this)">`:`<div class="dh-auto">${dhT('dhNow')}</div>`}<button type="button" class="dh-a" onclick="${tn.from||tn.set?"tn.from='';tn.set=false":'tn.set=true;tn.from=tnNext()'};tnMore()">${dhT(tn.from||tn.set?'dhNow':'wkSetTime')}</button></div><div class="field"><label for="tnUntil">${dhT('dhTo')}</label><input type="time" id="tnUntil" value="${esc(tn.until||'')}" onchange="tn.until=this.value;tn.close=false;tnMore(this)">${!tn.close&&todayHoursOf(currentRestaurant)?`<button type="button" class="dh-a" onclick="tn.until=hLast(todayHoursOf(currentRestaurant));tn.close=true;tnMore()">${dhT('wkCloses')}</button>`:''}</div></div>`:''}
     <div class="dh-ph">${pendingPhoto?`<img src="${esc(pendingPhoto)}" alt="">`:''}<button type="button" class="dh-a" onclick="${pendingPhoto?'clearPhoto()':"document.getElementById('pPhoto').click()"}">${dhT(pendingPhoto?'dhPhotoNo':'dhPhoto')}</button><button type="button" class="dh-a" onclick="tnSee()">${dhT('dhSee')}</button></div>
-    ${tn.edit?`<button type="button" class="dh-a" onclick="tnDrop()">${dhT('dhNever')}</button>`:`<p class="dh-p" style="margin-top:4px;">${dhT('dhHint')}</p>`}`;
+    ${tn.edit?`<button type="button" class="dh-a" onclick="tnDrop()">${dhT('dhNever')}</button>`:`<p class="dh-p" style="margin-top:4px;">${dhT('dhHint')}</p>`}`,at);
   dhStack(el);
 }
+function dhTall(ta){ const empty=!ta.value; if(empty) ta.value=ta.placeholder; ta.style.height='auto'; ta.style.height=Math.max(76,ta.scrollHeight+3)+'px'; if(empty) ta.value=''; } // an empty field is as tall as its example
 // With large letters the two times stand one under the other.
 function tnNext(){ const m=(Math.floor((new LIDate().getHours()*60+new LIDate().getMinutes())/30)+1)*30%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); } // the next half hour
 function dhStack(el){ const b=el.querySelector('.f-seg button')||el.querySelector('h2'), g=document.createRange(); if(!b||!b.offsetHeight) return; g.selectNodeContents(b); document.documentElement.classList.toggle('dh-big',g.getClientRects()[0].height>(b.tagName==='H2'?42:26)); }
@@ -4581,20 +4591,20 @@ function wkStart(x){
     :{id:null,days:new Set(),slots:new Set(),a:'17:00',b:has?'':'21:00',open:false,close:has}; wk.own=!!x; wk.time=false; wk.busy=false;
   document.getElementById('wkText').value=x?dhJoin(x):''; document.getElementById('wkStatus').textContent=''; wkSize(); wkMore();
 }
-function wkSize(){ const ta=document.getElementById('wkText'); ta.placeholder=t('wkEg'); ta.setAttribute('aria-label',t('wkAsk')); ta.style.height='auto'; ta.style.height=Math.max(76,ta.scrollHeight+3)+'px'; }
+function wkSize(){ const ta=document.getElementById('wkText'); ta.placeholder=t('wkEg'); ta.setAttribute('aria-label',t('wkAsk')); dhTall(ta); }
 function wkSlots(){ // the part of the day follows the time until somebody picks it
   if(wk.own&&wk.slots.size) return wk.slots; if(wk.open&&wk.close) return new Set(['lunch','dinner']); const m=wk.open?12*60:dtMin(wk.a); if(m===null) return wk.slots; return new Set([m<630?'breakfast':m<870?'lunch':m<1020?'happy_hour':'dinner']);
 }
-function wkMore(){
+function wkMore(at){
   const S=wkSlots(), names=t('slots'), on=wk.open, off=wk.close, a=wk.a&&dhHm(wk.a), b=wk.b&&dhHm(wk.b), photo=pendingRdPhoto||(!rdPhotoRemoved?existingRdPhotoUrl:null);
   const says=on&&off?dhT('wkAllDay'):on?dhT('wkOpenTo',{b:b||'…'}):off?dhT('wkFromClose',{a:a||'…'}):dhT('wkFromTo',{a:a||'…',b:b||'…'});
-  const side=(label,id,val,auto,word,key)=>`<div class="field"><label for="${id}">${dhT(label)}</label>${auto?`<div class="dh-auto">${dhT(word)}</div>`:`<input type="time" id="${id}" value="${esc(val||'')}" onchange="wk.${key==='open'?'a':'b'}=this.value;wkMore()">`}<button type="button" class="dh-a" onclick="wk.${key}=!wk.${key};wkMore()">${dhT(auto?'wkSetTime':word)}</button></div>`;
-  document.getElementById('wkMore').innerHTML=`<div class="f-seg d7" role="group" aria-label="${dhT('wkDays')}">${[0,1,2,3,4,5,6].map(d=>`<button type="button" class="${wk.days.has(d)?'on':''}" aria-pressed="${wk.days.has(d)}" onclick="wk.days.has(${d})?wk.days.delete(${d}):wk.days.add(${d});wkMore()">${esc(hDayName(d))}</button>`).join('')}</div>
+  const side=(label,id,val,auto,word,key)=>`<div class="field"><label for="${id}">${dhT(label)}</label>${auto?`<div class="dh-auto">${dhT(word)}</div>`:`<input type="time" id="${id}" value="${esc(val||'')}" onchange="wk.${key==='open'?'a':'b'}=this.value;wkMore(this)">`}<button type="button" class="dh-a" onclick="wk.${key}=!wk.${key};wkMore()">${dhT(auto?'wkSetTime':word)}</button></div>`;
+  dhAround(document.getElementById('wkMore'),`<div class="f-seg d7" role="group" aria-label="${dhT('wkDays')}">${[0,1,2,3,4,5,6].map(d=>`<button type="button" class="${wk.days.has(d)?'on':''}" aria-pressed="${wk.days.has(d)}" onclick="wk.days.has(${d})?wk.days.delete(${d}):wk.days.add(${d});wkMore()">${esc(hDayName(d))}</button>`).join('')}</div>
     <button type="button" class="btn btn-sunset" style="margin-top:10px;" onclick="wkSave()" ${wk.busy?'disabled':''}>${dhT(wk.busy?'dhSaving':wk.id?'dhSaveIt':'wkSave')}</button>
     <div class="dh-line" style="margin-top:8px;"><span>${says}</span><button type="button" class="dh-a" aria-expanded="${wk.time}" onclick="wk.time=!wk.time;wkMore()">${dhT('dhTime')}</button></div>
     ${wk.time?`<div class="dh-times">${side('dhFrom','wkA',wk.a,on,'wkOpens','open')}${side('dhTo','wkB',wk.b,off,'wkCloses','close')}</div>`:''}
     <div class="f-seg">${SLOT_KEYS.map((k,i)=>`<button type="button" class="${S.has(k)?'on':''}" aria-pressed="${S.has(k)}" onclick="wkSlot('${k}')">${esc(names[i])}</button>`).join('')}</div>
-    <div class="dh-ph" style="margin-top:6px;">${photo?`<img src="${esc(pendingRdPhoto||photoAt(photo,PHOTO_SMALL))}" alt="">`:''}<button type="button" class="dh-a" onclick="${photo?'clearRdPhoto()':"document.getElementById('rdPhoto').click()"}">${dhT(photo?'dhPhotoNo':'dhPhoto')}</button><button type="button" class="dh-a" onclick="wkSee()">${dhT('dhSee')}</button></div>`;
+    <div class="dh-ph" style="margin-top:6px;">${photo?`<img src="${esc(pendingRdPhoto||photoAt(photo,PHOTO_SMALL))}" alt="">`:''}<button type="button" class="dh-a" onclick="${photo?'clearRdPhoto()':"document.getElementById('rdPhoto').click()"}">${dhT(photo?'dhPhotoNo':'dhPhoto')}</button><button type="button" class="dh-a" onclick="wkSee()">${dhT('dhSee')}</button></div>`,at);
   dhStack(document.getElementById('wkMore'));
 }
 function wkSlot(k){ const S=new Set(wkSlots()); S.has(k)?S.delete(k):S.add(k); wk.slots=S; wk.own=true; wkMore(); }
