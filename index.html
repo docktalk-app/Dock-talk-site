@@ -5937,9 +5937,9 @@ function cfRender(){
 }
 async function cfDo(){
   if(!cf||cf.busy||!sbReady()) return;
-  const st=document.getElementById('cfStatus'), sheet=cf; cf.busy=true; document.getElementById('cfGo').disabled=true;
+  const st=document.getElementById('cfStatus'), sheet=cf, run=routeRun; cf.busy=true; document.getElementById('cfGo').disabled=true;
   const now=new Date().toISOString(), by=cf.admin?'admin':'owner';
-  const via=cf.admin?cf.via:null, noteEl=document.getElementById('cfNote'), note=cf.admin&&noteEl?(noteEl.value.trim()||null):null;
+  const via=cf.admin?cf.via:null, noteEl=document.getElementById('cfNote'), note=cf.admin&&noteEl?(noteEl.value.trim()||null):null; cf.note=note||''; // kept, should the sheet have to open again
   const rids=cf.bulk?cf.bulk.map(x=>x.id):[cf.rid];
   let err=null;
   if(cf.bulk){
@@ -5950,7 +5950,7 @@ async function cfDo(){
     if(drop.length){ const r=await sb.from('recurring_deals').update({enabled:false}).in('id',drop).select('id'); err=err||r.error; }
   }
   const r2=await sb.from('restaurants').update({confirmed_at:now,confirmed_by:by,confirm_via:via,confirm_note:note}).in('id',rids).select('id'); err=err||r2.error;
-  if(err){ console.error(err); sheet.busy=false; if(cf!==sheet){ if(cf) return; cf=sheet; cfRender(); cfShow(); document.getElementById('cfStatus').textContent=t('loadError'); document.getElementById('cfStatus').className='status-msg err'; return; } st.textContent=t('loadError')+' ('+(err.message||'error')+')'; st.className='status-msg err'; document.getElementById('cfGo').disabled=false; return; }
+  if(err){ console.error(err); sheet.busy=false; if(run!==routeRun) return; if(cf!==sheet){ if(cf){ const o=document.getElementById('cfStatus'); o.textContent=(sheet.name?sheet.name+': ':'')+t('loadError'); o.className='status-msg err'; return; } cf=sheet; cfRender(); cfShow(); document.getElementById('cfStatus').textContent=t('loadError'); document.getElementById('cfStatus').className='status-msg err'; return; } st.textContent=t('loadError')+' ('+(err.message||'error')+')'; st.className='status-msg err'; document.getElementById('cfGo').disabled=false; return; }
   const fromDash=sheet.fromDash;
   if(currentRestaurant && rids.includes(currentRestaurant.id)){ Object.assign(currentRestaurant,{confirmed_at:now,confirmed_by:by,confirm_via:via,confirm_note:note}); }
   if(cf===sheet) closeConfirmSheet(); // Back may have shut it while this was saving; not saved, it opens again and says so
