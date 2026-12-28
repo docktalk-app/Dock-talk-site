@@ -1180,6 +1180,7 @@ html[data-theme] body .dh-times input{display:block;box-sizing:border-box;-webki
 #dashTabProfile[data-show=hours] [data-part]:not([data-part~=hours]),#dashTabProfile[data-show=reach] [data-part]:not([data-part~=reach]),#dashTabProfile[data-show=photos] [data-part]:not([data-part~=photos]),#dashTabProfile[data-show=season] [data-part]:not([data-part~=season]),#dashTabProfile[data-show=account] [data-part]:not([data-part~=account]){display:none!important;}
 #recurringDealsList,#postedList,#tnStatus:empty,#wkStatus:empty,#dashAv,#screenDashboard [hidden],#screenDashboard #dashApprovedTag{display:none!important;}
 html[data-theme] body #screenDashboard .dh-pane .card{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;}
+html[data-theme] body #screenDashboard .dh-pane #menuOther{border:1px solid var(--line)!important;border-radius:12px!important;padding:14px 16px!important;}
 html[data-theme] body #screenDashboard .dh-pane .card+.card{border-top:1px solid var(--line)!important;padding-top:20px!important;margin-top:22px!important;}
 #dashTabProfile[data-show=hours] [data-part=hours]>label:first-child,#dashTabProfile[data-show=photos] [data-part=photos]>label:first-child{display:none;}
 html[data-theme] body #screenDashboard input[type=time]{-webkit-appearance:none;appearance:none;box-sizing:border-box;max-width:100%;min-height:46px;}
@@ -4235,7 +4236,7 @@ async function loadDashboard(){
   document.getElementById('dashName').textContent=currentRestaurant.name;
   try{ const av=document.getElementById('dashAv'); const w=String(currentRestaurant.name||'').replace(/^the\s+/i,'').split(/\s+/).filter(Boolean); av.textContent=((w[0]||'?')[0]+((w[1]||'')[0]||'')).toUpperCase(); }catch(e){}
   renderDashSwitcher();
-  dhNum=null; dhGone=null; dhWait={}; dhBad={}; tn={}; specialsCache=[]; specialsOld=[]; recurringDealsCache=[]; dhTab='home'; dhY=0; dhDraft=null; dhLost={}; wk={}; dhStale=false; draftOn=false; ['tnText','wkText'].forEach(i=>{ document.getElementById(i).value=''; }); ['dhLive','dhAgain','dhWeek','dhPage','tnMore'].forEach(i=>{ document.getElementById(i).innerHTML=''; }); dhNumsDraw(); dhSay(''); dhHead();
+  dhNum=null; dhGone=null; dhWait={}; dhBad={}; tn={}; specialsCache=[]; specialsOld=[]; recurringDealsCache=[]; dhTab='home'; dhY=0; dhDraft=null; dhLost={}; wk={}; draftOn=false; ['tnText','wkText'].forEach(i=>{ document.getElementById(i).value=''; }); ['dhLive','dhAgain','dhWeek','dhPage','tnMore'].forEach(i=>{ document.getElementById(i).innerHTML=''; }); dhNumsDraw(); dhSay(''); dhHead();
   ['dashTabStats','dashTabProfile','dashTabMenu','dashTabPost','dashTabRecurring','dhTop'].forEach(i=>{ document.getElementById(i).hidden=true; }); ['dashHome','dashSwitchWrap'].forEach(i=>{ document.getElementById(i).hidden=false; }); document.querySelector('#screenDashboard .dash-header').hidden=false; loadProfileForm(); loadMenuForm();
   document.getElementById('pvName').textContent=currentRestaurant.name;
   const rest=currentRestaurant, here=()=>currentRestaurant&&currentRestaurant.id===rest.id; updatePreview(); const [row]=await Promise.all([restaurantNow(rest.id,'hours,hours_json,phone,address,photos,menu'),loadPosted(),loadRecurringList()]);
@@ -4679,18 +4680,22 @@ function showDashTab(tab,part){
   for(const [id,k] of [['dashTabStats','stats'],['dashTabProfile','profile'],['dashTabMenu','menu'],['dashTabPost','post'],['dashTabRecurring','recurring']]) document.getElementById(id).hidden=tab!==k;
   document.getElementById('dashTabProfile').dataset.show=dhPart; if(tab==='recurring'){ wkSize(); dhStack(document.getElementById('wkMore')); }
   if(tab==='stats') renderRestStats();
-  if(home){ if(dhStale){ dhStale=false; dhRefill(); } renderDashHome(); if(was!=='home') window.scrollTo(0,dhY); return; }
+  if(home){ renderDashHome(); if(was!=='home') window.scrollTo(0,dhY); return; }
   dhTitle(); window.scrollTo(0,0);
   if(was==='home') window.history.pushState({navDepth:navStack.length,dash:tab},'',location.href);
 }
 // Another language: the page speaks it at once, and what somebody has typed stays.
-let dhStale=false;
-function dhRefill(){ renderHoursEditor(readHoursFromForm()); renderOffSeasonCard(); renderProfilePhotoGrid(); renderMenuBlocks(); }
+// The forms again in another language, with everything in them as it stands, a half-filled day too.
+function dhRefill(){
+  const held=[...document.querySelectorAll('#hoursDaysEditor input')].map(x=>[x.id,x.checked,x.value]);
+  renderHoursEditor(readHoursFromForm()); for(const [id,on,v] of held){ const x=document.getElementById(id); if(x.type==='checkbox') x.checked=on; else x.value=v; } if(held.length) toggleHasTwo();
+  renderOffSeasonCard(); renderProfilePhotoGrid(); renderMenuBlocks(); if(!document.getElementById('menuOther').hidden) menuOtherShow(menuTheirs);
+}
 function dhLang(){
   if(!tn.slots){ loadProfileForm(); loadMenuForm(); tnDraw(); return; } // still loading
   renderDashSwitcher(); renderPushCards(); renderConfirmCard(); updatePreview();
-  dhNumsDraw(); if(dhTab==='home'){ dhRefill(); renderDashHome(); if(tn.open) tnMore(); return; }
-  dhStale=true; dhTitle();
+  dhNumsDraw(); dhRefill(); if(dhTab==='home'){ renderDashHome(); if(tn.open) tnMore(); return; }
+  dhTitle();
   if(dhTab==='recurring'){ wkSize(); wkMore(); } if(dhTab==='stats') renderRestStats();
 }
 function dhTitle(){ rdActsDraw(); document.getElementById('dhTitle').textContent=t({post:'dhEditSp',recurring:editingRecurringId?'dhEditWk':'dhNewWk',menu:'dhMenu',stats:'statsTab',profile:{hours:'dhHours',reach:'dhReach',photos:'dhPhotos',season:'dhSeason',account:'dhAcct'}[dhPart]}[dhTab]||'dhPage'); }
@@ -5204,6 +5209,12 @@ function menuFromForm(){
   // One plain menu keeps the original shape, so nothing changes for restaurants that don't use this.
   return !menus.length ? {} : (menus.length===1 && !menus[0].name && !menus[0].start && !menus[0].end && !menus[0].allDay && !menus[0].startOpen && !menus[0].endClose) ? menus[0].items : menus;
 }
+let menuTheirs=null; // the menu somebody else saved meanwhile, shown under the own one
+function menuOtherShow(menu){
+  const other=document.getElementById('menuOther'), st=document.getElementById('menuStatus'); menuTheirs=menu; other.hidden=false;
+  other.textContent=normalizeMenus(menu).map(m=>[m.name,m.allDay?t('allDayCheck'):[m.startOpen?t('tmOpen'):formatTime12(m.start),m.endClose?t('tmClose'):formatTime12(m.end)].filter(Boolean).join(' – '),menuToText(m.items)].filter(Boolean).join('\n')).join('\n\n')||'–';
+  st.textContent=t('menuElse'); st.className='status-msg err';
+}
 async function saveMenu(){
   const menu = menuFromForm(), blocks = menuBlocks, rest = currentRestaurant, here = ()=>currentRestaurant&&currentRestaurant.id===rest.id;
   const st = document.getElementById('menuStatus');
@@ -5213,8 +5224,7 @@ async function saveMenu(){
   if(!now){ st.textContent=t('loadError'); st.className='status-msg err'; return; }
   const theirs=sameJson(now.menu||{}), mine=sameJson(menu);
   if(theirs!==menuWas && theirs!==mine && mine!==menuMine){ // changed elsewhere and here: show theirs, keep what is typed, save nothing yet
-    const other=document.getElementById('menuOther'); other.textContent=normalizeMenus(now.menu).map(m=>[m.name,m.allDay?t('allDayCheck'):[m.startOpen?t('tmOpen'):formatTime12(m.start),m.endClose?t('tmClose'):formatTime12(m.end)].filter(Boolean).join(' – '),menuToText(m.items)].filter(Boolean).join('\n')).join('\n\n')||'–'; other.hidden=false; menuWas=theirs;
-    st.textContent=t('menuElse'); st.className='status-msg err'; return;
+    menuOtherShow(now.menu); menuWas=theirs; return;
   }
   const keep=theirs!==menuWas && mine===menuMine; // nothing changed here: what stands there stays
   if(!keep){
