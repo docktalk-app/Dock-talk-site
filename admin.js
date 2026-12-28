@@ -148,7 +148,7 @@ function vNow(){ const live=liveItems.filter(i=>i.bucket==='live'), J=jobs(), ke
 
 /* ---- Places ---- */
 // How long ago somebody said a place's deals are still on: the oldest one counts.
-const age=r=>{ const I=of(r.id).filter(i=>i.kind==='rd'&&i.bucket!=='pulled'&&!i.gone); if(!I.length||!I.some(i=>'confirmed_at' in i.rd)) return null; const old=I.reduce((a,b)=>(daysSince(b.rd.confirmed_at)||0)>(daysSince(a.rd.confirmed_at)||0)?b:a), w=daysSince(old.rd.confirmed_at)||0, n=Math.floor(w); return {I,w,say:w>=CONFIRM_PAUSE_DAYS?`last confirmed ${n} days ago`:`confirmed ${n?n===1?'yesterday':n+' days ago':'today'}${w>=CONFIRM_DUE_DAYS?', pauses '+when(sleeps(old)):''}`}; };
+const age=r=>{ const I=of(r.id).filter(i=>i.kind==='rd'&&i.bucket!=='pulled'&&!i.gone); if(!I.length||!I.some(i=>'confirmed_at' in i.rd)) return null; const old=I.reduce((a,b)=>(daysSince(b.rd.confirmed_at)||0)>(daysSince(a.rd.confirmed_at)||0)?b:a), w=daysSince(old.rd.confirmed_at)||0, n=Math.floor(w); return {I,w,say:w>=CONFIRM_PAUSE_DAYS?`confirmed ${n} days ago`:`confirmed ${n?n===1?'yesterday':n+' days ago':'today'}${w>=CONFIRM_DUE_DAYS?', pauses '+when(sleeps(old)):''}`}; };
 const mail=r=>String(r.email||'').trim().toLowerCase(), hers=r=>mail(r)?adminRestaurants.filter(x=>mail(x)===mail(r)):[r]; // one owner, one email: all the places under it
 const CHIPS=[['all','All'],['live','On now'],['paused','Paused'],['pulled','Pulled']];
 function vPlaces(){ const q=liveNorm(D.q), C=D.chip, old=new Map(D.stale?adminRestaurants.map(r=>[r.id,age(r)?.w??-1]):[]), name=(a,b)=>(a.name||'').localeCompare(b.name||''), byTown=!q&&C==='all'&&!D.stale; let n=0, town=null;
