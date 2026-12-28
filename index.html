@@ -2583,7 +2583,7 @@ function tourAcc(which){
 }
 function tourRender(){
   const n=tourSteps[tourI], last=tourI===tourSteps.length-1;
-  const card=(name,town,deal,when)=>`<div class="feed-card dc"><div class="dc-b"><div class="dc-n"><span class="fc-name-link">${name}</span><small>${town}</small></div>${deal?`<div class="dc-w"><span>${dealPrice(deal)}</span><small>${when}</small></div>`:''}</div></div>`, till=`${esc(t('tmUntilWord'))} 9 PM`;
+  const card=(name,town,deal,when)=>`<div class="feed-card dc"><div class="dc-b"><div class="dc-n"><span class="fc-name-link">${name}</span><small>${town}</small></div>${deal?`<div class="dc-w"><span>${dealPrice(deal)}</span><small>${when}</small></div>`:''}</div></div>`, till=`${esc(t('tmUntilWord'))} 6 PM`;
   let ill='';
   if(tourKind==='rest'){
     const eg=t('wkEg').split('\n'), btn=k=>`<div class="btn btn-sunset" style="margin-top:12px;">${dhT(k)}</div>`;
@@ -2591,17 +2591,17 @@ function tourRender(){
     else if(n===2) ill=`<div class="dh-n">${esc(eg[0])}</div><div class="dh-m">${esc(eg[1]||'')}</div><div class="tr-chips" style="margin-top:10px;">${[0,1,2,3,4,5,6].map(i=>`<span class="tr-chip${i===1?' on':''}">${esc(hDayName(i))}</span>`).join('')}</div>`;
     else ill=`<div class="dh-m no">${dhT('dhSomeOff',{n:2})}</div>${btn('dhYesAll')}`;
   } else if(n===1){
-    ill=card('Sag Pizza','Sag Harbor','Slices $2',`<em>${t('endsIn').replace('{dur}','45m')}</em>`)+card('Funchos','Westhampton','Taco Tuesday',till);
+    ill=card('Sag Pizza','Sag Harbor','Draft Beer $6',`<em>${t('endsIn').replace('{dur}','45m')}</em>`)+card('Funchos','Westhampton','OG Tacos $4',till);
   } else if(n===6){
     ill=`<div class="tr-tap tr-map"><svg class="map-fork" viewBox="0 0 362 134" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#mapFork"/></svg><span class="tr-finger">👆</span></div>`;
   } else if(n===2){
-    ill=`<div class="tr-tap">${card('Funchos','Westhampton','Taco Tuesday',till)}<span class="tr-finger">👆</span></div><div class="tr-sheet"><div class="nm">Funchos <span style="font-size:12px;color:var(--accent);font-weight:700">${esc(t('fOpen'))}</span></div><div class="tr-items"><div><span>Street tacos</span><b>$3</b></div><div><span>Margaritas</span><b>$6</b></div></div></div>`;
+    ill=`<div class="tr-tap">${card('Funchos','Westhampton','OG Tacos $4',till)}<span class="tr-finger">👆</span></div><div class="tr-sheet"><div class="nm">Funchos <span style="font-size:12px;color:var(--accent);font-weight:700">${esc(t('fOpen'))}</span></div><div class="tr-items"><div><span>OG Tacos</span><b>$4</b></div><div><span>Classico Margarita</span><b>$8</b></div></div></div>`;
   } else if(n===3){
     ill=`<div class="tr-chips"><span class="tr-chip on">${esc(t('fOpen'))}</span><span class="tr-chip">${esc(t('fDeal'))}</span><span class="tr-chip">Sag Harbor</span><span class="tr-chip">Westhampton</span></div>`+card('Sag Pizza','Sag Harbor')+card('Funchos','Westhampton');
   } else {
     const dv=tourDevice();
     const acc=(k,title,keys,warn)=>`<div class="tr-acc${dv===k?' open':''}" data-k="${k}"><button type="button" class="tr-acc-h" onclick="tourAcc('${k}')"><span>${esc(t(title))}</span><i>▾</i></button><div class="tr-acc-b"><ol>${keys.map(x=>`<li>${t(x).replace('{share}',TR_SHARE).replace('{menu}',TR_MENU)}</li>`).join('')}</ol><small>${esc(t(warn))}</small></div></div>`;
-    ill=`<div class="tr-hrow"><b>♥</b><span>${esc(t('tourHeart'))}</span></div><div style="background:var(--sand);border:1px solid var(--line);border-radius:16px;padding:11px 13px;display:flex;gap:10px;align-items:center;margin:2px 0 8px"><span style="width:34px;height:34px;border-radius:8px;background:var(--accent);color:#fff;font:800 11px sans-serif;display:flex;align-items:center;justify-content:center;flex:none">DT</span><span style="font-size:13.5px;line-height:1.3"><b>Sag Pizza</b><br><span style="color:var(--muted)">Live now: $2 Slices</span></span><span style="margin-left:auto;font-size:11px;color:var(--muted)">now</span></div>`+acc('ios','tourAddIos',['tourIos1','tourIos2','tourIos3','tourIos4'],'tourWarnIos')+acc('and','tourAddAnd',['tourAnd1','tourAnd2','tourAnd3','tourAnd4'],'tourWarnAnd');
+    ill=`<div class="tr-hrow"><b>♥</b><span>${esc(t('tourHeart'))}</span></div><div style="background:var(--sand);border:1px solid var(--line);border-radius:16px;padding:11px 13px;display:flex;gap:10px;align-items:center;margin:2px 0 8px"><span style="width:34px;height:34px;border-radius:8px;background:var(--accent);color:#fff;font:800 11px sans-serif;display:flex;align-items:center;justify-content:center;flex:none">DT</span><span style="font-size:13.5px;line-height:1.3"><b>Sag Pizza</b><br><span style="color:var(--muted)">Live now: Draft Beer $6</span></span><span style="margin-left:auto;font-size:11px;color:var(--muted)">now</span></div>`+acc('ios','tourAddIos',['tourIos1','tourIos2','tourIos3','tourIos4'],'tourWarnIos')+acc('and','tourAddAnd',['tourAnd1','tourAnd2','tourAnd3','tourAnd4'],'tourWarnAnd');
   }
   const pre=(tourKind==='rest'?'rt':'t')+n;
   const prog=tourSteps.map((_,i)=>`<i class="${i<=tourI?'on':''}"></i>`).join('');
