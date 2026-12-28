@@ -32,7 +32,7 @@ async function liveReprice(k,field,n,old,neu){
   let base=await liveWords(i); if(base===false) return liveGone(k); if(!base) return fail(`Not saved. It still says ${old}.`,was);
   if((base.title||'')!==(was.title||'')||(base.text||'')!==(was.text||'')){ // the restaurant wrote something new meanwhile: the price goes into that, or Matthew sees it first
     const all=(String(base.title||'')+'\n'+String(base.text||'')).match(PRICE)||[], F=['title','text'].filter(f=>String(base[f]||'').includes(old)); Object.keys(now).forEach(f=>delete now[f]);
-    if(all.filter(x=>x===old).length!==1||F.length!==1) return fail('Not saved. The restaurant changed it meanwhile, this is what it says now.',base);
+    if(all.filter(x=>x===old).length!==1||F.length!==1) return fail('Not saved. Somebody changed it meanwhile, this is what it says now.',base);
     now[F[0]]=base[F[0]].replace(PRICE,m=>m===old?neu:m); Object.assign(d,base,now); i.head=liveHead(d); u.say=`${old} is now ${neu}, in the restaurant’s new words.`; liveShow(k); }
   const back={}; Object.keys(now).forEach(f=>back[f]=base[f]);
   if(await livePut(i,now,back,fail,`Not saved. It still says ${old}.`)){ if(liveUndo[k]===u){ u.btn='Undo'; u.back=()=>liveSet(k,back,'Undone.'); liveShow(k,true); } }
@@ -41,7 +41,7 @@ async function liveReprice(k,field,n,old,neu){
 async function livePut(i,to,from,fail,say){
   const done=await liveWrite(i,q=>{ q=q.update(to).eq('id',i.id); for(const f in from) q=from[f]===null||from[f]===undefined?q.is(f,null):q.eq(f,from[f]); return q; }); if(done) return true;
   const cur=done===0?await liveWords(i):null; if(cur===false){ liveGone(liveKey(i)); return false; }
-  cur?fail('Not saved. The restaurant changed it meanwhile, this is what it says now.',cur):fail(say,from); return false;
+  cur?fail('Not saved. Somebody changed it meanwhile, this is what it says now.',cur):fail(say,from); return false;
 }
 async function liveSet(k,to,say){
   const i=liveFind(k); if(!i) return; const d=i.row, was={}, u=liveUndo[k]; Object.keys(to).forEach(f=>was[f]=d[f]);
