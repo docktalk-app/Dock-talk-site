@@ -3857,9 +3857,9 @@ async function submitRestaurantSignup(){
 // The admin's page: two files of its own, loaded only for an admin. If one doesn't come, the page before it is still there.
 let deskGot=null;
 function deskReady(){
-  const get=(tag,at)=>new Promise((ok,no)=>{ const e=Object.assign(document.createElement(tag),at); e.onload=ok; e.onerror=()=>{ e.remove(); no(new Error(tag)); }; document.head.append(e); }), plain=on=>document.getElementById('screenAdmin').classList.toggle('plain',on);
-  if(!deskGot){ let late=false; const come=get('link',{rel:'stylesheet',href:'/admin.css'}).then(()=>get('script',{src:'/admin.js'})).then(()=>{ plain(!window.desk); if(late) loadAdminPicker(); },e=>{ console.warn('admin',e); deskGot=null; plain(true); });
-    deskGot=Promise.race([come,new Promise(ok=>setTimeout(ok,12000)).then(()=>{ if(!window.desk){ late=true; plain(true); } })]); } // on a very slow line, too, the page before it stands in
+  const get=(tag,at)=>new Promise((ok,no)=>{ const e=Object.assign(document.createElement(tag),at); e.onload=ok; e.onerror=()=>{ e.remove(); no(new Error(tag)); }; document.head.append(e); }), plain=on=>document.getElementById('screenAdmin').classList.toggle('plain',on), here=()=>!!window.deskShow; // not window.desk: until admin.js is there, that is the empty box with this name
+  if(!deskGot){ let late=false; const come=get('link',{rel:'stylesheet',href:'/admin.css'}).then(()=>get('script',{src:'/admin.js'})).then(()=>{ plain(!here()); if(late) loadAdminPicker(); },e=>{ console.warn('admin',e); deskGot=null; plain(true); });
+    deskGot=Promise.race([come,new Promise(ok=>setTimeout(ok,12000)).then(()=>{ if(!here()){ late=true; plain(true); } })]); } // on a very slow line, too, the page before it stands in
   return deskGot;
 }
 async function loadAdminPicker(){
@@ -3963,7 +3963,7 @@ async function adminDeleteRestaurant(id, btn){
   await loadAdminPicker();
 }
 function adminBackToPicker(){
-  if(window.desk){ window.history.back(); return; }
+  if(window.deskShow){ window.history.back(); return; }
   adminMode=false; currentRestaurant=null;
   goScreen('screenAdmin'); loadAdminPicker();
 }
