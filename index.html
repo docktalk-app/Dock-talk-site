@@ -3038,10 +3038,10 @@ function picGround(im,p){
 }
 // The frames a logo can stand in carry the picture's address (data-pic). What is known at once is there from the first moment; the rest follows when the picture has come.
 function picPut(e){ const x=groundOf[e.dataset.pic], on=!!x; e.classList.toggle('whole',on); e.classList.toggle('ink',on&&x.ink); e.style.backgroundColor=on?x.g:''; if(on){ e.style.setProperty('--c',x.c.toFixed(3)); e.style.setProperty('--f',x.f.toFixed(3)); } }
-function picAsk(p){
-  if(!p||p in groundOf) return; groundOf[p]=null; const im=new Image(); im.onload=()=>{ picGround(im,p);
-    document.querySelectorAll('[data-pic]').forEach(e=>{ if(e.dataset.mine===p&&!flyers[p]){ e.dataset.pic=p; e.style.backgroundImage=`url("${photoAt(p,picWide(e.className)).replace(/"/g,'%22')}")`; e.style.backgroundPosition=''; } if(e.dataset.pic===p) picPut(e); }); }; im.src=photoAt(p,PHOTO_SMALL);
+function picShow(p){ // what is known of this picture now, in every frame that waits for it
+  document.querySelectorAll('[data-pic]').forEach(e=>{ if(e.dataset.mine===p&&!flyers[p]){ e.dataset.pic=p; e.style.backgroundImage=`url("${photoAt(p,picWide(e.className)).replace(/"/g,'%22')}")`; e.style.backgroundPosition=''; } if(e.dataset.pic===p) picPut(e); });
 }
+function picAsk(p){ if(!p||p in groundOf) return; groundOf[p]=null; const im=new Image(); im.onload=()=>{ picGround(im,p); picShow(p); }; im.src=photoAt(p,PHOTO_SMALL); }
 function picFrame(cls,p,style,more=''){ picAsk(p); const x=groundOf[p], on=!!x; return `class="${(cls+(on?' whole'+(x.ink?' ink':''):'')).trim()}" data-pic="${esc(p)}"${more} style="${style}${on?`;background-color:${x.g};--c:${x.c.toFixed(3)};--f:${x.f.toFixed(3)}`:''}"`; }
 const picWide=cls=>/\bdc-ph\b/.test(cls)?PHOTO_WIDE:PHOTO_SMALL;
 // A small frame: a deal's own photo may stand there, a flyer never, since cut or made small nobody can read it. Its words stand beside it, and the restaurant's picture stands in, or its house, which stands right of the middle. The flyer itself opens with the deal.
