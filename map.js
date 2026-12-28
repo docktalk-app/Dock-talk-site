@@ -406,6 +406,7 @@ function islePops(){
 
 /* ---- the page around it ---- */
 function isleSetUp(){
+  if(window.visualViewport) visualViewport.addEventListener('resize',()=>document.documentElement.classList.toggle('isle-zoomed',visualViewport.scale>1.02));
   const id=x=>document.getElementById(x); isle.el=id('isle'); isle.cv=id('isleCv'); isle.air=id('isleAir'); isle.ride=id('isleRide'); isle.map=id('isleMap'); isle.far=id('isleFar'); isle.fcv=isle.far.firstElementChild; isle.beam=id('isleBeam'); isle.sunEl=id('isleSun'); isle.moonEl=id('isleMoon'); isle.string=id('isleString'); isle.over=id('isleOver'); isle.starsEl=id('isleStars');
   isle.land=ISLE_LAND.map(o=>o.map(d=>{ const r=[d[0],d[1]]; for(let i=2;i<d.length;i++) r.push(r[i-2]+d[i]); return r.map(v=>v/100); }));
   isle.roads=Object.entries(ISLE_ROADS).map(([k,r])=>{ const o=[]; let x=0,y=0; for(let i=0;i<r.length;i+=2) o.push([(x+=r[i])/100,(y+=r[i+1])/100]); o.k=k; return o; }).reverse();
@@ -1654,6 +1655,9 @@ html[data-theme] body .isle-grown b{display:block;font:500 19px/1.15 'Newsreader
 .isle.big .isle-credit{font-size:5.5px;}
 .isle-peek .isle-town:disabled,.isle-was-1 .isle-town:disabled{visibility:hidden;}
 .isle-say.ahead{pointer-events:auto;cursor:pointer;}
+/* two quick taps or two fingers on the map never enlarge the page; on the list below they work as anywhere. Once the page is enlarged, two fingers bring it back everywhere */
+:where(.isle-on:not(.isle-zoomed) .isle,.isle-on:not(.isle-zoomed) .isle *,.isle-wide:not(.isle-zoomed) #screenDiner,.isle-wide:not(.isle-zoomed) #screenDiner *){touch-action:pan-x pan-y;}
+:where(.isle-peek .isle,.isle-peek .isle *,.isle-on .isle-cards *,.isle-on .isle-kinds *){touch-action:manipulation;}
 /* one Back on every page: the one in the bar. Only the full screen, which has no bar, keeps its own */
 html:not(.isle-wide) #isleBack{display:none;}
 /* ---- the map as a card in tonight's list ---- */
