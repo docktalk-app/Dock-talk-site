@@ -656,7 +656,7 @@ function isleCardFill(k){ // what stands on it; the hour may have moved on
 }
 function isleGrow(h){
   if(isleAllDay.some(d=>String(d.rid)===h.rid)) trackEvent('preview_open',{restaurant_id:h.rid});
-  isleHush(); isle.t.touched=true; const s=isle.at?isle.secs.find(q=>q.name===h.town):null, el=document.createElement('div'), k=isle.card={h,s,el}; el.className='isle-grown'; el.setAttribute('role','group'); el.setAttribute('aria-label',h.label); isleCardFill(k); (s?s.el:isle.map).append(el); isle.el.classList.add('reading');
+  isleHush(); isleHintRoom(); isle.t.touched=true; const s=isle.at?isle.secs.find(q=>q.name===h.town):null, el=document.createElement('div'), k=isle.card={h,s,el}; el.className='isle-grown'; el.setAttribute('role','group'); el.setAttribute('aria-label',h.label); isleCardFill(k); (s?s.el:isle.map).append(el); isle.el.classList.add('reading');
   const W=isle.W, w=el.offsetWidth, H=el.offsetHeight; let x,y,left0;
   if(s){ x=h.x; y=isle.f-(h.high||70)-7; left0=isle.ride.scrollLeft-s.x; } else { const p=isleSee(isleHome(),...h.at); q=isleLamp(h,p); x=q[0]; y=q[1]-17; left0=0; }
   const top=isle.wide?66+(isle.inset||0):isle.W<360?6:58; let down=false, y0=y-H-9; if(y0<top){ if(!s){ down=true; y0=y+17+15; } else { y0=Math.max(8,y0); isle.el.classList.add('tight'); } }
@@ -1232,7 +1232,8 @@ function isleHintOn(H){
   f.style.cssText=`left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`; isle.el.append(f); if(isleCalm()){ f.classList.add('calm'); return; } f.animate(go,{duration:1900,iterations:3,easing:'ease-in-out'}).onfinish=()=>f.remove();
 }
 // Somebody pulls the sun already: the third note isn't needed any more, and another one makes room until the sun is back at now.
-function isleHintPull(){ const H=isle.hint; if(!H) return; if(H.n===2) return isleHintNext(3); H.pulled=true; if(H.el){ const n=H.n; H.n=n-1; isleHintNext(n); } }
+function isleHintPull(){ const H=isle.hint; if(!H) return; if(H.n===2) return isleHintNext(3); H.pulled=true; isleHintRoom(); }
+function isleHintRoom(){ const H=isle.hint; if(!H||!H.el) return; const n=H.n; H.n=n-1; isleHintNext(n); } // it comes back once the card or the pulled sun is gone
 function isleHintOff(){ const H=isle.hint; if(!H) return; clearTimeout(H.wait); if(H.dot) H.dot.remove(); const e=H.el; H.el=H.dot=null; if(!e) return; isle.el.nextElementSibling.classList.remove('hinting'); if(isleCalm()) return e.remove(); e.style.pointerEvents='none'; e.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).onfinish=()=>e.remove(); setTimeout(()=>e.remove(),400); }
 function isleHintEnd(){ isleHintOff(); isle.hint=null; }
 function isleHintSee(){ const H=isle.hint; if(!H) return; if(H.n===0&&isle.at) isleHintNext(1); else if(H.n===1&&!H.el) H.from=isle.at; else if(H.n===1&&isle.at&&isle.at!==H.from) isleHintNext(2); } // done: the next one
