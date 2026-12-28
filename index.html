@@ -60,6 +60,10 @@ html[data-theme] .nav.back .lang-select{padding-left:8px;}
 @media(max-width:560px){.nav.back,.nav.back .nav-right{gap:6px;}}
 .nav-back:active{background:var(--ink);color:var(--sand);}
 .nav.tight .nav-back{padding:0;}
+.nav-right{min-width:0;}
+.nav .lang-select{min-width:0;flex-shrink:1;} /* very large text: the box gets narrower, it never leaves the screen */
+html[data-theme] .nav.tight .lang-select{padding-left:4px;padding-right:0;}
+.nav.tight .wordmark{margin-left:0!important;}
 .nav.tight .nav-back span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);} /* no room for the word: still read aloud */
 .nav.fit>*{flex:none;white-space:nowrap;}
 .nav-login{font-size:13px;color:var(--sea);background:none;border:1px solid var(--line);padding:7px 16px;
