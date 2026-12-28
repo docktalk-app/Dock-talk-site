@@ -1775,7 +1775,7 @@ const ISLE_HTML=`    <canvas id="isleAir" aria-hidden="true"></canvas>
 { const css=document.createElement('style'), el=document.getElementById('isle'), sheet=el.nextElementSibling; css.textContent=ISLE_CSS; document.head.append(css); el.insertAdjacentHTML('beforeend',ISLE_HTML); sheet.insertAdjacentHTML('afterbegin',ISLE_LOW); document.querySelector('#favFilterRow').insertAdjacentHTML('beforebegin',ISLE_UNDER);
   [el,sheet].forEach(b=>b.querySelectorAll('[data-i18n^="isle"]').forEach(e=>e.textContent=t(e.dataset.i18n)));
   el.addEventListener('click',e=>{ if(isleStep===1&&!e.target.closest('.isle-ctl')){ e.stopPropagation(); e.preventDefault(); isleUp(); } },true); }
-mapBack=isleBackStep; mapDrawn=()=>{ if(!isleStep&&mapOpen()) requestAnimationFrame(isleStart); else isleSync(); }; mapScreen=isleScreen;
+mapBack=isleBackStep; mapDrawn=()=>{ if(!isleStep&&mapOpen()) requestAnimationFrame(()=>{ isleStart(); if(mapWant&&document.getElementById('screenDiner').classList.contains('active')) isleUp(); mapWant=false; }); else isleSync(); }; mapScreen=isleScreen; // somebody who tapped the card before the deals stood gets the map now
 // One place as a picture of its own, for a card or a page without a photo.
 function isleHousePic(name,town,kind,big){
   const cv=document.createElement('canvas'), d=2, w=big?390:350, h=big?290:127, g=cv.getContext('2d'); cv.width=w*d; cv.height=h*d; g.setTransform(d,0,0,d,0,0);
