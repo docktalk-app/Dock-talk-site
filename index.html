@@ -5857,7 +5857,7 @@ try{ if(!isPasswordRecoveryLink && new URLSearchParams(location.search).get('joi
 // without needing a page refresh.
 setInterval(()=>{
   if(document.getElementById('screenDiner')?.classList.contains('active')) loadFeed();
-  detailAgain(50000);
+  detailAgain(15000);
   const postTab=document.getElementById('dashTabPost');
   if(postTab && !postTab.hidden && currentRestaurant) loadPosted(); // visitors have no list of their own to reload
 }, 60000);
