@@ -1,4 +1,4 @@
-/* ══════════ MATTHEW'S DESK ══════════
+/* ══════════ THE ADMIN'S PAGE ══════════
    The admin's page: Now (is the site alive, and what waits), Places (every restaurant and its deals), Numbers.
    Loaded only for an admin. It draws; loading rights, writing and undo of a single deal stay with the functions in index.html (liveWrite, liveReprice ...), which call adminLiveRender when something changed.
    Every press answers at once in its own row; if the database says no, the row says so and shows how it really is. */
@@ -30,7 +30,7 @@ async function liveReprice(k,field,n,old,neu){
   Object.assign(d,now); const u=liveUndo[k]={say:`${old} is now ${neu}${now[other]?', in both places':''}.`,wait:true}; i.head=liveHead(d); liveShow(k);
   const fail=(say,to)=>{ Object.assign(d,to); i.head=liveHead(d); liveUndo[k]={say,bad:true}; liveShow(k); };
   let base=await liveWords(i); if(base===false) return liveGone(k); if(!base) return fail(`Not saved. It still says ${old}.`,was);
-  if((base.title||'')!==(was.title||'')||(base.text||'')!==(was.text||'')){ // the restaurant wrote something new meanwhile: the price goes into that, or Matthew sees it first
+  if((base.title||'')!==(was.title||'')||(base.text||'')!==(was.text||'')){ // the restaurant wrote something new meanwhile: the price goes into that, or the admin sees them first
     const all=(String(base.title||'')+'\n'+String(base.text||'')).match(PRICE)||[], F=['title','text'].filter(f=>String(base[f]||'').includes(old)); Object.keys(now).forEach(f=>delete now[f]);
     if(all.filter(x=>x===old).length!==1||F.length!==1) return fail('Not saved. Somebody changed it meanwhile, this is what it says now.',base);
     now[F[0]]=base[F[0]].replace(PRICE,m=>m===old?neu:m); Object.assign(d,base,now); i.head=liveHead(d); u.say=`${old} is now ${neu}, in the restaurant’s new words.`; liveShow(k); }

@@ -1,4 +1,4 @@
-/* ═══ Matthew's desk: the admin's page ═══ */
+/* ═══ the admin's page ═══ */
 .has-desk>.inner{display:none}
 #desk{max-width:640px;margin:0 auto;padding:0 18px calc(116px + env(safe-area-inset-bottom,0px));font:400 16px/1.45 'Libre Franklin',sans-serif;color:var(--ink);overflow-wrap:break-word;--dk-soft:#DBDEE3;--dk-green:#2E9E5B}
 html[data-theme="dark"] #desk{--dk-soft:#2b2924;--dk-green:#4CC67F}
