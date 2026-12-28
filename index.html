@@ -5547,7 +5547,7 @@ async function renderAdminPushCard(){
   const el=document.getElementById('adminPushCard'); if(!el) return;
   if(!isAdmin||adminMode){ el.style.display='none'; return; }
   el.style.display='';
-  const st=await pushStatus(); if(st.unread){ if(!el.innerHTML) el.style.display='none'; return; }
+  const run=routeRun, st=await pushStatus(); if(run!==routeRun) return; if(st.unread){ if(!el.innerHTML) el.style.display='none'; return; }
   const sw=(on,fn)=>`<button type="button" class="cf-sw${on?' on':''}" onclick="${fn}" aria-pressed="${on?'true':'false'}" aria-label="Toggle"></button>`;
   let body;
   if(st.needsInstall) body='<div class="hint">Open dock talk from your Home Screen icon (not Safari) to turn on signup alerts.</div>';
@@ -5564,7 +5564,7 @@ async function renderPushCards(){
   const diner=!!currentDiner&&!cfAsAdmin(), owner=!!currentRestaurant&&!cfAsAdmin();
   if(dEl) dEl.style.display=diner?'':'none'; if(oEl) oEl.style.display=owner?'':'none';
   if(!diner&&!owner) return;
-  const st=await pushStatus(), el=diner?dEl:oEl; if(st.unread){ if(!el.innerHTML) el.style.display='none'; return; }
+  const run=routeRun, st=await pushStatus(), el=diner?dEl:oEl; if(run!==routeRun) return; if(st.unread){ if(!el.innerHTML) el.style.display='none'; return; }
   const sw=(on,fn)=>`<button type="button" class="cf-sw${on?' on':''}" onclick="${fn}" aria-pressed="${on?'true':'false'}"></button>`;
   const tg=(ti,su,on,fn)=>`<div class="cf-tgl"><div>${esc(t(ti))}<small>${esc(t(su))}</small></div>${sw(on,fn)}</div>`;
   const body=(kind)=>{
