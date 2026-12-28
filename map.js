@@ -661,7 +661,7 @@ function isleFalls(){ // a falling star, on a clear night
 /* ---- the weather out here ----
    Clouds, rain, snow, fog and wind come from the National Weather Service: what the airfield in Westhampton sees now, and
    the forecast for Hampton Bays for the hours one pulls the sun to. Our own site asks there and keeps the answer ten minutes
-   for everyone (netlify/edge-functions/weather.js), so no visitor's phone talks to anybody else. Without an answer the sky is clear. */
+   for everyone (netlify/functions/weather.mjs), so no visitor's phone talks to anybody else. Without an answer the sky is clear. */
 const ISLE_WEATHER={ask:'/weather', every:600000};
 const ISLE_CLEAR={cloud:0,rain:0,snow:0,fog:0,wind:6};
 function isleReads(text,wind){ // the Weather Service's own few words, as five numbers

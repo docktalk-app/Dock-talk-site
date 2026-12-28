@@ -1,7 +1,8 @@
-// Netlify Edge Function: the weather over the South Fork, for the map (/weather).
+// Netlify Function: the weather over the South Fork, for the map (/weather).
 // Asked only when somebody opens the map, then kept ten minutes for everyone. Nothing about the visitor is passed on.
 // The National Weather Service is free and needs no key: what the airfield in Westhampton sees now, and the hourly
 // forecast for Hampton Bays. No answer from there gives an empty one, and the map stands under a clear sky.
+// (Not an edge function: only this kind can share its kept answer between all of Netlify's servers.)
 const ASK = {
   now: "https://api.weather.gov/stations/KFOK/observations/latest",
   hours: "https://api.weather.gov/gridpoints/OKX/83,57/forecast/hourly",
@@ -23,8 +24,8 @@ export default async () => {
   return new Response(JSON.stringify(body), { headers: {
     "content-type": "application/json",
     "cache-control": "public, max-age=0, must-revalidate",
-    "netlify-cdn-cache-control": `public, durable, s-maxage=${keep}, stale-while-revalidate=${keep}`,
+    "netlify-cdn-cache-control": `public, durable, max-age=${keep}, stale-while-revalidate=${keep}`,
   } });
 };
 
-export const config = { path: "/weather", method: "GET", cache: "manual" };
+export const config = { path: "/weather", method: "GET" };
