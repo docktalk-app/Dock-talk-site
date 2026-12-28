@@ -371,13 +371,14 @@ function isleWide(on){
 function isleMore(name){ isle.leaf[name]=(isle.leaf[name]||0)+2; const s=isle.secs.find(q=>q.name===name), show=()=>{ islePops(); s.pops.animate([{opacity:0},{opacity:1}],{duration:320}); }; isleCalm()?islePops():s.pops.animate([{opacity:1},{opacity:0}],{duration:180}).onfinish=show; }
 // The restaurants' numbers count a deal seen or tapped here like one in the list, once a visit: the page's own counter finds
 // a card by data-rid and data-did. In the full screen only the town one stands in has them, not those one rides past.
-function isleCounts(d){ return ` data-rid="${esc(d.rid)}" data-did="${esc(d.id)}"`; }
-function isleTold(rid,did,e){ // a tap on such a card; it stops here, for the page would open the restaurant on top of it
-  e.stopPropagation(); if(e.target.closest('.fav-btn')) return; trackEvent('card_tap',{restaurant_id:rid,meta:{tag:'',did,up:0}}); if(e.currentTarget.classList.contains('isle-pop')) isleOpen(rid); else isleFromList(rid);
+// The list names the deal only where a restaurant has one on now; several, and those still to come, count for the restaurant. So here.
+function isleCounts(d){ const on=isleAllDay.filter(x=>x.rid===d.rid&&x.from<=isle.t.from); return ` data-rid="${esc(d.rid)}" data-did="${on.length===1&&on[0].id===d.id?esc(d.id):''}"`; }
+function isleTold(rid,e){ // a tap on such a card; it stops here, for the page would open the restaurant on top of it
+  e.stopPropagation(); if(e.target.closest('.fav-btn')||isle.card&&isle.card.h.rid===rid) return; trackEvent('card_tap',{restaurant_id:rid,meta:{tag:'',did:e.currentTarget.dataset.did||null,up:0}}); if(e.currentTarget.classList.contains('isle-pop')) isleOpen(rid); else isleFromList(rid);
 }
 function islePops(){
   if(!isle.wide) return; isle.secs.forEach(s=>{ const all=isle.live.filter(x=>x.town===s.name).sort((a,b)=>a.to-b.to), from=all.length>2?(isle.leaf[s.name]||0)%all.length:0, two=all.length>2?[all[from],all[(from+1)%all.length]]:all, at=x=>{ const h=isle.houses.find(q=>q.rid===String(x.rid)); return h?h.n:0; }; two.sort((a,b)=>at(a)-at(b));
-    patchHTML(s.pops,two.map(x=>`<div class="feed-card isle-pop" data-key="${esc(x.id)}"${isle.wide&&s.name===isle.at&&selTowns.size===1&&selTowns.has(s.name)?isleCounts(x):''} role="button" tabindex="0" onclick="isleTold('${esc(x.rid)}','${esc(x.id)}',event)"><b>${esc(x.restaurant)}</b><span>${esc(dealHeadline(x))}</span>${x.endLabel?`<small>${esc(t('tmUntil').replace('{t}',x.endLabel))}</small>`:''}</div>`).join('')+(all.length>two.length?`<button type="button" class="isle-more" data-key="more" onclick="isleMore('${esc(s.name)}')">${esc(t('isleMore').replace('{n}',all.length-two.length))}</button>`:'')); });
+    patchHTML(s.pops,two.map(x=>`<div class="feed-card isle-pop" data-key="${esc(x.id)}"${isle.wide&&s.name===isle.at&&selTowns.size===1&&selTowns.has(s.name)?isleCounts(x):''} role="button" tabindex="0" onclick="isleTold('${esc(x.rid)}',event)"><b>${esc(x.restaurant)}</b><span>${esc(dealHeadline(x))}</span>${x.endLabel?`<small>${esc(t('tmUntil').replace('{t}',x.endLabel))}</small>`:''}</div>`).join('')+(all.length>two.length?`<button type="button" class="isle-more" data-key="more" onclick="isleMore('${esc(s.name)}')">${esc(t('isleMore').replace('{n}',all.length-two.length))}</button>`:'')); });
 }
 
 /* ---- the page around it ---- */
@@ -470,7 +471,7 @@ function isleThread(){
 const ISLE_SOFT=700, ISLE_STAND=450; // milliseconds
 function isleCardHTML(d){
   const fav=favoritesSet.has(d.rid), soon=d.to-isle.t.shown<=36e5, until=d.endLabel?t('tmUntil').replace('{t}',d.endLabel):'';
-  return `<div class="feed-card isle-card" data-key="${esc(d.id)}"${isleCounts(d)} role="button" tabindex="0" onclick="isleTold('${esc(d.rid)}','${esc(d.id)}',event)"><i style="${phBgStyle(d,PHOTO_SMALL)}"></i><div><b>${esc(d.restaurant)}</b><span>${esc(dealHeadline(d))}</span><small><em>${esc(d.town||'')}</em>${until?`<em${soon?' class="soon"':''}>${esc(until)}</em>`:''}</small></div><button type="button" class="fav-btn${fav?' active':''}" onclick="toggleFavorite('${esc(d.rid)}',event)" aria-label="${esc(t(fav?'favoriteRemove':'favoriteAdd'))}">${fav?'♥':'♡'}</button></div>`;
+  return `<div class="feed-card isle-card" data-key="${esc(d.id)}"${isleCounts(d)} role="button" tabindex="0" onclick="isleTold('${esc(d.rid)}',event)"><i style="${phBgStyle(d,PHOTO_SMALL)}"></i><div><b>${esc(d.restaurant)}</b><span>${esc(dealHeadline(d))}</span><small><em>${esc(d.town||'')}</em>${until?`<em${soon?' class="soon"':''}>${esc(until)}</em>`:''}</small></div><button type="button" class="fav-btn${fav?' active':''}" onclick="toggleFavorite('${esc(d.rid)}',event)" aria-label="${esc(t(fav?'favoriteRemove':'favoriteAdd'))}">${fav?'♥':'♡'}</button></div>`;
 }
 // The town in the middle of the ride decides, already while the finger slides (now): the list never waits for the ride to come to rest.
 function isleCards(now0){
