@@ -4651,16 +4651,17 @@ function showDashTab(tab,part){
   for(const [id,k] of [['dashTabStats','stats'],['dashTabProfile','profile'],['dashTabMenu','menu'],['dashTabPost','post'],['dashTabRecurring','recurring']]) document.getElementById(id).hidden=tab!==k;
   document.getElementById('dashTabProfile').dataset.show=dhPart; if(tab==='recurring'){ wkSize(); dhStack(document.getElementById('wkMore')); }
   if(tab==='stats') renderRestStats();
-  if(home){ if(dhStale){ dhStale=false; loadProfileForm(); loadMenuForm(); } renderDashHome(); if(was!=='home') window.scrollTo(0,dhY); return; }
+  if(home){ if(dhStale){ dhStale=false; dhRefill(); } renderDashHome(); if(was!=='home') window.scrollTo(0,dhY); return; }
   dhTitle(); window.scrollTo(0,0);
   if(was==='home') window.history.pushState({navDepth:navStack.length,dash:tab},'',location.href);
 }
 // Another language: the page speaks it at once, and what somebody has typed stays.
 let dhStale=false;
+function dhRefill(){ renderHoursEditor(readHoursFromForm()); renderOffSeasonCard(); renderProfilePhotoGrid(); renderMenuBlocks(); }
 function dhLang(){
   if(!tn.slots){ loadProfileForm(); loadMenuForm(); tnDraw(); return; } // still loading
   renderDashSwitcher(); renderPushCards(); renderConfirmCard(); updatePreview();
-  dhNumsDraw(); if(dhTab==='home'){ loadProfileForm(); loadMenuForm(); renderDashHome(); if(tn.open) tnMore(); return; }
+  dhNumsDraw(); if(dhTab==='home'){ dhRefill(); renderDashHome(); if(tn.open) tnMore(); return; }
   dhStale=true; dhTitle();
   if(dhTab==='recurring'){ wkSize(); wkMore(); } if(dhTab==='stats') renderRestStats();
 }
