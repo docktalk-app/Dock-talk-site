@@ -1894,6 +1894,7 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
       <button class="btn-ghost btn-sm btn" style="width:auto;" onclick="signOut()" data-i18n="signOut"></button>
     </div>
     <div class="card" id="adminPushCard" style="display:none;"></div>
+    <div class="card" id="adminStays" style="display:none;"></div>
     <div class="an-seg"><button id="anTabLive" class="on" onclick="adminTab('live')">All deals</button><button id="anTabPost" onclick="adminTab('post')">Post for a restaurant</button><button id="anTabAn" onclick="adminTab('an')">Analytics</button><button id="anTabGw" onclick="adminTab('gw')">Giveaway</button></div>
     <div id="adminGwPane" style="display:none;"><div class="card"><div id="gwAdminBody"></div></div></div>
     <div id="adminLivePane"><div id="adminLiveBody"></div></div>
@@ -3849,6 +3850,7 @@ async function submitRestaurantSignup(){
 async function loadAdminPicker(){
   if(!isAdmin) return;
   try{ renderAdminPushCard(); }catch(e){}
+  adminStays().catch(e=>console.error(e));
   const say=h=>{ if(!adminRestaurants.length) ['adminRestaurantList','adminLiveBody'].forEach(id=>{ document.getElementById(id).innerHTML=`<div class="hint" style="padding:14px 0;">${h}</div>`; }); };
   say('…');
   const run=routeRun, got=await askSure(stop=>allRestaurants(stop));
@@ -4150,7 +4152,7 @@ async function handleSession(session){
 function forgetPerson(){
   routeRun++; asking.forEach(stop=>stop.abort()); closeConfirmSheet();
   currentRestaurant=null; currentDiner=null; favoritesSet=new Set(); isAdmin=false; adminMode=false; dinerPreviewActive=false; authRouted=false; routedUid=null; ownerRestaurants=[]; ownerEmail='';
-  adminRestaurants=[]; liveItems=[]; adminDealsByRest={}; adminCfSel=new Set(); ['adminRestaurantList','adminLiveBody','anBody','gwAdminBody'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=''; });
+  adminRestaurants=[]; liveItems=[]; adminDealsByRest={}; adminCfSel=new Set(); ['adminRestaurantList','adminLiveBody','anBody','gwAdminBody','adminStays'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=''; });
 }
 // One line with one button: the login is there but the account didn't load, or the login has ended by itself.
 function accountMissing(on,ended){
@@ -6001,6 +6003,14 @@ function openDeleteAccount(){
   const st=document.getElementById('delStatus'); st.textContent=''; st.className='status-msg';
   document.getElementById('delOv').hidden=false;
 }
+// The admin page hears that a deletion stopped, or that it went through after all: no name, only that it happened. Without a signal it waits for one.
+function delTell(what){ const tell=()=>{ trackEvent(what); trackFlush(); }; if(navigator.onLine) tell(); else addEventListener('online',tell,{once:true}); }
+async function adminStays(){
+  const box=document.getElementById('adminStays'), {data}=await sb.from('events').select('created_at,anon_id,name').in('name',['account_stays','account_gone']).gte('created_at',new Date(Date.now()-14*864e5).toISOString()).order('created_at',{ascending:false}).limit(100);
+  const seen=new Set(), open=(data||[]).filter(e=>!seen.has(e.anon_id)&&seen.add(e.anon_id)&&e.name==='account_stays');
+  const when=d=>new Date(d).toLocaleString('en-US',{timeZone:'America/New_York',...(Date.now()-new Date(d)<6*864e5?{weekday:'short'}:{month:'short',day:'numeric'}),hour:'numeric',minute:'2-digit'});
+  box.innerHTML=open.map(e=>`<div style="font-weight:700;">An account couldn't be deleted, ${esc(when(e.created_at))}</div>`).join('')+'<div style="font-size:13.5px;color:var(--muted);margin-top:4px;">Its owner was told to try again or to email you. This line goes when it worked, or after two weeks.</div>'; box.style.display=open.length?'':'none';
+}
 let delRun=0; // Cancel ends a deletion that is under way: it stops before its next step
 function closeDeleteAccount(){ delRun++; document.getElementById('delOv').hidden=true; }
 function delCheck(){ document.getElementById('delGo').disabled = document.getElementById('delInput').value.trim().toUpperCase()!=='DELETE'; }
@@ -6029,10 +6039,10 @@ async function doDeleteAccount(){
     if(error) throw error;
   }catch(err){
     if(run!==delRun) return;
-    console.error(err);
+    console.error(err); delTell('account_stays');
     st.textContent=t('delErr'); st.className='status-msg err'; go.disabled=false; return;
   }
-  document.getElementById('delOv').hidden=false; // Cancel came too late: say so
+  delTell('account_gone'); document.getElementById('delOv').hidden=false; // Cancel came too late: say so
   document.getElementById('delTitleEl').textContent=t('delDone');
   document.getElementById('delSubEl').textContent=t('delDoneSub');
   document.getElementById('delBody').style.display='none';
