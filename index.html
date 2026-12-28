@@ -1206,10 +1206,10 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
   <div class="wordmark" id="navWordmark" role="button" tabindex="0" onclick="goHome()" onkeydown="if(event.key==='Enter')goHome()" style="cursor:pointer;">dock<em>talk</em>.</div>
   <div class="nav-right">
     <button class="nav-login" id="navLogin" onclick="goScreen('screenGate')"></button>
-    <select class="lang-select" id="regionSelect" onchange="setRegion(this.value)">
+    <select class="lang-select" id="regionSelect" aria-label="Region" onchange="setRegion(this.value)">
       <option value="us">🇺🇸 South Fork</option>
     </select>
-    <select class="lang-select" id="langSelect" onchange="setLang(this.value)">
+    <select class="lang-select" id="langSelect" aria-label="Language" onchange="setLang(this.value)">
       <option value="en">🇬🇧 EN</option>
       <option value="es">🇪🇸 ES</option>
       <option value="fr">🇫🇷 FR</option>
@@ -1252,8 +1252,8 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
     <div class="del-sub" id="delSubEl"></div>
     <div id="delBody">
       <div class="del-list"><b data-i18n="delWhat"></b><ul id="delList"></ul></div>
-      <div class="del-sub" style="margin-bottom:6px" data-i18n="delType"></div>
-      <input id="delInput" autocomplete="off" autocapitalize="characters" oninput="delCheck()">
+      <div class="del-sub" id="delTypeEl" style="margin-bottom:6px" data-i18n="delType"></div>
+      <input id="delInput" aria-labelledby="delTypeEl" autocomplete="off" autocapitalize="characters" oninput="delCheck()">
       <button type="button" class="btn-del" id="delGo" disabled onclick="doDeleteAccount()" data-i18n="delGo"></button>
       <button type="button" class="btn btn-ghost" onclick="closeDeleteAccount()" data-i18n="delCancel"></button>
     </div>
@@ -1658,9 +1658,9 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
           <button type="button" class="btn-ghost btn-sm btn" style="width:auto;" onclick="copyHoursDay(0,[1,2,3,4,5,6])" data-i18n="sameEvery">Same every day</button>
         </div>
       </div>
-      <div class="field" data-part="reach"><label data-i18n="phone"></label><input id="dpPhone" type="tel"></div>
+      <div class="field" data-part="reach"><label for="dpPhone" data-i18n="phone"></label><input id="dpPhone" type="tel"></div>
       <div class="field" data-part="reach">
-        <label data-i18n="location"></label>
+        <label for="dpAddress" data-i18n="location"></label>
         <input id="dpAddress" type="text">
       </div>
       <div class="field" data-part="photos">
@@ -1682,14 +1682,14 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
     <div class="card" style="margin-top:14px;" data-part="account">
       <h2 data-i18n="changePasswordTitle" style="font-size:16px;margin-bottom:12px;"></h2>
       <div class="field">
-        <label data-i18n="newPassword"></label>
+        <label for="dpNewPassword" data-i18n="newPassword"></label>
         <div class="pw-wrap">
           <input id="dpNewPassword" type="password" placeholder="••••••••">
           <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('dpNewPassword',this)" data-i18n="showPw"></button>
         </div>
       </div>
       <div class="field">
-        <label data-i18n="confirmNewPassword"></label>
+        <label for="dpNewPassword2" data-i18n="confirmNewPassword"></label>
         <div class="pw-wrap">
           <input id="dpNewPassword2" type="password" placeholder="••••••••">
           <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('dpNewPassword2',this)" data-i18n="showPw"></button>
@@ -1725,20 +1725,20 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
       <label class="chk-row"><input type="checkbox" id="pAllDay" onchange="syncAllDayForms();updatePreview()"> <span id="pAllDayLbl"></span></label>
       <div id="pTimesWrap">
       <div class="row2">
-        <div class="field"><label data-i18n="startTimeLabel"></label><input id="pStart" type="time" oninput="updatePreview()"></div>
-        <div class="field"><label data-i18n="validUntil"></label><input id="pUntil" type="time" oninput="updatePreview()"></div>
+        <div class="field"><label for="pStart" data-i18n="startTimeLabel"></label><input id="pStart" type="time" oninput="updatePreview()"></div>
+        <div class="field"><label for="pUntil" data-i18n="validUntil"></label><input id="pUntil" type="time" oninput="updatePreview()"></div>
       </div>
       <div class="hint" data-i18n="startTimeHint"></div>
       </div>
       <div class="slot-hint" id="pSlotHint"></div>
       <div class="allday-note" id="pAllDayNote" hidden></div>
       <div class="field">
-        <label data-i18n="headlineLabel"></label>
+        <label for="pTitle" data-i18n="headlineLabel"></label>
         <input id="pTitle" type="text" maxlength="30" oninput="updatePreview()">
         <div class="hint" data-i18n="headlineHint"></div>
       </div>
       <div class="field">
-        <div class="ta-head"><label data-i18n="detailsLabel"></label><button type="button" class="ta-tog" onclick="taToggle('pText',this)" data-i18n="taMore"></button></div>
+        <div class="ta-head"><label for="pText" data-i18n="detailsLabel"></label><button type="button" class="ta-tog" onclick="taToggle('pText',this)" data-i18n="taMore"></button></div>
         <textarea id="pText" oninput="updatePreview()"></textarea>
         <div class="hint" data-i18n="detailsHint"></div>
       </div>
@@ -1778,12 +1778,12 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
     <div class="dh-acts" id="rdActs"></div>
     <div class="card" hidden>
       <div class="field">
-        <label data-i18n="headlineLabel"></label>
+        <label for="rdTitle" data-i18n="headlineLabel"></label>
         <input id="rdTitle" type="text" maxlength="30">
         <div class="hint" data-i18n="headlineHint"></div>
       </div>
       <div class="field">
-        <div class="ta-head"><label data-i18n="detailsLabel"></label><button type="button" class="ta-tog" onclick="taToggle('rdText',this)" data-i18n="taMore"></button></div>
+        <div class="ta-head"><label for="rdText" data-i18n="detailsLabel"></label><button type="button" class="ta-tog" onclick="taToggle('rdText',this)" data-i18n="taMore"></button></div>
         <textarea id="rdText"></textarea>
         <div class="hint" data-i18n="detailsHint"></div>
       </div>
@@ -1803,8 +1803,8 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
       <label class="chk-row"><input type="checkbox" id="rdAllDay" onchange="syncAllDayForms()"> <span id="rdAllDayLbl"></span></label>
       <div id="rdTimesWrap">
       <div class="row2">
-        <div class="field"><label data-i18n="recurringStartLabel"></label><input id="rdStart" type="time"></div>
-        <div class="field"><label data-i18n="recurringEndLabel"></label><input id="rdEnd" type="time"></div>
+        <div class="field"><label for="rdStart" data-i18n="recurringStartLabel"></label><input id="rdStart" type="time"></div>
+        <div class="field"><label for="rdEnd" data-i18n="recurringEndLabel"></label><input id="rdEnd" type="time"></div>
       </div>
       <div class="tm-hint" id="rdTmHint" style="display:none;"></div>
       <div class="hint" data-i18n="recurringNote"></div>
@@ -1899,10 +1899,10 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
     <div class="page-title" data-i18n="addRestTitle"></div>
     <div style="font-size:13.5px;color:var(--muted);margin-bottom:16px;line-height:1.5;" data-i18n="addRestSub"></div>
     <div class="card">
-      <div class="field"><label data-i18n="restaurantName"></label><input id="arName" type="text"></div>
-      <div class="field"><label data-i18n="yourRegion"></label><select id="arRegion" onchange="onAddRestRegionChange()"></select></div>
-      <div class="field"><label data-i18n="yourTown"></label><select id="arTown"></select></div>
-      <div class="field"><label data-i18n="restaurantPhone"></label><input id="arPhone" type="tel"></div>
+      <div class="field"><label for="arName" data-i18n="restaurantName"></label><input id="arName" type="text"></div>
+      <div class="field"><label for="arRegion" data-i18n="yourRegion"></label><select id="arRegion" onchange="onAddRestRegionChange()"></select></div>
+      <div class="field"><label for="arTown" data-i18n="yourTown"></label><select id="arTown"></select></div>
+      <div class="field"><label for="arPhone" data-i18n="restaurantPhone"></label><input id="arPhone" type="tel"></div>
       <button class="btn btn-sea" onclick="submitAddRestaurant()" data-i18n="addRestSubmit"></button>
       <div class="status-msg" id="arStatus"></div>
     </div>
@@ -2294,6 +2294,8 @@ document.addEventListener('visibilitychange',function(){
 function setLang(l){
   lang=l;
   document.documentElement.lang=l;
+  document.getElementById('langSelect').setAttribute('aria-label',{en:'Language',es:'Idioma',fr:'Langue',zh:'语言',de:'Sprache'}[l]||'Language');
+  document.getElementById('regionSelect').setAttribute('aria-label',t('yourRegion'));
   document.querySelectorAll('[data-i18n]').forEach(el=>{
     const k=el.getAttribute('data-i18n');
     const v=(k==='heroTitle'&&l==='en')?HERO_OPENERS[HERO_PICK]:t(k);
@@ -3031,10 +3033,10 @@ function renderOffSeasonCard(msg){
     const notes=osNotes(back); const custom=note&&!notes.includes(note);
     const months=Array.from({length:12},(_,i)=>`<option value="${i}"${String(i)===back?' selected':''}>${esc(osMonthName(i))}</option>`).join('');
     body=`<div class="os-k">${esc(t('osBack'))}</div>
-      <div class="field" style="margin:0"><select id="osBack" onchange="osSetBack(this.value)"><option value=""${back===''?' selected':''}>${esc(t('osBackNone'))}</option>${months}</select></div>
+      <div class="field" style="margin:0"><select id="osBack" aria-label="${esc(t('osBack'))}" onchange="osSetBack(this.value)"><option value=""${back===''?' selected':''}>${esc(t('osBackNone'))}</option>${months}</select></div>
       <div class="os-k">${esc(t('osSign'))}</div>
       <div class="os-chips">${notes.map((n,i)=>{ const dot=n.indexOf('.'); const a=dot>0?n.slice(0,dot+1):n, b=dot>0?n.slice(dot+1):''; return `<button type="button" class="os-chip${n===note?' on':''}" onclick="osPick(${i})"><em>${esc(a)}</em>${esc(b)}</button>`; }).join('')}
-        <textarea id="osCustom" placeholder="${esc(t('osOwn'))}" onblur="osCustomSave()">${custom?esc(note):''}</textarea></div>
+        <textarea id="osCustom" aria-label="${esc(t('osOwn'))}" placeholder="${esc(t('osOwn'))}" onblur="osCustomSave()">${custom?esc(note):''}</textarea></div>
       <p class="os-foot">${esc(t('osFoot'))}</p>`;
   }
   el.innerHTML=`<div class="os-row"><div><h2>${esc(t('osTitle'))}</h2><p class="os-sub">${esc(t('osSub'))}</p></div>${sw}</div>${body}<div class="status-msg" id="osStatus">${msg?esc(msg):''}</div>`;
@@ -3104,7 +3106,7 @@ function renderExplore(){
   exploreLook=exploreNow(); exploreDrawnAt=Date.now();
   const fl=document.getElementById('exploreFilters');
   if(fl){
-    fl.innerHTML=`<div class="chips-x"></div><select id="exploreTownSel"></select>`;
+    fl.innerHTML=`<div class="chips-x"></div><select id="exploreTownSel" aria-label="${esc(t('yourTown'))}"></select>`;
     const cw=fl.querySelector('.chips-x');
     addChip(cw,t('fDeal'),exploreDeal,()=>{exploreDeal=!exploreDeal;renderExplore();});
     addChip(cw,t('fOpen'),exploreOpen,()=>{exploreOpen=!exploreOpen;renderExplore();});
@@ -5013,7 +5015,7 @@ function menuTimeField(i,which){
   const key=which==='start'?'startOpen':'endClose', val=which==='start'?b.start:b.end;
   const v=auto?tmResolve(kind):null;
   const inner=auto?`<div class="tauto"><span>${esc(t(kind==='open'?'tmOpen':'tmClose'))}</span><small>${esc(v?t('tmToday').replace('{t}',formatTime12(v)):t('tmNoHours'))}</small></div>`
-    :`<input type="time" value="${esc(val||'')}" onchange="menuBlocks[${i}].${which}=this.value" style="width:100%;min-width:0;">`;
+    :`<input type="time" aria-label="${esc(t(which==='start'?'startTimeLabel':'validUntil'))}" value="${esc(val||'')}" onchange="menuBlocks[${i}].${which}=this.value" style="width:100%;min-width:0;">`;
   return `<div style="flex:1;min-width:0;">${inner}<div class="tsw"><button type="button" class="${auto?'':'on'}" onclick="menuBlocks[${i}].${key}=false;renderMenuBlocks()">${esc(t('tmTime'))}</button><button type="button" class="${auto?'on':''}" onclick="menuBlocks[${i}].${key}=true;renderMenuBlocks()">${esc(t(kind==='open'?'tmOpen':'tmClose'))}</button></div></div>`;
 }
 function renderMenuBlocks(){
@@ -5021,7 +5023,7 @@ function renderMenuBlocks(){
   el.innerHTML=menuBlocks.map((b,i)=>`
     <div class="field" style="padding-bottom:14px;margin-bottom:14px;${i<menuBlocks.length-1?'border-bottom:1px solid var(--line);':''}">
       ${menuBlocks.length>1||b.name?`<label>${esc(t('menu'))} ${i+1}</label>`:`<label data-i18n="menuEditLabel">${esc(t('menuEditLabel'))}</label>`}
-      <input type="text" value="${esc(b.name)}" placeholder="${esc(t('menuNamePh'))}" oninput="menuBlocks[${i}].name=this.value" style="margin-bottom:8px;">
+      <input type="text" aria-label="${esc(t('menuNamePh'))}" value="${esc(b.name)}" placeholder="${esc(t('menuNamePh'))}" oninput="menuBlocks[${i}].name=this.value" style="margin-bottom:8px;">
       <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink);margin:2px 0 8px;cursor:pointer;">
         <input type="checkbox" ${b.allDay?'checked':''} onchange="menuBlocks[${i}].allDay=this.checked;renderMenuBlocks()"> ${esc(t('allDayCheck'))}
       </label>
@@ -5030,7 +5032,7 @@ function renderMenuBlocks(){
         ${menuTimeField(i,'start')}
         ${menuTimeField(i,'end')}
       </div>`}
-      <textarea style="min-height:${menuBlocks.length>1?160:220}px;" oninput="menuBlocks[${i}].text=this.value">${esc(b.text)}</textarea>
+      <textarea aria-label="${esc(b.name||t('menuEditLabel'))}" style="min-height:${menuBlocks.length>1?160:220}px;" oninput="menuBlocks[${i}].text=this.value">${esc(b.text)}</textarea>
       <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
         <button type="button" class="photo-btn" onclick="menuScanTarget=${i};document.getElementById('menuScanInput').click()"><span class="photo-btn-icon">📷</span><span>${esc(t('scanMenu'))}</span></button>
         ${menuBlocks.length>1?`<button type="button" class="photo-btn" onclick="removeMenuBlock(${i})"><span>${esc(t('removeMenu'))}</span></button>`:''}
@@ -5247,22 +5249,22 @@ function renderHoursEditor(days){
     <div>
       <div class="hr-d" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span style="width:34px;font-weight:600;font-size:13px;flex-shrink:0;">${esc(hDayName(i))}</span>
-        <input id="hrOpen${i}" type="time" value="${esc(d.open||'')}" ${d.closed?'disabled':''} style="flex:1;min-width:90px;">
+        <input id="hrOpen${i}" aria-label="${HOURS_DAY_LABELS[i]} opens" type="time" value="${esc(d.open||'')}" ${d.closed?'disabled':''} style="flex:1;min-width:90px;">
         <span style="font-size:13px;color:var(--muted);">–</span>
-        <input id="hrClose${i}" type="time" value="${esc(d.close||'')}" ${d.closed?'disabled':''} style="flex:1;min-width:90px;">
+        <input id="hrClose${i}" aria-label="${HOURS_DAY_LABELS[i]} closes" type="time" value="${esc(d.close||'')}" ${d.closed?'disabled':''} style="flex:1;min-width:90px;">
         <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);white-space:nowrap;">
-          <input type="checkbox" id="hrClosed${i}" ${d.closed?'checked':''} onchange="toggleDayClosed(${i})"> ${dhT('hrOff')}
+          <input type="checkbox" id="hrClosed${i}" aria-label="${HOURS_DAY_LABELS[i]} closed" ${d.closed?'checked':''} onchange="toggleDayClosed(${i})"> ${dhT('hrOff')}
         </label>
       </div>
       <div id="hrTwoRow${i}" style="display:${hasTwo&&!d.closed?'flex':'none'};align-items:center;gap:8px;margin:6px 0 2px 42px;font-size:12.5px;color:var(--muted);">
         <span style="color:var(--accent);font-weight:700;min-width:70px;">${dhT('hrAgain')}</span>
-        <input id="hrOpen2_${i}" type="time" value="${esc(d.open2||'')}" style="flex:1;min-width:90px;">
+        <input id="hrOpen2_${i}" aria-label="${HOURS_DAY_LABELS[i]} reopens" type="time" value="${esc(d.open2||'')}" style="flex:1;min-width:90px;">
         <span>–</span>
-        <input id="hrClose2_${i}" type="time" value="${esc(d.close2||'')}" style="flex:1;min-width:90px;">
+        <input id="hrClose2_${i}" aria-label="${HOURS_DAY_LABELS[i]} closes again" type="time" value="${esc(d.close2||'')}" style="flex:1;min-width:90px;">
       </div>
       <div id="hrBarRow${i}" style="display:${hasBar&&!d.closed?'flex':'none'};align-items:center;gap:8px;margin:6px 0 2px 42px;font-size:12.5px;color:var(--muted);">
         <span style="color:var(--accent);font-weight:700;min-width:70px;">${dhT('hrBarTo')}</span>
-        <input id="hrBar${i}" type="time" value="${esc(d.bar||'')}" style="max-width:140px;">
+        <input id="hrBar${i}" aria-label="${HOURS_DAY_LABELS[i]} bar until" type="time" value="${esc(d.bar||'')}" style="max-width:140px;">
         <span>${dhT('hrOpt')}</span>
       </div>
     </div>`).join('');
