@@ -91,6 +91,13 @@ html[data-theme] .nav.tight .lang-select{padding-left:4px;padding-right:0;}
 
 .screen{display:none;}
 .screen.active{display:block;animation:fadeUp 0.22s ease;}
+/* a restaurant's page grows out of the card or the sheet that was tapped, and goes back into it: glide() */
+.screen.still.active{animation:none;} .glide .pv,.glide .pv-scrim,.glide .isle-grown{transition:none!important;}
+.glide::view-transition-group(root),.glide::view-transition-old(root),.glide::view-transition-new(root){animation:none;mix-blend-mode:normal;}
+.glide-on::view-transition-new(root){transform-origin:0 0;animation:glideOn .46s cubic-bezier(.32,.72,.2,1) both;}
+.glide-back::view-transition-old(root){z-index:2;transform-origin:0 0;animation:glideBack .4s cubic-bezier(.32,.72,.2,1) both;}
+@keyframes glideOn{0%{transform:translate(var(--gx),var(--gy)) scale(var(--gs));clip-path:inset(var(--gt) 0px var(--gb) 0px round var(--gr));opacity:0;}24%{opacity:1;}100%{transform:translate(0px,0px) scale(1);clip-path:inset(0px 0px 0px 0px round 0px);opacity:1;}}
+@keyframes glideBack{0%{transform:translate(0px,0px) scale(1);clip-path:inset(0px 0px 0px 0px round 0px);opacity:1;}60%{opacity:1;}100%{transform:translate(var(--gx),var(--gy)) scale(var(--gs));clip-path:inset(var(--gt) 0px var(--gb) 0px round var(--gr));opacity:0;}}
 /* The pages not on screen stay laid out but undrawn, so a tap only has to show the next one. */
 @supports (content-visibility:hidden){
   .screen:not(.active){display:block;content-visibility:hidden;visibility:hidden;position:absolute;top:0;left:0;right:0;height:0;overflow:hidden;}
@@ -2654,9 +2661,9 @@ function mayOpen(id){ return id==='screenAdmin'?isAdmin : id==='screenDashboard'
 function goScreen(id,push=true){
   if(document.getElementById('acctAgain').dataset.ended) accountMissing(false);
   if(!mayOpen(id)){ id=isAdmin?'screenAdmin':'screenIntro'; navStack=isAdmin?['screenIntro',id]:[id]; push=false; }
-  try{ while(layers.length) layers[layers.length-1](); closePreview(); }catch(e){}
+  try{ while(layers.length&&layers[layers.length-1]!==window.isleShut) layers[layers.length-1](); layers.length=0; closePreview(); }catch(e){} // the open card of the map stays, for whoever comes back
   const leaving=document.querySelector('.screen.active'); if(leaving) screenY[leaving.id]=window.scrollY;
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active','still'));
   document.getElementById(id).classList.add('active');
   if(push){
     const formDone=id!=='screenGate' && navStack[navStack.length-1]==='screenGate' && (isAdmin||currentRestaurant||currentDiner||ownerRestaurants.length>0); // signed in: Back doesn't show the form again
@@ -2695,6 +2702,7 @@ try{ sessionStorage.setItem('dt_in','1'); }catch(e){} // tells About, Privacy an
 let gateTrail=null; // the steps of signing in that somebody went through by hand
 const GATE_FORMS=['stepDiner','stepDinerSignup','stepLogin','stepSignup','stepForgotPassword'];
 function navBackTap(){
+  backTapped=Date.now();
   const at=document.querySelector('.screen.active')?.id, step=document.querySelector('.r-card.step.active')?.id;
   if(at==='screenGate' && gateTrail?.length && GATE_FORMS.includes(step)){ const to=gateTrail.pop(), left=gateTrail; showStep(to); gateTrail=left.slice(0,left.lastIndexOf(step)<0?left.length:left.lastIndexOf(step)); window.scrollTo(0,0); return; }
   if(at==='screenAdmin' && anRest && document.getElementById('adminAnalyticsPane').style.display!=='none'){ anRest=null; loadAnalytics(); window.scrollTo(0,0); return; }
@@ -2719,14 +2727,31 @@ const layerAt=()=>(window.history.state||{}).layer||0;
 function layerOn(close){ if(layers.includes(close)) return; layers.push(close); if(layerAt()<layers.length) window.history.pushState({...window.history.state,layer:layerAt()+1},'',location.href); }
 function layerOff(close){ const i=layers.indexOf(close); if(i>=0) layers.length=i; } // and whatever lay over it
 function backBy(n){ window.history.go(-n-layerAt()); } // so many steps back by the page itself, entries left behind not counted
-function backPressed(){
+function backPressed(e){
   const from=hereWas, at=hereWas=window.history.state||{}, page=x=>(x.at||0)-(x.layer||0), same=page(from)===page(at), a=at.layer||0, b=from.layer||0;
   if(Date.now()<passOver){ passOver=0; return; }
   const ahead=(at.at||0)-(from.at||0); if(ahead>0){ passOver=Date.now()+1000; window.history.go(-ahead); return; } // the browser's forward button: what was closed stays closed, and the page stays where it is
   if(layers.length){ layers[layers.length-1](); return; }
   if(same&&b>a){ passOver=Date.now()+1000; window.history.go(-a-1); }
-  goBack();
+  const slid=e&&'hasUAVisualTransition' in e?e.hasUAVisualTransition:Date.now()-backTapped>1500, home=()=>{ goBack(); backHome(at); }; // the swipe from the edge is a movement of its own
+  if(glideFrom&&glideFrom.at===at.at&&document.querySelector('.screen.active')?.id==='screenDetail'){ const box=glideFrom; glideFrom=null; glide(slid?null:box,true,home); } else home();
 }
+// Back on the map: what lay open there when somebody went to the full page is open again, and closes with the next Back.
+function backHome(at){
+  if(document.querySelector('.screen.active')?.id!=='screenDiner') return;
+  if(at.layer&&window.isle&&isle.card&&!layers.includes(isleShut)) layers.unshift(isleShut);
+  if(pvAgain&&pvAgain.at===at.at){ const x=pvAgain; pvAgain=null; openPreview(x.d,x.ctx); }
+}
+let glideFrom=null, pvAgain=null, gliding=null, backTapped=0;
+// From one shape into the next: the page starts as wide as the card, its photo where the card stood, and opens; back it goes the same way.
+function glide(box,back,change){
+  if(!box||!document.startViewTransition||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches){ change(); return; }
+  const R=document.documentElement, N=document.getElementById('nav').offsetHeight||57, s=box.w/innerWidth, set=(k,v)=>R.style.setProperty(k,v.toFixed(3)+(k==='--gs'?'':'px'));
+  set('--gx',box.x); set('--gy',box.y-N*s); set('--gs',s); set('--gt',N); set('--gb',Math.max(0,innerHeight-N-box.h/s)); set('--gr',box.r/s);
+  R.classList.remove('glide-on','glide-back'); R.classList.add('glide',back?'glide-back':'glide-on');
+  const v=gliding=document.startViewTransition(()=>{ change(); document.querySelector('.screen.active')?.classList.add('still'); }); v.ready.catch(()=>{}); v.finished.catch(()=>{}).then(()=>{ if(gliding===v){ gliding=null; R.classList.remove('glide','glide-on','glide-back'); } });
+}
+document.addEventListener('pointerdown',()=>{ if(gliding) gliding.skipTransition(); },true); // nobody waits for it
 function goBack(){
   if(mapBack()) return;
   if(dhTab!=='home'&&document.querySelector('.screen.active')?.id==='screenDashboard'){ showDashTab('home'); return; } // back to the restaurant's page first
@@ -3550,16 +3575,26 @@ function setRdHero(info,fallback){
 }
 /* ══════════ DETAIL ══════════ */
 // again: somebody is on this page already; only its deals are asked for, and only what is different is changed.
-async function openDetail(rid,again){
-  if(!sbReady()) return;
+// What the page of a restaurant needs, asked for as soon as its card or a deal of it opens, so that the way there doesn't stand still.
+let detailCome={};
+function detailAsk(rid){
+  const x=detailCome[rid]; if(x&&Date.now()-x.t<20000) return x.p; if(!sbReady()) return Promise.resolve([{error:true},{},{}]);
+  const p=Promise.all([sb.from('restaurants').select(R_PAGE).eq('id',rid).single(),sb.from('recurring_deals').select(DEAL).eq('restaurant_id',rid).order('id'),sb.from('specials').select(SPECIAL).eq('restaurant_id',rid).order('created_at',{ascending:false})]);
+  detailCome={[rid]:{t:Date.now(),p}}; const gone=()=>{ if(detailCome[rid]?.p===p) detailCome={}; }; p.then(r=>{ if(r.some(x=>x.error)) gone(); },gone); return p;
+}
+let detailWay=null; // the card or the sheet somebody is just leaving for the full page
+async function openDetail(rid,again,from){
+  if(!sbReady()) return; const still=()=>from.id==='pvSheet'?from.classList.contains('on')&&pvRid===rid:from.isConnected&&!!isle.card;
+  if(from){ if(detailWay===from) return; detailWay=from; setTimeout(()=>{ if(detailWay===from) detailWay=null; },8000); }
   const here=()=>detailR&&detailR.id===rid&&document.getElementById('screenDetail').classList.contains('active');
   if(again) detailR.at=Date.now();
   // Asked together: one after the other, the tap felt dead for three round trips.
-  const [{data:info,error},{data:rdRows,error:noRd},{data:rdSpecials0,error:noSp}] = await Promise.all([
-    again?{data:detailR.info}:sb.from('restaurants').select(R_PAGE).eq('id',rid).single(),
+  const [{data:info,error},{data:rdRows,error:noRd},{data:rdSpecials0,error:noSp}] = await (!again?detailAsk(rid).catch(error=>[{error},{},{}]):Promise.all([
+    {data:detailR.info},
     sb.from('recurring_deals').select(DEAL).eq('restaurant_id',rid).order('id'),
-    sb.from('specials').select(SPECIAL).eq('restaurant_id',rid).order('created_at',{ascending:false})]);
-  if(error || !info){ console.error(error); return; }
+    sb.from('specials').select(SPECIAL).eq('restaurant_id',rid).order('created_at',{ascending:false})]));
+  if(from&&!still()){ detailWay=null; return; } // closed again meanwhile
+  if(error || !info){ detailWay=null; console.error(error); return; }
   if(again){
     if(noRd||noSp||!here()) return;
     await whenStill(); if(!here()) return;
@@ -3642,7 +3677,11 @@ async function openDetail(rid,again){
     ['pointerdown','touchstart','pointerenter'].forEach(k=>strip.addEventListener(k,()=>load(1),{passive:true,once:true}));
     strip.addEventListener('scroll',()=>{ const x=strip.scrollLeft/strip.clientWidth, at=Math.round(x); if(x>.02) load(Math.ceil(x)+1); dots.forEach((e,i)=>e.classList.toggle('on',i===at)); if(at!==now&&strip.children[at]){ now=at; foot(); } },{passive:true});
   }
-  goScreen('screenDetail');
+  if(!from) return goScreen('screenDetail');
+  const pic=hero.querySelector('.rd-strip img'); if(pic&&pic.decode) await Promise.race([pic.decode().catch(()=>{}),new Promise(ok=>setTimeout(ok,300))]);
+  detailWay=null; if(!still()) return; const r=from.getBoundingClientRect(), sheet=from.id==='pvSheet', at=(window.history.state||{}).at;
+  glideFrom={x:r.left,y:r.top,w:r.width,h:r.height,r:sheet?20:12,at}; pvAgain=sheet&&document.documentElement.classList.contains('isle-on')?{d:pvCur,ctx:pvCtx,at}:null;
+  glide(glideFrom,false,()=>goScreen('screenDetail'));
 }
 /* ══════════ HOURS DISPLAY (Google-style: live status + expandable week) ══════════ */
 let hoursExpanded=false;
@@ -6404,13 +6443,20 @@ function openPreview(d,ctx){
   pvCtx = ctx && ctx.deals && ctx.deals.length>1 ? ctx : null;
   pvFill(d); pvDotsRender();
   document.getElementById('pvGo').style.display=(ctx&&ctx.hideGo)?'none':'';
-  document.getElementById('pvGo').onclick=()=>{ const r=pvRid; closePreview(); openDetail(r); };
+  document.getElementById('pvGo').onclick=()=>openDetail(pvRid,false,document.getElementById('pvSheet')); if(!(ctx&&ctx.hideGo)&&d.id) detailAsk(d.rid);
   document.getElementById('pvSheet').style.bottom='0';
   document.getElementById('pvScrim').style.bottom='0';
   document.getElementById('pvSheet').style.maxHeight='82vh';
   document.getElementById('pvScrim').classList.add('on');
   document.getElementById('pvSheet').classList.add('on');
   pvLockScroll(true); layerOn(closePreview);
+}
+// A deal as the map knows it, the way the list opens it: on now, or still to come with its hour.
+function dealToRead(d){
+  const same=x=>String(x.id)===String(d.id), known=feedCache.find(same)||tmUpcomingCache.find(same); if(known) return known;
+  const rec=/^rd-/.test(d.id), row=feedRows&&(rec?feedRows.rd:feedRows.sp).find(r=>String(rec?'rd-'+r.id:r.id)===String(d.id)); if(!row) return {...d,until:d.endLabel};
+  const later=rec?upcomingRecurringInfo(row):upcomingSpecialInfo(row), tm=rec&&!later&&rdTimesForDay(row,rdLiveDay(row));
+  return {...d,until:d.endLabel,until_time:row.until_time||null,end_time:tm?tm.end:null,created_at:rec?null:row.created_at,whenHTML:later?later.whenHTML:''};
 }
 // A restaurant changed a deal that somebody is reading: its words, price and time left change in place.
 // The sheet keeps its size and the reader's place, so nothing moves under the finger.
@@ -6512,7 +6558,7 @@ setLang(lang);
 // of the phone/browser's actual back button exited docktalk immediately. Only once
 // navStack is back down to the intro screen does a further back press fall through
 // to the browser's real, default back behavior (actually leaving the site).
-window.addEventListener('popstate', ()=>{ if(!isPasswordRecoveryLink||resetReady||/type=recovery/.test(location.hash)) backPressed(); }); // a reset link's address is cleared by the library, and that isn't Back
+window.addEventListener('popstate', e=>{ if(!isPasswordRecoveryLink||resetReady||/type=recovery/.test(location.hash)) backPressed(e); }); // a reset link's address is cleared by the library, and that isn't Back
 // Supabase redirects back with "#error=...&error_code=otp_expired..." when a
 // password-reset (or magic-link) link is expired or has already been used —
 // most often because it's single-use and either sat too long before being
