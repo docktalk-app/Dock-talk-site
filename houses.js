@@ -214,8 +214,6 @@ async function logo(f){
   const d=x.getImageData(0,0,w,h).data, px=(X,Y)=>{ const o=(Y*w+X)*4; return [d[o],d[o+1],d[o+2],d[o+3]]; }, far=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]), bg=px(0,0), clear=bg[3]<30, flat=[px(w-1,0),px(0,h-1),px(w-1,h-1)].every(q=>far(q,bg)+Math.abs(q[3]-bg[3])<40);
   let a=w,b=h,e=0,z=0,sum=0,n=0; for(let Y=0;Y<h;Y++) for(let X=0;X<w;X++){ const p=px(X,Y); if(p[3]<30||(flat&&!clear&&far(p,bg)<48)) continue; a=Math.min(a,X); b=Math.min(b,Y); e=Math.max(e,X); z=Math.max(z,Y); sum+=isleLight(p); n++; } if(!n) throw Error('blank'); if(!flat){ a=b=0; e=w-1; z=h-1; }
   const cw=e-a+1, ch=z-b+1, m=flat?Math.round(Math.max(cw,ch)*.07):0, o=mk(cw+2*m,ch+2*m), q=o.getContext('2d'); if(flat||clear){ q.fillStyle=clear?(sum/n>.42?'#1c1c1c':'#fffdf7'):`rgb(${bg[0]},${bg[1]},${bg[2]})`; q.fillRect(0,0,o.width,o.height); } q.drawImage(c,a,b,cw,ch,m,m,cw,ch); o.small=Math.max(iw*cw/w,ih*ch/h)<72; o.key='new'+Date.now(); return o; }
-const logos=new Map(), logoFrom=url=>{ let p=logos.get(url); if(!p){ p=new Promise(done=>{ const i=new Image(); i.onload=()=>{ i.key=url; done(i); }; i.onerror=()=>{ logos.delete(url); done(null); }; i.src=url; }); logos.set(url,p); } return p; };
-const hex=c=>c.map(v=>(v|0).toString(16).padStart(2,'0')).join('');
 // How high the sun stands over the South Fork at a moment, in degrees; for the colour of a sky.
 function sunAt(d){ const r=Math.PI/180, n=d.getTime()/864e5+2440587.5-2451545, L=280.46+.9856474*n, g=(357.528+.9856003*n)*r, l=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*r, e=23.439*r, dec=Math.asin(Math.sin(e)*Math.sin(l)), ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)), h=((18.697374558+24.06570982441908*n)*15-72.4)*r-ra, la=40.93*r; return Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(h))/r; }
 /* All places on one street; the windows are lit where something is on. const s=dtHouses.street(canvas,{places:[{id,name,town,lit}],now}); s.set(places); s.at(x,y) gives the place under a finger. */
@@ -236,5 +234,5 @@ function street(cv,o){
 // One small house by itself, still: for a list.
 function small(cv,p){ const draw=()=>{ const r=cv.getBoundingClientRect(), d=Math.min(3,devicePixelRatio||1), g=cv.getContext('2d'); if(!r.width) return; cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d); g.setTransform(d,0,0,d,0,0); const C=isleColours(p.lit?-16:30), n=isleRealName(p.name,p.town), w=r.width*.84, k=g.createLinearGradient(0,0,0,r.height); [0,.6,1].forEach((x,j)=>k.addColorStop(x,isleRgb(C.sky[j]))); g.fillStyle=k; g.fillRect(0,0,r.width,r.height); g.fillStyle=isleRgb(C.land); g.fillRect(0,r.height*.84,r.width,r.height); if(n) isleReal(g,n,r.width/2,r.height*.9,w,C,p.lit?1:0,d); else isleHouse(g,r.width/2,r.height*.9,w*.9,kindOf(p.id),p.lit?1:0,C,true); }; draw(); }
 
-return {stage,street,small,logo,logoFrom,hex,rgb:isleHex,cloth:isleCloth,bare:isleBare,mark:ISLE_MARK,real:isleReal,banner:isleBanner,realName:isleRealName};
+return {stage,street,small,rgb:isleHex};
 })();
