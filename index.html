@@ -1227,6 +1227,45 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
   .pv.on{opacity:1;transition:opacity .2s ease,visibility 0s;}
   .gw-toast,.gw-toast.on{transform:translate(-50%,0);transition:opacity .25s;}
 }
+
+/* ---- one light card for every deal: on the list, coming up, on a restaurant's page, on the restaurants' side ---- */
+html body .feed-card.dc,html[data-theme] body .feed-card.zu-card,html[data-theme] #rdUpcoming .feed-card,.rd-now,html[data-theme] .zu-lockcard{background:#fff;box-shadow:0 1px 2px rgba(20,24,30,.05),0 8px 24px rgba(20,24,30,.07);border:none}
+html[data-theme="dark"] body .feed-card.dc,html[data-theme="dark"] body .feed-card.zu-card,html[data-theme="dark"] #rdUpcoming .feed-card,html[data-theme="dark"] .rd-now,html[data-theme="dark"] .zu-lockcard{background:#211E18}
+/* the deal's lines, a dot between two of them and none at the start of a row */
+.gl{display:block;margin-left:-15px;clip-path:inset(0 0 0 15px)} .gl>span{display:inline-block;position:relative;padding-left:15px;max-width:100%;vertical-align:top} .gl>span:before{content:'';position:absolute;left:6px;top:.66em;width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.45}
+html body .feed-card.dc{padding:0;overflow:hidden;border-radius:18px;margin-bottom:14px}
+.dc-ph{position:relative;height:118px;background:#222 center/cover} html[data-theme] .dc-ph .fav-btn{position:absolute;right:10px;top:10px;width:40px;height:40px;color:#14181d;font-size:20px;background:rgba(255,255,255,.94)!important;border-color:transparent!important} html[data-theme] .dc-ph .fav-btn.active{color:#C8372D}
+.dc-b{padding:12px 16px 15px} .dc-n,.dc-w{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px} html body .dc-n .fc-name-link,.dc-w span{flex:1 1 8em;min-width:0} html body .dc-n .fc-name-link{text-wrap:balance;margin:0;color:var(--ink);font-size:20px;line-height:1.2} .dc-n small,.dc-w small{font-size:12.5px;color:var(--muted)}
+.dc-w{margin-top:5px;font-size:15px;font-weight:700;color:var(--ink);line-height:1.3} .dc-w small{font-weight:600} .dc-w em{font-style:normal;color:var(--accent)}
+.dc-g{margin-top:3px;font-size:14px;line-height:1.45;color:var(--muted)} .dc-g b,.dc-w b,.zu-t b{color:var(--accent);font-weight:700}
+html body .dc .mdeal-nav{border-top:none;gap:12px;margin:6px 0 -6px;padding:0} html body .dc .mdeal-dots{margin-right:auto} html[data-theme] body .dc .mdeal-arrow{width:36px;height:36px;background:var(--sand-light)!important;border-color:transparent!important;color:var(--ink);font-size:17px}
+/* the list begins right under its title: towns and meals share one row to swipe */
+#screenDiner .hd2{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px} #screenDiner .hd2 .page-title{margin:0} html body #screenDiner .hd2 .refresh-btn{flex:none;width:44px;height:44px;padding:0;border:none;background:none;color:var(--ink);display:grid;place-items:center;margin-right:-10px} #screenDiner .eyebrow{margin-bottom:3px}
+#screenDiner .row2{display:flex;gap:8px;margin:6px -24px 14px;padding:0 24px;overflow-x:auto;scrollbar-width:none} #screenDiner .row2::-webkit-scrollbar{display:none} #screenDiner .row2 .filters{flex:none;flex-wrap:nowrap;margin:0;width:auto}
+.says{margin:2px 4px 20px;font-size:13px;line-height:1.45;color:var(--muted)}
+/* nothing on this minute: what comes first stands there, big */
+#screenDiner:not(.quiet) .q-sub,#screenDiner.quiet .hd2 .refresh-btn{display:none} html body #screenDiner.quiet .q-sub{color:var(--ink);font-size:16px;font-weight:600;margin:4px 0 14px}
+#screenDiner.quiet .inner{display:flex;flex-direction:column} #screenDiner.quiet .inner>*{order:1} #screenDiner.quiet #feed,#screenDiner.quiet .says{order:2} #screenDiner.quiet .row2{order:3} #screenDiner.quiet #feedUpcoming{order:4} #screenDiner.quiet #feed .feed-card{margin-bottom:10px}
+/* coming up: the photo at the side, the deal in full */
+html[data-theme] body .feed-card.zu-card{display:flex;height:auto;min-height:104px;padding:0;color:var(--ink);border-radius:16px} html body .feed-card.zu-card:before{display:none}
+.zu-ph{flex:0 0 76px;background:#222 center/cover} .zu-t{flex:1;min-width:0;padding:11px 12px 12px} html[data-theme] .zu-card .n,html[data-theme] .zu-card .d,html[data-theme] .zu-card .tw{position:static;text-shadow:none;white-space:normal;opacity:1} html[data-theme] .zu-card .n{font:600 17px/1.15 'Newsreader',serif!important;color:var(--ink)} html[data-theme] .zu-card .d{margin-top:3px;font-size:13.5px;line-height:1.3;color:var(--ink)} .zu-card .g{margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--muted)} html[data-theme] .zu-card .tw{display:block;margin-top:4px;font-size:11.5px;font-weight:600;color:var(--muted)}
+@media(max-width:350px){.zu-ph{flex-basis:56px} .zu-t{padding:11px 10px 12px}} html[data-theme] .zu-card .n,html[data-theme] .zu-card .tw{overflow-wrap:anywhere}
+.zu-shape{display:block;height:.8em;margin-top:9px;border-radius:4px;background:var(--ink);opacity:.8} .zu-shape.p{height:.7em;background:var(--muted)} .zu-shape.r{width:26%;background:var(--accent)} .tmc .zu-shape{margin-left:auto}
+html[data-theme] .zu-lockcard{border-radius:20px;box-shadow:0 1px 2px rgba(20,24,30,.05),0 10px 30px rgba(20,24,30,.12)} html[data-theme] .zu-lockcard .k{background:none;color:var(--accent);padding:0} html[data-theme] .zu-lockcard h4{font:600 23px/1.15 'Newsreader',serif!important} html[data-theme] .zu-lockcard .b1{border-radius:99px;min-height:48px}
+/* a restaurant's page: photos to swipe, and what is on in full, like a small menu */
+#screenDetail .inner{display:flex;flex-direction:column} #screenDetail .inner>*{order:3} #screenDetail .rd-hero{order:0} #screenDetail #iconGrid{order:1} #screenDetail #rdBadges{order:2}
+html body .rd-hero{min-height:290px} .rd-hero.many{background-image:none!important} .rd-strip{position:absolute!important;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none} .rd-strip::-webkit-scrollbar{display:none} .rd-strip img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center} .rd-hero.many:before{z-index:1} .rd-hero.many>.rd-hero-txt{z-index:2;pointer-events:none} .rd-hero.many>.fav-btn{z-index:3}
+.rd-dots{position:absolute!important;z-index:2;right:18px;bottom:26px;display:flex;gap:6px;pointer-events:none} .rd-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5)} .rd-dots i.on{background:#fff;width:18px;border-radius:4px} .rd-hero.many .rd-meta{padding-right:70px}
+.rd-now{margin:6px 0 14px;padding:16px 18px 10px;border-radius:18px;cursor:pointer} .rn-k{display:flex;flex-wrap:wrap;align-items:center;gap:0 7px;font-size:12.5px;font-weight:700;color:var(--accent)} .rn-k i{width:7px;height:7px;border-radius:50%;background:var(--accent)} .rn-k span{margin-left:auto;color:var(--muted);font-weight:600}
+html[data-theme] .rd-now h3{margin:8px 0 4px} html[data-theme] .rd-now h3 button{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;padding:0;border:none;background:none;color:var(--ink);font:600 24px/1.15 'Newsreader',serif!important;text-align:left;cursor:pointer} .rd-now h3 button:after{content:'›';color:var(--muted);font-weight:400}
+.rd-now .pv-items{font-size:15px} html[data-theme] .rd-now .pv-items div,html[data-theme] #rdUpcoming .pv-items div{border-bottom:1px solid var(--line)} html[data-theme] .rd-now .pv-items div{padding:8px 0} html[data-theme] .rd-now .pv-items div:last-child{border:none} html[data-theme] #rdUpcoming .up-hl{font:600 22px/1.15 'Newsreader',serif!important}
+/* the restaurants' side: what they posted, as guests see it */
+.dh-seen .dc{pointer-events:none;margin:10px 0 12px!important} .dh-seen .dc .fav-btn{display:none!important}
+/* the opening page: what's on, in big photos to swipe */
+html[data-theme] body .intro-headline em{font-family:'Newsreader',serif!important;font-style:italic!important;font-weight:500!important;letter-spacing:-.02em}
+html body .intro{padding-top:26px} html body .intro-mos{display:flex;gap:12px;margin:10px -24px 26px;padding:0 24px 6px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 24px;scrollbar-width:none} .intro-mos::-webkit-scrollbar,html body .intro-mos:after{display:none}
+html body .intro-mos>*{flex:0 0 158px;min-height:214px;height:auto;border-radius:18px;transform:none} .intro-mos button{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:46px 12px 12px;border:none;overflow:hidden;background:#222 center/cover;color:#fff;font-family:inherit;cursor:pointer;scroll-snap-align:start;-webkit-tap-highlight-color:transparent} .intro-mos button:before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.84),rgba(0,0,0,.3) 48%,rgba(0,0,0,0) 70%)} .intro-mos button>*{position:relative} .intro-mos button:active{filter:brightness(.92)}
+html[data-theme] .intro-mos button>b{font:600 19px/1.08 'Newsreader',serif!important} .intro-mos small{width:100%;margin-top:5px;font-size:12.5px;line-height:1.35;color:rgba(255,255,255,.88)} .intro-mos small b{font-weight:700;color:#fff} html body .intro-mos .on{position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:99px;background:#fff;color:#14181d;font-size:11.5px;font-weight:700} .intro-mos .on i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#C8372D;margin-right:5px}
 </style>
 </head>
 <body>
@@ -1383,17 +1422,15 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
   <div class="inner">
     <div id="dinerPreviewBanner" class="recurring-badge" style="display:none;background:var(--sea-light);color:var(--sea);margin-bottom:14px;cursor:pointer;" onclick="exitDinerPreview()" data-i18n="pvBanner">Viewing as a diner — tap to go back to your dashboard</div>
     <div class="eyebrow" data-i18n="tonightEyebrow"></div>
-    <div class="page-title" data-i18n="feedTitle"></div>
-    <div class="page-sub" data-i18n="feedSub"></div>
+    <div class="hd2"><div class="page-title" data-i18n="feedTitle"></div><button class="refresh-btn" onclick="loadFeed()" id="feedAgain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.2M20 5v6h-6"/></svg></button></div>
+    <div class="page-sub q-sub"></div>
     <div class="filters" id="favFilterRow"></div>
-    <div class="filters" id="townFilters"></div>
-    <div class="filters" id="slotFilters"></div>
+    <div class="row2"><div class="filters" id="townFilters"></div>
+    <div class="filters" id="slotFilters"></div></div>
     <div class="off-bar" id="offBar"><span class="dot"></span><span id="offBarTxt"></span><small id="offBarTime"></small></div>
-    <div class="feed-meta">
-      <span class="feed-count" id="feedCount"></span>
-      <button class="refresh-btn" onclick="loadFeed()" data-i18n="refresh"></button>
-    </div>
+    <span class="sr-only" id="feedCount"></span>
     <div id="feed"></div>
+    <p class="says" data-i18n="feedSub"></p>
     <div id="feedUpcoming"></div>
   </div>
 </div>
@@ -1422,7 +1459,6 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
     </div>
     <div id="rdBadges"></div>
     <div class="icon-grid" id="iconGrid"></div>
-    <div id="rdDeal"></div>
     <div id="rdUpcoming"></div>
     <div id="detailPanels"></div>
     <div id="rdPhotos"></div>
@@ -1991,7 +2027,7 @@ tonightEyebrow:"Guanacaste · Tonight",feedTitle:"What's on right now",
 feedSub:"From restaurants that actually posted today — not a database, not ads.",
 refresh:"Refresh",allTowns:"All towns",allTimes:"All times",
 specialsCount:"specials tonight",specialCount:"special tonight",
-emptyTitle:"Nothing here yet",emptySub:"Try a different filter, or check back later.",emptyTitleLate:"Even the chefs are asleep",emptySubLate:"No specials posted at this hour — check back after the sun's up.",
+emptyTitle:"Nothing here yet",emptySub:"Try a different filter, or check back later.",quietAm:"The docks are just waking up",quietDay:"A quiet moment on the docks",quietToday:"First up today at {t}:",quietTom:"First up tomorrow at {t}:",emptyTitleLate:"Even the chefs are asleep",emptySubLate:"No specials posted at this hour — check back after the sun's up.",
 hours:"Hours",location:"Location",phone:"Phone",menu:"Menu",
 notListed:"Not listed",hKitchen:"Kitchen",hKitchenCloses:"Kitchen closes",hKitchenClosed:"Kitchen closed",hBarOpen:"Bar open",hBarUntil:"Bar until",hOpen:"Open",hClosed:"Closed",hClosingSoon:"Closing soon",hCloses:"Closes",hOpens:"Opens",hReopens:"Reopens",pushAsk:"Get notified when {name} posts?",pushAskS:"We'll ping you when they post a deal or a recurring deal goes live. Quiet hours 10 PM to 9 AM.",pushOn:"Turn on alerts",pushNot:"Not now",pushGot:"Got it",pushFavs:"Favorites alerts",pushFavsS:"When a favorite posts or a recurring deal goes live",pushQuiet:"Quiet hours",pushQuietS:"No alerts 10 PM to 9 AM. Held and sent at 9 AM.",pushIos:"Add to Home Screen for alerts",pushIosS:"On iPhone, tap Share, then Add to Home Screen. Then you can turn alerts on.",pushRem:"Posting reminders",pushRemS:"If you haven't updated or confirmed a deal in 7 days",pushDenied:"Alerts are blocked in your browser settings.",pushTitle:"Notifications",cfLive:"Live",cfConfirm:"Confirm",cfStill:"Still active",cfPaused:"Paused",cfResume:"Resume",cfOff:"Off",cfAllGood:"All deals confirmed",cfNext:"Next check-in in {n} days",cfSoonT:"Still running these?",cfSoonS:"Confirm by {day} to keep them live",cfLateT:"{n} deals paused",cfLateT1:"1 deal paused",cfLateS:"Diners can't see them until you confirm",cfLateBtn:"Confirm & resume",cfSheetT:"Confirm what's live",cfSheetS:"Untick anything that's ended. Unticked deals are turned off.",cfMenuHrs:"Menu & hours",cfMenuHrsS:"Still correct",cfAllOk:"Yes, all of this is current",cfAdminT:"Confirming as admin",cfAdminS:"Confirm on their behalf",cfFor:"Confirm for {name}",cfHow:"How did they confirm?",cfText:"Text",cfCall:"Call",cfPerson:"In person",cfEmail:"Email",cfNote:"Note (optional)",cfByAdmin:"Confirmed by dock talk on {date}, by {via}",cfBulkBtn:"Confirm {n} restaurants",cfBulkS:"Confirms every live recurring deal for these restaurants.",cfEdit:"Edit",cfDoneMsg:"Confirmed.",cfByAdmin0:"Confirmed by dock talk on {date}",cfTurnOn:"Turn on",pushThis:"this restaurant",tmTime:"Time",tmOpen:"Open",tmClose:"Close",tmToday:"{t} today",tmEach:"Follows each day",tmNoHours:"Set your hours first",tmEndsAt:"Ends at close",tmStartsAt:"Starts at open",hTomorrow:"tomorrow",hSeeAll:"See all hours",hHideAll:"Hide hours",
 dinerJoin:"Get the first invite",dinerSub:"We'll tell you when restaurants near you post something good. No spam, no ads.",dinerTownHint:"We'll start with specials in your town.",dinerCta:"Join the list",restaurantInstead:"Run a restaurant?",restaurantSignIn:"Sign in as a restaurant",backToDiner:"Back to diner sign-up",dinerDoneTitle:"You're on the list",dinerDoneBody:"We'll email you when {town} restaurants start posting.",enterEmail:"Enter a valid email.",selectTown:"Select your town.",addPhoto:"Photo (optional)",choosePhoto:"Add a photo",changePhoto:"Change photo",photoHint:"A quick phone shot works better than a stock image.",forDiners:"For *diners*",forRestaurants:"For *restaurants*",welcomeBack:"Welcome back",loginSub:"Enter your email and we'll send you a magic link.",
@@ -2030,7 +2066,7 @@ tonightEyebrow:"Guanacaste · Hoy",feedTitle:"Qué hay ahora",
 feedSub:"De restaurantes que publicaron hoy — no es una base de datos, no son anuncios.",
 refresh:"Actualizar",allTowns:"Todos los pueblos",allTimes:"Todos los horarios",
 specialsCount:"especiales hoy",specialCount:"especial hoy",
-emptyTitle:"Todavía no hay nada",emptySub:"Prueba otro filtro, o vuelve más tarde.",emptyTitleLate:"Hasta los cocineros están durmiendo",emptySubLate:"No hay ofertas publicadas a esta hora — vuelve cuando salga el sol.",
+emptyTitle:"Todavía no hay nada",emptySub:"Prueba otro filtro, o vuelve más tarde.",quietAm:"Los muelles apenas despiertan",quietDay:"Un momento de calma en los muelles",quietToday:"Lo primero de hoy ({t}):",quietTom:"Lo primero de mañana ({t}):",emptyTitleLate:"Hasta los cocineros están durmiendo",emptySubLate:"No hay ofertas publicadas a esta hora — vuelve cuando salga el sol.",
 hours:"Horario",location:"Ubicación",phone:"Teléfono",menu:"Menú",
 notListed:"No indicado",hKitchen:"Cocina",hKitchenCloses:"Cocina cierra",hKitchenClosed:"Cocina cerrada",hBarOpen:"Bar abierto",hBarUntil:"Bar hasta",hOpen:"Abierto",hClosed:"Cerrado",hClosingSoon:"Cierra pronto",hCloses:"Cierra",hOpens:"Abre",hReopens:"Reabre",pushAsk:"¿Avisarte cuando {name} publique?",pushAskS:"Te avisamos cuando publique una oferta o una oferta recurrente empiece. Horas de silencio: 10 PM a 9 AM.",pushOn:"Activar avisos",pushNot:"Ahora no",pushGot:"Entendido",pushFavs:"Avisos de favoritos",pushFavsS:"Cuando un favorito publica o una oferta recurrente empieza",pushQuiet:"Horas de silencio",pushQuietS:"Sin avisos de 10 PM a 9 AM. Se envían a las 9 AM.",pushIos:"Agrega a la pantalla de inicio",pushIosS:"En iPhone, toca Compartir y luego Agregar a pantalla de inicio. Después puedes activar los avisos.",pushRem:"Recordatorios",pushRemS:"Si no actualizaste ni confirmaste una oferta en 7 días",pushDenied:"Los avisos están bloqueados en tu navegador.",pushTitle:"Notificaciones",tmTime:"Hora",tmOpen:"Apertura",tmClose:"Cierre",tmToday:"{t} hoy",tmEach:"Sigue cada día",tmNoHours:"Primero configura tus horarios",tmEndsAt:"Termina al cierre",tmStartsAt:"Empieza a la apertura",hTomorrow:"mañana",hSeeAll:"Ver todos los horarios",hHideAll:"Ocultar horarios",
 dinerJoin:"Recibe la primera invitación",dinerSub:"Te avisamos cuando los restaurantes cerca tuyo publiquen algo bueno. Sin spam, sin anuncios.",dinerTownHint:"Empezamos con los especiales de tu pueblo.",dinerCta:"Unirme a la lista",restaurantInstead:"¿Tienes un restaurante?",restaurantSignIn:"Ingresar como restaurante",backToDiner:"Volver al registro de comensales",dinerDoneTitle:"Ya estás en la lista",dinerDoneBody:"Te escribimos cuando los restaurantes de {town} empiecen a publicar.",enterEmail:"Ingresa un correo válido.",selectTown:"Selecciona tu pueblo.",addPhoto:"Foto (opcional)",choosePhoto:"Agregar foto",changePhoto:"Cambiar foto",photoHint:"Una foto rápida del celular funciona mejor que una imagen de stock.",forDiners:"Para *comensales*",forRestaurants:"Para *restaurantes*",welcomeBack:"Bienvenido de nuevo",loginSub:"Ingresa tu correo y te enviamos un enlace mágico.",
@@ -2063,7 +2099,7 @@ tonightEyebrow:"Guanacaste · Ce soir",feedTitle:"Ce qui se passe maintenant",
 feedSub:"Des restaurants qui ont publié aujourd'hui — pas une base de données, pas de publicité.",
 refresh:"Actualiser",allTowns:"Toutes les villes",allTimes:"Tous les horaires",
 specialsCount:"offres ce soir",specialCount:"offre ce soir",
-emptyTitle:"Rien pour l'instant",emptySub:"Essayez un autre filtre, ou revenez plus tard.",emptyTitleLate:"Même les chefs dorment",emptySubLate:"Aucune offre publiée à cette heure — revenez au lever du soleil.",
+emptyTitle:"Rien pour l'instant",emptySub:"Essayez un autre filtre, ou revenez plus tard.",quietAm:"Les quais se réveillent à peine",quietDay:"Un moment calme sur les quais",quietToday:"Premier rendez-vous aujourd'hui à {t} :",quietTom:"Premier rendez-vous demain à {t} :",emptyTitleLate:"Même les chefs dorment",emptySubLate:"Aucune offre publiée à cette heure — revenez au lever du soleil.",
 hours:"Horaires",location:"Adresse",phone:"Téléphone",menu:"Menu",
 notListed:"Non indiqué",hKitchen:"Cuisine",hKitchenCloses:"Cuisine ferme à",hKitchenClosed:"Cuisine fermée",hBarOpen:"Bar ouvert",hBarUntil:"Bar jusqu'à",hOpen:"Ouvert",hClosed:"Fermé",hClosingSoon:"Ferme bientôt",hCloses:"Ferme à",hOpens:"Ouvre",hReopens:"Rouvre",pushAsk:"Être averti quand {name} publie ?",pushAskS:"Nous vous prévenons quand une offre est publiée ou qu'une offre récurrente commence. Silence de 22 h à 9 h.",pushOn:"Activer les alertes",pushNot:"Pas maintenant",pushGot:"Compris",pushFavs:"Alertes favoris",pushFavsS:"Quand un favori publie ou qu'une offre récurrente commence",pushQuiet:"Heures calmes",pushQuietS:"Pas d'alertes de 22 h à 9 h. Envoyées à 9 h.",pushIos:"Ajoutez à l'écran d'accueil",pushIosS:"Sur iPhone, touchez Partager puis Sur l'écran d'accueil. Vous pourrez ensuite activer les alertes.",pushRem:"Rappels de publication",pushRemS:"Si vous n'avez pas mis à jour ou confirmé une offre en 7 jours",pushDenied:"Les alertes sont bloquées dans votre navigateur.",pushTitle:"Notifications",tmTime:"Heure",tmOpen:"Ouverture",tmClose:"Fermeture",tmToday:"{t} aujourd'hui",tmEach:"Suit chaque jour",tmNoHours:"Définissez d'abord vos horaires",tmEndsAt:"Finit à la fermeture",tmStartsAt:"Commence à l'ouverture",hTomorrow:"demain",hSeeAll:"Voir tous les horaires",hHideAll:"Masquer les horaires",
 dinerJoin:"Recevez la première invitation",dinerSub:"Nous vous prévenons quand les restaurants près de chez vous publient quelque chose de bien. Pas de spam, pas de pub.",dinerTownHint:"Nous commencerons par les offres de votre ville.",dinerCta:"Rejoindre la liste",restaurantInstead:"Vous gérez un restaurant ?",restaurantSignIn:"Se connecter en tant que restaurant",backToDiner:"Retour à l'inscription client",dinerDoneTitle:"Vous êtes sur la liste",dinerDoneBody:"Nous vous écrirons quand les restaurants de {town} commenceront à publier.",enterEmail:"Entrez une adresse e-mail valide.",selectTown:"Sélectionnez votre ville.",addPhoto:"Photo (facultatif)",choosePhoto:"Ajouter une photo",changePhoto:"Changer la photo",photoHint:"Une photo prise au téléphone marche mieux qu'une image de stock.",forDiners:"Pour les *clients*",forRestaurants:"Pour les *restaurants*",welcomeBack:"Bon retour",loginSub:"Entrez votre e-mail, nous vous enverrons un lien magique.",
@@ -2096,7 +2132,7 @@ tonightEyebrow:"瓜纳卡斯特 · 今晚",feedTitle:"现在有什么",
 feedSub:"来自今天真实发布的餐厅 — 不是数据库，也不是广告。",
 refresh:"刷新",allTowns:"全部城镇",allTimes:"全部时段",
 specialsCount:"个今晚特色",specialCount:"个今晚特色",
-emptyTitle:"暂时还没有",emptySub:"换个筛选条件，或稍后再来看看。",emptyTitleLate:"厨师们都睡着了",emptySubLate:"这个时间还没有特价发布 — 太阳出来后再来看看吧。",
+emptyTitle:"暂时还没有",emptySub:"换个筛选条件，或稍后再来看看。",quietAm:"码头才刚刚醒来",quietDay:"码头此刻很安静",quietToday:"今天最先开始（{t}）：",quietTom:"明天最先开始（{t}）：",emptyTitleLate:"厨师们都睡着了",emptySubLate:"这个时间还没有特价发布 — 太阳出来后再来看看吧。",
 hours:"营业时间",location:"地址",phone:"电话",menu:"菜单",
 notListed:"未提供",hKitchen:"厨房",hKitchenCloses:"厨房打烊",hKitchenClosed:"厨房已打烊",hBarOpen:"酒吧营业中",hBarUntil:"酒吧营业至",hOpen:"营业中",hClosed:"已打烊",hClosingSoon:"即将打烊",hCloses:"打烊时间",hOpens:"开门时间",hReopens:"重新营业",pushAsk:"{name} 发布时通知你？",pushAskS:"他们发布优惠或循环优惠开始时我们会提醒你。免打扰时间：晚上10点到早上9点。",pushOn:"开启提醒",pushNot:"暂不",pushGot:"知道了",pushFavs:"收藏提醒",pushFavsS:"收藏的餐厅发布或循环优惠开始时",pushQuiet:"免打扰时间",pushQuietS:"晚上10点到早上9点不提醒，早上9点统一发送。",pushIos:"添加到主屏幕以接收提醒",pushIosS:"在 iPhone 上，点分享，再点添加到主屏幕，然后即可开启提醒。",pushRem:"发布提醒",pushRemS:"如果7天内没有更新或确认优惠",pushDenied:"浏览器已屏蔽提醒。",pushTitle:"通知",tmTime:"时间",tmOpen:"开门",tmClose:"打烊",tmToday:"今天 {t}",tmEach:"按每天营业时间",tmNoHours:"请先设置营业时间",tmEndsAt:"打烊时结束",tmStartsAt:"开门时开始",hTomorrow:"明天",hSeeAll:"查看全部营业时间",hHideAll:"收起营业时间",
 dinerJoin:"抢先获得邀请",dinerSub:"附近餐厅发布好消息时我们会通知你。没有垃圾信息，没有广告。",dinerTownHint:"我们会从你所在城镇的特色菜开始。",dinerCta:"加入名单",restaurantInstead:"经营餐厅？",restaurantSignIn:"以餐厅身份登录",backToDiner:"返回食客注册",dinerDoneTitle:"你已加入名单",dinerDoneBody:"{town}的餐厅开始发布时，我们会给你发邮件。",enterEmail:"请输入有效的邮箱。",selectTown:"请选择你的城镇。",addPhoto:"照片（可选）",choosePhoto:"添加照片",changePhoto:"更换照片",photoHint:"随手用手机拍的照片比图库图片效果更好。",forDiners:"*食客*专用",forRestaurants:"*餐厅*专用",welcomeBack:"欢迎回来",loginSub:"输入邮箱，我们会发送登录链接。",
@@ -2129,7 +2165,7 @@ tonightEyebrow:"Guanacaste · Heute Abend",feedTitle:"Was gerade läuft",
 feedSub:"Von Restaurants, die heute wirklich gepostet haben — keine Datenbank, keine Werbung.",
 refresh:"Aktualisieren",allTowns:"Alle Orte",allTimes:"Alle Zeiten",
 specialsCount:"Angebote heute",specialCount:"Angebot heute",
-emptyTitle:"Noch nichts da",emptySub:"Anderen Filter probieren oder später wiederkommen.",emptyTitleLate:"Sogar die Köche schlafen schon",emptySubLate:"Um diese Uhrzeit gibt es keine Angebote — schau nach Sonnenaufgang wieder vorbei.",
+emptyTitle:"Noch nichts da",emptySub:"Anderen Filter probieren oder später wiederkommen.",quietAm:"Die Docks werden gerade erst wach",quietDay:"Gerade ist es ruhig an den Docks",quietToday:"Als Erstes heute um {t}:",quietTom:"Als Erstes morgen um {t}:",emptyTitleLate:"Sogar die Köche schlafen schon",emptySubLate:"Um diese Uhrzeit gibt es keine Angebote — schau nach Sonnenaufgang wieder vorbei.",
 hours:"Öffnungszeiten",location:"Adresse",phone:"Telefon",menu:"Speisekarte",
 notListed:"Nicht angegeben",hKitchen:"Küche",hKitchenCloses:"Küche schließt",hKitchenClosed:"Küche geschlossen",hBarOpen:"Bar geöffnet",hBarUntil:"Bar bis",hOpen:"Geöffnet",hClosed:"Geschlossen",hClosingSoon:"Schließt bald",hCloses:"Schließt",hOpens:"Öffnet",hReopens:"Öffnet wieder",pushAsk:"Benachrichtigen, wenn {name} etwas postet?",pushAskS:"Wir melden uns, wenn ein Angebot gepostet wird oder ein wiederkehrendes Angebot startet. Ruhezeit 22 bis 9 Uhr.",pushOn:"Hinweise aktivieren",pushNot:"Nicht jetzt",pushGot:"Verstanden",pushFavs:"Favoriten-Hinweise",pushFavsS:"Wenn ein Favorit postet oder ein wiederkehrendes Angebot startet",pushQuiet:"Ruhezeit",pushQuietS:"Keine Hinweise von 22 bis 9 Uhr. Versand um 9 Uhr.",pushIos:"Zum Home-Bildschirm hinzufügen",pushIosS:"Auf dem iPhone auf Teilen tippen, dann Zum Home-Bildschirm. Danach lassen sich Hinweise aktivieren.",pushRem:"Post-Erinnerungen",pushRemS:"Wenn du 7 Tage lang kein Angebot aktualisiert oder bestätigt hast",pushDenied:"Hinweise sind in deinem Browser blockiert.",pushTitle:"Benachrichtigungen",tmTime:"Zeit",tmOpen:"Öffnung",tmClose:"Schließung",tmToday:"{t} heute",tmEach:"Folgt jedem Tag",tmNoHours:"Zuerst Öffnungszeiten festlegen",tmEndsAt:"Endet bei Schließung",tmStartsAt:"Beginnt bei Öffnung",hTomorrow:"morgen",hSeeAll:"Alle Öffnungszeiten",hHideAll:"Öffnungszeiten ausblenden",
 dinerJoin:"Sichere dir die erste Einladung",dinerSub:"Wir sagen dir Bescheid, wenn Restaurants in deiner Nähe etwas Gutes posten. Kein Spam, keine Werbung.",dinerTownHint:"Wir starten mit den Angeboten in deinem Ort.",dinerCta:"Zur Liste hinzufügen",restaurantInstead:"Betreibst du ein Restaurant?",restaurantSignIn:"Als Restaurant anmelden",backToDiner:"Zurück zur Gäste-Anmeldung",dinerDoneTitle:"Du bist auf der Liste",dinerDoneBody:"Wir melden uns, sobald Restaurants in {town} anfangen zu posten.",enterEmail:"Bitte gültige E-Mail eingeben.",selectTown:"Bitte Ort auswählen.",addPhoto:"Foto (optional)",choosePhoto:"Foto hinzufügen",changePhoto:"Foto ändern",photoHint:"Ein schnelles Handyfoto wirkt besser als ein Stockbild.",forDiners:"Für *Gäste*",forRestaurants:"Für *Restaurants*",welcomeBack:"Willkommen zurück",loginSub:"E-Mail eingeben, wir senden einen Magic Link.",
@@ -2343,7 +2379,7 @@ function setLang(l){
   lang=l;
   document.documentElement.lang=l;
   document.getElementById('langSelect').setAttribute('aria-label',{en:'Language',es:'Idioma',fr:'Langue',zh:'语言',de:'Sprache'}[l]||'Language');
-  document.getElementById('regionSelect').setAttribute('aria-label',t('yourRegion'));
+  document.getElementById('regionSelect').setAttribute('aria-label',t('yourRegion')); document.getElementById('feedAgain').setAttribute('aria-label',t('refresh'));
   document.querySelectorAll('[data-i18n]').forEach(el=>{
     const k=el.getAttribute('data-i18n');
     const v=(k==='heroTitle'&&l==='en')?HERO_OPENERS[HERO_PICK]:t(k);
@@ -2463,13 +2499,20 @@ async function loadIntroHook(forRegion, rows){
   const mos=document.getElementById('introMos'), stats=document.getElementById('introStats');
   if(!mos||!stats||!sbReady()) return;
   try{
-    const {data} = await sb.from('restaurants').select('id,name,town,photos').eq('status','approved').eq('region',forRegion);
+    const [{data},{data:sp}] = await Promise.all([sb.from('restaurants').select('id,name,town,photos,off_season').eq('status','approved').eq('region',forRegion),
+      sb.from('specials').select(SPECIAL+',restaurants!inner(status,region)').eq('restaurants.status','approved').eq('restaurants.region',forRegion).order('created_at',{ascending:false})]);
     if(forRegion!==region) return;
     const rs=data||[];
     const pics=rs.filter(r=>r.photos&&r.photos.length).map(r=>r.photos[r.photos.length>=4?1:0]);
     for(let i=pics.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pics[i],pics[j]]=[pics[j],pics[i]]; }
-    mos.innerHTML = pics.length>=6 ? pics.slice(0,6).map(u=>`<div style="background-image:url(&quot;${photoAt(u,PHOTO_SMALL).replace(/&/g,'&amp;').replace(/"/g,'%22').replace(/\(/g,'%28').replace(/\)/g,'%29')}&quot;)"></div>`).join('') : '';
-    const live=new Set(rows.filter(isRecurringActive).map(x=>x.restaurant_id)).size;
+    // Who has something on stands first, the ones with a price before the others; whoever has nothing on fills up with name and town.
+    const on=new Map(), away=new Set(rs.filter(r=>r.off_season).map(r=>r.id)), price=x=>/\$\s?\d/.test(x.text||'');
+    [...(sp||[]).filter(s=>!isExpired(s.until_time,s.created_at)&&!upcomingSpecialInfo(s)).map(s=>({...s,end:s.until_time})),...rows.filter(isRecurringActive).map(x=>({...x,end:(rdTimesForDay(x,rdLiveDay(x))||{end:x.end_time}).end}))]
+      .forEach(x=>{ const was=on.get(x.restaurant_id); if(!away.has(x.restaurant_id)&&(!was||!price(was)&&price(x))) on.set(x.restaurant_id,x); });
+    const door=rs.filter(r=>r.photos&&r.photos.length&&!away.has(r.id)).map(r=>({r,x:on.get(r.id),k:(on.has(r.id)?price(on.get(r.id))?0:1:2)+Math.random()})).sort((a,b)=>a.k-b.k).slice(0,8);
+    const words=x=>{ const one=(x.text||'').match(/\$\s?\d[\d.,]*/g)||[]; return /\$\s?\d/.test(dealName(x))?dealPrice(dealName(x)):one.length===1?`${esc(dealName(x))} ${dealPrice(one[0])}`:dealGist(x,42)||dealPrice(dealName(x)); };
+    mos.innerHTML = door.length>=3 ? door.map(({r,x})=>`<button type="button" onclick="openDetail('${r.id}')" style="${phBgStyle({rphotos:[r.photos[r.photos.length>=4?1:0]]})}">${x&&x.end?`<span class="on"><i></i>${esc(t('tmUntilWord'))} ${esc(formatTime12(x.end).replace(':00',''))}</span>`:''}<b>${esc(r.name)}</b><small>${x?words(x):esc(r.town||'')}</small></button>`).join('') : '';
+    const live=on.size;
     const towns=new Set(rs.map(r=>r.town).filter(Boolean)).size;
     stats.innerHTML = rs.length ? [live?`<span><b>${live}</b> ${esc(t('introLive'))}</span>`:'', `<span><b>${rs.length}</b> ${esc(t('introRest'))}</span>`, towns>1?`<span><b>${towns}</b> ${esc(t('introTowns'))}</span>`:''].join('') : '';
   }catch(e){ console.error(e); mos.innerHTML=stats.innerHTML=''; }
@@ -2573,6 +2616,7 @@ function goScreen(id,push=true){
   try{ refreshNavLogin(); }catch(e){}
   document.getElementById('dinerPreviewBanner').style.display=(id==='screenDiner' && dinerPreviewActive)?'block':'none';
   if(id==='screenDiner'){ if(!feedRows||feedShown!==feedLook()) buildFilters(); loadFeed(true); }
+  if(id==='screenDetail') detailLater();
   if(id==='screenExplore'){loadExplore();}
   if(id==='screenFavorites'){loadFavoritesScreen();}
   updateDeleteCards();
@@ -2828,9 +2872,24 @@ function isExpired(untilTime, createdAt){
   return new LIDate() > expiry;
 }
 
-function dealTagHTML(s){
-  return s.recurring ? `${t('recurringTag')} · ${esc(s.town)}` : `${esc(slotTagText(s))} · ${esc(s.town)}`;
+// The deal in one breath: the restaurant's own lines, in its own order, with the prices set bold. Nothing is reworded:
+// a line that ends in + or a colon belongs to the next one, and only when no price would be seen do the lines with a price come first.
+function dealGist(d,room=84){
+  const rows=[], L=String(d.text||'').split('\n').map(l=>l.trim()), cash=l=>/\$\s?\d/.test(l||''), first=d.title&&d.title.trim()?-1:L.findIndex(Boolean); let carry='';
+  L.forEach((l,i)=>{
+    if(!l||i===first) return; // without a headline of its own the first line is the headline
+    if(!cash(l)&&l.length<30&&!L[i+1]&&!L[i-1]&&!/[:!?.]$/.test(l)&&cash(L.slice(i+1).find(Boolean))){ if(room<60) return; l+=':'; } // alone between empty lines, prices below: a heading ("Kitchen"). A small card has no room for it
+    l=(carry+' '+l).trim(); carry=''; if(/([+&]|:)$/.test(l)) carry=l.replace(/\s+:$/,':'); else rows.push(l);
+  });
+  if(carry) rows.push(carry.replace(/[:+&]$/,'').trim());
+  rows.forEach((l,i)=>{ rows[i]=(l.length>140?l.slice(0,l.lastIndexOf(' ',138))+' …':l).replace(/(\S)\s*[-–—]\s*(\$\s?\d)/,(m,x,y)=>/\d/.test(x)?x+' – '+y:x+' '+y); });
+  const at=rows.findIndex(cash); if(at>0&&rows.slice(0,at+1).join(' · ').length>room) rows.sort((a,b)=>cash(b)-cash(a));
+  // As many whole lines as there is room for, and never half of one: with large letters the card grows.
+  let used=0; const some=rows.filter((l,i)=>{ if(i&&(used<0||used+l.length+3>room)){ used=-1; return false; } used+=l.length+3; return true; });
+  return some.length<2?some.map(dealPrice).join(''):`<span class="gl">${some.map(l=>`<span>${dealPrice(l)}</span>`).join(' ')}</span>`;
 }
+function dealPrice(x){ return esc(x).replace(/\$\s?(\d[\d,]*)(\.\d\d)?/g,(m,a,c)=>`<b>$${a}${c&&c!=='.00'?c:''}</b>`); }
+function dealName(d){ return dealHeadline(d).replace(/\s*:$/,''); }
 function dealEndsAtMs(d){
   const hhmm=d.recurring?d.end_time:d.until_time; if(!hhmm) return Infinity;
   const [h,m]=hhmm.split(':').map(Number); const now=new LIDate();
@@ -2859,49 +2918,26 @@ function phBgStyle(s,width=PHOTO_WIDE){
   let h=0; const n=String(s.restaurant||''); for(let i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))>>>0;
   const g=PH_GRAD[h%PH_GRAD.length]; return `background-image:linear-gradient(135deg,${g[0]},${g[1]})`;
 }
-function renderSingleDealCardHTML(s){
-  const fav=favoritesSet.has(s.rid);
-  return `<div class="feed-card fc-ph${endingSoonMs(s)!==null?' ending':''}" data-key="${s.rid}" data-rid="${s.rid}" data-did="${s.id}" style="${phBgStyle(s)}">
-      <span class="fc-tag">${dealTagHTML(s)}</span>
-      <div class="fc-row">
-        <span class="fc-name-link">${esc(s.restaurant)}</span>
-        <button class="fav-btn${fav?' active':''}" onclick="toggleFavorite('${s.rid}',event)" title="${fav?t('favoriteRemove'):t('favoriteAdd')}">${fav?'♥':'♡'}</button>
-      </div>
-      <div class="fc-text fc-headline">${esc(dealHeadline(s))}</div>
-      <div class="fc-meta">${dealMetaHTMLSoon(s)}</div>
-    </div>`;
+function dealUntil(d){
+  if(d.when) return esc(d.when); const ms=endingSoonMs(d);
+  return ms!==null?`<em>${t('endsIn').replace('{dur}',formatDurationUntil(ms))}</em>`:d.until?`${esc(t('tmUntilWord'))} ${esc(String(d.until).replace(':00',''))}`:'';
 }
-// A restaurant with more than one active deal (posted + recurring, mixed)
-// gets one card, with arrows/dots to step through its deals in place —
-// keeps the feed from filling up with several cards from the same place.
-function renderMultiDealCardHTML(rid, deals){
-  const fav=favoritesSet.has(rid);
-  const tags = deals.map(dealTagHTML);
-  const was=mdealWas[rid], wasId=was&&was.deals[was.idx].id;
+// A restaurant with what it has on: the photo by itself, below it the name, the deal, what it costs and until when.
+// With more than one deal (posted + recurring, mixed) it stays one card, with arrows and dots to step through them.
+function dealCardHTML(rid,deals){
+  const fav=favoritesSet.has(rid), many=deals.length>1, d0=deals[0], was=mdealWas[rid], wasId=was&&was.deals[was.idx].id;
   const idx=Math.max(0,deals.findIndex(d=>d.id===wasId)); // stay on the deal the reader had stepped to
-  mdealState[rid] = {deals, tags, idx};
-  const slides = deals.map((d,i)=>`
-    <div class="mdeal-slide${i===idx?' active':''}" data-idx="${i}">
-      <div class="fc-text fc-headline">${esc(dealHeadline(d))}</div>
-      <div class="fc-meta">${dealMetaHTMLSoon(d)}</div>
-    </div>`).join('');
-  const dots = deals.map((_,i)=>`<button class="mdeal-dot${i===idx?' active':''}" onclick="mdealGoTo('${rid}',${i})" aria-label="Deal ${i+1}"></button>`).join('');
-  return `<div class="feed-card fc-ph mdeal-card${deals.some(d=>endingSoonMs(d)!==null)?' ending':''}" data-key="${rid}" data-rid="${rid}" style="${phBgStyle(deals.find(d=>(d.rphotos&&d.rphotos[0]))||deals[0])}">
-      <div class="fc-row" style="margin-bottom:9px;">
-        <span class="fc-tag" id="mdTag-${rid}">${tags[idx]}</span>
-        <span class="mdeal-count-pill" id="mdCount-${rid}">${idx+1}/${deals.length}</span>
-      </div>
-      <div class="fc-row">
-        <span class="fc-name-link">${esc(deals[0].restaurant)}</span>
-        <button class="fav-btn${fav?' active':''}" onclick="toggleFavorite('${rid}',event)" title="${fav?t('favoriteRemove'):t('favoriteAdd')}">${fav?'♥':'♡'}</button>
-      </div>
-      <div class="mdeal-slides" id="mdSlides-${rid}">${slides}</div>
+  if(many) mdealState[rid]={deals,tags:deals.map(()=>''),idx};
+  const words=d=>`<div class="dc-w"><span>${dealPrice(dealName(d))}</span><small>${dealUntil(d)}</small></div><div class="dc-g">${dealGist(d)}</div>`;
+  return `<div class="feed-card dc${many?' mdeal-card':''}" data-key="${rid}" data-rid="${rid}"${many?'':` data-did="${d0.id}"`}>
+    <div class="dc-ph" style="${phBgStyle(deals.find(d=>d.rphotos&&d.rphotos[0])||d0)}"><button class="fav-btn${fav?' active':''}" onclick="toggleFavorite('${rid}',event)" title="${fav?t('favoriteRemove'):t('favoriteAdd')}">${fav?'♥':'♡'}</button></div>
+    <div class="dc-b"><div class="dc-n"><span class="fc-name-link">${esc(d0.restaurant)}</span><small>${esc(d0.town||'')}</small></div>${!many?words(d0):`
+      <div class="mdeal-slides" id="mdSlides-${rid}">${deals.map((d,i)=>`<div class="mdeal-slide${i===idx?' active':''}" data-idx="${i}">${words(d)}</div>`).join('')}</div>
       <div class="mdeal-nav">
         <button class="mdeal-arrow" onclick="mdealGo('${rid}',-1)" aria-label="Previous deal">‹</button>
-        <div class="mdeal-dots" id="mdDots-${rid}">${dots}</div>
+        <div class="mdeal-dots" id="mdDots-${rid}">${deals.map((_,i)=>`<button class="mdeal-dot${i===idx?' active':''}" onclick="mdealGoTo('${rid}',${i})" aria-label="Deal ${i+1}"></button>`).join('')}</div>
         <button class="mdeal-arrow" onclick="mdealGo('${rid}',1)" aria-label="Next deal">›</button>
-      </div>
-    </div>`;
+      </div>`}</div></div>`;
 }
 function mdealRender(rid){
   const st=mdealState[rid]; if(!st) return;
@@ -2945,7 +2981,7 @@ function renderFeedCardsInto(elId,countId,list){
   });
   patchHTML(el,order.map(rid=>{
     const deals=groups[rid];
-    return deals.length>1 ? renderMultiDealCardHTML(rid,deals) : renderSingleDealCardHTML(deals[0]);
+    return dealCardHTML(rid,deals);
   }).join(''));
 }
 function updateOfflineBar(){
@@ -2990,10 +3026,12 @@ async function loadFeed(arriving){
   feedRows={region:forRegion, text, sp:sp.data||[], rd:rd.data||[]};
   drawFeed();
 }
+function detailLater(){ if(detailR&&detailR.open!==tmUnlocked()) openDetail(detailR.id,true); } // somebody logged in or out meanwhile: what comes later opens or shuts
 function detailAgain(age){ if(!document.hidden && detailR && Date.now()-detailR.at>age && document.getElementById('screenDetail').classList.contains('active')) openDetail(detailR.id,true); }
 // Coming back to the page after a while (another app, a locked phone) asks for news at once.
 document.addEventListener('visibilitychange',()=>detailAgain(30000));
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && Date.now()-feedAskedAt>30000 && document.getElementById('screenDiner').classList.contains('active')) loadFeed(); });
+let feedNextId=''; // the very next deal of the whole region, the one a guest sees
 function drawFeed(){ feedShown=feedLook(); feedDrawnAt=Date.now(); keepPlace(drawFeedNow); pvFresh(); }
 function drawFeedNow(){
   const data=feedRows.sp, rdata=feedRows.rd;
@@ -3044,6 +3082,7 @@ function drawFeedNow(){
   // Ending soonest first, so nobody misses a deal about to expire. No end time = last. Ties keep newest-first.
   list=list.map((d,i)=>({d,i,k:dealEndsAtMs(d)})).sort((a,b)=>a.k-b.k||a.i-b.i).map(x=>x.d);
   feedCache=list;
+  feedNextId=[...upcomingSpecials,...upcomingRecurring].reduce((a,b)=>!a||b.sortKey<a.sortKey?b:a,null)?.id||''; // before any filter: a town picked is no way to a later one
   renderFeedCardsInto('feed','feedCount',list);
   let upcomingAll=[...upcomingSpecials, ...upcomingRecurring];
   if(selSlots.size) upcomingAll=upcomingAll.filter(matchSlots);
@@ -3390,7 +3429,7 @@ async function openDetail(rid,again){
   if(again){
     if(noRd||noSp||!here()) return;
     await whenStill(); if(!here()) return;
-    keepPlace(deals,'#rdBadges,#iconGrid,#rdDeal,#rdUpcoming,#detailPanels,#rdPhotos',innerHeight*.4);
+    keepPlace(deals,'#rdBadges,#iconGrid,#rdUpcoming,#detailPanels,#rdPhotos',innerHeight*.4);
     pvFresh({rd:rdRows||[],sp:rdSpecials0||[]},rdChipDeals,[]); return;
   }
   detailR={id:rid,name:info.name,town:info.town,info,at:Date.now()}; hoursExpanded=false;
@@ -3401,7 +3440,7 @@ async function openDetail(rid,again){
   setRdHero(info,null); try{ document.getElementById('rdMeta').innerHTML=''; }catch(e){}
   deals();
   function deals(){
-  let badges='';
+  detailR.open=tmUnlocked(); let badges='';
   const recurring=info.recurring||null;
   if(recurring) badges+=`<span class="recurring-badge">${esc(recurring[lang]||recurring.en)}</span>`;
   (rdRows||[]).forEach(x=>{ x._hours=info.hours_json; });
@@ -3412,26 +3451,24 @@ async function openDetail(rid,again){
       text:rd.text, until:tm.end?formatTime12(tm.end):'', end_time:tm.end, photo:rd.photo_url||null, created_at:null, recurring:true,
       title:rd.title||null, rphotos:info.photos||[], rhours:info.hours_json||null };
   });
-  if(rdChipDeals.length) badges+=`<div class="rd-chips">${rdChipDeals.map((d,i)=>{ const h=dealHeadline(d); const sh=h.length>24?h.slice(0,23).trimEnd()+'…':h; return `<button type="button" class="rd-chip" onclick="openRdChip(${i})" aria-label="${esc(h)}"><span class="rc-dot"></span><span class="rc-t">${esc(sh)}</span><i>›</i></button>`; }).join('')}</div>`;
   if(info.off_season) badges=`<div class="os-banner"><div class="os-badge">${esc(t('osStamp'))}</div><div class="os-note">${esc(info.off_season_note||'')}</div><div class="os-ping">${esc(t('osPing'))}</div></div>`;
-  patchHTML(document.getElementById('rdBadges'),badges);
   const rdSpecials=info.off_season?[]:rdSpecials0;
   const notExpiredSpecials=(rdSpecials||[]).filter(s=>!isExpired(s.until_time,s.created_at));
-  const activeDeal=notExpiredSpecials.find(s=>!upcomingSpecialInfo(s));
-  if(!(info.photos||[]).length) setRdHero(info,(activeDeal&&activeDeal.photo_url)||((rdRows||[]).find(r=>r.photo_url)||{}).photo_url||null);
+  // What is on, posted or recurring, stands there in full with its prices; a tap opens it with its photo, to share or to report.
+  rdChipDeals=[...notExpiredSpecials.filter(s=>!upcomingSpecialInfo(s)).map(s=>({ id:s.id, rid, restaurant:info.name, town:info.town, slot:s.slot, slotKeys:slotKeysOf(s), text:s.text, title:s.title||null,
+    until:s.until_time?formatTime12(s.until_time):'', until_time:s.until_time, photo:s.photo_url, created_at:s.created_at, rphotos:info.photos||[], rhours:info.hours_json||null })),...rdChipDeals];
+  if(!info.off_season) badges+=rdChipDeals.map((d,i)=>{ const own=d.title&&d.title.trim(), rows=pvRows(own?d.text:String(d.text||'').trim().split('\n').slice(1).join('\n')); return `<div class="rd-now" onclick="openRdChip(${i})"><div class="rn-k"><i></i>${esc(t('liveNow'))}<span>${dealUntil(d)}</span></div><h3><button type="button"><span>${dealPrice(dealName(d))}</span></button></h3>${rows?`<div class="pv-items">${rows}</div>`:''}</div>`; }).join('');
+  patchHTML(document.getElementById('rdBadges'),badges);
+  const activeDeal=rdChipDeals.find(d=>!d.recurring);
+  if(!(info.photos||[]).length) setRdHero(info,(activeDeal&&activeDeal.photo)||((rdRows||[]).find(r=>r.photo_url)||{}).photo_url||null);
   try{
     let meta='';
     const hj=info.hours_json;
     if(Array.isArray(hj)&&hj.length===7){ const n=new LIDate(); const hs=hoursStatus(hj,(n.getDay()+6)%7,n.getHours()*60+n.getMinutes()); if(hs&&hs.a) meta+=`<span class="rm-open rm-${esc(hs.c||'')}"><i></i>${esc(hs.a)}${hs.b?' · '+esc(hs.b):''}</span>`; }
     if(info.town) meta+=`<span>${esc(info.town)}</span>`;
-    const liveN=(rdChipDeals||[]).length+(activeDeal?1:0);
-    if(liveN&&!info.off_season) meta+=`<span>${liveN} · ${esc(t('liveNow'))}</span>`;
     document.getElementById('rdMeta').innerHTML=meta;
   }catch(e){}
-  patchHTML(document.getElementById('rdDeal'), activeDeal
-    ? `<div class="deal-card"><div class="deal-live"><span class="dot"></span>${t('liveNow')}</div><div class="deal-text">${esc(activeDeal.text)}</div><div class="deal-meta">${ago(activeDeal.created_at)}${activeDeal.until?' · '+esc(activeDeal.until):''}</div></div>`
-    : '');
-  // "Coming up" on a restaurant's own page is unconditional — every deal of
+  // "Coming up" on a restaurant's own page is unconditional for whoever has an account — every deal of
   // theirs (posted or recurring) that isn't live yet, regardless of what day
   // it falls on, so it's shown here even while something else is live.
   const upcomingHere=[
@@ -3445,7 +3482,8 @@ async function openDetail(rid,again){
     }).filter(Boolean)
   ];
   const key='rdUpcoming~'+rid, st=again&&mdealUpcomingState[key], was=st&&st.deals[st.idx].id;
-  renderUpcomingSectionInto('rdUpcoming', upcomingHere);
+  const seen=upcomingHere.filter(u=>laterOpen(u.id));
+  renderUpcomingSectionInto('rdUpcoming', seen, seen.length<upcomingHere.length?laterShutHTML():'');
   mdealUpcomingGoTo(key, Math.max(0,(mdealUpcomingState[key]?.deals||[]).findIndex(d=>d.id===was))); // whoever turned to the second deal stays there
   }
   const RDI={hours:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
@@ -3459,10 +3497,12 @@ async function openDetail(rid,again){
   document.getElementById('detailPanels').innerHTML='';
   const ph=document.getElementById('rdPhotos');
   const photos=info.photos||[];
-  if(photos.length){
-    ph.innerHTML=`<div class="photo-row view-only">${photos.map(p=>`<img src="${esc(photoAt(p,PHOTO_SMALL))}" alt="${esc(info.name||'')}" data-full="${esc(p)}" onclick="openLightbox(this.dataset.full)">`).join('')}</div>`;
-  } else {
-    ph.innerHTML=`<div class="photo-row"><div class="scribble-frame">${SCRIBBLES[(info.scribble??0)%SCRIBBLES.length]}</div></div>`;
+  const hero=document.getElementById('rdHero'), many=photos.length>1; hero.querySelectorAll('.rd-strip,.rd-dots').forEach(e=>e.remove()); hero.classList.toggle('many',many); ph.innerHTML='';
+  if(many){ // several photos: swipe through them at the top, tap one to see it whole
+    hero.insertAdjacentHTML('afterbegin',`<div class="rd-strip">${photos.map(p=>`<img src="${esc(photoAt(p,PHOTO_WIDE))}" alt="" data-full="${esc(p)}" onclick="openLightbox(this.dataset.full)">`).join('')}</div>`);
+    hero.insertAdjacentHTML('beforeend',`<div class="rd-dots" aria-hidden="true">${photos.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`);
+    const strip=hero.querySelector('.rd-strip'), dots=[...hero.querySelectorAll('.rd-dots i')];
+    strip.addEventListener('scroll',()=>{ const at=Math.round(strip.scrollLeft/strip.clientWidth); dots.forEach((e,i)=>e.classList.toggle('on',i===at)); },{passive:true});
   }
   goScreen('screenDetail');
 }
@@ -4413,11 +4453,7 @@ function upParts(u){
   if(ti) return {head:ti,body:t0};
   const ls=t0.split('\n'); return {head:ls[0]||'',body:ls.slice(1).join('\n').trim()};
 }
-function upDetailTextHTML(u){
-  const p=upParts(u);
-  const long=p.body && (p.body.split('\n').length>3 || p.body.length>110);
-  return `<div class="up-hl">${esc(p.head)}</div>`+(p.body?`<div class="up-bd">${esc(p.body)}</div>`+(long?`<button type="button" class="up-more" onclick="upToggleMore(this,event)">More ▾</button>`:''):'');
-}
+function upDetailTextHTML(u){ const p=upParts(u); return `<div class="up-hl">${esc(p.head.replace(/\s*:$/,''))}</div>`+(p.body?`<div class="pv-items">${pvRows(p.body)}</div>`:''); }
 function upToggleMore(btn,ev){
   if(ev) ev.stopPropagation();
   const bd=btn.previousElementSibling; if(!bd) return;
@@ -4583,6 +4619,7 @@ async function tnPost(){
 function dhLiveDraw(){
   const el=document.getElementById('dhLive'), live=specialsCache.filter(p=>String(p.id)!==String(tn.edit)).map(p=>{
     const later=upcomingSpecialInfo(p,null), rest=String(p.text||'').trim().split('\n').slice(p.title?0:1).join(', ');
+    if(!later) return `<div class="dh-row dh-seen"><div class="dh-m">${dhT('dhLiveNow')}${p.until_time?', '+dhT('dhTillX',{t:dhHm(p.until_time)}):''}</div><div inert>${dealCardHTML(currentRestaurant.id,[{...p,rid:currentRestaurant.id,restaurant:currentRestaurant.name,town:currentRestaurant.town,rphotos:currentRestaurant.photos||[],photo:p.photo_url,until:p.until_time?formatTime12(p.until_time):''}])}</div>${dhBad[p.id]?`<div class="dh-m no" role="status">${dhT('dhNot')}</div>`:''}<div class="dh-acts"><button type="button" class="dh-a" onclick="dhEdit('${p.id}')">${dhT('dhChange')}</button><button type="button" class="dh-a" ${dhWait[p.id]?'disabled':''} onclick="dhDown('${p.id}')">${dhT(dhWait[p.id]?'dhSaving':'dhDown')}</button></div></div>`;
     return `<div class="dh-row"><div class="dh-m">${later?dhT('dhUpAt',{t:dhHm(p.start_time)}):dhT('dhLiveNow')}${p.until_time?', '+dhT('dhTillX',{t:dhHm(p.until_time)}):''}</div><div class="dh-n">${esc(dealHeadline(p))}</div>${rest?`<div class="dh-m">${esc(rest)}</div>`:''}${dhBad[p.id]?`<div class="dh-m no" role="status">${dhT('dhNot')}</div>`:''}<div class="dh-acts"><button type="button" class="dh-a" onclick="dhEdit('${p.id}')">${dhT('dhChange')}</button><button type="button" class="dh-a" ${dhWait[p.id]?'disabled':''} onclick="dhDown('${p.id}')">${dhT(dhWait[p.id]?'dhSaving':'dhDown')}</button></div></div>`; });
   if(dhGone) live.push(`<div class="dh-row" role="status"><div class="dh-m">${dhT('dhDowned',{d:dealHeadline(dhGone)})}</div><button type="button" class="dh-a" ${dhWait.gone?'disabled':''} onclick="dhPut(dhGone,'gone')">${dhT(dhWait.gone?'dhSaving':'dhBackUp')}</button>${dhBad.gone?`<div class="dh-m no">${dhT('dhNot')}</div>`:''}</div>`);
   if(dhLost.today) live.unshift(`<div class="dh-row" role="status"><div class="dh-m no">${dhT('loadError')}</div><button type="button" class="dh-a" onclick="loadPosted()">${dhT('acctAgain')}</button></div>`);
@@ -4814,20 +4851,38 @@ function upRowHTML(g,key,mode){
   else if(mode==='at'){ top=d.endLabel||''; sub=d.endLabel?t('tmUntilWord'):''; }
   else{ const sd=new LIDate(g.startMs); const n=new LIDate(); const today=sd.toDateString()===n.toDateString();
     top=formatTime12(hhmmOf(sd)); sub=today?t('upcomingIn').replace('{dur}',formatDurationUntil(g.startMs-n.getTime())):t('tmDayTomorrow'); }
-  const more=g.deals.length>1?`<span class="mr">${esc(t('tmMore').replace('{n}',g.deals.length-1))}</span>`:'';
-  return `<div class="zu" data-key="${g.rid}"><div class="tmc"><b>${esc(top)}</b><small>${esc(sub)}</small></div><div class="feed-card zu-card" data-rid="${g.rid}" data-upg="${key}" style="${phBgStyle(d,PHOTO_SMALL)}">${more}<div class="n">${esc(d.restaurant)}</div><div class="d">${esc(dealHeadline(d))}</div><span class="tw">${esc(d.town||'')}</span></div></div>`;
+  return `<div class="zu" data-key="${g.rid}"><div class="tmc"><b>${esc(top)}</b><small>${esc(sub)}</small></div><div class="feed-card zu-card" data-rid="${g.rid}" data-upg="${key}"><div class="zu-ph" style="${phBgStyle(d,PHOTO_SMALL)}"></div><div class="zu-t"><div class="n">${esc(d.restaurant)}</div><div class="d">${dealPrice(dealName(d))}</div><div class="g">${dealGist(d,34)}</div><span class="tw">${esc(d.town||'')}${g.deals.length>1?' · '+esc(t('tmMore').replace('{n}',g.deals.length-1)):''}</span></div></div></div>`;
 }
 function upGroupBy(list,startKey){
   const by={}, order=[];
   list.forEach(u=>{ if(!by[u.rid]){ by[u.rid]={rid:u.rid,deals:[],startMs:u.startMs||0}; order.push(u.rid); } by[u.rid].deals.push(u); });
   return order.map(r=>by[r]);
 }
+// Without an account: what is on now and the very next deal. What comes later is only a shape on the page,
+// none of its words, places or times: that is what the free account opens. The map asks the same.
+function laterOpen(id){ return tmUnlocked()||(!!feedNextId&&String(id)===String(feedNextId)); }
+function laterShutHTML(){
+  const pics=feedRows?[...new Set([...feedRows.rd,...feedRows.sp].map(x=>x.restaurants&&(x.restaurants.photos||[])[0]).filter(Boolean))].slice(0,3):[]; // any three places, not the ones that come
+  const bar=(w,k='')=>`<i class="zu-shape${k}" style="width:${w}%"></i>`;
+  const row=i=>`<div class="zu"><div class="tmc">${bar(78)}${bar(48,' r')}</div><div class="feed-card zu-card"><div class="zu-ph" style="${phBgStyle({rphotos:pics.slice(i,i+1),restaurant:'dock'+i},PHOTO_SMALL)}"></div><div class="zu-t">${bar([72,54,66][i])}${bar([50,64,44][i],' p')}${bar(26,' r')}</div></div></div>`;
+  return `<div class="zu-lock"><div class="zu-blur" aria-hidden="true"><div class="zu-list">${[0,1,2].map(row).join('')}</div></div><div class="zu-lockcard"><span class="k">${esc(t('tmName'))}</span><h4>${esc(t('tmLockH'))}</h4><p>${esc(t('tmLockP'))}</p><button type="button" class="b1" onclick="try{trackEvent('tm_cta',{meta:{a:'signup'}})}catch(e){} goScreen('screenGate');showStep('stepDinerSignup')">${esc(t('tmCta'))}</button><button type="button" class="b2" onclick="goScreen('screenGate');showStep('stepDiner')">${esc(t('tmLogin'))}</button></div></div>`;
+}
+// Nothing on this minute and nobody has filtered: the page leads with the next deal instead of an empty list.
+function quietHour(g){
+  const page=document.getElementById('screenDiner'), q=!!g&&!feedCache.length&&!selTowns.size&&!selSlots.size&&!showFavoritesOnly, say=(c,x)=>{ const e=page.querySelector(c); if(e.textContent!==x) e.textContent=x; };
+  page.classList.toggle('quiet',q); if(!q){ say('.page-title',t('feedTitle')); return false; }
+  const d=g.deals[0], at=new LIDate(g.startMs), n=new LIDate(), today=at.toDateString()===n.toDateString(), hr=n.getHours();
+  say('.page-title',t(hr>=21||hr<6?'emptyTitleLate':hr<11?'quietAm':'quietDay')); say('.q-sub',t(today?'quietToday':'quietTom').replace('{t}',formatTime12(hhmmOf(at)).replace(':00','')));
+  previewDeals[String(d.id)]=d;
+  patchHTML(document.getElementById('feed'),dealCardHTML(g.rid,[{...d,when:today?t('upcomingIn').replace('{dur}',formatDurationUntil(g.startMs-n.getTime())):t('tmDayTomorrow')}]));
+  return true;
+}
 function renderComingUpFeed(upcomingList){
   const el=document.getElementById('feedUpcoming'); if(!el) return;
   upGroups={};
   tmUpcomingCache=upcomingList.slice().sort((a,b)=>a.sortKey-b.sortKey);
-  const unlocked=tmUnlocked();
-  if(unlocked){
+  const groups=upGroupBy(tmUpcomingCache), led=quietHour(groups[0]);
+  if(tmUnlocked()){
     const max=tmStopsMax(); if(tmHi>max) tmHi=max; if(tmLo>tmHi) tmLo=0;
     patchHTML(el,`<div class="tm-hd"><span class="l">${esc(t('tmName'))}</span><span class="tm-pill">${esc(t('tmAcct'))}</span><div class="line"></div></div>
       <div class="tm-hint2">${esc(t('tmDrag'))}</div>
@@ -4842,24 +4897,18 @@ function renderComingUpFeed(upcomingList){
     tmRenderBody();
     return;
   }
-  const groups=upGroupBy(tmUpcomingCache);
-  if(!groups.length){ el.innerHTML=''; return; }
-  const rows=groups.map((g,i)=>({g,html:null}));
-  let html=`<div class="tm-hd"><span class="l">${esc(t('comingUpLabel'))}</span><div class="line"></div></div>`;
-  html+=upDayHTML(groups,0,Math.min(2,groups.length));
-  if(groups.length>2){
-    html+=`<div class="zu-lock"><div class="zu-blur" aria-hidden="true">${upDayHTML(groups,2,Math.min(5,groups.length),true)}</div><div class="zu-lockcard"><span class="k">${esc(t('tmName'))}</span><h4>${esc(t('tmLockH'))}</h4><p>${esc(t('tmLockP'))}</p><button type="button" class="b1" onclick="try{trackEvent('tm_cta',{meta:{a:'signup'}})}catch(e){} goScreen('screenGate');showStep('stepDinerSignup')">${esc(t('tmCta'))}</button><button type="button" class="b2" onclick="goScreen('screenGate');showStep('stepDiner')">${esc(t('tmLogin'))}</button></div></div>`;
-  }
-  patchHTML(el,html);
+  const next=groups[0]&&laterOpen(groups[0].deals[0].id)?{...groups[0],deals:groups[0].deals.slice(0,1)}:null, later=groups.length>(next?1:0)||!!next&&groups[0].deals.length>1;
+  if(!later&&(!next||led)){ patchHTML(el,''); return; }
+  patchHTML(el,`<div class="tm-hd"><span class="l">${esc(t('comingUpLabel'))}</span><div class="line"></div></div>`+(next&&!led?upDayHTML([next],0,1):'')+(later?laterShutHTML():''));
 }
 // A run of timeline rows, with a "Later today" / "Tomorrow" label whenever the day changes.
-function upDayHTML(groups,from,to,blur){
+function upDayHTML(groups,from,to){
   let out='',lastDay=null;
   const n=new LIDate();
   groups.slice(from,to).forEach((g,i)=>{
     const sd=new LIDate(g.startMs); const day=sd.toDateString()===n.toDateString()?'today':'tomorrow';
     if(day!==lastDay){ if(lastDay!==null) out+='</div>'; out+=`<div class="zu-day">${esc(t(day==='today'?'tmLater':'tmTomorrow'))}</div><div class="zu-list">`; lastDay=day; }
-    out+=upRowHTML(g,(blur?'b':'u')+(from+i),'up');
+    out+=upRowHTML(g,'u'+(from+i),'up');
   });
   return out+(lastDay!==null?'</div>':'');
 }
@@ -4876,11 +4925,11 @@ function tmRenderBody(){
   lab.innerHTML=esc(t(deals.length===1?'tmWin1':'tmWin').replace('{n}','\u0001').replace('{a}',a).replace('{b}',b)).replace('\u0001','<b>'+deals.length+'</b>');
   patchHTML(body,order.length?`<div class="zu-list">${order.map((r,i)=>upRowHTML(by[r],'t'+i,'win')).join('')}</div>`:`<div class="tm-empty">${esc(t('tmNone'))}</div>`);
 }
-function renderUpcomingSectionInto(elId, upcomingList){
+function renderUpcomingSectionInto(elId, upcomingList, shut=''){ // shut: what stands below for somebody without an account
   if(elId==='feedUpcoming') return renderComingUpFeed(upcomingList);
   const el=document.getElementById(elId); if(!el) return;
   Object.keys(mdealUpcomingState).filter(k=>k.startsWith(elId+'~')).forEach(k=>delete mdealUpcomingState[k]);
-  if(!upcomingList.length){ patchHTML(el,''); return; }
+  if(!upcomingList.length&&!shut){ patchHTML(el,''); return; }
   upcomingList.sort((a,b)=>a.sortKey-b.sortKey);
   const order=[]; const groups={};
   upcomingList.forEach(u=>{
@@ -4891,7 +4940,7 @@ function renderUpcomingSectionInto(elId, upcomingList){
     order.map(rid=>{
       const deals=groups[rid];
       return deals.length>1 ? renderUpcomingMultiDealCardHTML(rid,deals,elId) : renderUpcomingCardHTML(deals[0], elId==='feedUpcoming', elId==='rdUpcoming');
-    }).join(''));
+    }).join('')+shut);
 }
 async function saveRecurring(){
   const st=document.getElementById('recurringStatus'); clearTimeout(saveRecurring.gone); // the last save's message must not be cleared under this one
@@ -6233,7 +6282,7 @@ function signedOutHere(){
   document.getElementById('dinerPreviewBanner').style.display='none';
   const at=document.querySelector('.screen.active')?.id;
   const waits=at==='screenGate'&&document.getElementById('stepPending').classList.contains('active');
-  if(!mayOpen(at)||waits||(how==='home'&&at!=='screenIntro')) goScreen('screenIntro'); else { refreshNavLogin(); if(at==='screenFavorites') loadFavoritesScreen(); }
+  if(!mayOpen(at)||waits||(how==='home'&&at!=='screenIntro')) goScreen('screenIntro'); else { refreshNavLogin(); if(at==='screenFavorites') loadFavoritesScreen(); if(at==='screenDetail') detailLater(); }
   if(how==='home') navStack=['screenIntro'];
   if(had||how) accountMissing(!how,true);
 }
