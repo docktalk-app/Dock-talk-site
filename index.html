@@ -3285,7 +3285,7 @@ function renderExplore(){
   if(exploreDeal) list=list.filter(r=>exploreDealSet.has(r.id));
   if(exploreOpen) list=list.filter(isOpenNowR);
   list.sort((a,b)=>townRank(a.town)-townRank(b.town) || (a.name||'').localeCompare(b.name||''));
-  document.getElementById('exploreCount').textContent=list.length+' restaurant'+(list.length===1?'':'s');
+  document.getElementById('exploreCount').textContent=list.length+(lang==='zh'?'':' ')+(list.length===1?t('introRest').replace(/s$/,''):t('introRest'));
   if(!list.length){
     el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t(exploreData.length?'fNone':'emptyTitle')}</div></div>`;
     return;
@@ -4269,6 +4269,8 @@ async function handleSession(session){
   if(active==='screenGate'||active==='screenIntro'){ navStack=['screenIntro']; goScreen('screenDiner'); }
   else if(active==='screenDiner'){ buildFilters(); loadFeed(); }
   else if(active==='screenFavorites') loadFavoritesScreen();
+  else if(active==='screenDetail'){ detailLater(); updateFavBtn(); } // opened before the login was known, from a shared link above all
+  else if(active==='screenExplore') loadExplore();
 }
 // Nobody is signed in on this page any more: nothing of theirs stays behind.
 function forgetPerson(){
