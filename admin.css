@@ -120,7 +120,7 @@ html[data-theme] body #desk .dk-pl b{display:block;font:600 22px/1.15 'Newsreade
 .dk-pl small{display:block;margin-top:3px;font-size:14.5px;color:var(--muted)}
 .dk-place>.dk-deal{margin-left:78px}
 /* one place */
-#desk .dk-pic{position:relative;top:0;z-index:0;height:236px;min-height:0;border-radius:22px;overflow:hidden;background:#2d4a78}
+#desk .dk-pic{position:relative;top:0;z-index:0;height:128px;min-height:0;border-radius:22px;overflow:hidden;background:#2d4a78}
 #desk .dk-pic canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .dk-warn{margin-top:30px;padding:18px;border:2px solid var(--accent);border-radius:20px}
 .dk-warn p{margin:4px 0 0;color:var(--muted)}
