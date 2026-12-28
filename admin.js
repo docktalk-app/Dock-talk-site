@@ -165,7 +165,7 @@ async function stats(id){ if(D.stats[id]) return; const r=await sure(()=>sb.rpc(
 
 /* ---- Numbers ---- */
 // Before COUNTED_FROM most visits never arrived. A span that reaches back beyond it is never compared, and says that it counts too few.
-const whole=days=>typeof COUNTED_FROM==='undefined'||!!days&&Date.now()-days*864e5>=COUNTED_FROM, missed=()=>COUNTED_WORD+'; before that, many were missed.';
+const whole=days=>!!days&&Date.now()-days*864e5>=COUNTED_FROM, missed=()=>COUNTED_WORD+'; before that, many were missed.';
 function vNumbers(){ const d=D.num; if(!d) return [['n','<p class="dk-p">…</p>']]; if(d.bad) return [['n','<p class="dk-p">The numbers didn’t load.</p><button type="button" class="dk-b" data-do="again">Try again</button>']];
   const v=d.v||{}, a=d.a||{}, R=d.k, n=v.viewers??a.visitors??0, p=v.has_prev&&whole(2*R)?v.prev_viewers:null, few=!whole(R)?missed():v.has_prev&&!whole(2*R)?COUNTED_WORD+'.':'', dif=p?n-p:0, span=R===1?'today':R?`in the last ${R} days`:'since the start', quiet=((a.posting||{}).list||[]).filter(r=>!r.deals_7d);
   return [['range',`<div class="dk-chips" role="group" aria-label="Which days">${[[7,'7 days'],[30,'30 days'],[null,'Since the start']].map(([k,l])=>`<button type="button" data-do="range" data-k="${k}" aria-pressed="${D.range===k}">${l}</button>`).join('')}</div>`],
