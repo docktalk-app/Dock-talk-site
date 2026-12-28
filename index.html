@@ -5713,7 +5713,7 @@ async function endLogin(how){
 function signedOutHere(){
   const had=!!(currentDiner||isAdmin||currentRestaurant||ownerRestaurants.length), how=leaving; leaving='';
   if(had||how) ['dPassword','lPassword','dsPassword','dsPassword2','rsPassword','rsPassword2','npPassword','npPassword2','dpNewPassword','dpNewPassword2'].forEach(id=>{ document.getElementById(id).value=''; });
-  if(how) ['lEmail','dEmail','fpEmail'].forEach(id=>{ document.getElementById(id).value=''; });
+  if(how) ['lEmail','dEmail','fpEmail','dsName','dsEmail','rsName','rsEmail','rsPhone'].forEach(id=>{ document.getElementById(id).value=''; });
   forgetPerson(); showFavoritesOnly=false; dinerPreviewActive=false; navStack=navStack.filter(mayOpen); if(!navStack.length) navStack=['screenIntro'];
   document.getElementById('dinerPreviewBanner').style.display='none';
   const at=document.querySelector('.screen.active')?.id;
