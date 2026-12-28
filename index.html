@@ -3030,9 +3030,9 @@ function picGround(im,p){
   }catch(e){} // a picture from another address can't be looked at: it stays as it was
   return groundOf[p]=g;
 }
-function picWhole(d){
-  const p=picOf(d); if(!p) return '';
-  if(!(p in groundOf)){ groundOf[p]=null; const im=new Image(); im.onload=()=>{ const g=picGround(im,p); if(g) document.querySelectorAll('.zu-ph').forEach(e=>{ if(e.dataset.pic===p){ e.classList.add('whole'); e.style.backgroundColor=g; } }); }; im.src=photoAt(p,PHOTO_SMALL); }
+function picWhole(d,p=picOf(d)){
+  if(!p) return '';
+  if(!(p in groundOf)){ groundOf[p]=null; const im=new Image(); im.onload=()=>{ const g=picGround(im,p); if(g) document.querySelectorAll('[data-pic]').forEach(e=>{ if(e.dataset.pic===p){ e.classList.add('whole'); e.style.backgroundColor=g; } }); }; im.src=photoAt(p,PHOTO_SMALL); }
   return groundOf[p]||'';
 }
 function dealUntil(d){
