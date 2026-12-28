@@ -904,7 +904,7 @@ html[data-theme] .zu-lockcard{border:2px solid var(--ink);border-radius:4px;box-
 html[data-theme] .zu-lockcard .k,html[data-theme] .tm-pill{border-radius:2px;background:var(--ink);color:var(--onink);}
 html[data-theme] .zu-lockcard .b1{border-radius:4px;background:var(--ink);color:var(--onink);}
 html[data-theme] .zu .tmc b{font-family:'Fraunces',serif;font-weight:600;font-size:15px;}
-html[data-theme] .zu .tmc small{color:var(--accent);}
+html[data-theme] .zu .tmc small{display:block;margin-left:-20px;color:var(--accent);white-space:normal;line-height:1.3;}
 html[data-theme] .zu .tmc:after{box-shadow:0 0 0 3px var(--sand-light);}
 /* buttons */
 html[data-theme] .btn,html[data-theme] .btn-enter{border-radius:4px;font-family:'Source Sans 3',sans-serif;font-weight:600;font-size:16px;border:2px solid var(--ink);box-shadow:none;}
@@ -1284,7 +1284,7 @@ html[data-theme] body .tour-ill .feed-card.dc{margin:0} .tour-ill .dc-b{padding:
 #screenDiner.quiet .inner{display:flex;flex-direction:column} #screenDiner.quiet .inner>*{order:1} #screenDiner.quiet #feed,#screenDiner.quiet .says{order:2} #screenDiner.quiet .row2{order:3} #screenDiner.quiet #feedUpcoming{order:4} #screenDiner.quiet #feed .feed-card{margin-bottom:10px}
 /* coming up: the photo at the side, the deal in full */
 html[data-theme] body .feed-card.zu-card{display:flex;height:auto;min-height:104px;padding:0;color:var(--ink);border-radius:16px} html body .feed-card.zu-card:before{display:none}
-.zu-ph{flex:0 0 76px;background:#222 center/cover} .zu-t{flex:1;min-width:0;padding:11px 12px 12px} html[data-theme] .zu-card .n,html[data-theme] .zu-card .d,html[data-theme] .zu-card .tw{position:static;text-shadow:none;white-space:normal;opacity:1} html[data-theme] .zu-card .n{font:600 17px/1.15 'Newsreader',serif!important;color:var(--ink)} html[data-theme] .zu-card .d{margin-top:3px;font-size:13.5px;line-height:1.3;color:var(--ink)} .zu-card .g{margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--muted)} html[data-theme] .zu-card .tw{display:block;margin-top:4px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.zu-ph{flex:0 0 76px;background:#222 center/cover} .zu-ph.whole{background:#fff center/86% no-repeat;border-right:1px solid var(--line)} .zu-t{flex:1;min-width:0;padding:11px 12px 12px} html[data-theme] .zu-card .n,html[data-theme] .zu-card .d,html[data-theme] .zu-card .tw{position:static;text-shadow:none;white-space:normal;opacity:1} html[data-theme] .zu-card .n{font:600 17px/1.15 'Newsreader',serif!important;color:var(--ink)} html[data-theme] .zu-card .d{margin-top:3px;font-size:13.5px;line-height:1.3;color:var(--ink)} .zu-card .g{margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--muted)} html[data-theme] .zu-card .tw{display:block;margin-top:4px;font-size:11.5px;font-weight:600;color:var(--muted)}
 @media(max-width:260px){.zu-ph{display:none}} @media(max-width:350px){.zu-ph{flex-basis:56px} .zu-t{padding:11px 10px 12px}} html[data-theme] .zu-card .n,html[data-theme] .zu-card .tw{overflow-wrap:anywhere}
 .zu-shape{display:block;height:.8em;margin-top:9px;border-radius:4px;background:var(--ink);opacity:.8} .zu-shape.p{height:.7em;background:var(--muted)} .zu-shape.r{width:26%;background:var(--accent)} .tmc .zu-shape{margin-left:auto}
 html[data-theme] .zu-lockcard{border-radius:20px;box-shadow:0 1px 2px rgba(20,24,30,.05),0 10px 30px rgba(20,24,30,.12)} html[data-theme] .zu-lockcard .k{background:none;color:var(--accent);padding:0} html[data-theme] .zu-lockcard h4{font:600 23px/1.15 'Newsreader',serif!important} html[data-theme] .zu-lockcard .b1{border-radius:99px;min-height:48px}
@@ -3007,6 +3007,13 @@ function phBgStyle(s,width=PHOTO_WIDE){
   const house=housePic(s.restaurant,s.town); if(house) return `background-image:url(&quot;${house}&quot;)`;
   let h=0; const n=String(s.restaurant||''); for(let i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))>>>0;
   const g=PH_GRAD[h%PH_GRAD.length]; return `background-image:linear-gradient(135deg,${g[0]},${g[1]})`;
+}
+// In a small square a wide picture, mostly a logo, stands whole on white: its middle alone would be half a word.
+const picOf=d=>(d.rphotos&&d.rphotos[0])||d.photo||'', picWide={};
+function picWhole(d){
+  const p=picOf(d); if(!p) return false;
+  if(!(p in picWide)){ picWide[p]=false; const im=new Image(); im.onload=()=>{ if(im.naturalWidth<=im.naturalHeight*1.7) return; picWide[p]=true; document.querySelectorAll('.zu-ph').forEach(e=>{ if(e.dataset.pic===p) e.classList.add('whole'); }); }; im.src=photoAt(p,PHOTO_SMALL); }
+  return picWide[p];
 }
 function dealUntil(d){
   if(d.when) return esc(d.when); const ms=endingSoonMs(d);
@@ -4947,7 +4954,7 @@ function upRowHTML(g,key,mode){
   else if(mode==='at'){ top=d.endLabel||''; sub=d.endLabel?t('tmUntilWord'):''; }
   else{ const sd=new LIDate(g.startMs); const n=new LIDate(); const today=sd.toDateString()===n.toDateString();
     top=formatTime12(hhmmOf(sd)); sub=today?t('upcomingIn').replace('{dur}',formatDurationUntil(g.startMs-n.getTime())):t('tmDayTomorrow'); }
-  return `<div class="zu" data-key="${g.rid}"><div class="tmc"><b>${esc(top)}</b><small>${esc(sub)}</small></div><div class="feed-card zu-card" data-rid="${g.rid}" data-upg="${key}"><div class="zu-ph" style="${phBgStyle(d,PHOTO_SMALL)}"></div><div class="zu-t"><div class="n">${esc(d.restaurant)}</div><div class="d">${dealPrice(dealName(d))}</div><div class="g">${dealGist(d,34)}</div><span class="tw">${esc(d.town||'')}${g.deals.length>1?' · '+esc(t('tmMore').replace('{n}',g.deals.length-1)):''}</span></div></div></div>`;
+  return `<div class="zu" data-key="${g.rid}"><div class="tmc"><b>${esc(top)}</b><small>${esc(sub)}</small></div><div class="feed-card zu-card" data-rid="${g.rid}" data-upg="${key}"><div class="zu-ph${picWhole(d)?' whole':''}" data-pic="${esc(picOf(d))}" style="${phBgStyle(d,PHOTO_SMALL)}"></div><div class="zu-t"><div class="n">${esc(d.restaurant)}</div><div class="d">${dealPrice(dealName(d))}</div><div class="g">${dealGist(d,34)}</div><span class="tw">${esc(d.town||'')}${g.deals.length>1?' · '+esc(t('tmMore').replace('{n}',g.deals.length-1)):''}</span></div></div></div>`;
 }
 function upGroupBy(list,startKey){
   const by={}, order=[];
