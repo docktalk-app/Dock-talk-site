@@ -4864,11 +4864,13 @@ function upGroupBy(list,startKey){
 // Without an account: what is on now and the very next deal. What comes later is only a shape on the page,
 // none of its words, places or times: that is what the free account opens. The map asks the same.
 function laterOpen(id){ return tmUnlocked()||(!!feedNextId&&String(id)===String(feedNextId)); }
+// Whoever logs in through the shut time machine was promised what is coming: it stands first for them, what is on now after it, until they pull a handle.
+function tmCame(x){ try{ if(x===undefined) return sessionStorage.getItem('dt_tm')==='1'; x?sessionStorage.setItem('dt_tm','1'):sessionStorage.removeItem('dt_tm'); }catch(e){} return false; }
 function laterShutHTML(){
   const pics=feedRows?[...new Set([...feedRows.rd,...feedRows.sp].map(x=>x.restaurants&&(x.restaurants.photos||[])[0]).filter(Boolean))].slice(0,3):[]; // any three places, not the ones that come
   const bar=(w,k='')=>`<i class="zu-shape${k}" style="width:${w}%"></i>`;
   const row=i=>`<div class="zu"><div class="tmc">${bar(78)}${bar(48,' r')}</div><div class="feed-card zu-card"><div class="zu-ph" style="${phBgStyle({rphotos:pics.slice(i,i+1),restaurant:'dock'+i},PHOTO_SMALL)}"></div><div class="zu-t">${bar([72,54,66][i])}${bar([50,64,44][i],' p')}${bar(26,' r')}</div></div></div>`;
-  return `<div class="zu-lock"><div class="zu-blur" aria-hidden="true"><div class="zu-list">${[0,1,2].map(row).join('')}</div></div><div class="zu-lockcard"><span class="k">${esc(t('tmName'))}</span><h4>${esc(t('tmLockH'))}</h4><p>${esc(t('tmLockP'))}</p><button type="button" class="b1" onclick="try{trackEvent('tm_cta',{meta:{a:'signup'}})}catch(e){} goScreen('screenGate');showStep('stepDinerSignup')">${esc(t('tmCta'))}</button><button type="button" class="b2" onclick="goScreen('screenGate');showStep('stepDiner')">${esc(t('tmLogin'))}</button></div></div>`;
+  return `<div class="zu-lock"><div class="zu-blur" aria-hidden="true"><div class="zu-list">${[0,1,2].map(row).join('')}</div></div><div class="zu-lockcard"><span class="k">${esc(t('tmName'))}</span><h4>${esc(t('tmLockH'))}</h4><p>${esc(t('tmLockP'))}</p><button type="button" class="b1" onclick="try{trackEvent('tm_cta',{meta:{a:'signup'}})}catch(e){} tmCame(1);goScreen('screenGate');showStep('stepDinerSignup')">${esc(t('tmCta'))}</button><button type="button" class="b2" onclick="tmCame(1);goScreen('screenGate');showStep('stepDiner')">${esc(t('tmLogin'))}</button></div></div>`;
 }
 // Nothing on this minute and nobody has filtered: the page leads with the next deal instead of an empty list.
 function quietHour(g){
@@ -4894,8 +4896,8 @@ function renderComingUpFeed(upcomingList){
       <div class="tm-ends"><span>${esc(t('tmNow'))}</span><span>${esc(tmLabelAt(tmDateAt(max)))}</span></div>
       <div class="tm-lab" id="tmLab" data-own></div><div id="tmBody" data-own></div>`);
     const lo=document.getElementById('tmLo'), hi=document.getElementById('tmHi'); lo.value=tmLo; hi.value=tmHi;
-    lo.oninput=()=>{ if(+lo.value>+hi.value) lo.value=hi.value; tmLo=+lo.value; tmRenderBody(); };
-    hi.oninput=()=>{ if(+hi.value<+lo.value) hi.value=lo.value; tmHi=+hi.value; tmRenderBody(); };
+    lo.oninput=()=>{ tmCame(0); if(+lo.value>+hi.value) lo.value=hi.value; tmLo=+lo.value; tmRenderBody(); };
+    hi.oninput=()=>{ tmCame(0); if(+hi.value<+lo.value) hi.value=lo.value; tmHi=+hi.value; tmRenderBody(); };
     lo.onchange=hi.onchange=()=>{ try{ trackEvent('tm_slide',{meta:{a:tmLo,b:tmHi}}); }catch(e){} };
     tmRenderBody();
     return;
@@ -4923,10 +4925,11 @@ function tmRenderBody(){
   const a=tmLo===0?t('tmNow'):tmLabelAt(tmDateAt(tmLo)), b=tmLabelAt(tmDateAt(tmHi));
   const L=document.getElementById('tmL'), H=document.getElementById('tmH'); if(L) L.textContent=a; if(H) H.textContent=b;
   const deals=tmDealsWindow(tmLo,tmHi).map(d=>Object.assign(d,{top:tmWinTop(d)}));
-  const by={},order=[];
-  deals.forEach(d=>{ if(!by[d.rid]){ by[d.rid]={rid:d.rid,deals:[],startMs:0,top:d.top}; order.push(d.rid); } by[d.rid].deals.push(d); });
+  const rows=(list,k)=>{ const by={}, order=[]; list.forEach(d=>{ if(!by[d.rid]){ by[d.rid]={rid:d.rid,deals:[],startMs:0,top:d.top}; order.push(d.rid); } by[d.rid].deals.push(d); }); return order.length?`<div class="zu-list">${order.map((r,i)=>upRowHTML(by[r],k+i,'win')).join('')}</div>`:''; };
+  // What starts after the later handle follows by itself, up to the end of tomorrow: with an account nothing that comes is hidden.
+  const after=upGroupBy(tmUpcomingCache.filter(d=>d.startMs>tmDateAt(tmHi).getTime())), next=upDayHTML(after,0,after.length), t0=tmDateAt(tmLo).getTime()+1;
   lab.innerHTML=esc(t(deals.length===1?'tmWin1':'tmWin').replace('{n}','\u0001').replace('{a}',a).replace('{b}',b)).replace('\u0001','<b>'+deals.length+'</b>');
-  patchHTML(body,order.length?`<div class="zu-list">${order.map((r,i)=>upRowHTML(by[r],'t'+i,'win')).join('')}</div>`:`<div class="tm-empty">${esc(t('tmNone'))}</div>`);
+  patchHTML(body,tmCame()?rows(deals.filter(d=>d.firstMs>t0),'s')+next+rows(deals.filter(d=>d.firstMs<=t0),'t'):(rows(deals,'t')||`<div class="tm-empty">${esc(t('tmNone'))}</div>`)+next);
 }
 function renderUpcomingSectionInto(elId, upcomingList, shut=''){ // shut: what stands below for somebody without an account
   if(elId==='feedUpcoming') return renderComingUpFeed(upcomingList);
