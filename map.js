@@ -1681,7 +1681,7 @@ button.isle-mark:focus-visible{outline:3px solid #fff;outline-offset:4px;border-
 .isle-grown-in>div{min-width:0;}
 html[data-theme] body .isle-grown b{display:block;font:500 19px/1.15 'Newsreader',serif!important;letter-spacing:-.2px;color:inherit;}
 .isle-grown span{display:block;margin-top:2px;font-size:15px;font-weight:600;line-height:1.25;color:#B8281E;}
-.isle-deal{display:block;width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;}.isle-grown-in.opens{cursor:pointer;border-radius:12px 12px 0 0;}.isle-grown-in.opens:active{background:rgba(127,140,160,.18);}.isle-deal:focus-visible{outline:3px solid currentColor;outline-offset:2px;border-radius:6px;}
+.isle-deal{display:block;width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;}.isle-grown-in.opens{cursor:pointer;border-radius:12px 12px 0 0;}.isle-grown-in.opens::after{content:'›';content:'›' / '';flex:none;margin-left:auto;font:600 19px/.8 'Libre Franklin',sans-serif;}.isle-grown-in.opens:active{background:rgba(127,140,160,.18);}.isle-deal:focus-visible{outline:3px solid currentColor;outline-offset:2px;border-radius:6px;}
 .isle-grown small{display:block;margin-top:1px;font-size:13px;line-height:1.3;color:rgba(20,20,20,.68);}
 .isle-full{position:relative;z-index:1;display:flex;width:100%;min-height:44px;align-items:center;justify-content:space-between;padding:0 14px;border:0;border-top:1px solid rgba(20,20,20,.13);background:none;color:inherit;font:600 14.5px/1 'Libre Franklin',sans-serif;cursor:pointer;}
 .isle-full i{font-style:normal;font-size:19px;line-height:.8;}
