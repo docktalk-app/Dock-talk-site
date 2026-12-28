@@ -23,6 +23,9 @@
   <link rel="apple-touch-icon" href="/images/icon-180.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link href="/fonts/fonts.css" rel="stylesheet">
+<script>/* the map's card: closed only for whoever closed it. And whether it is dark out on Long Island, for its small picture */
+function mapLate(){ const p=new Date().toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit'}).split(':'), m=new Date().getMonth(), h=+p[0]+p[1]/60; return h<6.5||h>=[16.8,17.4,18.8,19.5,20,20.3,20.2,19.7,18.9,18,16.8,16.4][m]; }
+{ const c=document.documentElement.classList; let shut=false; try{ shut=localStorage.getItem('dt_map')==='small'; }catch(e){} c.toggle('isle-peek',!shut); c.toggle('map-late',mapLate()); }</script>
 <script>try{var __m=localStorage.getItem("dt_theme")||"light";document.documentElement.setAttribute("data-theme",__m);}catch(e){document.documentElement.setAttribute("data-theme","light");}</script>
 <style>
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
@@ -1189,6 +1192,27 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
 #tnStatus,#wkStatus{text-align:left;margin:8px 0 0;}
 .dh-pay{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;}
 .dh-a:focus-visible,.dh-go:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:3px;}
+/* ── the map: a card on top of tonight's list, which closes into a small tab under the bar. Its place and its small picture are here from the first moment; the map itself is in map.js and comes once the deals stand ── */
+.map-tab{float:right;display:flex;align-items:center;gap:9px;min-height:44px;margin:-32px -10px 10px 14px;padding:5px 13px 6px 6px;border:0;border-radius:0 0 12px 12px;background:var(--ink);color:var(--onink,#fff);font:600 15px/1 'Libre Franklin',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.map-tab .map-fork{width:52px;height:34px;border-radius:7px;flex:none;}
+.map-tab:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}
+.map-fork{display:block;--sky:#D3E2E6;--sea:#7E9BAE;--land:#94A78F;--sand:#CDC4A8;--lamp:#C8372D;}.map-late .map-fork{--sky:#223458;--sea:#2A4166;--land:#0F1720;--sand:#3A3A3C;--lamp:#FFC361;}
+.map-fork circle{stroke:var(--lamp);stroke-width:var(--ring,0);}.map-tab .map-fork{--ring:15px;}
+.isle{display:none;}
+.isle-peek .isle{display:block;position:relative;overflow:hidden;height:var(--isle-h,calc((100vw - 28px)*.37));min-height:128px;max-height:300px;max-width:612px;cursor:pointer;-webkit-tap-highlight-color:transparent;margin:10px auto 0;border-radius:14px;background:#2A4166;}
+@media (max-width:640px){.isle-peek .isle{margin:10px 14px 0;}}
+.isle>.map-fork{position:absolute;left:0;top:0;width:100%;height:100%;}
+.isle-peek .map-tab{display:none;}
+.isle-peek #screenDiner .inner{padding-top:9px;}
+.isle-on .map-tab{display:none;}
+/* the card's own two buttons: bigger, and away */
+.isle-ctl{display:none;}
+.isle-peek .isle-ctl{display:flex;position:absolute;bottom:8px;right:8px;z-index:4;gap:8px;}
+.isle-ctl button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:#1A2333;color:#fff;cursor:pointer;}
+.isle-ctl svg{width:18px;height:18px;}
+.isle-ctl span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+.isle-ctl button:focus-visible{outline:3px solid #fff;outline-offset:-3px;}
+.isle.light .isle-ctl button,html:not(.map-late) .isle>.map-fork~.isle-ctl button{background:#fff;color:#141414;}
 </style>
 <style>.wordmark,html[data-theme] .wordmark,.r-wordmark,html[data-theme] body .r-wordmark{text-transform:none !important}.acct-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:650;width:min(420px,calc(100% - 32px));box-sizing:border-box;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--onink,#fff);border-radius:4px;padding:10px 10px 10px 16px;font-size:14px;line-height:1.35;}
 .acct-bar[hidden]{display:none;}
@@ -1332,7 +1356,9 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
 
 <!-- DINER FEED -->
 <div class="screen" id="screenDiner">
+  <div class="isle" id="isle" onclick="mapCard()"><svg class="map-fork" viewBox="0 0 362 134" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#mapFork"/></svg><div class="isle-ctl"><button type="button" id="isleBigger"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3H3v4.5M12.5 3H17v4.5M7.5 17H3v-4.5M12.5 17H17v-4.5"/></svg><span data-i18n="isleGrow"></span></button><button type="button" id="isleAway" onclick="mapShut(event)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg><span data-i18n="isleShutIt"></span></button></div></div>
   <div class="inner">
+    <button type="button" class="map-tab" id="mapTab" onclick="mapTap()" aria-expanded="false"><svg class="map-fork" viewBox="0 0 362 134" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g id="mapFork"><path fill="var(--sky)" d="M0 0h362v27H0z"/><path fill="var(--sea)" d="M0 27h362v107H0z"/><path fill="var(--land)" fill-rule="evenodd" d="M105.9 65.5 97.5 66.5 93.1 68.4 87.8 72.3 76.9 76.3 78.0 75.1 76.6 76.2 74.1 77.9 72.3 77.4 70.6 77.6 68.0 78.9 65.1 77.3 62.5 77.8 62.6 76.1 60.2 78.2 59.1 75.7 58.2 78.2 56.5 78.1 52.9 77.5 56.9 78.4 58.7 78.8 55.8 80.2 53.0 79.7 51.4 79.6 53.6 80.4 50.8 81.2 45.5 81.0 43.2 81.5 46.5 81.3 49.6 82.0 52.4 81.2 56.2 81.2 57.7 81.4 55.9 81.3 51.2 83.4 53.1 83.2 54.5 83.7 52.7 85.4 54.3 85.6 56.2 84.6 57.4 83.3 59.3 82.9 61.5 82.5 61.5 84.1 60.0 85.7 62.7 82.9 63.6 84.7 64.5 86.2 64.7 84.5 66.4 84.4 67.9 85.3 66.4 87.6 68.7 87.5 67.2 86.4 69.3 85.2 72.0 86.0 72.7 88.2 74.4 88.0 72.9 86.3 74.8 85.1 73.4 85.7 71.8 85.7 76.1 83.2 74.4 82.3 83.8 84.6 90.3 87.7 94.9 89.2 96.9 89.4 101.9 90.2 107.0 89.5 109.8 89.9 111.4 89.8 112.8 90.0 115.2 90.1 118.0 88.5 114.5 88.7 112.8 87.8 110.7 89.4 107.6 89.5 119.6 84.2 121.3 84.7 120.6 86.4 121.9 87.2 124.2 85.2 127.3 85.0 124.5 84.6 122.5 82.9 124.4 83.0 126.1 82.2 127.4 83.2 127.8 81.4 126.2 81.6 129.2 80.9 131.2 80.8 129.3 80.9 130.6 80.0 130.7 77.9 128.5 76.9 127.8 79.1 129.2 79.6 126.3 81.3 124.6 82.2 121.7 82.5 125.9 76.5 127.8 76.1 135.6 76.2 133.6 77.2 134.4 78.9 133.6 80.3 136.8 79.6 139.0 78.4 135.8 77.2 137.5 77.5 138.9 76.3 141.1 75.7 139.5 76.0 137.3 76.5 135.8 77.1 141.7 74.8 146.5 71.7 154.4 66.0 156.1 63.1 155.0 58.2 157.2 62.7 157.4 64.6 156.5 62.5 155.8 64.9 157.0 66.0 158.5 65.1 160.1 65.0 158.2 65.1 163.4 64.3 164.9 64.9 169.3 65.2 173.7 64.1 176.0 61.8 171.7 58.0 171.1 56.1 178.2 54.6 180.3 56.0 181.0 58.4 182.9 60.0 181.9 62.1 180.2 61.5 181.7 62.0 182.0 63.7 180.2 62.8 177.0 62.5 178.0 63.9 175.8 64.3 173.5 64.8 170.9 65.4 173.7 65.1 177.9 66.9 179.6 67.0 178.1 66.8 179.5 65.8 181.2 66.1 179.1 64.8 176.5 65.8 176.4 64.2 179.1 64.7 182.0 64.2 183.3 63.3 185.9 63.9 188.2 64.6 190.7 64.6 193.4 63.7 194.9 61.9 199.0 62.2 197.1 64.1 198.3 65.7 199.3 64.3 200.9 62.5 199.0 62.2 201.0 61.7 202.8 60.3 202.7 58.3 204.0 56.8 203.4 55.4 195.7 55.4 203.3 54.7 209.1 55.3 215.9 57.8 221.9 57.8 223.4 59.2 221.2 58.5 216.7 58.3 217.4 60.9 214.9 60.9 215.8 62.2 219.4 62.1 221.4 64.6 223.0 64.1 223.5 65.9 222.0 66.0 223.7 66.2 225.1 65.6 223.3 64.0 224.5 63.1 224.7 60.9 224.4 58.0 222.0 57.6 224.9 56.7 226.3 54.9 228.7 54.2 229.1 55.7 230.2 56.8 229.3 54.7 231.2 53.5 233.7 54.1 239.4 56.7 240.8 58.9 240.1 60.7 239.4 58.6 237.7 56.4 239.0 58.4 238.0 59.7 236.2 60.0 238.3 60.4 236.0 60.7 233.9 61.1 236.2 61.0 238.8 61.4 241.2 62.3 240.1 61.2 244.2 62.9 247.9 66.3 250.9 68.1 256.7 69.3 261.4 68.2 262.5 65.3 269.4 64.4 270.1 66.4 268.4 67.9 270.6 68.2 276.5 67.4 278.3 66.2 276.7 64.8 271.4 62.4 269.9 62.2 272.1 62.1 277.4 63.0 282.4 62.7 289.6 58.4 290.8 57.0 294.3 57.0 295.7 57.9 298.8 58.8 301.9 58.3 303.3 56.9 300.4 53.7 307.3 51.1 308.1 52.6 309.5 53.1 311.9 55.4 313.6 56.7 315.4 56.8 319.1 57.9 320.7 57.0 320.1 55.1 317.2 54.3 315.2 52.8 308.3 51.4 314.4 50.5 318.7 49.6 323.0 51.8 333.4 52.2 336.8 53.3 334.5 55.9 332.8 56.6 323.8 59.8 318.2 60.0 304.5 62.4 278.5 68.6 252.0 73.9 206.9 84.0 183.4 90.0 184.8 88.9 183.6 87.4 181.3 87.9 185.2 84.9 185.3 83.2 184.7 85.0 180.3 87.7 183.2 90.0 166.2 94.1 167.3 92.8 173.4 91.6 171.8 91.4 172.9 88.9 170.9 90.8 168.8 89.6 170.0 88.4 168.5 89.4 165.9 88.5 167.8 87.0 169.4 86.3 165.9 87.8 165.5 84.5 163.3 85.0 164.5 86.4 164.8 89.0 162.7 89.7 161.0 89.9 156.5 88.5 159.0 90.4 160.4 91.3 158.4 91.4 156.5 92.3 158.4 92.4 162.2 94.2 164.8 93.9 137.8 100.7 121.5 103.9 104.8 107.6 101.6 108.5 102.4 107.0 105.7 105.8 108.2 105.4 111.3 105.0 114.8 103.9 120.3 103.2 122.2 102.5 124.0 102.6 125.7 102.3 128.4 101.5 130.1 101.3 130.7 99.6 129.1 100.9 127.6 99.8 128.3 98.3 128.1 96.6 127.3 98.5 125.8 99.2 125.1 100.9 122.7 101.1 120.8 101.2 121.0 99.6 119.7 96.8 121.0 95.9 122.1 94.4 120.6 93.9 120.0 95.4 118.2 96.8 119.1 95.5 117.8 94.7 116.7 96.1 115.2 95.9 111.1 95.0 102.2 93.8 99.6 93.8 97.9 94.1 95.8 94.8 98.2 96.9 98.0 98.7 93.9 101.3 92.9 102.6 91.5 104.1 89.1 103.9 90.1 102.8 88.8 104.1 89.1 102.0 87.2 103.5 87.0 101.4 85.3 102.9 83.3 102.4 83.1 99.8 82.4 102.3 82.4 104.4 79.1 103.9 77.3 103.1 80.4 102.2 80.6 99.8 79.1 98.4 76.9 100.0 71.2 103.6 69.4 107.3 66.9 106.8 65.0 106.6 62.8 105.8 62.6 104.2 59.9 103.7 61.7 104.5 61.2 106.0 59.1 107.7 57.2 106.7 58.7 107.6 58.3 109.6 56.1 109.1 54.2 107.8 52.7 109.3 55.5 109.9 53.6 111.4 53.3 113.0 51.8 112.9 48.8 112.5 50.4 113.3 50.1 115.1 48.6 115.1 46.4 115.9 44.4 116.7 40.1 117.3 38.3 117.1 37.2 115.8 35.8 116.5 36.7 115.2 35.4 113.6 37.8 112.2 35.9 112.2 33.0 114.4 31.1 115.7 29.4 114.9 29.7 111.7 29.1 113.6 28.7 115.3 30.3 116.4 31.0 117.8 29.8 118.8 27.7 119.2 26.1 119.6 26.5 118.1 24.7 118.0 22.6 119.6 20.9 120.1 18.1 119.8 15.1 117.6 15.1 115.8 12.0 117.6 10.4 117.2 8.3 118.1 6.1 117.5 4.3 117.2 2.8 116.6 0.4 118.2 -2.1 119.0 -6.7 118.2 -9.1 116.2 -9.9 114.0 -8.3 112.7 -4.7 110.1 -8.0 111.7 -10.0 112.2 -7.5 108.9 -9.8 110.5 -11.7 112.1 -13.5 110.1 -12.9 112.0 -11.6 113.1 -13.5 114.2 -14.4 115.7 -16.1 117.4 -18.0 117.5 -20.2 117.2 -21.5 116.0 -24.4 116.2 -26.4 118.7 -23.9 119.1 -24.3 121.3 -27.5 121.8 -27.0 120.4 -28.5 119.4 -30.4 118.7 -32.3 119.7 -31.0 120.8 -30.7 122.3 -34.5 123.4 -36.2 123.3 -37.6 122.4 -36.6 121.2 -36.3 119.8 -34.6 118.1 -36.1 118.8 -37.4 120.8 -39.4 122.8 -37.7 122.4 -39.6 123.0 -41.3 122.5 -43.1 122.7 -47.8 121.3 -51.8 121.9 -55.3 124.4 -58.3 124.2 -60.0 126.1 -60.0 129.2 -60.0 131.0 -60.0 133.6 -60.0 131.0 -60.0 134.4 -19.4 65.2 -11.3 64.8 7.5 66.8 20.9 66.0 38.7 64.2 46.0 64.8 58.5 64.6 79.5 61.3 87.1 59.2 90.3 57.4 92.6 57.9 93.9 61.0 91.9 61.8 89.1 61.7 94.0 61.9 95.4 63.2 96.8 62.2 94.7 62.0 94.1 58.2 91.3 58.0 94.6 56.6 107.4 52.4 111.4 52.1 117.8 50.8 121.8 50.4 124.4 49.6 135.5 43.5 145.0 43.4 147.6 42.5 152.6 41.8 155.9 40.2 157.8 38.4 167.7 38.7 168.1 40.5 165.8 40.1 164.3 38.9 165.9 40.2 165.0 41.4 162.8 42.9 159.8 42.4 156.3 43.6 158.4 45.1 155.4 45.2 151.8 45.8 147.0 43.2 144.1 45.2 146.3 44.6 150.9 45.5 147.7 46.4 144.6 49.3 142.5 48.3 140.8 49.2 137.3 50.0 139.8 50.2 142.2 49.7 143.7 51.4 141.4 51.5 139.8 51.4 136.3 52.0 139.5 51.9 141.7 51.8 144.0 51.4 152.1 52.2 154.3 51.8 152.2 53.3 152.4 55.2 151.0 56.1 146.7 56.1 139.8 55.1 142.5 54.6 139.5 54.6 138.4 53.5 137.8 54.9 134.8 54.4 132.4 54.6 131.2 52.5 131.4 54.6 129.7 54.6 133.9 55.4 130.9 56.7 129.7 58.2 127.8 57.6 129.8 58.2 132.8 67.8 132.0 65.7 126.6 62.9 126.8 61.2 124.8 60.5 126.4 60.6 127.6 59.5 129.4 59.7 127.7 58.8 126.0 59.8 125.1 58.4 123.3 59.6 122.1 57.7 120.7 58.8 121.9 60.0 123.8 59.9 121.5 61.5 119.5 60.9 121.3 61.6 119.5 63.3 116.0 65.0 110.6 64.2ZM28.9 87.2 29.3 88.6 30.8 88.0 30.6 86.5 29.0 86.6ZM12.7 81.7 15.6 81.3 14.1 81.5 15.6 82.1 18.8 81.5 12.7 81.1 10.8 82.4 9.0 83.1ZM134.6 84.3 132.8 83.0 131.0 83.4 131.8 85.0 132.7 83.6ZM138.4 99.7 140.4 97.1 138.9 98.3ZM156.4 87.9 158.1 86.0 154.3 85.9 153.5 87.2 155.2 86.5ZM206.8 83.7 210.6 82.7 212.1 80.1 209.2 82.7 207.1 79.9 209.2 78.5 206.9 79.4 207.1 77.6 205.6 79.2 203.3 78.2 206.0 80.4 202.9 81.0 205.6 81.5ZM220.9 80.0 222.6 80.2 223.8 78.3 226.6 78.1 223.0 78.2 221.2 78.9ZM184.6 69.2 182.3 71.4 184.0 71.8ZM307.0 61.1 308.6 60.0 307.2 58.7 305.5 58.0 302.7 59.0 304.7 59.1 307.0 59.5ZM325.7 52.5 322.2 51.6 323.0 53.6 326.4 54.0ZM168.1 42.7 171.0 42.1 173.2 40.3 177.1 41.8 177.3 43.4 181.2 44.8 184.0 46.0 190.9 46.6 189.9 48.8 187.3 47.9 184.7 46.2 182.5 46.0 181.7 47.6 180.3 44.9 176.0 44.3 176.8 46.6 179.9 48.6 178.3 48.0 176.4 48.4 178.9 49.0 182.0 49.1 183.7 48.5 185.2 50.0 188.6 49.1 192.3 52.7 189.9 53.2 193.0 57.8 191.2 58.2 188.9 57.8 190.3 56.1 188.4 55.1 183.6 54.0 179.6 51.7 176.7 52.2 176.9 53.7 173.1 53.9 169.8 52.0 167.7 51.7 165.5 52.6 164.4 51.2 165.4 49.3 161.5 48.4 160.4 49.5 163.3 49.7 165.5 53.9 167.1 54.0 169.3 53.0 167.6 54.0 163.7 53.8 157.9 51.5 158.3 49.7 154.9 47.7 157.8 47.5 161.3 46.8 164.4 44.1 166.7 44.2 165.7 45.9 169.6 44.9ZM246.1 42.2 258.1 44.7 255.9 46.3 258.1 50.6 256.4 51.2 256.8 53.2 253.4 54.5 253.0 56.6 253.4 53.1 252.6 49.6 248.8 46.3 244.1 45.6 238.0 45.5 236.3 44.6 240.0 42.7 241.0 41.1 242.9 41.1ZM255.1 47.0 256.7 45.7 254.3 45.9 253.2 46.9 255.1 48.4ZM5.3 123.2 6.7 122.2 8.3 122.1 10.3 122.4 11.5 121.2 13.7 121.3 15.6 121.5 17.5 121.2 19.9 120.8 22.2 120.3 26.4 119.8 28.9 119.3 30.9 118.6 33.6 118.7 37.3 117.3 39.0 117.6 44.4 116.8 47.8 115.8 49.6 115.5 51.7 114.9 53.6 113.5 55.6 113.4 57.2 113.7 59.1 114.3 58.0 113.2 59.6 112.8 61.0 113.5 63.1 113.3 61.9 112.3 63.8 112.5 65.2 111.7 67.1 111.5 66.4 112.9 67.8 111.9 70.5 112.4 73.0 111.5 74.6 111.6 77.8 110.9 79.6 109.4 80.7 110.5 83.3 109.5 85.3 109.7 86.9 108.7 89.3 108.7 91.6 108.4 91.5 106.6 93.3 107.2 95.2 107.7 97.8 107.4 99.5 107.2 93.0 109.4 90.3 109.6 76.3 111.8 68.1 113.5 43.1 117.7 25.9 120.9 -31.5 129.9 -36.0 131.0 -28.9 128.8 -25.2 126.8 -23.7 127.6 -22.3 125.8 -20.5 126.3 -18.5 126.9 -15.8 126.1 -13.0 125.8 -11.0 125.6 -8.4 124.1 -9.5 125.1 -2.1 124.4 -0.2 123.7 1.5 122.7ZM-60.0 134.5 -59.6 132.9 -57.8 131.3 -54.5 130.8 -48.3 129.8 -51.0 131.9 -48.8 131.7 -46.6 130.9 -44.2 130.4 -42.0 130.0 -40.2 129.8 -38.2 129.4 -36.1 128.5 -37.1 130.7 -42.7 132.1 -60.0 135.2ZM119.3 71.3 117.9 67.9 118.8 65.9 118.4 68.0 121.9 67.9 123.6 73.6ZM80.5 109.3 82.1 108.9 83.5 108.3 82.0 109.3ZM121.9 82.6 123.2 84.2 121.6 83.7 120.0 84.2ZM-32.1 126.8 -33.6 126.3 -30.5 126.0ZM182.0 40.0 186.4 39.3 184.9 39.7ZM268.2 63.3 270.3 63.2 268.7 63.7Z"/><g fill="var(--lamp)"><circle cx="141.0" cy="91.1" r="4.2"/><circle cx="25.3" cy="111.2" r="4.2"/><circle cx="183.3" cy="60.3" r="4.2"/><circle cx="28.9" cy="77.2" r="4.2"/><circle cx="87.4" cy="90.7" r="4.2"/><circle cx="223.5" cy="71.2" r="4.2"/></g></g></svg><span data-i18n="mapTab"></span></button>
     <div id="dinerPreviewBanner" class="recurring-badge" style="display:none;background:var(--sea-light);color:var(--sea);margin-bottom:14px;cursor:pointer;" onclick="exitDinerPreview()" data-i18n="pvBanner">Viewing as a diner — tap to go back to your dashboard</div>
     <div class="eyebrow" data-i18n="tonightEyebrow"></div>
     <div class="page-title" data-i18n="feedTitle"></div>
@@ -1941,7 +1967,7 @@ heroSub:"Guanacaste restaurants post their daily specials here. Follow the place
 browseCta:"Browse tonight's deals",introLive:"live now",introRest:"restaurants",introTowns:"towns",ownRestaurant:"Have an account? Login →",
 tonightEyebrow:"Guanacaste · Tonight",feedTitle:"What's on right now",
 feedSub:"From restaurants that actually posted today — not a database, not ads.",
-refresh:"Refresh",allTowns:"All towns",allTimes:"All times",
+refresh:"Refresh",mapTab:"Map",isleGrow:"Full screen",isleShutIt:"Close",allTowns:"All towns",allTimes:"All times",
 specialsCount:"specials tonight",specialCount:"special tonight",
 emptyTitle:"Nothing here yet",emptySub:"Try a different filter, or check back later.",emptyTitleLate:"Even the chefs are asleep",emptySubLate:"No specials posted at this hour — check back after the sun's up.",
 hours:"Hours",location:"Location",phone:"Phone",menu:"Menu",
@@ -1980,7 +2006,7 @@ heroSub:"Los restaurantes de Guanacaste publican sus especiales del día aquí. 
 browseCta:"Ver ofertas",ownRestaurant:"¿Ya tienes cuenta? Iniciar sesión →",
 tonightEyebrow:"Guanacaste · Hoy",feedTitle:"Qué hay ahora",
 feedSub:"De restaurantes que publicaron hoy — no es una base de datos, no son anuncios.",
-refresh:"Actualizar",allTowns:"Todos los pueblos",allTimes:"Todos los horarios",
+refresh:"Actualizar",mapTab:"Mapa",isleGrow:"Pantalla completa",isleShutIt:"Cerrar",allTowns:"Todos los pueblos",allTimes:"Todos los horarios",
 specialsCount:"especiales hoy",specialCount:"especial hoy",
 emptyTitle:"Todavía no hay nada",emptySub:"Prueba otro filtro, o vuelve más tarde.",emptyTitleLate:"Hasta los cocineros están durmiendo",emptySubLate:"No hay ofertas publicadas a esta hora — vuelve cuando salga el sol.",
 hours:"Horario",location:"Ubicación",phone:"Teléfono",menu:"Menú",
@@ -2013,7 +2039,7 @@ heroSub:"Les restaurants du Guanacaste publient ici leurs plats du jour. Suivez 
 browseCta:"Voir les offres",ownRestaurant:"Vous avez un compte ? Connexion →",
 tonightEyebrow:"Guanacaste · Ce soir",feedTitle:"Ce qui se passe maintenant",
 feedSub:"Des restaurants qui ont publié aujourd'hui — pas une base de données, pas de publicité.",
-refresh:"Actualiser",allTowns:"Toutes les villes",allTimes:"Tous les horaires",
+refresh:"Actualiser",mapTab:"Carte",isleGrow:"Plein écran",isleShutIt:"Fermer",allTowns:"Toutes les villes",allTimes:"Tous les horaires",
 specialsCount:"offres ce soir",specialCount:"offre ce soir",
 emptyTitle:"Rien pour l'instant",emptySub:"Essayez un autre filtre, ou revenez plus tard.",emptyTitleLate:"Même les chefs dorment",emptySubLate:"Aucune offre publiée à cette heure — revenez au lever du soleil.",
 hours:"Horaires",location:"Adresse",phone:"Téléphone",menu:"Menu",
@@ -2046,7 +2072,7 @@ heroSub:"瓜纳卡斯特的餐厅在这里发布每日特色菜。关注你信�
 browseCta:"浏览优惠",ownRestaurant:"已有账户？登录 →",
 tonightEyebrow:"瓜纳卡斯特 · 今晚",feedTitle:"现在有什么",
 feedSub:"来自今天真实发布的餐厅 — 不是数据库，也不是广告。",
-refresh:"刷新",allTowns:"全部城镇",allTimes:"全部时段",
+refresh:"刷新",mapTab:"地图",isleGrow:"全屏",isleShutIt:"关闭",allTowns:"全部城镇",allTimes:"全部时段",
 specialsCount:"个今晚特色",specialCount:"个今晚特色",
 emptyTitle:"暂时还没有",emptySub:"换个筛选条件，或稍后再来看看。",emptyTitleLate:"厨师们都睡着了",emptySubLate:"这个时间还没有特价发布 — 太阳出来后再来看看吧。",
 hours:"营业时间",location:"地址",phone:"电话",menu:"菜单",
@@ -2079,7 +2105,7 @@ heroSub:"Restaurants in Guanacaste posten hier ihre Tagesangebote. Folge den Ort
 browseCta:"Angebote ansehen",ownRestaurant:"Schon ein Konto? Anmelden →",
 tonightEyebrow:"Guanacaste · Heute Abend",feedTitle:"Was gerade läuft",
 feedSub:"Von Restaurants, die heute wirklich gepostet haben — keine Datenbank, keine Werbung.",
-refresh:"Aktualisieren",allTowns:"Alle Orte",allTimes:"Alle Zeiten",
+refresh:"Aktualisieren",mapTab:"Karte",isleGrow:"Vollbild",isleShutIt:"Schließen",allTowns:"Alle Orte",allTimes:"Alle Zeiten",
 specialsCount:"Angebote heute",specialCount:"Angebot heute",
 emptyTitle:"Noch nichts da",emptySub:"Anderen Filter probieren oder später wiederkommen.",emptyTitleLate:"Sogar die Köche schlafen schon",emptySubLate:"Um diese Uhrzeit gibt es keine Angebote — schau nach Sonnenaufgang wieder vorbei.",
 hours:"Öffnungszeiten",location:"Adresse",phone:"Telefon",menu:"Speisekarte",
@@ -2525,7 +2551,7 @@ function goScreen(id,push=true){
   if(id==='screenDiner'){ if(!feedRows||feedShown!==feedLook()) buildFilters(); loadFeed(true); }
   if(id==='screenExplore'){loadExplore();}
   if(id==='screenFavorites'){loadFavoritesScreen();}
-  updateDeleteCards();
+  updateDeleteCards(); mapScreen(id);
 }
 function goHome(){
   // Tapping the DOCK TALK wordmark always lands on the live feed, from any screen.
@@ -2554,6 +2580,7 @@ window.addEventListener('resize',navFit); if(document.fonts) document.fonts.read
 // Safari's "aA" makes the letters bigger on a page that is open already: then the bar and the restaurant's fields are measured again.
 if(window.ResizeObserver){ let tall=0; new ResizeObserver(()=>{ const x=document.getElementById('navWordmark').offsetHeight; if(x===tall) return; tall=x; navFit(); ['tnText','wkText'].forEach(i=>{ const ta=document.getElementById(i); if(ta.offsetHeight) dhTall(ta); }); }).observe(document.getElementById('navWordmark')); }
 function goBack(){
+  if(mapBack()) return;
   if(dhTab!=='home'&&document.querySelector('.screen.active')?.id==='screenDashboard'){ showDashTab('home'); return; } // back to the restaurant's page first
   // The sign-in/sign-up screen holds several steps (diner and restaurant, login and
   // signup) that don't each get their own history entry, so popping the generic
@@ -3000,6 +3027,7 @@ function drawFeedNow(){
   if(selTowns.size) upcomingAll=upcomingAll.filter(s=>selTowns.has(s.town));
   if(showFavoritesOnly) upcomingAll=upcomingAll.filter(s=>favoritesSet.has(s.rid));
   renderUpcomingSectionInto('feedUpcoming', upcomingAll);
+  mapDrawn();
 }
 // Full, unfiltered directory of every approved restaurant in the current
 // region — the Explore tab. Independent of the Tonight/Search feed above.
@@ -6143,6 +6171,35 @@ function signedOutHere(){
   if(how==='home') navStack=['screenIntro'];
   if(had||how) accountMissing(!how,true);
 }
+
+/* ══════════ THE MAP, A CARD ON TOP OF THE LIST ══════════
+   The list never waits for it: the card's place and small picture are in the page, and map.js (the drawing, its styles and
+   words) is asked for once the deals stand. The x closes the card into a small tab, and this phone remembers it. From its
+   arrival on, map.js answers mapBack, mapDrawn and mapScreen. */
+let mapAsked=null, mapSoon=false, mapWant=false, mapBack=()=>false, mapDrawn=mapComes, mapScreen=mapComes;
+function mapOpen(){ return document.documentElement.classList.contains('isle-peek'); }
+function mapKeep(how){ try{ localStorage.setItem('dt_map',how); }catch(e){} }
+function mapComes(){ if(mapAsked||mapSoon||!feedRows||!mapOpen()||!document.getElementById('screenDiner').classList.contains('active')) return; mapSoon=true; (window.requestIdleCallback||(f=>setTimeout(f,400)))(()=>{ mapSoon=false; if(mapOpen()) mapAsk(); },{timeout:2000}); }
+function mapAsk(){
+  if(!mapAsked) mapAsked=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='/map.js'; s.fetchPriority='low'; s.onload=ok; s.onerror=no; document.head.append(s); });
+  mapAsked.then(()=>{ if(mapOpen()) window.isleStart(); if(mapWant) window.isleUp(); mapWant=false; },()=>{ mapAsked=null; mapWant=false; }); // no map today: its small picture stays, and a tap asks again
+}
+function mapCard(){ if(window.isleUp) return window.isleUp(); mapWant=true; mapAsk(); }
+function mapTap(){ // the small tab grows into the card
+  const page=document.documentElement, el=document.getElementById('isle'), tab=document.getElementById('mapTab'), a=tab.getBoundingClientRect(); if(mapOpen()) return;
+  page.classList.toggle('map-late',mapLate()); page.classList.add('isle-peek'); mapSay(); mapKeep('card');
+  const b=el.getBoundingClientRect(), move={duration:620,easing:'cubic-bezier(.32,.72,.2,1)'};
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    el.animate([{clipPath:`inset(${a.top-b.top}px ${b.right-a.right}px ${b.bottom-a.bottom}px ${a.left-b.left}px round 12px)`},{clipPath:'inset(0px 0px 0px 0px round 14px)'}],move);
+    el.nextElementSibling.animate([{transform:`translateY(${-b.height}px)`},{transform:'none'}],move);
+  }
+  mapAsk();
+}
+function mapShut(e){ // and the card closes into the small tab
+  e.stopPropagation(); mapKeep('small'); if(window.isleTo) window.isleTo(0); else document.documentElement.classList.remove('isle-peek'); mapSay(); document.getElementById('mapTab').focus({preventScroll:true});
+}
+function mapSay(){ document.getElementById('mapTab').setAttribute('aria-expanded',mapOpen()); }
+document.addEventListener('DOMContentLoaded',mapSay);
 
 /* ══════════ INIT ══════════ */
 document.getElementById('regionSelect').value=region;
