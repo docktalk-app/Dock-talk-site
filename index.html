@@ -6181,7 +6181,7 @@ function trackScreenStart(id){ if(trk.cur==='screenDiner' && trk.maxScroll>0.03)
   const _go=goScreen;
   goScreen=function(id,push){ const r=_go.apply(this,arguments); trackScreenStart(id); return r; };
   const _od=openDetail;
-  openDetail=async function(rid){ const r=await _od.apply(this,arguments); trackEvent('restaurant_open',{restaurant_id:rid,screen:'Restaurant page'}); return r; };
+  openDetail=async function(rid){ const r=await _od.apply(this,arguments); if(!ownerRestaurants.some(x=>String(x.id)===String(rid))) trackEvent('restaurant_open',{restaurant_id:rid,screen:'Restaurant page'}); return r; }; // looking at your own page is no visit
   const _ti=toggleIcon;
   toggleIcon=function(k){ const was=activeIcons.has(k); const r=_ti.apply(this,arguments); if(!was) trackEvent('icon_tap',{restaurant_id:detailR&&detailR.id,meta:{k:k}}); return r; };
   const _tf=toggleFavorite;
