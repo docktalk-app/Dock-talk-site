@@ -4499,12 +4499,12 @@ function dhTall(ta){ const empty=!ta.value; if(empty) ta.value=ta.placeholder; t
 function tnNext(){ const m=(Math.floor((new LIDate().getHours()*60+new LIDate().getMinutes())/30)+1)*30%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); } // the next half hour
 function dhStack(el){ const b=el.querySelector('.f-seg button')||el.querySelector('h2'), g=document.createRange(); if(!b||!b.offsetHeight) return; g.selectNodeContents(b); document.documentElement.classList.toggle('dh-big',g.getClientRects()[0].height>(b.tagName==='H2'?42:26)); }
 // Changing what stands on dock talk happens in the same field it was written in.
-// The deal as it was when its form opened: a save sends only what differs from that, so what somebody else changed meanwhile stays. The times go together as one.
+// The deal as it was when its form opened: a save sends only what differs from that, so what somebody else changed meanwhile stays. The headline and its lines go together as one, and so do the times.
 let dealHad=null; const sameSet=(a,b)=>[...a].sort().join()===[...b].sort().join();
 function dhEdit(id){
   const p=specialsCache.find(x=>String(x.id)===String(id)), ta=document.getElementById('tnText'); if(!p||tn.busy) return; if(!tn.edit&&ta.value.trim()) dhDraft={txt:ta.value,tn,photo:pendingPhoto,file:pendingPhotoFile};
   tn={slots:new Set(slotKeysOf(p)||['dinner']),from:upcomingSpecialInfo(p,null)?p.start_time:'',until:p.until_time||'',close:false,time:false,open:true,busy:false,edit:p.id,was:p}; Object.assign(tn,{had:{slots:[...tn.slots],from:tn.from,until:tn.until}});
-  pendingPhoto=p.photo_url||null; pendingPhotoFile=null; dhGone=null; dhSay(''); ta.value=dhJoin(p); dhLiveDraw(); tnMore(); tnDraw(); ta.focus();
+  pendingPhoto=p.photo_url||null; pendingPhotoFile=null; dhGone=null; dhSay(''); ta.value=dhJoin(p); tn.had.text=ta.value.trim(); dhLiveDraw(); tnMore(); tnDraw(); ta.focus();
 }
 function tnDrop(){ clearPhoto(); document.getElementById('tnText').value=''; dhSay(''); tnStart(); tnBack(); renderDashHome(); }
 let dhDraft=null, dhLost={}; // a new one begun before "Change" was tapped comes back afterwards
@@ -4523,7 +4523,7 @@ async function tnPost(){
   tn.busy=true; dhSay(''); tnMore(); const forId=currentRestaurant.id;
   // The form that has always written a special does it here too: this page only fills it in.
   editingSpecialId=tn.edit||null; const f=id=>document.getElementById(id); const [head,rest]=dhSplit(txt); f('pText').value=rest; f('pTitle').value=head; f('pAllDay').checked=false; tmSet('pStart',false); tmSet('pUntil',false); f('pStart').value=tn.from; f('pUntil').value=tn.until||''; spSet('p',[...tn.slots]);
-  dealHad=tn.edit&&tn.was?{id:tn.edit,row:tn.was,text:dhJoin(tn.was).trim()===txt,slots:sameSet(tn.slots,tn.had.slots),times:tn.from===tn.had.from&&(tn.until||'')===tn.had.until}:null;
+  dealHad=tn.edit&&tn.was?{id:tn.edit,row:tn.was,text:tn.had.text===txt,slots:sameSet(tn.slots,tn.had.slots),times:tn.from===tn.had.from&&(tn.until||'')===tn.had.until}:null;
   try{ await postSpecial(); }catch(e){ console.error(e); f('postStatus').textContent=t('loadError'); f('postStatus').className='status-msg err'; }
   if(!currentRestaurant||currentRestaurant.id!==forId) return;
   tn.busy=false; const st=f('postStatus');
@@ -4594,7 +4594,7 @@ function wkStart(x){
   const has=Array.isArray(currentRestaurant.hours_json)&&currentRestaurant.hours_json.length===7;
   wk=x?{id:x.id,days:new Set(x.days&&x.days.length?x.days:[0,1,2,3,4,5,6]),slots:new Set(slotKeysOf(x)||[]),a:(x.start_time||'').slice(0,5),b:(x.end_time||'').slice(0,5),open:!!(x.all_day||x.start_open),close:!!(x.all_day||x.end_close)}
     :{id:null,days:new Set(),slots:new Set(),a:'17:00',b:has?'':'21:00',open:false,close:has}; wk.own=!!x; wk.time=false; wk.busy=false; if(x) Object.assign(wk,{was:x,had:{days:[...wk.days],slots:[...wk.slots],a:wk.a,b:wk.b,open:wk.open,close:wk.close}});
-  document.getElementById('wkText').value=x?dhJoin(x):''; document.getElementById('wkStatus').textContent=''; wkSize(); wkMore();
+  document.getElementById('wkText').value=x?dhJoin(x):''; if(x) wk.had.text=document.getElementById('wkText').value.trim(); document.getElementById('wkStatus').textContent=''; wkSize(); wkMore();
 }
 function wkSize(){ const ta=document.getElementById('wkText'); ta.placeholder=t('wkEg'); ta.setAttribute('aria-label',t('wkAsk')); dhTall(ta); }
 function wkSlots(){ // the part of the day follows the time until somebody picks it
@@ -4625,7 +4625,7 @@ async function wkSave(){
   const form=wk; wk.busy=true; wkSay(''); wkMore(); const [head,rest]=dhSplit(txt), all=wk.open&&wk.close, forId=currentRestaurant.id; // the form that has always written a weekly deal does it here too
   f('rdTitle').value=head; f('rdText').value=rest; f('rdAllDay').checked=all; f('rdStart').value=wk.open?'':wk.a; f('rdEnd').value=wk.close?'':wk.b; tmSet('rdStart',wk.open&&!all); tmSet('rdEnd',wk.close&&!all);
   document.querySelectorAll('#rdDays .day-pill').forEach(b=>b.classList.toggle('on',wk.days.size<7&&wk.days.has(+b.dataset.day))); spSet('rd',S); const st=f('recurringStatus'); st.textContent='';
-  dealHad=wk.id&&wk.was?{id:wk.id,row:wk.was,text:dhJoin(wk.was).trim()===txt,days:sameSet(wk.days,wk.had.days),slots:sameSet(S,wk.had.slots),times:['a','b','open','close'].every(k=>wk[k]===wk.had[k])}:null;
+  dealHad=wk.id&&wk.was?{id:wk.id,row:wk.was,text:wk.had.text===txt,days:sameSet(wk.days,wk.had.days),slots:sameSet(S,wk.had.slots),times:['a','b','open','close'].every(k=>wk[k]===wk.had[k])}:null;
   try{ await saveRecurring(); }catch(e){ console.error(e); st.textContent=t('loadError'); st.className='status-msg err'; }
   form.busy=false; if(!currentRestaurant||currentRestaurant.id!==forId||wk!==form) return;
   if(st.classList.contains('err')||!st.textContent){ wkSay(!st.textContent||st.textContent.startsWith(t('loadError'))?t('dhNot'):st.textContent); wkMore(); return; }
@@ -4806,7 +4806,7 @@ function renderUpcomingSectionInto(elId, upcomingList){
     }).join(''));
 }
 async function saveRecurring(){
-  const st=document.getElementById('recurringStatus');
+  const st=document.getElementById('recurringStatus'); clearTimeout(saveRecurring.gone); // the last save's message must not be cleared under this one
   const text=document.getElementById('rdText').value.trim();
   const rdTitleVal=document.getElementById('rdTitle').value.trim();
   const allDay=document.getElementById('rdAllDay').checked;
@@ -4820,7 +4820,7 @@ async function saveRecurring(){
   if((allDay||startOpen||endClose) && !(Array.isArray(currentRestaurant.hours_json)&&currentRestaurant.hours_json.length===7)){ st.textContent=t('noHoursYet'); st.className='status-msg err'; return; }
   if(!sbReady()){ st.textContent=t('loadError'); st.className='status-msg err'; return; }
   st.textContent=t('checking'); st.className='status-msg';
-  const forId=currentRestaurant.id, editId=editingRecurringId, form=wk, open=()=>currentRestaurant&&currentRestaurant.id===forId;
+  const forId=currentRestaurant.id, editId=editingRecurringId, keep=editId&&dealHad&&String(dealHad.id)===String(editId)?dealHad:null, form=wk, open=()=>currentRestaurant&&currentRestaurant.id===forId;
   const payload = { text, days, start_time, end_time, slots:picks };
   // all_day is only sent when needed, so ordinary deals keep working even before the column exists
   if(rdTitleVal) payload.title=rdTitleVal; else if(editingRecurringId && (recurringDealsCache.find(x=>String(x.id)===String(editingRecurringId))||{}).title) payload.title=null;
@@ -4836,9 +4836,8 @@ async function saveRecurring(){
   }
   // else: editing without touching the photo field — leave photo_url untouched
   // on update, and a brand-new deal with no photo simply omits the key (null column).
-  const keep=editId&&dealHad&&String(dealHad.id)===String(editId)?dealHad:null;
   if(keep){
-    if(keep.text){ delete payload.text; delete payload.title; } if(keep.days) delete payload.days; if(keep.slots) delete payload.slots;
+    if(keep.text){ delete payload.text; delete payload.title; } else payload.title=rdTitleVal||null; if(keep.days) delete payload.days; if(keep.slots) delete payload.slots;
     if(keep.times) ['start_time','end_time','start_open','end_close','all_day'].forEach(k=>delete payload[k]); else Object.assign(payload,{all_day:allDay,start_open:startOpen,end_close:endClose});
     if(payload.photo_url===null&&!keep.row.photo_url) delete payload.photo_url;
   }
@@ -4856,14 +4855,14 @@ async function saveRecurring(){
     ({data:savedRows, error} = await saveRd(plc));
   }
   if(error){ console.error(error); st.textContent=t('loadError')+' ('+(error.message||'error')+')'; st.className='status-msg err'; return; }
-  if(!savedRows || !savedRows.length){ st.textContent=t(editId?'dealGone':'notSavedDeal'); st.className='status-msg err'; return; }
+  if(!savedRows || !savedRows.length){ st.textContent=t(editId?'dealGone':'notSavedDeal'); st.className='status-msg err'; if(editId&&open()) loadRecurringList(); return; }
   if(!open()) return;
   const wasEditing = !!editId;
   if(wk===form) resetRecurringForm();
   touchActivity();
   st.textContent = wasEditing ? 'Saved.' : t('recurringSaved'); st.className='status-msg';
   await loadRecurringList();
-  setTimeout(()=>{st.textContent='';},3000);
+  saveRecurring.gone=setTimeout(()=>{st.textContent='';},3000);
 }
 function resetRecurringForm(){
   editingRecurringId=null;
@@ -5461,14 +5460,14 @@ async function postSpecial(){
   if(ttl) payload.title=ttl; else if(had.title) payload.title=null;
   if(editId&&((had.until_time||null)!==payload.until_time||(had.start_time||null)!==payload.start_time)) { payload.created_at=new Date().toISOString(); if(had.start_time===payload.start_time&&!upcomingSpecialInfo(had,null)) payload.start_time=null; } // an end or a start is reckoned from this moment; one that is on already stays on
   if(hadFile) payload.photo_url = photoUrl; else if(editId&&noPhoto&&(!keep||had.photo_url)) payload.photo_url = null;
-  if(keep){ if(keep.text){ delete payload.text; delete payload.title; } if(keep.slots){ delete payload.slot; delete payload.slots; } if(keep.times) ['until','until_time','start_time','created_at'].forEach(k=>delete payload[k]); }
+  if(keep){ if(keep.text){ delete payload.text; delete payload.title; } else payload.title=ttl||null; if(keep.slots){ delete payload.slot; delete payload.slots; } if(keep.times) ['until','until_time','start_time','created_at'].forEach(k=>delete payload[k]); }
   const saveSp=(pl)=>editId
     ? (Object.keys(pl).length?sb.from('specials').update(pl):sb.from('specials').select('id')).eq('id', editId).select('id')
     : sb.from('specials').insert({ restaurant_id: forId, photo_url:photoUrl, ...pl });
   let {data:rows,error} = await saveSp(payload);
   if(error && /slots/i.test(error.message||'')){ const pl2={...payload}; delete pl2.slots; ({data:rows,error} = await saveSp(pl2)); }  // before slots_migration.sql has been run
   if(error){ console.error(error); st.textContent=t('loadError'); st.className='status-msg err'; return; }
-  if(editId && !(rows&&rows.length)){ st.textContent=t('dealGone'); st.className='status-msg err'; return; } // somebody deleted it meanwhile
+  if(editId && !(rows&&rows.length)){ st.textContent=t('dealGone'); st.className='status-msg err'; if(currentRestaurant&&currentRestaurant.id===forId) loadPosted(); return; } // somebody deleted it meanwhile
   if(!currentRestaurant||currentRestaurant.id!==forId) return;
   const wasEditing=!!editId;
   touchActivity();
