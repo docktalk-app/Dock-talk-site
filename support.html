@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Help with dock talk</title>
-<meta name="description" content="Report a wrong deal, get back into your account or write to dock talk.">
+<title>Help with docktalk</title>
+<meta name="description" content="Report a wrong deal, get back into your account or write to docktalk.">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png">
 <link rel="apple-touch-icon" href="/images/icon-180.png">
 <link href="/fonts/fonts.css" rel="stylesheet">
@@ -55,7 +55,7 @@ main a:not(.btn){color:var(--red)}
 <body>
 <nav class="nav"><a class="bk" id="bk" href="/" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7"/></svg><span>Back</span></a><a class="wm" href="/">dock<em>talk</em>.</a><a class="back" id="tonight" href="/">What's on tonight →</a></nav>
 <script>
-// Whoever comes from Dock Talk gets the same Back as there; whoever comes from a search or a link gets the way in.
+// Whoever comes from docktalk gets the same Back as there; whoever comes from a search or a link gets the way in.
 try{ if(sessionStorage.getItem('dt_in')){ const b=document.getElementById('bk'); b.hidden=false; b.parentNode.classList.add('has-bk'); document.getElementById('tonight').hidden=true; b.onclick=e=>{ if(history.length>1){ e.preventDefault(); history.back(); } }; } }catch(e){}
 </script>
 <main>
@@ -70,7 +70,7 @@ try{ if(sessionStorage.getItem('dt_in')){ const b=document.getElementById('bk');
 
   <h2>You run a restaurant</h2>
   <p>Sign in, then look under <b>Your page</b>: menu, hours, phone and address, photos. Tap one to change it.</p>
-  <p>Not on dock talk yet? <a href="/?join=restaurant">Put your restaurant on.</a> It's free.</p>
+  <p>Not on docktalk yet? <a href="/?join=restaurant">Put your restaurant on.</a> It's free.</p>
 
   <h2>You want to delete your account</h2>
   <p>You can do that yourself, at any time. <a href="/delete-account.html">Here's how.</a></p>
@@ -78,7 +78,7 @@ try{ if(sessionStorage.getItem('dt_in')){ const b=document.getElementById('bk');
   <h2>Something else</h2>
   <p>Email us, and say which phone you have if something looks broken.</p>
 
-  <div class="cta"><a class="btn red" href="mailto:southforkdocktalk@gmail.com?subject=Help%20with%20dock%20talk">Email dock talk</a></div>
+  <div class="cta"><a class="btn red" href="mailto:southforkdocktalk@gmail.com?subject=Help%20with%20docktalk">Email docktalk</a></div>
   <p class="addr">southforkdocktalk@gmail.com</p>
 </main>
 <footer>Made on the South Fork by Dock Talk LLC · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></footer>
