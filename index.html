@@ -2500,7 +2500,6 @@ function goBack(){
     return;
   }
   if(navStack.length>1){
-    if(adminMode && document.querySelector('.screen.active')?.id==='screenDashboard'){ adminMode=false; currentRestaurant=null; loadAdminPicker(); } // the phone's own back leaves the restaurant, too
     navStack.pop(); const id=navStack[navStack.length-1];
     goScreen(id,false); window.scrollTo(0,screenY[id]||0); // back to the card they left from
   }
@@ -6273,6 +6272,7 @@ async function loadAnalyticsRestaurant(id){
   const st=document.getElementById('anStatus'), body=document.getElementById('anBody');
   st.textContent='…'; st.className='status-msg';
   const {data:d,error}=await sb.rpc('analytics_restaurant',{p_id:id,p_days:anRange});
+  if(anRest!==id) return; // left meanwhile
   if(error||!d){ console.error(error); st.textContent="Couldn't load this restaurant — have you run analytics_v2.sql?"; st.className='status-msg err'; return; }
   st.textContent='';
   const C=d.cur||{}, P=d.prev||{}, c=k=>C[k]||0, p=k=>P[k]||0, hp=d.has_prev;
