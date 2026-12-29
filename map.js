@@ -163,6 +163,7 @@ function isleMoment(){
     if(h.door){ h.door.classList.toggle('on',!!h.want); const d=h.want&&live.find(d=>String(d.rid)===h.rid); h.door.setAttribute('aria-label',h.label+(d?', '+dealHeadline(d):'')); } });
   isle.count={}; live.forEach(d=>isle.count[d.town]=(isle.count[d.town]||0)+1);
   Object.entries(isle.labels).forEach(([x,l])=>{ const k=isle.count[x]||0; if(l.n===k) return; l.n=k; if(k) l.num.textContent=k; l.but.classList.toggle('none',!k); }); Object.entries(isle.labels).forEach(([x,l])=>{ const a=x+(l.n||!isleVeiled()?', '+isleCount(l.n):''); if(l.says!==a) l.but.setAttribute('aria-label',l.says=a); });
+  isle.secs.forEach(s=>{ const b=s.el&&s.el.querySelector('.isle-mt b'), k=String(isle.count[s.name]||''); if(b&&b.textContent!==k) b.textContent=k; });
   isleWords(); isleTell(); if(isle.card) isleCardFill(isle.card); T.said=isle.close?isle.count[isle.close]||0:live.length;
 }
 
@@ -212,7 +213,7 @@ function isleHome(){ const key=isle.W+'/'+isle.full+'/'+isle.inset; if(isle.home
    along the South Fork, west to east. isle.at is the town one is passing, isle.close the one one has stopped at; '' is the whole map. */
 function isleSpot(name){ const s=isle.secs.find(s=>s.name===name); return s?Math.max(0,s.x+s.tw/2-isle.W/2):0; } // how far along the road a town is
 function isleJump(name){ isle.ride.scrollTo({left:isleSpot(name),behavior:'instant'}); isle.at=name; isle.road=false; isle.beyond=''; isle.stay=isle.ride.scrollLeft; isleRode(true); isleWords(); isleHere(); isleRun(); }
-function isleHere(){ isleHintSee(); if(isle.at!==isle.stood){ isle.stood=isle.at; clearTimeout(isle.whaling); if(isle.at==='Sag Harbor') isleWhaling(1800); } isle.el.classList.toggle('town',!!isle.at); isleReach(); isle.secs.forEach((s,i)=>{ s.el.classList.toggle('here',s.name===isle.at); s.el.classList.toggle('west',i+1<isle.secs.length&&isle.secs[i+1].name===isle.at); }); } // the signs: on the right what comes next, on the left where one came from
+function isleHere(){ isleHintSee(); if(isle.at!==isle.stood){ isle.stood=isle.at; clearTimeout(isle.whaling); if(isle.at==='Sag Harbor') isleWhaling(1800); } isle.el.classList.toggle('town',!!isle.at); isleReach(); isleKnob(); isle.secs.forEach((s,i)=>{ s.el.classList.toggle('here',s.name===isle.at); s.el.classList.toggle('west',i+1<isle.secs.length&&isle.secs[i+1].name===isle.at); }); } // the signs: on the right what comes next, on the left where one came from
 // The map and the street lie side by side in one long ride: only the one in sight can be reached by VoiceOver or the keyboard, or a step to the other would carry the page over there.
 function isleReach(){
   const on=!!isle.at.trim(), street=isle.map.nextElementSibling, had=document.activeElement, id=x=>document.getElementById(x); if(isle.map.inert===on&&street.inert===!on) return; isle.map.inert=on; street.inert=!on;
@@ -232,20 +233,92 @@ function isleClosing(name){
   else { run(names,[{opacity:0},{opacity:1}],{duration:420,delay:620}); run(street,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.8)'}],{duration:620}); run(g,[{opacity:0},{opacity:1}],{duration:560,delay:180,easing:'ease-in-out'}); run(g,[{transform:near},{transform:'none'}],{duration:1050}).onfinish=()=>isle.closing===end&&end(); isle.at=''; isleWords(); isleHere(); isle.at=name||' '; }
 }
 
+/* ---- between the street and the whole South Fork ----
+   A slider at the right side, and two fingers do the same. isle.v says how far out one is: 0 the street, .5 a longer stretch of
+   the road with the beach in front of it, 1 the whole fork. The stretch is the street itself, seen from further away: the ride
+   becomes as wide as what one sees then (isleWiden) and is made smaller by the phone alone, so nothing is painted while a
+   finger moves. From there on the still map comes up over it. Let go, it settles on the nearest of the three. */
+const ISLE_OUT=.36; // the size of the street in the middle
+const ISLE_ZOOM={en:['How far away','The street','A longer stretch','The whole South Fork'],es:['Distancia','La calle','Un tramo más largo','Todo el South Fork'],fr:['Distance','La rue','Un plus long tronçon','Tout le South Fork'],de:['Entfernung','Die Straße','Ein längeres Stück','Der ganze South Fork'],zh:['远近','街道','更长的一段路','整个南叉']};
+const isleSeen=()=>isle.mid?{x:isle.ride.scrollLeft+isle.W,w:isle.W/ISLE_OUT}:{x:isle.ride.scrollLeft,w:isle.W}; // what part of the road is in sight, counted as on the street
+const isleDrop=()=>isle.tall<480?0:Math.round(isleClamp((isle.full-isle.hy)*.13,10,70)); // the sky grows a little, too
+function isleWiden(on,c){ // c: the point of the road in the middle
+  const r=isle.ride, W=isle.W, w=W/ISLE_OUT; if(c===undefined){ const v=isleSeen(); c=v.x+v.w/2; } if(on===!!isle.mid) return c; isle.mid=on; isle.map.style.display=on?'none':''; r.style.scrollSnapType=on?'none':'';
+  if(on){ isleBeach(); r.style.left=(W-w)/2+'px'; r.style.right='auto'; r.style.width=w+'px'; r.style.height=((isle.H-isle.hy-isleDrop())/ISLE_OUT+isle.hy)+'px'; r.style.transformOrigin=`50% ${isle.hy}px`; r.scrollLeft=c-W-w/2; }
+  else { ['left','right','width','height','transformOrigin','transform'].forEach(k=>r.style[k]=''); r.scrollLeft=Math.max(W,c-W/2); isle.stay=r.scrollLeft; [isle.air,isle.far,isle.el.querySelector('.isle-heaven')].forEach(e=>e.style.transform=''); }
+  return c;
+}
+function isleZoomAt(v){ // the picture at this distance
+  v=isleClamp(v); const Z=isle.zoom||(isle.zoom={c:0}), W=isle.W, m=ISLE_OUT, r=isle.ride; isle.v=v;
+  if(!isle.mid){ if(isle.closing) isle.closing(); isleHush(); isleShut(true); const whole=!isle.at.trim(); if(whole){ isle.at=isle.last||tonightTown(isle.live); isle.close=isle.at; } Z.c=isleWiden(true,whole?isleSpot(isle.at)+W/2:undefined); }
+  const z=v<.5?Math.pow(m,v*2):m, k=(1-z)/(1-m), out=v>.5?(v-.5)*2:0, seen=isleSeen(), at=seen.x+seen.w/2, off=-(Z.c-at)*z*(1-k), down=isleDrop()*k;
+  if(out&&!Z.map) isleZoomMap(); if(!out&&Z.map){ Z.map.remove(); Z.map=null; }
+  r.style.transform=`translate3d(${off.toFixed(2)}px,${down.toFixed(2)}px,0) scale(${(z*(1-out*.25)).toFixed(4)})`; r.style.opacity=out?Math.max(0,1-out*1.6):''; [isle.air,isle.far,isle.el.querySelector('.isle-heaven')].forEach(e=>e.style.transform=`translate3d(0,${(down*(1-out)).toFixed(2)}px,0)`);
+  if(Z.map){ const p=Z.p, e=tmEase(0,1,out); Z.map.style.opacity=isleClamp((out-.12)*1.5); Z.map.style.transform=`translate(${((W/2-p[0])*(1-e)).toFixed(1)}px,${((Z.y-p[1])*(1-e)).toFixed(1)}px) scale(${isleMix(1.8,1,e).toFixed(4)})`; Z.map.lastElementChild.style.opacity=tmEase(.5,1,out); }
+  if(isle.beach) isle.beach.style.opacity=isleClamp((k-.3)*1.7); const far=v>.28; if(far!==isle.el.classList.contains('mid')){ isle.el.classList.toggle('mid',far); isleWords(); } isleKnob(); isleRode(); isleRun();
+}
+function isleZoomMap(){ // a finished picture of the whole fork, over the road
+  const Z=isle.zoom, T=ISLE_TOWNS[isle.at]||ISLE_TOWNS[isle.last]; isle.drawn=null; isleMapNow(isleColours()); isle.map.style.display=''; const g=isle.map.cloneNode(true); isle.map.style.display='none'; g.querySelector('canvas').getContext('2d').drawImage(isle.cv,0,0); g.querySelector('canvas').style.display=''; g.append(g.querySelector('ul')); g.id=''; g.className='isle-map isle-ghost'; g.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id')); g.inert=true; g.setAttribute('aria-hidden','true');
+  Z.p=T&&isleSee(isleHome(),...T.at)||[isle.W/2,isle.full/2]; Z.y=isle.hy+isleDrop()+(isle.f-isle.hy)*ISLE_OUT; g.style.transformOrigin=`${Z.p[0]}px ${Z.p[1]}px`; isle.over.append(g); Z.map=g;
+}
+function isleZoomGo(v,x,then){ // on its way to one of the three; x: the place on the road that comes to the middle
+  const Z=isle.zoom||(isle.zoom={c:0}); cancelAnimationFrame(Z.run); const from=isle.v===undefined?isle.at.trim()?isle.mid?.5:0:1:isle.v, still=isleStill(), end=()=>{ Z.busy=false; isle.v=undefined; if(Z.map&&v!==1){ Z.map.remove(); Z.map=null; }
+      if(v===.5){ isleHere(); isleArrived(); } else { const c=Z.c; isleWiden(false,c); isle.el.classList.remove('mid'); isle.ride.style.opacity=''; if(v===1){ isle.last=isle.at||isle.last; isle.close=''; isleJump(''); isleSaying(); if(Z.map){ Z.map.remove(); Z.map=null; } } else { isleRode(); isleWords(); isleHere(); isleRest(); } } isleKnob(); isleRun(); if(then) then(); };
+  if(v===from&&!Z.busy&&(v!==0||!isle.mid)) return then&&then(); isle.t.touched=true; isleHintZoom(); isleZoomAt(from); const c0=Z.c, c1=x!==undefined?x:v===0?isleZoomSpot():Z.c;
+  Z.busy=true;
+  if(still){ Z.c=c1; isleZoomAt(v); return end(); } const t0=performance.now(), long=280+Math.abs(v-from)*900; const go=n=>{ const k=isleClamp((n-t0)/long), e=tmEase(0,1,k); Z.c=isleMix(c0,c1,e); isleZoomAt(isleMix(from,v,e)); if(k<1) Z.run=requestAnimationFrame(go); else end(); }; Z.run=requestAnimationFrame(go);
+}
+function isleZoomSpot(){ // where one comes down: at the nearest house with a deal on, else in the middle of the nearest town
+  const s=isleSeen(), m=s.x+s.w/2, L=isleLit().sort((a,b)=>Math.abs(a.X-m)-Math.abs(b.X-m))[0]; if(L&&Math.abs(L.X-m)<s.w*.4) return L.X; const q=isle.secs.map(q=>q.x+isleMid(q)).sort((a,b)=>Math.abs(a-m)-Math.abs(b-m))[0]; return q===undefined?m:q;
+}
+const isleStops3=v=>v<.25?0:v<.75?.5:1;
+function isleKnob(){ const e=isle.knob; if(!e) return; const v=isle.v!==undefined?isle.v:!isle.at.trim()?1:isle.mid?.5:0, n=isleStops3(v)*2, W=ISLE_ZOOM[lang]||ISLE_ZOOM.en; e.style.setProperty('--at',v.toFixed(4)); e.dataset.at=n; if(e.says!==lang+n){ e.says=lang+n; e.setAttribute('aria-valuenow',n); e.setAttribute('aria-valuetext',W[n+1]); e.setAttribute('aria-label',W[0]); } }
+function isleZoomer(){
+  const e=isle.knob=document.getElementById('isleZoom'); let on=false, moved=false, y0=0; const at=y=>{ const b=e.getBoundingClientRect(); return isleClamp((b.bottom-24-y)/(b.height-48)); }, now=()=>isle.v!==undefined?isle.v:!isle.at.trim()?1:isle.mid?.5:0;
+  e.addEventListener('pointerdown',x=>{ x.stopPropagation(); if(x.button) return; on=true; moved=false; y0=x.clientY; e.off=at(x.clientY)-now(); try{ e.setPointerCapture(x.pointerId); }catch(q){} isle.t.touched=true; });
+  e.addEventListener('pointermove',x=>{ if(!on||!moved&&Math.abs(x.clientY-y0)<5) return; if(!moved){ moved=true; isleHintZoom(); if(isle.zoom) cancelAnimationFrame(isle.zoom.run); if(Math.abs(e.off)>.3) e.off=0; if(isle.zoom) isle.zoom.busy=true; else isle.zoom={c:0,busy:true}; } isleZoomAt(at(x.clientY)-e.off); });
+  const up=x=>{ if(!on) return; on=false; if(moved) isleZoomGo(isleStops3(isle.v)); else if(x.type==='pointerup'){ const v=isleStops3(at(x.clientY)); if(v!==now()) isleZoomGo(v); } }; e.addEventListener('pointerup',up); e.addEventListener('pointercancel',up); e.addEventListener('click',x=>x.stopPropagation());
+  e.addEventListener('keydown',x=>{ const by={ArrowUp:.5,ArrowRight:.5,PageUp:.5,ArrowDown:-.5,ArrowLeft:-.5,PageDown:-.5}[x.key], v=x.key==='Home'?0:x.key==='End'?1:by&&isleClamp(isleStops3(now())+by); if(v===undefined||by===undefined&&x.key!=='Home'&&x.key!=='End') return; x.preventDefault(); if(v!==now()) isleZoomGo(v); });
+  // two fingers
+  let d0=0, v0=0; const gap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  isle.el.addEventListener('touchstart',x=>{ if(x.touches.length!==2||isleRoot.classList.contains('isle-zoomed')) return; d0=gap(x.touches); v0=now(); if(isle.zoom) cancelAnimationFrame(isle.zoom.run); },{passive:true});
+  isle.el.addEventListener('touchmove',x=>{ if(!d0||x.touches.length!==2) return; if(x.cancelable) x.preventDefault(); const by=Math.log(d0/gap(x.touches))/Math.log(1/ISLE_OUT)*.5; if(isle.v===undefined&&Math.abs(by)<.03) return; isleHintZoom(); isleZoomAt(v0+by); },{passive:false});
+  ['touchend','touchcancel'].forEach(n=>isle.el.addEventListener(n,()=>{ if(!d0) return; d0=0; if(isle.v!==undefined) isleZoomGo(isle.v>v0?isleStops3(isle.v+.12):isleStops3(isle.v-.12)); },{passive:true}));
+}
+function isleHintZoom(){ if(isle.hint) isleHintEnd(); }
+// The beach before the road, as long as the road: dunes, sand, surf and the open ocean, as it lies out here. Painted once for each light, small as it is seen.
+function isleBeach(){
+  if(!isle.end) return; const C=isleFresh(isleSkyOf(isleColours())), m=ISLE_OUT, d=Math.min(1.5,isle.dpr,4000/(isle.end*m)), top=isle.f+isle.street+15*isle.k, w=isle.end, h=(isle.H-isle.hy-isleDrop())/m+isle.hy-top, key=[isle.lit0,w,h|0,isle.f].join(); let cv=isle.beach; if(!cv||!cv.isConnected){ cv=isle.beach=document.createElement('canvas'); cv.className='isle-beach'; cv.setAttribute('aria-hidden','true'); isle.map.nextElementSibling.append(cv); } if(cv.key===key) return; cv.key=key;
+  const X=w*m, Y=h*m; cv.width=Math.round(X*d); cv.height=Math.round(Y*d); cv.style.cssText=`left:0;top:${top}px;width:${w}px;height:${h}px;opacity:${cv.style.opacity||0}`; const g=cv.getContext('2d'); g.scale(d,d);
+  const n=C.n, R=isleOdd, night=(c,k=.8)=>isleNight(c,C,k), line=(y,a,b,s)=>{ const o=[]; for(let x=-6;x<=X+6;x+=6) o.push([x,y+Math.sin(x/61+s)*a+Math.sin(x/23+s*3)*b]); return o; }, fill=(P,c)=>{ g.fillStyle=isleRgb(c); g.beginPath(); g.moveTo(-6,Y+4); P.forEach(p=>g.lineTo(...p)); g.lineTo(X+6,Y+4); g.fill(); };
+  const land=isleSunlit(isleBlend(C.land,[8,14,20],.12*n),C,'near'), green=night([124,146,92],.84), dune=night([214,198,150],.8), sand=night([238,222,182],.78), wet=night([198,180,142],.82), foam=night([250,250,246],.6), near=night([96,164,178],.84), deep=isleBlend(night([48,112,150],.86),C.w1,.4);
+  const a=isleClamp(Y*.27,46,92), b=a+isleClamp(Y*.07,12,24), c=b+isleClamp(Y*.17,24,58); // where the dunes, the sand and the water begin
+  g.fillStyle=isleRgb(land); g.fillRect(0,0,X,Y);
+  for(let x=8,i=0;x<X;i++){ const y=26+R(i,3)*(a-34), z=7+R(i,4)*7+y*.05; if(R(i,6)<.2&&y>40) isleCottage(g,x,y+4,z*2.1,['shingle','white','grey'][i%3],C,R(i,8)>.35,0,land); else isleLeaves(g,x,y,z*1.2,isleBlend(green,land,.25+R(i,5)*.4)); x+=10+R(i,7)*20; }
+  fill(line(a,3.4,1.8,1),green); fill(line(a+5,3.2,1.6,1.4),dune); g.strokeStyle=isleRgb(green); g.lineWidth=1; for(let x=2,i=0;x<X;x+=3+R(i,11)*7,i++){ const y=a+6+R(i,12)*(b-a)*.9; g.beginPath(); [-1.6,0,1.7].forEach(q=>{ g.moveTo(x,y); g.quadraticCurveTo(x+q*.3,y-3,x+q,y-5-R(i,13)*2); }); g.stroke(); }
+  fill(line(b,2.6,1.4,2),sand);
+  for(let x=30,i=0;x<X;i++){ const y=b+9+R(i,21)*(c-b-16); if(C.n<.5){ const col=[[222,74,58],[250,250,246],[70,130,190],[246,196,72],[92,160,120]][i%5]; g.fillStyle=isleRgb(isleNight([120,96,70],C)); g.fillRect(x-.5,y-7,1,8); g.fillStyle=isleRgb(night(col)); g.beginPath(); g.moveTo(x-6.5,y-6); g.quadraticCurveTo(x,y-14,x+6.5,y-6); g.fill(); g.fillStyle=isleRgb(night([[250,250,246],[222,74,58]][i%2])); g.fillRect(x+5,y,7,2); }
+    else if(i%3===0){ const q=g.createRadialGradient(x,y,0,x,y,26); q.addColorStop(0,'rgba(255,170,80,.55)'); q.addColorStop(1,'rgba(255,150,60,0)'); g.fillStyle=q; g.fillRect(x-26,y-26,52,52); g.fillStyle='#FFB45A'; g.beginPath(); g.moveTo(x-2.6,y+1); g.quadraticCurveTo(x-2.4,y-3,x,y-7); g.quadraticCurveTo(x+2.6,y-3,x+2.6,y+1); g.fill(); g.fillStyle=isleRgb([24,28,38]); [-9,-6,7,10].forEach((o,j)=>{ if(R(i,30+j)<.25) return; g.beginPath(); g.arc(x+o,y-3.4,1.5,0,7); g.fill(); g.fillRect(x+o-1.6,y-2,3.2,4); }); }
+    x+=(C.n<.5?34:58)+R(i,22)*70; }
+  fill(line(c-5,2.6,1.2,4),wet); fill(line(c,2.8,1.3,4.3),foam); fill(line(c+2.6,2.8,1.3,4.3),near); { const q=g.createLinearGradient(0,c+6,0,Y); q.addColorStop(0,isleRgb(near,0)); q.addColorStop(.55,isleRgb(deep)); q.addColorStop(1,isleRgb(deep)); g.fillStyle=q; g.fillRect(0,c+6,X,Y-c); }
+  [9,21].forEach((y,j)=>{ g.strokeStyle=isleRgb(foam,.75-j*.3); g.lineWidth=1.8-j*.5; g.beginPath(); let up=false; line(c+y,3.2,1.4,5+j*2).forEach(([x,q],i)=>{ if(R(i>>3,41+j)<.34){ up=false; return; } up?g.lineTo(x,q):g.moveTo(x,q); up=true; }); g.stroke(); });
+  g.strokeStyle=isleRgb(foam,.2); g.lineWidth=1; g.beginPath(); for(let i=0;i<X/9;i++){ const x=R(i,51)*X, y=c+30+R(i,52)*(Y-c-30), l=4+R(i,53)*9; g.moveTo(x,y); g.lineTo(x+l,y); } g.stroke();
+}
+
 /* ---- picking ---- */
 function isleGo(name){ // a town: from the map, from a sign on the road or from the list
   if(!name) return; listTo(false); isle.t.touched=true;
-  isle.close=name; if(!isle.at) isleClosing(name); else isleRideTo(name); isleKeep();
+  isle.close=name; if(isle.mid) isleZoomGo(0,isleSpot(name)+isle.W/2); else if(!isle.at) isleClosing(name); else isleRideTo(name); isleKeep();
 }
 function isleOnward(){ if(isle.road) isleGo(isle.at); }
-function isleWhole(){ if(isle.at){ isle.last=isle.at; isle.close=''; isleClosing(''); } else isleGo(isle.last||tonightTown(isle.live)); setTimeout(isleSaying,60); } // the whole South Fork, and back to the road
+function isleWhole(){ if(isle.mid) return isleZoomGo(1); if(isle.at){ isle.last=isle.at; isle.close=''; isleClosing(''); } else isleGo(isle.last||tonightTown(isle.live)); setTimeout(isleSaying,60); } // the whole South Fork, and back to the road
 function isleKeep(){ if(isle.close) try{ localStorage.setItem('dt_town',isle.close); }catch(e){} } // this phone begins where somebody was last
 function isleRedo(){ buildFilters(); drawFeed(); }
 /* ---- words on the drawing ---- */
 function isleCount(n){ return n===1?t('isleOne'):n?t('isleMany').replace('{n}',n):t('isleNone'); }
 const ISLE_AHEAD={en:['To {n}',' there'],es:['A {n}',' allí'],fr:['Vers {n}',' là-bas'],de:['Nach {n}',' dort'],zh:['前往 {n}','']}; // out in the country: the town ahead
 function isleWords(){ // the hour, and how many deals are on
-  const c=isle.at, n=c?isle.count[c]||0:isle.live.length, clock=tmClock(isle.t.shown), many=isleAtLeast(n);
+  const c=isle.el.classList.contains('mid')?'':isle.at, n=c?isle.count[c]||0:isle.live.length, clock=tmClock(isle.t.shown), many=isleAtLeast(n);
   const T=document.getElementById('isleTitle'), S=document.getElementById('isleSub'), ahead=c&&isle.road?ISLE_AHEAD[lang]||ISLE_AHEAD.en:null, title=ahead?ahead[0].replace('{n}',c):c&&isle.beyond?isle.beyond[0]==='='?isle.beyond.slice(1):(ISLE_AHEAD[lang]||ISLE_AHEAD.en)[0].replace('{n}',isle.beyond):c||clock, sub=!n&&isleVeiled()?(c?clock:''):c&&isle.beyond&&!ahead?clock:c?clock+' · '+many+(ahead?ahead[1]:''):many; T.closest('.isle-say').classList.toggle('ahead',!!ahead);
   if(T.textContent!==title) T.textContent=title; if(S.textContent!==sub) S.textContent=sub;
   if(isle.spoke!==lang){ isle.spoke=lang; const say=(e,key)=>e.setAttribute('aria-label',t(key)), id=x=>document.getElementById(x); say(isle.ride,'isleWhole'); } // read aloud in the language of the page
@@ -277,7 +350,7 @@ function isleRoad(){
   isle.secs=names.map((name,i)=>{ const n=isle.row[name], S=ISLE_SCENES[name], near=S&&(S.way?S.way.to===names[i+1]:S.last&&i===names.length-1), w=near?Math.max(n*pitch+Math.round(18*k),i?0:Math.round((W+n*pitch)/2+9*k)):Math.round(Math.max(Math.max(Math.min(W*.72,560),n*pitch+(W>700?150:40)*k)+(i&&i<names.length-1?0:60),i||!ISLE_SCENES[name]?0:W+16)), s={name,n,x,w,tw:w,i,dirty:true}; isleVerge(s,names); x+=s.w; return s; }); isle.end=x-W;
   const post=(a,go,left)=>`<button type="button" class="${left?'back':'on'}" onclick="isleGo('${esc(go)}')">${left?'<i aria-hidden="true">‹</i>':''}${esc(a)}${left?'':'<i aria-hidden="true">›</i>'}</button>`, sign=(x,c,b)=>`<div class="isle-post${c}" style="left:${x}px">${b}</div>`;
   patchHTML(box,isle.secs.map((s,i)=>{ const list=isle.houses.filter(h=>h.town===s.name), mid=s.way&&!i?s.tw-(s.n*pitch+18*k)/2:s.tw/2+(s.scene?0:i?i<names.length-1?0:-30:30); s.mid=mid; list.forEach(h=>h.x=mid+h.n*pitch);
-    return `<section class="isle-sec" data-key="${esc(s.name)}" style="width:${s.w}px" aria-label="${esc(s.name)}">${s.scene?`<i class="isle-mead" aria-hidden="true" style="background-image:${isleMeadow(i).replace(/"/g,"'")};background-size:${(s.w/Math.max(1,Math.round(s.w/300))).toFixed(3)}px 132px"></i>`:""}${'<canvas aria-hidden="true"></canvas>'.repeat(Math.max(1,Math.round(s.w/Math.min(W*.75,520))))}${list.map(h=>`<button type="button" class="isle-door" data-key="${esc(h.rid)}" style="left:${Math.round(h.x-pitch/2)}px;width:${pitch}px" onclick="isleOpen('${esc(h.rid)}')"><i></i><span${isleShort(h).length>28?' class="long"':''}>${esc(isleShort(h))}</span></button><i class="isle-stop mid" style="left:${Math.round(h.x)}px"></i>`).join('')}${s.scene?isleBees(s)+isleLively(s):""}<div class="isle-pops" style="left:${mid}px"></div><i class="isle-stop mid" style="left:${isleMid(s)}px"></i>${s.tw>W+16?`<i class="isle-stop"></i><i class="isle-stop end" style="left:${s.tw-1}px"></i>`:''}${s.way?isleStops(s).map(x=>`<i class="isle-stop mid" style="left:${Math.round(x)}px"></i>`).join('')+s.way.names.filter(([x,a],i,A)=>!isle.big||!i||(x-A[i-1][0])*k>(a.length+A[i-1][1].length)*5.4).map(([x,a])=>`<span class="isle-by" style="left:${Math.round(Math.min(s.tw+x*k,s.w-6-Math.max(...a.split('\n').map(q=>q.length))*(isle.big?5.4:3.4)))}px">${esc(a)}</span>`).join(''):''}${s.marks.length&&!s.way?`<i class="isle-stop mid" style="left:${(s.marks[0].x+s.marks[s.marks.length-1].x)/2}px"></i>`:''}${s.marks.map(o=>`<button type="button" class="isle-mark ${o.m.id}" data-key="${o.m.id}" aria-label="${esc(o.m.name)}" style="left:${Math.round(o.x-o.w/2)}px;width:${Math.round(o.w)}px;height:${Math.round(o.h)}px;top:calc(var(--f) - ${Math.round((o.up||o.m.up)*k-(o.m.box[1]+o.m.box[3])*o.w/o.m.box[2]+o.h)}px)" onclick="isleMarkTap('${o.m.id}',this)">${isleMarkSVG(o.m)}</button>`).join('')}${i<names.length-1?(s.marks.length||s.way?sign(Math.round(s.tw+(s.way?(s.way.sign||10)*k:0)),' split',post(names[i+1],names[i+1]))+(s.way&&s.way.back===0?'':sign(Math.round(s.w-(s.way?12*k:0)),' split back',post(s.name,s.name,true))):sign(s.w,'',post(names[i+1],names[i+1])+post(s.name,s.name,true))):''}</section>`; }).join(''));
+    return `<section class="isle-sec" data-key="${esc(s.name)}" style="width:${s.w}px" aria-label="${esc(s.name)}">${s.scene?`<i class="isle-mead" aria-hidden="true" style="background-image:${isleMeadow(i).replace(/"/g,"'")};background-size:${(s.w/Math.max(1,Math.round(s.w/300))).toFixed(3)}px 132px"></i>`:""}${'<canvas aria-hidden="true"></canvas>'.repeat(Math.max(1,Math.round(s.w/Math.min(W*.75,520))))}${list.map(h=>`<button type="button" class="isle-door" data-key="${esc(h.rid)}" style="left:${Math.round(h.x-pitch/2)}px;width:${pitch}px" onclick="isleOpen('${esc(h.rid)}')"><i></i><span${isleShort(h).length>28?' class="long"':''}>${esc(isleShort(h))}</span></button><i class="isle-stop mid" style="left:${Math.round(h.x)}px"></i>`).join('')}${s.scene?isleBees(s)+isleLively(s):""}<div class="isle-pops" style="left:${mid}px"></div><i class="isle-stop mid" style="left:${isleMid(s)}px"></i>${s.tw>W+16?`<i class="isle-stop"></i><i class="isle-stop end" style="left:${s.tw-1}px"></i>`:''}${s.way?isleStops(s).map(x=>`<i class="isle-stop mid" style="left:${Math.round(x)}px"></i>`).join('')+s.way.names.filter(([x,a],i,A)=>!isle.big||!i||(x-A[i-1][0])*k>(a.length+A[i-1][1].length)*5.4).map(([x,a])=>`<span class="isle-by" style="left:${Math.round(Math.min(s.tw+x*k,s.w-6-Math.max(...a.split('\n').map(q=>q.length))*(isle.big?5.4:3.4)))}px">${esc(a)}</span>`).join(''):''}${s.marks.length&&!s.way?`<i class="isle-stop mid" style="left:${(s.marks[0].x+s.marks[s.marks.length-1].x)/2}px"></i>`:''}${s.marks.map(o=>`<button type="button" class="isle-mark ${o.m.id}" data-key="${o.m.id}" aria-label="${esc(o.m.name)}" style="left:${Math.round(o.x-o.w/2)}px;width:${Math.round(o.w)}px;height:${Math.round(o.h)}px;top:calc(var(--f) - ${Math.round((o.up||o.m.up)*k-(o.m.box[1]+o.m.box[3])*o.w/o.m.box[2]+o.h)}px)" onclick="isleMarkTap('${o.m.id}',this)">${isleMarkSVG(o.m)}</button>`).join('')}${i<names.length-1?(s.marks.length||s.way?sign(Math.round(s.tw+(s.way?(s.way.sign||10)*k:0)),' split',post(names[i+1],names[i+1]))+(s.way&&s.way.back===0?'':sign(Math.round(s.w-(s.way?12*k:0)),' split back',post(s.name,s.name,true))):sign(s.w,'',post(names[i+1],names[i+1])+post(s.name,s.name,true))):''}<div class="isle-mt" style="left:${mid}px" aria-hidden="true">${esc(s.name)}<b></b></div></section>`; }).join(''));
   isle.secs.forEach((s,i)=>{ s.el=box.children[i]; { const c=[...s.el.querySelectorAll(':scope>canvas')], w=Math.ceil(s.w/c.length); s.tiles=c.map((cv,j)=>({cv,x:j*w,w:Math.min(w,s.w-j*w),dirty:true})); } s.near=s.el.isNear; s.el.classList.toggle('near',!!s.near); isle.eye.unobserve(s.el); isle.eye.observe(s.el); }); isle.houses.forEach(h=>{ h.door=box.querySelector(`.isle-door[data-key="${CSS.escape(h.rid)}"]`); });
   const st=isle.el.style; st.setProperty('--f',isle.f+'px'); st.setProperty('--low',Math.floor(isle.f+isle.street+30*k)+'px'); st.setProperty('--roof',Math.round(100*k)+'px'); st.setProperty('--street',Math.round(isle.street)+'px'); st.setProperty('--hy',isle.hy+'px'); st.setProperty('--deep',isle.H+'px');
   islePlace(); isleTrees(); isleMarksOnMap(); isleShore(); isle.t.shown=null; isleJump(isle.close);
@@ -344,6 +417,8 @@ function isleFar(C){ C=isleFresh(C);
 // The road moves by itself. This only says what is passing: the far shore, the name on top, and what to paint next.
 function isleRode(quiet){
   if(isle.hint&&isle.hint.n===1&&isle.hint.el) isleHintSee();
+  if(isle.mid){ const v=isleSeen(), m=v.x+v.w/2, q=isle.secs.map(q=>[Math.abs(q.x+isleMid(q)-m),q.name]).sort((a,b)=>a[0]-b[0])[0]; isle.shift=-(m-isle.W*1.5)*.22; isle.fcv.style.transform=`translate3d(${isle.shift.toFixed(1)}px,0,0)`; isle.cv.style.display='none'; isle.mapOff=true; isle.road=false; isle.beyond=''; if(isle.v===undefined&&isle.zoom) isle.zoom.c=m;
+    if(q&&q[1]!==isle.at){ isle.at=isle.last=q[1]; isleHere(); } clearTimeout(isle.rest); if(isle.v===undefined) isle.rest=setTimeout(isleArrived,160); return isleRun(); }
   const s=isle.ride.scrollLeft, W=isle.W, m=s+W/2, off=s>W*1.15; if(off!==isle.mapOff){ isle.mapOff=off; isle.cv.style.display=off?'none':''; } isle.shift=s<W?W-s:-(s-W)*.22; isle.fcv.style.transform=`translate3d(${isle.shift.toFixed(1)}px,0,0)`; { const sea=isle.far.querySelector('.isle-sea'); if(sea) sea.style.transform=isle.fcv.style.transform; }
   let at='', d=Math.abs(m-W/2)-W*.1; isle.secs.forEach(q=>{ const e=q.w>q.tw&&m>q.x+isleMid(q)&&m<q.x+q.w?-1:Math.max(0,Math.abs(m-q.x-isleMid(q))-Math.max(0,q.tw-W)/2); if(e<d){ d=e; at=q.name; } }); isle.el.classList.toggle('sight',isle.secs.some(q=>q.w>q.tw&&m>q.x+q.tw+20&&m<q.x+q.w-10)); if(quiet) return;
   // between two towns, with no restaurant in view, the name on top is the town ahead, whichever way one last went
@@ -353,8 +428,8 @@ function isleRode(quiet){
 // Come to rest: this is the town one has stopped at.
 function isleArrived(){
   if(!document.getElementById('screenDiner').classList.contains('active')) return; // another page is open by now
-  isleRode(); clearTimeout(isle.rest); // a browser may keep the last bit of a slide to itself
-  if(!isle.held) isle.stay=isle.ride.scrollLeft;
+  if(isle.v!==undefined) return; isleRode(); clearTimeout(isle.rest); // a browser may keep the last bit of a slide to itself
+  if(!isle.held&&!isle.mid) isle.stay=isle.ride.scrollLeft;
   if(!isle.ahead) isle.ahead=setTimeout(isleAhead,120);
   if(isle.held||isle.closing){ isle.rest=setTimeout(isleArrived,200); return; } isle.close=isle.at; if(isle.at) isle.last=isle.at; isleKeep(); isleTell();
   const k=isle.card, x=k&&k.s?k.s.x+k.h.x-isle.ride.scrollLeft:0; if(k&&(k.s?x<0||x>isle.W:isle.at)) isleShut();
@@ -363,13 +438,14 @@ function isleTouch(){
   const r=isle.ride; r.addEventListener('scroll',()=>isleRode(),{passive:true}); ['touchstart','touchend','touchcancel'].forEach(e=>r.addEventListener(e,x=>{ isle.held=x.touches.length>0; if(e==='touchstart'&&x.touches.length===1){ clearTimeout(back); way=[]; from=isle.at?r.scrollLeft:null; } else if(!isle.held) onward(); },{passive:true}));
   // A slow, short push goes on to the next resting place instead of springing back; a quick one is the phone's own.
   let way=[], from=null, back=0; r.addEventListener('scroll',()=>{ if(isle.held) way.push([performance.now(),r.scrollLeft]); },{passive:true});
-  const onward=()=>{ const now=performance.now(), at=r.scrollLeft, by=from===null?0:at-from, last=way.filter(q=>now-q[0]<100), pace=last.length>1?Math.abs(last[last.length-1][1]-last[0][1])/Math.max(16,now-last[0][0]):0, free=r.style.scrollSnapType==='none'; if(!free&&(Math.abs(by)<16||pace>.4)) return; // free: the push before is still on its way
+  const onward=()=>{ if(isle.mid) return; const now=performance.now(), at=r.scrollLeft, by=from===null?0:at-from, last=way.filter(q=>now-q[0]<100), pace=last.length>1?Math.abs(last[last.length-1][1]-last[0][1])/Math.max(16,now-last[0][0]):0, free=r.style.scrollSnapType==='none'; if(!free&&(Math.abs(by)<16||pace>.4)) return; // free: the push before is still on its way
     const W=isle.W, P=[0]; isle.secs.forEach(s=>s.el.querySelectorAll('.isle-stop').forEach(e=>{ const x=s.x+(parseFloat(e.style.left)||0); P.push(e.classList.contains('mid')?x+.5-W/2:e.classList.contains('end')?x+1-W:x); })); P.sort((a,b)=>Math.abs(a-at)-Math.abs(b-at));
     const to=Math.abs(P[0]-at)<W*.08||Math.abs(by)<16?P[0]:P.find(x=>(x-at)*by>0); if(to===undefined&&!free) return; r.style.scrollSnapType='none'; if(to!==undefined) requestAnimationFrame(()=>r.scrollTo({left:to,behavior:isleCalm()?'auto':'smooth'})); clearTimeout(back); back=setTimeout(()=>{ if(!isle.held) r.style.scrollSnapType=''; },700); };
   let x0=null, far=0; r.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse'&&!e.button){ x0=e.clientX; far=0; } }); // a mouse pulls the road along, too
-  addEventListener('pointermove',e=>{ if(x0===null) return; const by=e.clientX-x0; if(!isle.held&&Math.abs(by)<6) return; isle.held=true; r.style.scrollSnapType='none'; far+=Math.abs(by); r.scrollLeft-=by; x0=e.clientX; });
-  addEventListener('pointerup',()=>{ if(x0===null) return; x0=null; if(!isle.held) return; isle.held=false; const at=isleSpot(isle.at); if(Math.abs(at-r.scrollLeft)<isle.W*.3) r.scrollTo({left:at,behavior:isleCalm()?'auto':'smooth'}); setTimeout(()=>r.style.scrollSnapType='',700); });
+  addEventListener('pointermove',e=>{ if(x0===null) return; const by=e.clientX-x0; if(!isle.held&&Math.abs(by)<6) return; isle.held=true; r.style.scrollSnapType='none'; far+=Math.abs(by); r.scrollLeft-=isle.mid?by/ISLE_OUT:by; x0=e.clientX; });
+  addEventListener('pointerup',()=>{ if(x0===null) return; x0=null; if(!isle.held) return; isle.held=false; if(isle.mid) return isleRode(); const at=isleSpot(isle.at); if(Math.abs(at-r.scrollLeft)<isle.W*.3) r.scrollTo({left:at,behavior:isleCalm()?'auto':'smooth'}); setTimeout(()=>r.style.scrollSnapType='',700); });
   r.addEventListener('click',e=>{ if(far>6){ far=0; e.preventDefault(); e.stopPropagation(); return; } const on=!isle.at&&isle.dots.find(o=>{ const q=o.el.getBoundingClientRect(); return e.clientX>q.left-1&&e.clientX<q.right+1&&e.clientY>q.top-1&&e.clientY<q.bottom+1; }); if(on){ e.preventDefault(); e.stopPropagation(); return isleMarkTap(on.m.id,on.el); } // right on a landmark
+    if(isle.mid&&!e.target.closest('button')) return isleZoomGo(0,isleSeen().x+isleSeen().w/2+(e.clientX-isle.el.getBoundingClientRect().left-isle.W/2)/ISLE_OUT);
     if(isle.at&&!isle.card&&!e.target.closest('button,.isle-pop')) return isleAnswers(e.clientX,e.clientY);
     if(e.target.closest('button,.isle-pop')||isle.at) return; const b=isle.el.getBoundingClientRect(), at=[e.clientX-b.left,e.clientY-b.top], mark=isleMarkAt(...at), near=!mark&&isleNear(...at); if(mark) return isleMarkTap(mark.m.id,mark.el); const h=near&&isleHouseAt(...at); if(h) isleOpen(h.rid); else if(near) isleGo(near); },true);
   isle.el.addEventListener('click',isleBeside,true); addEventListener('keydown',e=>{ if(e.key==='Escape') isleShut(); });
@@ -398,7 +474,7 @@ function isleSaying(){ // the words on the buttons
 }
 function isleRideAt(X){ const to=X-isle.W/2; if(isleCalm()||Math.abs(to-isle.ride.scrollLeft)>isle.W*5) return isleSwap(()=>{ isle.ride.scrollTo({left:to,behavior:'instant'}); isleRode(); }); isle.ride.scrollTo({left:to,behavior:'smooth'}); }
 function isleNextDeal(){ // from one lit house to the next, eastward, each with its card; first the ones already in sight, and from the last back to the first
-  const L=isleLit(); if(!L.length) return; isle.t.touched=true; const was=isle.card?isle.card.h.rid:isle.next&&Math.abs(isle.ride.scrollLeft+isle.W/2-isle.next.X)<isle.W*.5?isle.next.rid:'', i=L.findIndex(q=>q.h.rid===was), left=isle.ride.scrollLeft+34, q=i>=0?L[(i+1)%L.length]:L.find(q=>q.X>left)||L[0], way=()=>Math.abs(q.X-isle.W/2-isle.ride.scrollLeft);
+  const L=isleLit(); if(!L.length) return; isle.t.touched=true; if(isle.mid) return isleZoomGo(0,undefined,isleNextDeal); const was=isle.card?isle.card.h.rid:isle.next&&Math.abs(isle.ride.scrollLeft+isle.W/2-isle.next.X)<isle.W*.5?isle.next.rid:'', i=L.findIndex(q=>q.h.rid===was), left=isle.ride.scrollLeft+34, q=i>=0?L[(i+1)%L.length]:L.find(q=>q.X>left)||L[0], way=()=>Math.abs(q.X-isle.W/2-isle.ride.scrollLeft);
   isle.next={X:q.X,rid:q.h.rid}; isleShut(); const far=way(); if(far>6) isleRideAt(q.X); clearTimeout(isle.nextOff); const open=n=>{ if(isle.next.rid!==q.h.rid||listUp) return; if(way()>8&&n<40) return void(isle.nextOff=setTimeout(()=>open(n+1),60)); if(!isle.card) isleOpen(q.h.rid); }; isle.nextOff=setTimeout(()=>open(0),far>6?260:0);
 }
 // What a place has on at the hour on the map; with nothing on, what comes next.
@@ -425,7 +501,7 @@ function isleSetUp(){
   { const look=()=>{ const seen=isle.el.offsetHeight>0&&(listBeside()||scrollY<listTop()+40); if(seen===isle.seen) return; isle.seen=seen; isle.el.classList.toggle('away',!seen); isleRun(); }; addEventListener('scroll',look,{passive:true}); new ResizeObserver(look).observe(isle.el); } // under the open list it rests
   document.addEventListener('visibilitychange',()=>isleRun());
   document.fonts&&document.fonts.ready.then(()=>{ if(isle.began&&isleActive()){ isle.t.shown=null; isleLabels(); islePlace(); isleMoment(); isleRun(); } });
-  isleTouch(); islePuller(); isleSize();
+  isleTouch(); islePuller(); isleZoomer(); isleSize();
 }
 function isleSize(){
   isle.W=isle.el.offsetWidth||innerWidth; isle.tall=isle.el.offsetHeight||innerHeight; const W=isle.W;
@@ -437,11 +513,12 @@ function isleSize(){
   const rail=isle.low-78, low=isle.full; isle.k=isleClamp(isle.full/620,1,1.25); isle.street=isle.big?66:50; isle.f=Math.round(Math.min(rail-(low<480?104:low<600?132:150)-(isle.big?16:0),isle.full*.7));
   const X=80, d=isle.dpr; isle.cv.width=Math.round((W+X)*d); isle.cv.height=Math.round(isle.H*d); isle.cv.style.cssText=`left:${-X}px;width:${W+X}px;height:${isle.H}px`; isle.air.width=W; isle.air.height=isle.H; isle.looks=[]; isle.sky=''; isle.laid=''; isle.drawn=null;
   const st=isle.starsEl; st.width=W*d; st.height=isle.hy*d; const g=st.getContext('2d'); g.scale(d,d); isle.starsAt=isle.starsAt||Array.from({length:26},()=>[isleRand(),isleRand(),isleRand()]); isle.starsAt.forEach(s=>{ g.fillStyle='rgba(255,255,255,.62)'; g.beginPath(); g.arc(s[0]*W,s[1]*isle.hy*.8,.8,0,7); g.fill(); });
+  { const next=document.getElementById('isleNextOne'), low=isle.W>=900&&isle.tall>520?isle.low-34:isle.tall-(parseFloat(getComputedStyle(next).bottom)||80)-54, h=isleClamp(low-isle.f-isle.street-16,isle.tall<480?104:112,150), e=isle.knob; if(e){ e.style.top=(low-h)+'px'; e.style.height=h+'px'; } }
   isle.map.style.width=W+'px'; isle.el.style.setProperty('--isle-h',(isle.close?isle.low:isle.full)+'px');
 }
-function isleResize(){ isleShut(true); isle.el.querySelectorAll('.isle-beast').forEach(e=>e.remove()); isleSize(); isle.laidRoad=''; isleLabels(); isleRoad(); isleHours(); isle.t.key=''; isle.t.shown=null; isleMoment(); isleRun(); if(isle.began) isle.ahead=setTimeout(isleAhead,900); }
+function isleResize(){ if(isle.mid){ cancelAnimationFrame(isle.zoom.run); if(isle.zoom.map){ isle.zoom.map.remove(); isle.zoom.map=null; } isle.zoom.busy=false; isle.v=undefined; isle.ride.style.opacity=''; isleWiden(false); isle.el.classList.remove('mid'); } isleShut(true); isle.el.querySelectorAll('.isle-beast').forEach(e=>e.remove()); isleSize(); isle.laidRoad=''; isleLabels(); isleRoad(); isleHours(); isle.t.key=''; isle.t.shown=null; isleMoment(); isleRun(); if(isle.began) isle.ahead=setTimeout(isleAhead,900); }
 function isleAhead(){ clearTimeout(isle.ahead); isle.ahead=0; const later=ms=>{ isle.ahead=setTimeout(isleAhead,ms); }; // paint the other lights and the towns further on while nothing else happens
-  if(!isleActive()||document.hidden||isle.t.busy||isle.held||isle.closing) return later(400); const [i]=isleMixes(), want=[i,i+1,i+2,i-1,i+3,i+4,i+5,i+6].find(j=>j>=0&&j<ISLE_SKY.length&&!isle.looks[j]), x=isle.ride.scrollLeft, all=isle.secs.flatMap(s=>{ if(s.dirty){ s.dirty=false; s.tiles.forEach(p=>p.dirty=true); } return s.tiles.map(p=>[s,p,Math.max(0,s.x+p.x-x-isle.W,x-s.x-p.x-p.w)]); }), s=all.filter(q=>q[1].dirty&&q[2]<isle.W*1.5).sort((a,b)=>a[2]-b[2])[0];
+  if(!isleActive()||document.hidden||isle.t.busy||isle.held||isle.closing) return later(400); const [i]=isleMixes(), want=[i,i+1,i+2,i-1,i+3,i+4,i+5,i+6].find(j=>j>=0&&j<ISLE_SKY.length&&!isle.looks[j]), V=isleSeen(), x=V.x, all=isle.secs.flatMap(s=>{ if(s.dirty){ s.dirty=false; s.tiles.forEach(p=>p.dirty=true); } return s.tiles.map(p=>[s,p,Math.max(0,s.x+p.x-x-V.w,x-s.x-p.x-p.w)]); }), s=all.filter(q=>q[1].dirty&&q[2]<isle.W*1.5).sort((a,b)=>a[2]-b[2])[0];
   all.forEach(([,p,off])=>{ if(off>isle.W*2.1&&p.cv.width>1){ p.cv.width=p.cv.height=1; p.land=null; p.own=false; p.cv.style.top=''; p.dirty=true; } });
   if(s) isleStretch(s[0],isleSkyOf(isleColours()),s[1]); else if(want!==undefined) isleLook(want); else return; later(60);
 }
@@ -504,15 +581,16 @@ function isleColours(a=isle.t.sun.high(isle.t.cur)){
 }
 function isleMixes(){ const C=isleColours(); return [C.i,C.k]; }
 function isleLook(i){ const C=isleColours(ISLE_SKY[i][0]), key=C.D?C.D.key:'', old=isle.looks[i]; if(old&&old.key===key) return old; const s=isle.looks[i]=old||document.createElement('canvas'), d=isle.dpr; s.key=key; s.width=isle.cv.width; s.height=isle.cv.height; const g=s.getContext('2d'); g.setTransform(d,0,0,d,80*d,0); isleLand(g,isleHome(),C,isle.H); return s; }
+const n0=()=>performance.now();
 function isleDraw(){
   const T=isle.t, C=isleSkyOf(isleColours()), light=C.n<.12, now=T.cur+'/'+isle.W+isle.full+(isle.at?1:0); isle.el.classList.toggle('light',light);
   if(isle.sky!==now){ isle.sky=now; isleAir(C); isle.farStale=true; const tone=[C.a,...C.sky,C.land].join(); if(isle.lit0!==tone){ isle.lit0=tone; isle.secs.forEach(s=>s.dirty=true); isle.drawn=null; isleMarksTint(C); } }
-  if(isle.ride.scrollLeft<isle.W&&isle.drawn!==now){ isle.drawn=now; isleMapNow(C); }
+  if(!isle.mid&&isle.ride.scrollLeft<isle.W&&isle.drawn!==now){ isle.drawn=now; isleMapNow(C); }
   // while the hour is pulled, only what is on the screen is repainted, and the street and the sky take turns: nobody sees a frame between them
-  const x=isle.ride.scrollLeft, pull=T.busy, turn=!pull||(isle.turn=!isle.turn); if(turn&&isle.farStale&&x>0) isleFar(C); if(turn) isleNext(C,pull); isleThread();
+  const x=isle.ride.scrollLeft, pull=T.busy, turn=!pull||(isle.turn=!isle.turn); if(turn&&isle.farStale&&(x>0||isle.mid)) isleFar(C); if(isle.mid&&turn&&!(pull&&n0()<isle.beached)){ isleBeach(); isle.beached=n0()+260; } if(turn) isleNext(C,pull); isleThread();
 }
 // What is on the screen is painted at once, what comes next in the frames after it. Pulled, the scenery follows as fast as the phone can paint it.
-function isleNext(C,pull){ const x=isle.ride.scrollLeft, W=isle.W, t0=performance.now(), rest=t0<(isle.wait||0); let next=null, far=W*1.1, did=false, left=false; if(x<W*.3&&!isle.at&&!isle.close) return;
+function isleNext(C,pull){ const {x,w:W}=isleSeen(), t0=performance.now(), rest=t0<(isle.wait||0); let next=null, far=isle.W*1.1, did=false, left=false; if(!isle.mid&&x<W*.3&&!isle.at&&!isle.close) return;
   isle.secs.forEach(s=>{ if(s.dirty){ s.dirty=false; s.tiles.forEach(p=>p.dirty=true); } s.tiles.forEach(p=>{ if(!p.dirty&&(pull||p.tone===isle.lit0||!p.cv.style.top)) return; const a=s.x+p.x-x, off=Math.max(0,a-W,-a-p.w); if(off>0){ if(off<far){ far=off; next=[s,p]; } return; } if(rest&&p.cv.style.top){ left=true; return; } isleStretch(s,C,p,pull); did=true; }); });
   if(did) isle.wait=performance.now()+(performance.now()-t0)*2; else if(next&&!pull&&!left) isleStretch(next[0],C,next[1]); if(left) isleRun(); else if(next&&!isle.ahead) isle.ahead=setTimeout(isleAhead,200);
 }
@@ -584,7 +662,7 @@ const ISLE_DRAW={
 function isleHouseAt(x,y){ // the lit house a finger means on the still map
   const town=isleNear(x,y), c=isleHome(); let best=null, d=1e9; if(town) isle.houses.forEach(h=>{ if(h.town!==town||!h.want) return; const p=isleSee(c,...h.at), q=isleLamp(h,p), k=Math.hypot(q[0]-x,(q[1]-5-y)*.6); if(k<d){ d=k; best=h; } }); return best;
 }
-function isleOpen(rid){ const h=isle.houses.find(q=>q.rid===rid); if(!h) return; const again=isle.card&&isle.card.h.rid===rid; isleShut(); if(!again) isleGrow(h); }
+function isleOpen(rid){ const h=isle.houses.find(q=>q.rid===rid); if(!h) return; if(isle.mid) return isleZoomGo(0,isle.secs.find(s=>s.name===h.town).x+h.x,()=>isleOpen(rid)); const again=isle.card&&isle.card.h.rid===rid; isleShut(); if(!again) isleGrow(h); }
 // the picture beside a deal: its own photo, else the restaurant's, as on the cards of the list
 const islePic=d=>`<i ${picSmall('',d,true)}></i>`;
 function isleCardFill(k){ // what stands on it; the hour may have moved on
@@ -632,7 +710,7 @@ const ISLE_BEAST={
   dolphin:`<g class="one"><path fill="var(--b1)" d="M-15 3C-9.6-5.6 0-9.4 8.6-6.8C12-5.8 14.6-3.6 18.6-2.4C15.4-1.2 13-1 10.8.4C4 .2-4 1.4-9.6 6.4C-10.4 9.4-13 11.4-16.6 11.8C-15.4 9.4-15.6 7.4-17.6 4.8Z"/><path fill="var(--b1)" d="M-1.6-7.6C-1.4-11-3.4-13.4-5.6-14.4C-.4-14.8 4-12 5.2-7.2ZM2 .4C1.4 3.4-.8 5.6-3.6 6.4C-3.4 4-3.4 2.4-3.2 1Z"/><path fill="var(--b3)" opacity=".55" d="M10.8.4C4 .2-3 1.2-8.6 5.2C-3 .4 4-2.4 12.4-1.8Z"/><circle cx="11.2" cy="-4" r=".7" fill="#10151b"/></g><g class="two"><g transform="translate(-14 3) scale(.8)"><path fill="var(--b1)" d="M-15 3C-9.6-5.6 0-9.4 8.6-6.8C12-5.8 14.6-3.6 18.6-2.4C15.4-1.2 13-1 10.8.4C4 .2-4 1.4-9.6 6.4C-10.4 9.4-13 11.4-16.6 11.8C-15.4 9.4-15.6 7.4-17.6 4.8Z"/><path fill="var(--b1)" d="M-1.6-7.6C-1.4-11-3.4-13.4-5.6-14.4C-.4-14.8 4-12 5.2-7.2ZM2 .4C1.4 3.4-.8 5.6-3.6 6.4C-3.4 4-3.4 2.4-3.2 1Z"/><path fill="var(--b3)" opacity=".55" d="M10.8.4C4 .2-3 1.2-8.6 5.2C-3 .4 4-2.4 12.4-1.8Z"/><circle cx="11.2" cy="-4" r=".7" fill="#10151b"/></g></g>`,
   turtle:`<g class="swim"><path fill="var(--b4)" d="M11 3C12-3 18-6.4 21.4-4.6C24-3.2 23-.4 20.4 .4L18 3Z"/><circle cx="19.6" cy="-2.6" r=".8" fill="#10151b"/><path fill="var(--b5)" d="M-16 3C-14-5-5-9.4 3-8.4C10-7.4 13.6-2 14 3Z"/><path fill="none" stroke="var(--b4)" stroke-width=".9" d="M-8-5.4L-6 3M1-8.4L1.6 3M9-5.6L7.6 3M-13.4-1.6C-4-3.6 6-3.6 13-1.4"/></g>`};
 const isleWait=([a,b])=>a+Math.random()*(b-a);
-function isleQuiet(){ const T=isle.t; return isleActive()&&!document.hidden&&isle.seen&&!isleCalm()&&!T.busy&&!isle.held&&!isle.closing&&!isle.card&&document.getElementById('screenDiner').classList.contains('active'); }
+function isleQuiet(){ const T=isle.t; return isleActive()&&!document.hidden&&isle.seen&&!isleCalm()&&!T.busy&&!isle.held&&!isle.closing&&!isle.mid&&!isle.card&&document.getElementById('screenDiner').classList.contains('active'); }
 function isleWild(){ // begins once, when the map stands
   const sea=ms=>setTimeout(()=>{ sea(isleQuiet()&&isleComesUp()?isleWait(ISLE_SEA_REST):6000); },ms), star=ms=>setTimeout(()=>{ star(isleQuiet()&&isleFalls()?isleWait(ISLE_STAR_REST):9000); },ms); sea(9000); star(16000);
 }
@@ -1574,6 +1652,14 @@ html[data-theme] body .isle-grown b{display:block;font:500 19px/1.15 'Newsreader
 html[data-theme].isle-on body .isle:not(.big) .ahead .isle-title{font-size:24px;line-height:1.3;}
 @media (max-height:480px) and (min-width:600px){.isle-on .isle-top{top:9px;left:170px;right:190px;}.isle-say{display:flex;align-items:center;gap:14px;}.isle-say .isle-out{margin:0;}html[data-theme].isle-on body .isle .isle-title{font-size:22px!important;}.isle-low{top:calc(var(--sv) - var(--bar) + 4px);max-width:none;left:calc(max(0px,50% - 320px) + 214px);right:150px;}}/* a phone on its side: all of it in two rows, the street between them */
 @media (max-width:350px){#isleNextOne{width:44px;padding:0;justify-content:center;}#isleNextOne span{display:none;}}
+.isle-lane,.isle-street{position:relative;}.isle-beach{position:absolute;z-index:3;pointer-events:none;}
+.isle-mt{position:absolute;top:calc(var(--low) + 6px);z-index:4;transform:translateX(-50%) scale(2.78);transform-origin:50% 0;display:flex;gap:6px;color:#fff;font:600 16px/1.1 'Libre Franklin',sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s;text-shadow:0 1px 0 rgba(10,16,28,.75),0 -1px 0 rgba(10,16,28,.75),1px 0 0 rgba(10,16,28,.75),-1px 0 0 rgba(10,16,28,.75);}.isle-mt b{color:var(--lamp);font-variant-numeric:tabular-nums;}
+.isle.light .isle-mt{color:#141414;text-shadow:0 1px 0 rgba(232,238,226,.85),0 -1px 0 rgba(232,238,226,.85),1px 0 0 rgba(232,238,226,.85),-1px 0 0 rgba(232,238,226,.85);}.isle.light .isle-mt b{color:inherit;opacity:.62;}.isle.big .isle-mt{font-size:10.5px;}
+.isle.mid .isle-mt{opacity:1;}.isle-door span,.isle-post{transition:opacity .2s;}.isle.mid .isle-door span,.isle.mid .isle-post,.isle.mid .isle-sec .isle-post :is(.on,.back){opacity:0;visibility:hidden;}.isle.mid .isle-door i{transform:scale(1.9);}.isle.mid .isle-bee{display:none;}
+.isle-zoom{position:absolute;right:14px;z-index:7;box-sizing:border-box;width:44px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7px 0;border-radius:22px;background:rgba(18,27,42,.62);color:#fff;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent;}.isle.light .isle-zoom{background:rgba(255,255,255,.72);color:#141414;}
+.isle-zoom svg{width:21px;height:14px;flex:none;opacity:.92;}.isle-zoom .t{position:absolute;left:21px;top:27px;bottom:27px;width:2px;border-radius:1px;background:currentColor;opacity:.38;}.isle-zoom .t:before{content:"";position:absolute;left:-2px;top:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:currentColor;}
+.isle-zoom .k{position:absolute;left:10px;bottom:calc(12px + (100% - 48px)*var(--at,0));width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.42);}.isle.light .isle-zoom .k{background:#141414;box-shadow:none;}.isle-zoom:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+.isle.reading .isle-zoom{opacity:.0;pointer-events:none;}.isle-zoom{transition:opacity .25s;}@media (min-width:900px) and (min-height:560px){.isle-zoom{right:24px;}}
 `;
 const ISLE_HTML=`    <canvas id="isleAir" aria-hidden="true"></canvas>
     <div class="isle-heaven" aria-hidden="true"><canvas id="isleStars"></canvas><i id="isleSun"></i><i id="isleMoon"></i></div>
@@ -1588,6 +1674,7 @@ const ISLE_HTML=`    <canvas id="isleAir" aria-hidden="true"></canvas>
         <div class="isle-street"></div>
       </div>
     </div>
+    <div class="isle-zoom" id="isleZoom" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0"><svg viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M1.5 9.5C4 6 7 6.5 9.5 7.5c1.500-3 4-4 6-3.200L22.500 3 17 7.500c-3 2.500-6 2.200-8 3.200-2.500 1-5 .8-7.500-1.200z"/></svg><i class="t"></i><i class="k"></i><svg viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><path d="M12 1.500 1.500 10h3V18.500h5.500V13h4v5.500h5.500V10h3z"/></svg></div>
     <a class="isle-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
     <i id="isleProbe" aria-hidden="true">M</i>
     <div class="isle-over" id="isleOver" aria-hidden="true"></div>
