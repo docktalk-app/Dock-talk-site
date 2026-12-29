@@ -564,7 +564,8 @@ function isleArrived(){
   if(!isle.held&&!isle.mid) isle.stay=isle.ride.scrollLeft;
   if(!isle.ahead) isle.ahead=setTimeout(isleAhead,120);
   if(isle.held||isle.closing){ isle.rest=setTimeout(isleArrived,200); return; } isle.close=isle.at; if(isle.at) isle.last=isle.at; isleKeep(); isleTell();
-  const k=isle.card, x=k&&k.s?k.s.x+k.h.x-isle.ride.scrollLeft:0; if(k&&(k.s?x<0||x>isle.W:isle.at)) isleShut();
+  const k=isle.card, x=k&&k.s?k.s.x+k.h.x-isle.ride.scrollLeft:0; if(!k||!(k.s?x<0||x>isle.W:isle.at)) return;
+  if(performance.now()-k.comes<1500) isle.rest=setTimeout(isleArrived,300); else isleShut(); // the road is still bringing this house to the middle: a halt on the way doesn't take its card
 }
 function isleTouch(){
   const r=isle.ride; r.addEventListener('scroll',()=>isleRode(),{passive:true}); ['touchstart','touchend','touchcancel'].forEach(e=>r.addEventListener(e,x=>{ isle.held=x.touches.length>0; if(e==='touchstart'&&x.touches.length===1){ clearTimeout(back); way=[]; from=isle.at?r.scrollLeft:null; } else if(!isle.held) onward(); },{passive:true}));
@@ -834,7 +835,7 @@ function isleGrow(h){
     const box=isle.map.getBoundingClientRect(), grip=document.getElementById('isleGrip').getBoundingClientRect(), end=Math.min(isle.map.clientHeight,grip.height?grip.top-box.top:1e4)-8, high=8+(isle.inset||0);
     if(y+32+H<=end){ down=true; y0=y+32; } else if(y0>=high) isle.el.classList.add('tight'); else { over=true; y0=Math.min(top,end-H); if(y0<top){ y0=Math.max(high,y0); isle.el.classList.add('tight'); } } } }
   const far=s&&(x<left0+30||x>left0+W-30), L0=far?isleClamp(x-W/2,W-s.x,isle.ride.scrollWidth-W-s.x):left0, /* a house at the edge comes to the middle first, and the card stands where it will be */ left=isleClamp(x-w/2,L0+10,L0+W-10-w), tip=isleClamp(x-left,20,w-20); el.style.left=left.toFixed(1)+'px'; el.style.top=y0.toFixed(1)+'px'; el.style.setProperty('--tip',tip.toFixed(1)+'px'); el.classList.toggle('down',down); el.classList.toggle('over',over); el.style.transformOrigin=`${tip}px ${down?'-9px':'calc(100% + 9px)'}`;
-  if(far) isle.ride.scrollTo({left:isleMidAt(isle.ride.scrollLeft+x-left0),behavior:isleCalm()?'auto':'smooth'});
+  if(far){ k.comes=performance.now(); isle.ride.scrollTo({left:isleMidAt(isle.ride.scrollLeft+x-left0),behavior:isleCalm()?'auto':'smooth'}); }
   if(isleCalm()) el.animate([{opacity:0},{opacity:1}],{duration:200});
   else { const o={duration:720,easing:'cubic-bezier(.45,.05,.2,1)'}; el.animate([{transform:'scale(.08)'},{transform:'none'}],o); el.animate([{opacity:0},{opacity:1}],{duration:160}); [...el.children].forEach(c=>c.animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],{duration:720,easing:'ease-out'})); }
   let y1=null, dy=0; el.addEventListener('pointerdown',e=>{ y1=e.clientY; dy=0; }); el.addEventListener('pointermove',e=>{ if(y1===null) return; dy=Math.max(0,e.clientY-y1); if(dy>4) el.style.translate=`0 ${dy}px`; });
