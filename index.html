@@ -3168,12 +3168,13 @@ async function loadFeed(arriving){
   const ask=++feedAsk, forRegion=region;
   if(!feedRows) setTimeout(()=>{ const e=el.querySelector('.ef-sub'); if(ask!==feedAsk||feedRows||feedLost||!e) return; feedSlow=true; e.textContent=t('tnSlow'); listLook(); },4000); // three dots alone would leave somebody wondering
   const from=(table,fields)=>sb.from(table).select(`${fields},restaurants!inner(${R_CARD})`).eq('restaurants.status','approved').eq('restaurants.region',forRegion);
-  const sure=async question=>{ for(let i=1;;i++){ // up to three times, with a limit each: one lost answer would leave the list empty until the next minute
+  let tries=1; const was=!!feedRows; const sure=async question=>{ for(let i=1;;i++){ tries=Math.max(tries,i); // up to three times, with a limit each: one lost answer would leave the list empty until the next minute
     const stop=new AbortController(), late=setTimeout(()=>stop.abort(),8000*i), r=await question().abortSignal(stop.signal).then(r=>r,error=>({error})); clearTimeout(late);
     if(!r.error||i===3||navigator.onLine===false||ask!==feedAsk) return r;
     await new Promise(ok=>setTimeout(ok,1000*i)); if(ask!==feedAsk) return r;
   } };
   const [sp,rd] = await Promise.all([sure(()=>from('specials',SPECIAL).order('created_at',{ascending:false})), sure(()=>from('recurring_deals',DEAL).order('id'))]);
+  if(tries>1&&ask===feedAsk) trackEvent('list_again',{screen:'Feed (Tonight)',meta:{tries,filled:!sp.error&&!rd.error,first:!was}}); // how often an answer got lost: only that, which try it was, and whether a list stood there already
   if(ask<feedGot||forRegion!==region) return; // a newer answer stands already; an earlier one still counts until then, however often somebody taps
   if(sp.error||(rd.error&&!feedRows)){ if(ask!==feedAsk) return; feedMissed=true; console.error(sp.error||rd.error); if(!feedRows){ el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; feedLost=true; listLook(); } return; }
   if(rd.error) console.error(rd.error);
