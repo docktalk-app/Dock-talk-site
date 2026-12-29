@@ -497,8 +497,12 @@ function islePuller(){
   const T=isle.t, rail=document.getElementById('isleRail'), orb=document.getElementById('isleOrb'); isle.range=document.getElementById('isleRange'); isle.grip=document.getElementById('isleGrip'); isle.orb=orb;
   const at=x=>T.from+(x-T.x0-ISLE_EDGE)/(T.w-2*ISLE_EDGE)*(T.to-T.from);
   [rail,orb].forEach(el=>{
-    el.addEventListener('pointerdown',e=>{ e.stopPropagation(); if(e.button||!T.open||e.pointerType==='touch'&&e.clientX<20) return; /* from the very edge it's the way back */ T.down=true; T.was=T.goal; T.touched=true; sdSeen(); T.off=el===orb||Math.abs(e.clientX-isleX())<34?e.clientX-isleX():0; try{ el.setPointerCapture(e.pointerId); }catch(x){} if(Math.abs(e.clientX-T.off-isleX())>12) T.trip=performance.now(); islePull(at(e.clientX-T.off)); });
-    el.addEventListener('pointermove',e=>{ if(T.down){ e.stopPropagation(); islePull(at(e.clientX-T.off)); } });
+    // A finger pulls the hour once it goes sideways, or with a tap. One that goes up or down scrolls the page, and the hour stays.
+    let wait=null; const take=(id,x)=>{ wait=null; T.down=true; T.was=T.goal; T.touched=true; sdSeen(); T.off=el===orb||Math.abs(x-isleX())<34?x-isleX():0; try{ el.setPointerCapture(id); }catch(e){} if(Math.abs(x-T.off-isleX())>12) T.trip=performance.now(); islePull(at(x-T.off)); };
+    el.addEventListener('pointerdown',e=>{ e.stopPropagation(); if(e.button||!T.open||e.pointerType==='touch'&&e.clientX<20) return; /* from the very edge it's the way back */ if(e.pointerType==='touch') wait=[e.clientX,e.clientY]; else take(e.pointerId,e.clientX); });
+    el.addEventListener('pointermove',e=>{ if(wait){ const dx=Math.abs(e.clientX-wait[0]); if(dx>5&&dx>Math.abs(e.clientY-wait[1])) take(e.pointerId,wait[0]); } if(T.down){ e.stopPropagation(); islePull(at(e.clientX-T.off)); } });
+    el.addEventListener('pointerup',e=>{ if(wait&&Math.hypot(e.clientX-wait[0],e.clientY-wait[1])<10) take(e.pointerId,wait[0]); wait=null; });
+    el.addEventListener('pointercancel',()=>{ wait=null; });
     const end=()=>{ if(!T.down) return; T.down=false; islePull(T.goal); try{ const m=Math.round((T.goal-T.from)/1800000); trackEvent('tm_slide',{meta:{a:m,b:m}}); }catch(e){} }; el.addEventListener('pointerup',end); el.addEventListener('pointercancel',()=>{ if(T.down) islePull(T.was); T.down=false; }); // taken over by the browser: the clock is where it was
     el.addEventListener('click',e=>e.stopPropagation());
   });
@@ -1407,10 +1411,10 @@ html[data-theme] body .isle-title{font:500 29px/1.05 'Newsreader',serif!importan
 .isle.light .isle-town b{color:inherit;opacity:.62;}
 .isle-town:focus-visible,.isle-pill:focus-visible{outline:3px solid #fff;outline-offset:-3px;border-radius:10px;}
 /* pulling the sun: its own handle in the sky, and the red grip under it */
-.isle-orb{position:absolute;left:-32px;top:-32px;width:64px;height:64px;border-radius:50%;z-index:2;touch-action:none;cursor:grab;}
+.isle-orb{position:absolute;left:-32px;top:-32px;width:64px;height:64px;border-radius:50%;z-index:2;touch-action:pan-y;cursor:grab;}
 .isle-rail{display:none;}
-.isle-on .isle-rail{display:block;position:absolute;left:0;right:0;bottom:100%;height:56px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;}
-.isle-rail:active,.isle-orb:active{cursor:grabbing;}
+.isle-on .isle-rail{display:block;position:absolute;left:0;right:0;bottom:100%;height:56px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;}
+.isle-rail:active,.isle-orb:active{cursor:grabbing;}.isle-wide .isle-rail,.isle-wide .isle-orb{touch-action:none;}
 .isle-grip{position:absolute;left:-26px;bottom:21px;width:52px;height:30px;border-radius:8px;background:#C8372D;pointer-events:none;will-change:transform;}
 .isle-grip:before,.isle-grip:after{content:"";position:absolute;top:11px;width:7px;height:7px;border:solid #fff;border-width:2px 0 0 2px;transform:rotate(-45deg);left:14px;}
 .isle-grip:after{left:auto;right:14px;transform:rotate(135deg);}
