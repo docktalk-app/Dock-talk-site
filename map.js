@@ -359,7 +359,7 @@ function isleWords(){ // the hour, and how many deals are on
   if(isle.spoke!==lang){ isle.spoke=lang; const say=(e,key)=>e.setAttribute('aria-label',t(key)), id=x=>document.getElementById(x); say(isle.ride,'isleWhole'); } // read aloud in the language of the page
 }
 function isleLabels(){
-  const ul=document.getElementById('isleTowns'), sub=document.getElementById('isleProbe'); isle.big=sub.offsetHeight>21; isle.el.classList.toggle('big',isle.big); document.documentElement.classList.toggle('isle-letters',isle.big); // somebody reads with large letters
+  const ul=document.getElementById('isleTowns'), sub=document.getElementById('isleProbe'); isle.big=sub.offsetHeight>21; isle.el.classList.toggle('big',isle.big); document.documentElement.classList.toggle('isle-letters',isle.big); document.documentElement.classList.toggle('letters-twice',sub.offsetHeight>25); // somebody reads with large letters
   patchHTML(ul,TOWNS.filter(x=>ISLE_TOWNS[x]).map(x=>`<li data-key="${esc(x)}"><button type="button" class="isle-town" ${isle.row[x]||isleFurther(x)?`onclick="isleGo('${esc(x)}')"`:'disabled'}>${esc(x)}<b aria-hidden="true">0</b></button></li>`).join(''));
   isle.labels={}; [...ul.children].forEach(li=>{ const but=li.firstChild; isle.labels[li.dataset.key]={li,but,num:but.lastChild,w:li.offsetWidth,h:li.offsetHeight,n:-1}; }); isle.laid='';
 }
