@@ -6485,11 +6485,12 @@ function listRest(){ // the page has come to rest and no finger is on it
 function listWait(){ clearTimeout(listIdle); listIdle=setTimeout(listRest,140); }
 function listLook(){ // the tab's words, and the bar on top once the list has come up to it
   const R=document.documentElement, on=listHere(), y=on?scrollY:0, Y=on?listTop():1, part=on&&!listBeside()&&(listUp||y>Y*.5), tab=document.getElementById('listTab'), w=part?t('tnMap'):tonightTab(); R.classList.toggle('list-part',part); R.classList.toggle('list-up',on&&y>Y+18); R.classList.toggle('list-shut',on&&!listBeside()&&!listUp&&y<6);
-  if(tab.firstElementChild.textContent!==w) tab.firstElementChild.textContent=w; tab.setAttribute('aria-expanded',part);
+  if(tab.firstElementChild.textContent!==w) tab.firstElementChild.textContent=w; tab.setAttribute('aria-expanded',part); tab.setAttribute('aria-label',part?w:selSlots.size||showFavoritesOnly?tonightSays():w);
 }
 function tonightTab(){ // what is on, or when it starts again; nothing before the deals are here
   if(!feedRows) return '';
-  const next=!tonight.at&&!feedCache.length&&!selSlots.size&&!showFavoritesOnly&&tmUpcomingCache[0]; return next?t('tnNext').replace('{t}',tnShort(formatTime12(hhmmOf(new LIDate(next.startMs))))):tonightSays();
+  if(selSlots.size||showFavoritesOnly) return [...(showFavoritesOnly?['\u2665\uFE0E']:[]),...[...selSlots].map(i=>t('slots')[i])].join(', ')+' \u00b7 '+(tonight.at?tonight.on:feedCache).length; // a filter is on: the tab says so, short
+  const next=!tonight.at&&!feedCache.length&&tmUpcomingCache[0]; return next?t('tnNext').replace('{t}',tnShort(formatTime12(hhmmOf(new LIDate(next.startMs))))):tonightSays();
 }
 addEventListener('scroll',()=>{ if(!listHere()) return; if(!listSeen) listSeen=requestAnimationFrame(()=>{ listSeen=0; listLook(); }); listWait(); },{passive:true});
 addEventListener('touchstart',()=>{ listFinger=true; upUntil=0; },{passive:true}); ['touchend','touchcancel'].forEach(n=>addEventListener(n,e=>{ listFinger=e.touches.length>0; if(listHere()) listWait(); },{passive:true}));
