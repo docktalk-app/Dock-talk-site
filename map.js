@@ -1327,9 +1327,9 @@ const isleHint=()=>(ISLE_HINTS[lang]||ISLE_HINTS.en).replace('{n}',TM_REACH_HOUR
 // keeps which have been there), and what somebody has done by hand isn't asked. Whoever asks gets two more: the card, the list.
 const ISLE_WALK={
 en:{day:'Deals are live here. Tap a house.',house:'Lights are on, that means deals are live! Tap a house.',pull:'Pull me to see what’s on later.',free:' Free with an account.',far:'This way out to the whole South Fork.',town:'Pick a town, any town.',card:'What’s on, and until when. Tap it for the whole story.',list:'The same deals, as a list.'},
-es:{day:'Aquí hay ofertas ahora. Toca una casa.',house:'¡Si las luces están encendidas, hay ofertas ahora! Toca una casa.',pull:'Muéveme y verás qué hay más tarde.',free:' Gratis con una cuenta.',far:'Por aquí sales a todo el South Fork.',town:'Elige un pueblo, el que quieras.',card:'Qué hay y hasta cuándo. Tócala para saberlo todo.',list:'Las mismas ofertas, en una lista.'},
-fr:{day:'Il y a des offres ici, en ce moment. Touchez une maison.',house:'Les lumières sont allumées : il y a des offres ! Touchez une maison.',pull:'Tirez-moi pour voir ce qu’il y a plus tard.',free:' Gratuit avec un compte.',far:'Par ici, tout le South Fork.',town:'Choisissez une ville, n’importe laquelle.',card:'Ce qu’il y a, et jusqu’à quand. Touchez pour tout savoir.',list:'Les mêmes offres, en liste.'},
-de:{day:'Hier laufen gerade Angebote. Tippe auf ein Haus.',house:'Das Licht ist an, also läuft ein Angebot! Tippe auf ein Haus.',pull:'Zieh mich und sieh, was später läuft.',free:' Mit Konto kostenlos.',far:'Hier geht’s raus zum ganzen South Fork.',town:'Such dir einen Ort aus, egal welchen.',card:'Was läuft und bis wann. Tipp drauf für alles Weitere.',list:'Dieselben Angebote als Liste.'},
+es:{day:'Aquí hay ofertas ahora. Toca una casa.',house:'¡Si las luces están encendidas, hay ofertas ahora! Toca una casa.',pull:'Muéveme y verás qué hay más tarde.',free:' Gratis con una cuenta.',far:'Por aquí sales a todo el South Fork.',town:'Elige un pueblo.',card:'Qué hay y hasta cuándo. Tócala para saberlo todo.',list:'Las mismas ofertas, en una lista.'},
+fr:{day:'Des offres ici, en ce moment. Touchez une maison.',house:'Lumière allumée, offre en cours ! Touchez une maison.',pull:'Tirez-moi pour voir ce qu’il y a plus tard.',free:' Gratuit avec un compte.',far:'Par ici, tout le South Fork.',town:'Choisissez une ville.',card:'Ce qu’il y a, et jusqu’à quand. Touchez pour tout savoir.',list:'Les mêmes offres, en liste.'},
+de:{day:'Hier laufen gerade Angebote. Tippe auf ein Haus.',house:'Das Licht ist an, also läuft ein Angebot! Tippe auf ein Haus.',pull:'Zieh mich und sieh, was später läuft.',free:' Mit Konto kostenlos.',far:'Hier geht’s raus zum ganzen South Fork.',town:'Such dir einen Ort aus.',card:'Was läuft und bis wann. Tipp drauf für alles Weitere.',list:'Dieselben Angebote als Liste.'},
 zh:{day:'这里现在有优惠。点一个房子。',house:'灯亮着，就是有优惠！点一个房子。',pull:'拖动我，看看稍后有什么。',free:'注册账户即可免费使用。',far:'从这里看整个南叉。',town:'挑个小镇，哪个都行。',card:'有什么优惠、到几点。点一下看全部。',list:'同样的优惠，列表显示。'}};
 const isleWhole1=()=>!(isle.at||'').trim();
 function isleHintSeen(){ try{ return localStorage.getItem('dt_walk')==='1'||localStorage.getItem('dt_admin')==='1'; }catch(e){ return true; } }
@@ -1354,8 +1354,8 @@ function isleWalk(){ // five times a second: does the map stand still, and what 
 }
 function isleHintSay(H){
   const k=H.steps[H.n], X=ISLE_WALK[lang]||ISLE_WALK.en, town=k==='far'&&isleWhole1()&&!isle.mid, last=H.n===H.steps.length-1&&(k!=='far'||town); H.says=lang+town+(k==='house'&&isleHintDay()); H.at='';
-  H.el.innerHTML=`<p>${esc(X[town?'town':k==='house'&&isleHintDay()?'day':k]+(k==='pull'&&isle.t.shut?X.free:''))}</p><div><small>${H.n+1} / ${H.steps.length}</small><button type="button" class="skip">${esc(t('tourSkip'))}</button><button type="button" class="next">${esc(t(last?'tourGo':'tourNext'))}</button></div>`;
-  H.el.querySelector('.skip').onclick=()=>isleHintEnd();
+  H.el.innerHTML=`<p>${esc(X[town?'town':k==='house'&&isleHintDay()?'day':k]+(k==='pull'&&isle.t.shut?X.free:''))}</p><div><small>${H.n+1} / ${H.steps.length}</small>${town?'':`<button type="button" class="skip">${esc(t('tourSkip'))}</button>`}<button type="button" class="next">${esc(t(last?'tourGo':'tourNext'))}</button></div>`;
+  const skip=H.el.querySelector('.skip'); if(skip) skip.onclick=()=>isleHintEnd();
   H.el.querySelector('.next').onclick=()=>{ if(k==='pull'){ isle.t.touched=true; return islePull(isle.t.from+3*36e5); } if(k==='far') return isleWhole(); if(k==='card') return isleShut(); if(k==='list') return isleHintEnd(); const h=isleHintHouse(); if(h) isleOpen(h.rid); else H.did.house=H.did.card=true; };
 }
 const isleHintDay=()=>isle.el.classList.contains('light'); // by day one sees no lights
@@ -1372,12 +1372,17 @@ function isleHintAt(H){ // the note beside its thing, on the side where it cover
   const k=H.steps[H.n], e=H.el, r=isleHintThing(k); if(!r) return; const at=[r.left,r.top,r.right,r.bottom].map(Math.round).join()+innerWidth; if(at===H.at) return; H.at=at;
   const w=e.offsetWidth, h=e.offsetHeight, by=q=>document.getElementById(q).getBoundingClientRect(), nav=by('nav'), whole=isleWhole1()&&!isle.mid, town=k==='far'&&whole, foot=by('tabbar'), end=(foot.height&&foot.top>innerHeight/2?foot.top:innerHeight)-6, own=k==='house'&&isleHintHouse();
   // what it had better not lie on, and how much: least of all on the way back, the town's name and the line under it, then the handle, then other houses with their lights on
-  const not=[...(town?isleHintTowns():[r]).map(c=>[c,1]),[by('isleGrip'),6],[by('listTab'),2],[by('isleTitle'),whole?1:30],...(whole?[]:[[by('isleWholeOne'),30],[by('isleSub'),30],...isle.houses.filter(q=>q.want&&q!==own&&q.door).map(q=>[q.door.getBoundingClientRect(),1])])], lies=(X,Y)=>not.reduce((n,[c,much])=>n+Math.max(0,Math.min(X+w,c.right)-Math.max(X,c.left))*Math.max(0,Math.min(Y+h,c.bottom)-Math.max(Y,c.top))*much,0);
+  const not=[...(town?isleHintTowns():[r]).map(c=>[c,1]),[by('isleGrip'),6],[by('listTab'),2],[by('isleTitle'),whole?0:30],...(whole?isleHintName().map(c=>[c,30]):[[by('isleWholeOne'),30],[by('isleSub'),30],...isle.houses.filter(q=>q.want&&q!==own&&q.door).map(q=>[q.door.getBoundingClientRect(),1])])], lies=(X,Y)=>not.reduce((n,[c,much])=>n+Math.max(0,Math.min(X+w,c.right)-Math.max(X,c.left))*Math.max(0,Math.min(Y+h,c.bottom)-Math.max(Y,c.top))*much,0);
   let best=null; for(const q of town?isleHintTowns(true):[r]) for(const side of ['over','under','left','right']) for(const lean of side==='over'||side==='under'?[.5,.2,.8]:[.5]){ const x=(q.left+q.right)/2, y=(q.top+q.bottom)/2, X=side==='left'?q.left-w-12:side==='right'?q.right+12:isleClamp(x-w*lean,12,innerWidth-12-w), Y=side==='over'?q.top-h-12:side==='under'?Math.min(q.bottom+12,Math.max(q.bottom-22,end-h)):isleClamp(y-h/2,nav.bottom+4,end-h);
     const out=Math.max(0,8-X)+Math.max(0,X+w-innerWidth+8)+Math.max(0,nav.bottom+2-Y)+Math.max(0,Y+h-end), cost=out*1e5+lies(X,Y)+(side==='over'?0:side==='under'?1:2)+(lean===.5?0:.5); if(!best||cost<best.cost) best={cost,side,X,Y,tail:side==='left'||side==='right'?isleClamp(y-Y,18,h-18):isleClamp(x-X,20,w-20)}; }
-  if(town){ const X=innerWidth-12-w, Y=nav.bottom+6, over=lies(X,Y)+40; if(over<best.cost) best={side:'',X,Y,tail:0}; } // no room beside a town: up in the sky, without a tail
+  e.style.maxWidth=''; e.classList.remove('slim'); isle.el.classList.remove('beside');
+  if(town&&best.cost>60){ const [name,line,back]=isleHintName(), X=Math.max(name.right,back.right)+14, room=innerWidth-12-X; // no free place beside a town: up in the sky beside the name, without a tail; the line under the name makes way meanwhile
+    if(room>=110){ e.classList.toggle('slim',room<150); e.style.maxWidth=room+'px'; best={side:'',X:innerWidth-12-e.offsetWidth,Y:nav.bottom+6,tail:0}; isle.el.classList.toggle('beside',best.Y+e.offsetHeight>line.top-4&&best.X<line.right+8); } }
   if(k==='far'&&!whole){ const X=12, Y=Math.max(nav.bottom+10,by('isleSub').bottom+12), over=lies(X,Y)+3; if(over<best.cost) best={side:'under',X,Y,tail:isleClamp((r.left+r.right)/2-X,20,w-20)}; } // the way back stands above the name: the note waits under both, its tail towards them
   e.dataset.side=best.side; e.style.left=best.X.toFixed(1)+'px'; e.style.top=best.Y.toFixed(1)+'px'; e.style.setProperty('--tail',best.tail.toFixed(1)+'px');
+}
+function isleHintName(){ // the name on top, the line under it and "Back to now", each as wide as its words
+  return ['isleTitle','isleSub','isleNowOne'].map(q=>{ const e=document.getElementById(q), g=document.createRange(); if(q==='isleNowOne') return e.getBoundingClientRect(); g.selectNodeContents(e); return g.getBoundingClientRect(); });
 }
 function isleHintHouse(){ // the lit house nearest to the middle of what one sees, else any
   const box=isle.el.getBoundingClientRect(), mid=box.left+box.width/2, at=h=>{ if(isleWhole1()){ const p=isleSee(isleHome(),...h.at); return p?box.left+p[0]:1e6; } if(!h.door) return 1e6; const b=h.door.getBoundingClientRect(); return b.left+b.width/2; }; let best=null, d=1e5; for(const h of isle.houses){ const x=Math.abs(at(h)-mid)+(h.want?0:3e3); if(x<d){ d=x; best=h; } } return best;
@@ -1387,7 +1392,7 @@ function isleHintOn(H){
   if(!isleCalm()){ const by={under:'0 -8px',left:'-8px 0',right:'8px 0'}[e.dataset.side]||'0 8px'; e.animate([{opacity:0,translate:by},{opacity:1,translate:'0 0'}],{duration:320,easing:'ease-out'}); if(k==='pull'){ isle.t.touched=false; isle.t.nudge=performance.now(); isle.t.busy=true; isleRun(); } } // the handle itself moves a little and comes back
 }
 function isleHintPull(){ if(isle.hint) isle.hint.did.pull=true; }
-function isleHintOff(){ const H=isle.hint, e=H&&H.el; if(!e) return; H.el=null; isle.el.classList.remove('unlock'); if(isleCalm()) return e.remove(); e.style.pointerEvents='none'; e.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).onfinish=()=>e.remove(); setTimeout(()=>e.remove(),400); }
+function isleHintOff(){ const H=isle.hint, e=H&&H.el; if(!e) return; H.el=null; isle.el.classList.remove('unlock','beside'); if(isleCalm()) return e.remove(); e.style.pointerEvents='none'; e.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).onfinish=()=>e.remove(); setTimeout(()=>e.remove(),400); }
 function isleHintEnd(){ const H=isle.hint; if(!H) return; isleHintOff(); clearTimeout(H.run); ISLE_HAND.forEach(n=>removeEventListener(n,H.hand,{capture:true})); isleHintKeep('1'); isle.hint=null; }
 
 /* ---- the real places ----
@@ -1792,9 +1797,9 @@ html[data-theme] body .isle-grown b{padding-right:24px;}
 .isle-hint div{display:flex;align-items:center;}
 .isle-hint :is(small,button){white-space:nowrap;}.isle-hint small{margin-right:auto;padding-right:10px;font:500 13px/1.3 'Libre Franklin',sans-serif;color:#5b6470;}
 .isle-hint[data-side=""]:after{display:none;}.isle-hint button{min-height:44px;padding:0 8px;border:0;background:none;color:#5b6470;font:600 14.5px/1.2 'Libre Franklin',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-.isle-hint .next{color:#B8281E;}
+.isle-hint .next{color:#B8281E;margin-left:auto;}.isle-hint.slim small{display:none;}
 .isle-hint button:focus-visible{outline:3px solid #C8372D;outline-offset:-4px;border-radius:10px;}
-.isle.unlock .isle-lock{display:none;} /* one note at a time */
+.isle #isleSub{transition:opacity .2s;}.isle.beside #isleSub{opacity:0;}.isle.unlock .isle-lock{display:none;} /* one note at a time */
 /* two quick taps or two fingers on the map never enlarge the page; on the list below they work as anywhere. Once the page is enlarged, two fingers bring it back everywhere */
 :where(.isle-on:not(.isle-zoomed) .isle,.isle-on:not(.isle-zoomed) .isle *){touch-action:pan-x pan-y;}
 /* without an account: what comes later is a shape, with the way to a free account on it */
