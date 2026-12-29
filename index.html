@@ -4142,8 +4142,9 @@ function openDoor(){
   if(!doorName()){ const d=doorKept(); if(d){ doorBox('drName').value=d.name||''; doorBox('drDeal').value=d.deal||''; door.town=d.town||''; } }
   goScreen('screenDoor'); doorCalm(); drawDoor(); doorHint(); doorPlaces(); mapAsk(); Promise.resolve(mapAsked).then(()=>doorLight(true)).catch(()=>{});
 }
-function doorCalm(){ // two quick taps are one: the second would land on whatever has just moved under the finger, another town or a field of the form
-  const till=performance.now()+380, on=['mousedown','click'], stop=e=>{ if(e.isTrusted&&e.detail&&performance.now()<till){ e.preventDefault(); e.stopPropagation(); } }; on.forEach(n=>addEventListener(n,stop,true)); setTimeout(()=>on.forEach(n=>removeEventListener(n,stop,true)),400);
+function doorCalm(){ // two quick taps on one spot are one: the second would land on whatever has just moved under the finger, another town or a field of the form
+  const f=window.event, x=f?.clientX, y=f?.clientY; if(!f?.detail||x===undefined) return;
+  const till=performance.now()+380, on=['mousedown','click'], stop=e=>{ if(e.isTrusted&&e.detail&&performance.now()<till&&Math.hypot(e.clientX-x,e.clientY-y)<30){ e.preventDefault(); e.stopPropagation(); } }; on.forEach(n=>addEventListener(n,stop,true)); setTimeout(()=>on.forEach(n=>removeEventListener(n,stop,true)),400);
 }
 async function doorPlaces(){ // names already on docktalk, so nobody signs up twice; and who the neighbours are
   if(door.list||!sbReady()) return; const {data}=await sb.from('restaurants').select('id,name,town').eq('status','approved').eq('region',region).then(r=>r,()=>({})); if(data){ door.list=data; drawDoor(); }
