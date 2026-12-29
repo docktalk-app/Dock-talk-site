@@ -1239,7 +1239,7 @@ function isleNapeague(g,s,C,part){
   isleStrew(g,a,a+190*k,C,177,[.3,.5],(x,u)=>isleOdd(Math.round(x/(30*k)),u*10|0)<.4,.7,'pine');
 }
 function isleMontauk(g,s,C,part){
-  const L=isleLie(C), k=L.k, X=s.tw+530*k, n=C.n, D=L.D, foot=L.y(.8), top=L.y(.56), end=s.w+10; if(part==='water') return isleBeacon(g,X-22*k,top+3*k,Math.min(150*k,D*.6),C); if(part==='road') return isleTheEnd(g,s,C,X,end); if(part!=='back') return;
+  const L=isleLie(C), k=L.k, X=s.tw+530*k, n=C.n, D=L.D, foot=L.y(.8), top=L.y(.56), end=s.w+10; if(part==='water') return isleBeacon(g,X-22*k,top+3*k,Math.min(150*k,Math.max(78*k,D*.6)),C); if(part==='road') return isleTheEnd(g,s,C,X,end); if(part!=='back') return;
   // the ocean, up to the horizon and on to the right
   const coast=u=>X+(-176+Math.pow(u/.8,1.5)*262+Math.sin(u*19)*7)*k, sea=(e,col)=>{ g.fillStyle=col; g.beginPath(); g.moveTo(end,L.hy-1); for(let i=0;i<=26;i++){ const u=.84*i/26; g.lineTo(coast(u)-e*(.3+u)*isleClamp((u-.07)*12)*k,L.y(u)+(i?0:-1)); } g.lineTo(end,L.y(.84)+3*k); g.fill(); };
   const q=g.createLinearGradient(0,L.hy,0,L.y(.84)), sky=C.sky[2]; q.addColorStop(0,isleRgb(isleBlend(C.w0,sky,.3))); q.addColorStop(.3,isleRgb(isleBlend(C.w0,C.w1,.4))); q.addColorStop(1,isleRgb(C.w1));
@@ -1503,10 +1503,10 @@ function isleTurnpike(g,s,C,part){
   [[.22,.3],[.35,.47]].forEach(([u0,u1],i)=>{ const l=a+(20-i*10)*k, w=(140+i*8)*k; g.fillStyle=isleRgb(isleBlend(isleNight(crop[i%2],C,.88),i<1?L.haze:L.land,.58)); isleField(g,[[l,L.y(u0)],[l+w,L.y(u0)],[l+w+8*k,L.y(u1)],[l-10*k,L.y(u1)]],9*k); }); isleStrew(g,a+24*k,a+190*k,C,143,[.17,.32],null,.05); isleBarn(g,a+66*k,L.y(.346),32*k,C,'shingle'); isleEstate(g,a+106*k,L.y(.72),100*k,C,true); isleLeaves(g,a-14*k,L.y(.73),50*k,L.wood); isleLeaves(g,a+184*k,L.y(.74),52*k,L.wood);
 }
 function isleGreen(g,s,C,part){
-  const L=isleLie(C), k=L.k, X=s.tw+630*k; if(part==='back') isleStrew(g,X-60*k,X+70*k,C,151,[.2,.3,.42,.56]); if(part==='water'){ isleWindmill(g,X,L.F-16*k,Math.min(104*k,L.D*.72),C,true,.62); }
+  const L=isleLie(C), k=L.k, X=s.tw+630*k; if(part==='back') isleStrew(g,X-60*k,X+70*k,C,151,[.2,.3,.42,.56]); if(part==='water'){ isleWindmill(g,X,L.F-16*k,Math.min(104*k,Math.max(70*k,L.D*.72)),C,true,.62); }
 }
 function isleHookMill(g,s,C,part){ // on its little green where Main Street ends
-  const L=isleLie(C), k=L.k, X=s.tw+52*k; if(part==='back') isleStrew(g,X-50*k,X+70*k,C,157,[.3,.42,.56]); if(part==='water') isleWindmill(g,X,L.F-15*k,Math.min(96*k,L.D*.68),C,true,.31);
+  const L=isleLie(C), k=L.k, X=s.tw+52*k; if(part==='back') isleStrew(g,X-50*k,X+70*k,C,157,[.3,.42,.56]); if(part==='water') isleWindmill(g,X,L.F-15*k,Math.min(96*k,Math.max(66*k,L.D*.68)),C,true,.31);
 }
 // Old street lanterns, a warm light every few hundred yards once it is dark.
 function isleLantern(g,x,C){ const k=isle.k, y=isle.f, n=isleClamp((C.n-.15)*1.4), h=54*k; if(n>0){ const q=g.createRadialGradient(x,y-h,2*k,x,y-h,46*k); q.addColorStop(0,`rgba(255,206,120,${.5*n})`); q.addColorStop(1,'rgba(255,206,120,0)'); g.fillStyle=q; g.fillRect(x-46*k,y-h-46*k,92*k,92*k); g.fillStyle=`rgba(255,206,120,${.16*n})`; g.beginPath(); g.ellipse(x,y+1*k,30*k,5*k,0,0,7); g.fill(); }
