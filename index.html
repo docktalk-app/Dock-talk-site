@@ -1189,7 +1189,7 @@ html[data-theme] body #screenDashboard .dash-header #dashTown{font-size:14.5px!i
 .hq-d .btn{margin:10px 0 0;}
 .hq-again{padding:14px 0 0;} .hq-again p{margin:0;font-size:15px;color:var(--muted);} .hq-chips{display:flex;gap:8px;margin:6px -24px 0;padding:2px 24px 4px;overflow-x:auto;scrollbar-width:none;scroll-padding:24px;} .hq-chips::-webkit-scrollbar{display:none;}
 .hq-chips button{flex:none;max-width:78vw;min-height:46px;padding:8px 16px;border:1.5px solid var(--line);border-radius:999px;background:none;color:var(--ink);font:600 15px/1.25 'Libre Franklin',sans-serif;text-align:left;cursor:pointer;} .hq-chips button:disabled{opacity:.5;}
-.hq-like{margin-top:10px;} .hq-like:empty{display:none;} .hq-like i{font-style:normal;color:var(--accent);}
+.hq-like{margin-top:10px;} .hq-liked .dh-line{display:none;} .hq-near{margin-top:-18px;} .hq-like:empty{display:none;} .hq-like i{font-style:normal;color:var(--accent);}
 .btn.hq-add{margin:16px 0 4px;min-height:56px;font-size:17px;} html[data-theme] body .btn.hq-add.ghost{background:none;color:var(--ink);border:1.5px solid var(--ink);}
 .hq-doors .dh-go{min-height:56px;}
 html[data-theme] body #dashTabWeek h2,html[data-theme] body #dashTabPage h2{display:none;}
@@ -1852,8 +1852,8 @@ try{ const e=document.getElementById('isle'), v=JSON.parse(localStorage.getItem(
     <div class="dh-top" id="dhTop" hidden><h2 id="dhTitle"></h2></div>
     <div class="dh-pane" id="dashTabToday" hidden>
       <div class="field dh-say"><textarea id="tnText" rows="2" enterkeyhint="enter" oninput="tnDraw()"></textarea></div>
-      <div class="hq-chips hq-like" id="tnLike" onmousedown="event.preventDefault()"></div>
       <div id="tnMore" class="dh-more"></div>
+      <div class="hq-chips hq-like" id="tnLike" onmousedown="event.preventDefault()"></div>
       <p class="dh-p" id="tnHint" data-i18n="dhHint" hidden></p>
       <div class="status-msg" id="tnStatus" role="status"></div>
     </div>
@@ -5039,7 +5039,7 @@ function tnLikes(){
     const m=/^(.*[^\s,\d$–-])[\s,]+(\d{1,3}(?:\.\d\d)?)$/.exec(v.trim()); if(m&&+m[2]>2&&!/[$€]/.test(v)&&!/(^|\s)(until|till|til|to|at|from|for|after|before|by|get|buy|of|no|top|hasta|bis|ab|um)$/i.test(m[1])) out.push(m[1]+', $'+m[2]);
     const seen=new Set([low]); for(const x of [...specialsOld.map(dhJoin),...recurringDealsCache.map(dhJoin)]){ const k=liveNorm(x); if(seen.has(k)||!(k.startsWith(low)||k.includes(' '+low))) continue; seen.add(k); out.push(x); if(out.length>2) break; }
   }
-  patchHTML(el,out.map(x=>`<button type="button" data-say="${esc(x)}" onclick="tnTake(this.dataset.say)">${hqRed(x.split('\n')[0])}</button>`).join(''));
+  patchHTML(el,out.map(x=>`<button type="button" data-say="${esc(x)}" onclick="tnTake(this.dataset.say)">${hqRed(x.split('\n')[0])}</button>`).join('')); document.getElementById('tnMore').classList.toggle('hq-liked',out.length>0&&!tn.time); // they take the place of the line about the time, so "Post it" never moves under the keyboard
 }
 function tnTake(x){ const ta=document.getElementById('tnText'), p=specialsOld.find(q=>dhJoin(q)===x); ta.value=x; if(p&&p.photo_url&&!pendingPhoto){ pendingPhoto=p.photo_url; tn.keep=p.photo_url; tnMore(); } tnDraw(); draftSoon(); }
 // An iPhone's time wheel stays open only while its box stays the same box, so a turn of it changes everything around the box, never the box itself.
@@ -5326,7 +5326,7 @@ function showDashTab(tab,part){
   if(was!=='home'&&tab!==was){ if(editingRecurringId){ resetRecurringForm(); document.getElementById('wkText').value=''; } if(editingSpecialId) resetSpecialForm(); if(was==='today'&&tn.edit&&!tn.busy) tnDrop(); }
   if(tab==='recurring'){ if(editingRecurringId) resetRecurringForm(); if(!wk.days||wk.id||wk.busy||!document.getElementById('wkText').value.trim()) wkStart(null); else wkMore(); }
   if(tab==='post'||tab==='stats'&&!weekOpen(currentRestaurant)) return showDashTab('home');
-  document.getElementById('dashSwitchWrap').hidden=!home; document.getElementById('dashHome').hidden=!home; document.getElementById('dhTop').hidden=home; document.querySelector('#screenDashboard .dash-header').hidden=!home;
+  document.getElementById('dashSwitchWrap').hidden=!home; document.getElementById('dashHome').hidden=!home; document.getElementById('dhTop').hidden=home; document.getElementById('dhTop').classList.toggle('hq-near',tab==='today'); document.querySelector('#screenDashboard .dash-header').hidden=!home;
   for(const [id,k] of [['dashTabToday','today'],['dashTabWeek','week'],['dashTabPage','page'],['dashTabStats','stats'],['dashTabProfile','profile'],['dashTabMenu','menu'],['dashTabPost','post'],['dashTabRecurring','recurring']]) document.getElementById(id).hidden=tab!==k;
   document.getElementById('dashTabProfile').dataset.show=dhPart; if(tab==='recurring'){ wkSize(); dhStack(document.getElementById('wkMore')); }
   if(tab==='stats') renderRestStats();
