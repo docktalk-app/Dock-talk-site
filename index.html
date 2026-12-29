@@ -1211,7 +1211,7 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
 .on-map:not(.list-up) .nav{background:none!important;border-color:transparent!important;}.on-map:not(.list-up) .nav #navBack{display:none;}.on-map:not(.list-up) .nav .wordmark{margin:0 auto 0 0;}
 .on-map:not(.list-up).isle-dark .nav .wordmark{color:#fff;}.on-map:not(.list-up).isle-dark .nav .wordmark em{color:#FF6A5C;}
 html[data-theme].on-map:not(.list-up).isle-dark .nav :is(select.lang-select,button.nav-login){-webkit-appearance:none;appearance:none;background:rgba(18,27,42,.72)!important;color:#fff!important;border-color:rgba(255,255,255,.28)!important;}.on-map .nav .lang-select option{color:#141414;}
-.list-hold #screenDiner.active{display:flow-root;overflow:hidden;overflow:clip;max-height:var(--hold);}.list-part .isle-top{opacity:0!important;visibility:hidden;}#tonightList>:not(.tn-tab){transition:opacity .2s;}.list-shut #tonightList>:not(.tn-tab){opacity:0;pointer-events:none;}
+.list-hold,.list-hold *{overflow-anchor:none;}.list-hold #screenDiner.active{display:flow-root;overflow:hidden;overflow:clip;max-height:var(--hold);}.list-part .isle-top{opacity:0!important;visibility:hidden;}#tonightList>:not(.tn-tab){transition:opacity .2s;}.list-shut #tonightList>:not(.tn-tab){opacity:0;pointer-events:none;}
 .tn-tab{position:absolute;left:14px;top:-45px;display:flex;align-items:center;gap:8px;height:46px;max-width:calc(100vw - 156px);padding:0 15px 0 17px;border:0;border-radius:15px 15px 0 0;background:var(--sand-light);color:var(--ink);font:600 16px/1.1 'Libre Franklin',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .tn-tab span{overflow:hidden;text-overflow:ellipsis;}.tn-tab svg{flex:none;width:15px;height:15px;transition:transform .3s;}.list-part .tn-tab svg{transform:rotate(180deg);}.tn-tab:focus-visible{outline:3px solid var(--accent);outline-offset:-4px;}.isle-letters .tn-tab{font-size:10px;}
 .isle>.map-fork{position:absolute;left:0;top:calc(30% - 7.5vw);width:100%;height:auto;}
@@ -6514,7 +6514,7 @@ function tapOnce(){ // two quick taps are one: the second would land on whatever
 }
 // The tab pulled up stops where the list stands whole, however long the pull: until the finger is off and the page rests, the page ends there.
 function listHold(on){
-  const R=document.documentElement; if(!on) return R.classList.remove('list-hold'); R.style.setProperty('--hold','none'); R.classList.add('list-hold');
+  const R=document.documentElement; if(!on){ if(!R.classList.contains('list-hold')) return; const y=scrollY; R.classList.remove('list-hold'); if(Math.abs(scrollY-y)>1) window.scrollTo({top:y,behavior:'instant'}); return; } R.style.setProperty('--hold','none'); R.classList.add('list-hold');
   const more=R.scrollHeight-innerHeight-listTop()-listTall(); if(more>0) R.style.setProperty('--hold',document.getElementById('screenDiner').offsetHeight-more+'px'); else R.classList.remove('list-hold');
 }
 function listTall(){ const p=document.createElement('i'); p.style.cssText='position:fixed;top:0;height:100lvh;visibility:hidden'; document.body.append(p); const d=Math.max(0,p.offsetHeight-innerHeight); p.remove(); return d; } // what the phone's own bars will still give back
