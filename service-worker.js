@@ -13,7 +13,7 @@ self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(C_STATIC)
       // one missing file must not break the whole install
-      .then(c => Promise.allSettled(['/', '/index.html', '/manifest.json', ...LOOKS].map(u => c.add(u))))
+      .then(c => Promise.allSettled(['/', '/index.html', '/manifest.json', '/map.js', ...LOOKS].map(u => c.add(u))))
       .then(() => self.skipWaiting())
   );
 });
