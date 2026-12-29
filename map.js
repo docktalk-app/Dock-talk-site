@@ -261,7 +261,7 @@ function isleZoomMap(){ // a finished picture of the whole fork, over the road
 function isleZoomGo(v,x,then){ // on its way to one of the three; x: the place on the road that comes to the middle
   const Z=isle.zoom||(isle.zoom={c:0}); cancelAnimationFrame(Z.run); const from=isle.v===undefined?isle.at.trim()?isle.mid?.5:0:1:isle.v, still=isleStill(), end=()=>{ Z.busy=Z.through=false; isle.v=undefined; if(Z.map&&v!==1){ Z.map.remove(); Z.map=null; }
       if(v===.5){ isleHere(); isleArrived(); } else { const c=Z.c; isleWiden(false,c); isle.el.classList.remove('mid'); isle.ride.style.opacity=''; if(v===1){ isle.last=isle.at||isle.last; isle.close=''; isleJump(''); isleSaying(); if(Z.map){ Z.map.remove(); Z.map=null; } } else { isleRode(); isleWords(); isleHere(); isleRest(); } } isleRun(); if(then) then(); };
-  if(v===from&&isle.v===undefined) return then&&then(); isle.t.touched=true; isleZoomAt(from); const c0=Z.c, c1=x!==undefined?x:v===0?isleZoomSpot():Z.c;
+  if(v===from&&isle.v===undefined) return then&&then(); isleHush(); isle.t.touched=true; isleZoomAt(from); const c0=Z.c, c1=x!==undefined?x:v===0?isleZoomSpot():Z.c;
   Z.busy=true;
   if(still){ Z.c=c1; isleZoomAt(v); return end(); } const through=Math.abs(v-from)===1, t0=performance.now(), long=through?(Z.flown=(Z.flown||0)+1)>2?1050:1450:280+Math.abs(v-from)*900; Z.through=through; if(through&&v===0) isleScout(c1,long);
   const go=n=>{ const k=isleClamp((n-t0)/long), e=through?isleFlight(k):tmEase(0,1,k); Z.c=isleMix(c0,c1,e); isleZoomAt(isleMix(from,v,e)); if(k<1) Z.run=requestAnimationFrame(go); else end(); }; Z.run=requestAnimationFrame(go);
@@ -291,7 +291,7 @@ function isleZoomer(){
 }
 const isleStops3=v=>v<.25?0:v<.75?.5:1;
 function isleFingers(){ // two of them
-  isle.el.addEventListener('pointerdown',isleHold,true); isle.el.addEventListener('click',e=>{ if(isleHeld()){ e.preventDefault(); e.stopPropagation(); } },true);
+  isle.el.addEventListener('pointerdown',isleHold,true); document.addEventListener('pointerdown',isleHush,true); /* whatever the finger does next, a joke's bubble doesn't travel along */ isle.el.addEventListener('click',e=>{ if(isleHeld()){ e.preventDefault(); e.stopPropagation(); } },true);
   let d0=0, v0=0, way=[]; const now=()=>isle.v!==undefined?isle.v:!isle.at.trim()?1:isle.mid?.5:0, gap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
   isle.el.addEventListener('touchstart',x=>{ if(x.touches.length!==2||isleRoot.classList.contains('isle-zoomed')) return; d0=gap(x.touches); v0=now(); way=[]; if(isle.zoom) cancelAnimationFrame(isle.zoom.run); },{passive:true});
   isle.el.addEventListener('touchmove',x=>{ if(!d0||x.touches.length!==2) return; if(x.cancelable) x.preventDefault(); const by=Math.log(d0/gap(x.touches))/Math.log(1/ISLE_OUT)*.5; if(isle.v===undefined&&Math.abs(by)<.03) return; way.push([performance.now(),v0+by]); isleZoomAt(v0+by); },{passive:false});
