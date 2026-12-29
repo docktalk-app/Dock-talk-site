@@ -1548,7 +1548,7 @@ const ISLE_CSS=`/* ══════════ THE SOUTH FORK FROM ABOVE ("is
 .tn .own>i,.tn .storm>i{visibility:hidden;}
 .tn .lean{transform:translateY(calc(var(--i)*-.011em)) skewX(calc(var(--i)*-2.6deg));transform-origin:0 .76em;}
 .tn .storm svg{color:var(--a);}
-.tn .sea{--w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100' preserveAspectRatio='none'%3E%3Cpath fill='%235B8DEF' d='M0 52C20 52 26 38 46 38C60 38 62 50 74 50C92 50 98 52 120 52V100H0Z'/%3E%3Cpath fill='none' stroke='%23DCE9FF' stroke-width='2.6' d='M0 52C20 52 26 38 46 38C60 38 62 50 74 50C92 50 98 52 120 52'/%3E%3C/svg%3E");display:inline-block;padding-bottom:.1em;margin-bottom:-.1em;color:transparent;background:var(--w) 0 0/1.2em 1em repeat-x,linear-gradient(var(--team),var(--team));-webkit-background-clip:text;background-clip:text;}
+.tn .sea{--w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100' preserveAspectRatio='none'%3E%3Cpath fill='%232F63C9' d='M0 52C20 52 26 38 46 38C60 38 62 50 74 50C92 50 98 52 120 52V100H0Z'/%3E%3Cpath fill='none' stroke='%23DCE9FF' stroke-width='4' d='M0 52C20 52 26 38 46 38C60 38 62 50 74 50C92 50 98 52 120 52'/%3E%3C/svg%3E");display:inline-block;padding-bottom:.1em;margin-bottom:-.1em;color:transparent;background:var(--w) 0 0/1.2em 1em repeat-x,linear-gradient(var(--team),var(--team));-webkit-background-clip:text;background-clip:text;}
 .tn .own svg,.tn .bees svg{z-index:1;}.tn .helm-o{margin:0 .06em;}
 .tn .gap{width:.62em;}.tn .gap.wide{width:.9em;}.tn .gap svg{left:.1em;}
 .tn .shell{fill:#E9E2D2;}.tn .rib{fill:none;stroke:#8C8371;stroke-width:3;stroke-linecap:round;}
