@@ -45,6 +45,7 @@ de:{ownSaid:"Diese Woche sagten <b>{s}</b> „Ich komme“, und <b>{c}</b> davon
  find:"Such den Code.",findSub:"Er steht auf der Karte an deinem Tisch.",cam:"docktalk sucht mit deiner Kamera nur den Code. Kein Bild verlässt dein Handy.",open:"Kamera öffnen",photo:"Lieber ein Foto machen",own:"Die Kamera deines Handys liest ihn auch.",frame:"Halt den Code in den Rahmen",notOurs:"Das ist ein Code, aber keiner von docktalk.",noCode:"Kein Code auf dem Foto. Etwas näher ran?",camOff:"Die Kamera ist für docktalk aus. Ein Foto geht auch.",got:"Hab ihn.",here:"Du bist da!",hereSub:"Scann den Code auf der Karte am Tisch.",shut:"Schließen",coin:"Deine Münze. Wisch, um sie zu drehen.",dessert:"Nachtisch"}};
 const w=(k,o)=>{ let s=(WORDS[lang]||WORDS.en)[k]??WORDS.en[k]; for(const x in o) s=s.split('{'+x+'}').join(o[x]); return s; };
 const SAFARI=/iPhone|iPad/.test(navigator.userAgent)&&/Safari/.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS|GSA/.test(navigator.userAgent);
+const HOLDS=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome\//.test(navigator.userAgent)&&!window.Capacitor; // Safari's engine, on every iPhone browser
 const NEAR=152.4, GOAL=5; // 500 feet, in meters
 const keep={get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return keep[k]??null; } },set(k,v){ keep[k]=v; try{ v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }};
 const phoneKey=()=>{ let k=keep.get('dt_table_key'); if(!k){ k=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)); keep.set('dt_table_key',k); } return k; };
@@ -109,9 +110,9 @@ const row=(a,b)=>`<div class="tb-row" role="img" aria-label="${esc(w('mineHave',
 const leaveTo=rid=>()=>{ now.leave=()=>openDetail(rid); shutTable(); };
 
 const STEPS={
-  async code(){ // somebody opened the link in the code, or the scanner read it
-    now.step='looking'; page({h:w('looking'),sheet:`<div class="tb-wait"><i></i><i></i><i></i></div>`}); const r=await rpc('table_here',{p_code:now.code}); if(!box||now.step!=='looking') return; if(r.no) return at('line',{back:'code'}); if(!r.ok) return at('dead');
-    now.at=r.ok; light(r.ok.name); await feedHere(); if(!box||now.step!=='looking') return; trackEvent('table_scan',{restaurant_id:r.ok.restaurant_id}); at('which'); },
+  async code(){ // somebody opened the link in the code, or the scanner read it; or "Try again" had to load the page anew
+    const was=keep.get('dt_table_again'), back=was&&was.code===now.code&&Date.now()-was.t<6e4?was:null; if(was) keep.set('dt_table_again',null); now.step='looking'; page({h:w('looking'),sheet:`<div class="tb-wait"><i></i><i></i><i></i></div>`}); const r=await rpc('table_here',{p_code:now.code}); if(!box||now.step!=='looking') return; if(r.no) return at('line',{back:'code'}); if(!r.ok) return at('dead');
+    now.at=r.ok; light(r.ok.name); await feedHere(); if(!box||now.step!=='looking') return; if(back){ now.deal=back.deal; now.tries=back.tries; return sit(); } trackEvent('table_scan',{restaurant_id:r.ok.restaurant_id}); at('which'); },
   which(){ const s=saidNow(), rid=String(now.at.restaurant_id), mine=s&&s.rid===rid?s.deal:'', list=tonightHas({rid}).sort((a,b)=>(String(b.id)===mine)-(String(a.id)===mine)).slice(0,8);
     page({h:w('hi',{n:now.at.name}),sub:list.length?w('hiSub'):'',sheet:`<h3>${esc(w(list.length?'which':'none'))}</h3>${now.near?'':`<p class="tb-why">${esc(w('near'))}</p>`}<div class="tb-picks">${list.map(d=>{ const m=String(d.id)===mine, when=d.startMs>Date.now()&&d.startMs?formatTime12(hhmmOf(new LIDate(d.startMs))):''; return `<button type="button" class="tb-pick${m?' first':''}" data-deal="${esc(String(d.id))}"><i ${picSmall('',d,true)}></i><span><b>${esc(dealHeadline(d).replace(/\s*:$/,''))}</b>${m||when?`<em>${esc(m?w('said'):when)}</em>`:''}</span><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M8 4l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`; }).join('')}</div><button type="button" class="tb-b quiet" data-deal="">${esc(w('just'))}</button>`});
     box.querySelectorAll('[data-deal]').forEach(b=>b.onclick=()=>{ now.deal=b.dataset.deal||null; now.pick=b; sit(); }); },
@@ -137,7 +138,10 @@ const feedHere=async()=>{ for(let i=0;i<40&&!feedRows;i++) await new Promise(ok=
 /* ---- one tap on the deal: close by? then the token ---- */
 async function sit(){
   const g=box.querySelector('[data-do="again"]'), b=g||now.pick; if(g) $('#tbH').textContent=w('looking'); if(b){ b.classList.add('busy'); box.querySelectorAll('.tb-sheet button').forEach(x=>x.disabled=true); }
-  const mine=now; if(!now.near){ const [p]=await Promise.all([where(now.at),new Promise(ok=>setTimeout(ok,g?900:0))]); if(!box||now!==mine) return; now.tries=p.no&&p.no!=='far'?(now.tries||0)+1:0; /* a phone that says no says it at once: a moment of looking, or the button seems dead */ if(p.no==='far') return at('far',{m:p.m}); if(p.no) return at('off',{why:p.no}); now.near=true; }
+  const mine=now; if(!now.near){ const [p]=await Promise.all([where(now.at),new Promise(ok=>setTimeout(ok,g?900:0))]); if(!box||now!==mine) return; now.tries=p.no&&p.no!=='far'?(now.tries||0)+1:0; /* a phone that says no says it at once: a moment of looking, or the button seems dead */ if(p.no==='far') return at('far',{m:p.m}); 
+    // Safari keeps a no for as long as the page is open, also once the settings say yes. So "Try again" loads the page anew and comes back to this very step.
+    if(p.no==='off'&&g&&HOLDS&&now.code){ keep.set('dt_table_again',{code:now.code,deal:now.deal,tries:now.tries-1,t:Date.now()}); return location.replace(location.pathname+'?here='+now.code); }
+    if(p.no) return at('off',{why:p.no}); now.near=true; }
   const r=await rpc('check_in',{p_code:now.code,p_near:true,p_deal:now.deal||null,p_key:phoneKey()}); if(!box||now!==mine) return;
   if(r.no==='ci_code') return at('dead'); if(r.no) return at('line',{back:'which',no:r.no==='ci_busy'?'busy':'line'});
   const s=saidNow(); if(s&&s.rid===String(now.at.restaurant_id)) keep.set('dt_table_said',{...s,came:1}); trackEvent('table_token',{restaurant_id:now.at.restaurant_id}); at('token',{t:r.ok});
