@@ -624,7 +624,7 @@ function isleStart(){ // map.js is here and the deals stand: the road takes the 
 // The next start shows the whole South Fork at once, before this file and the deals are there: the land and the sea as they stand now, without a name or a deal.
 function isleKeep(n){
   if(isle.at||isle.mid||isle.v!==undefined||isle.t.busy||tmAt!==null||isle.sky===''||!isleActive()){ if(n) setTimeout(isleKeep,3000,n-1); return; }
-  try{ const c=document.createElement('canvas'), W=c.width=isle.W, H=c.height=isle.tall, g=c.getContext('2d'); g.drawImage(isle.air,0,-isle.down,W,isle.air.height); g.drawImage(isle.cv,-80,0,W+80,isle.H); localStorage.setItem('isle_'+(mapLate()?'late':'day'),JSON.stringify([isleScreenKey(),W,H,c.toDataURL('image/jpeg',.72)])); }catch(e){}
+  try{ const c=document.createElement('canvas'), W=c.width=isle.W, H=c.height=isle.tall, g=c.getContext('2d'); g.drawImage(isle.air,0,-isle.down,W,isle.air.height); const C=isleSkyOf(isleColours()), land=(i,k)=>{ if(k>.005){ g.globalAlpha=k; g.drawImage(isleLook(i),-80,0,W+80,isle.H); } }; land(C.i,1); land(C.i+1,C.k); localStorage.setItem('isle_'+(mapLate()?'late':'day'),JSON.stringify([isleScreenKey(),W,H,c.toDataURL('image/jpeg',.72)])); }catch(e){}
 }
 const isleLit=()=>isle.houses.filter(h=>h.want&&h.x!==undefined).map(h=>({h,X:isle.secs.find(s=>s.name===h.town).x+h.x})).sort((a,b)=>a.X-b.X); // every house with something on, from west to east
 // The list follows the hour and the town. While the hour is pulled, four times a second is enough. The moon's little start by itself is only a hint: the list stays at now.
