@@ -172,10 +172,6 @@ function vPlaces(){ const q=liveNorm(D.q), C=D.chip, old=D.stale?D.rank||(D.rank
 const PRO=()=>adminRestaurants.filter(r=>r.plan==='pro').length<20?{monthly:149,yearly:1490}:{monthly:199,yearly:1990}; // the first 20 Pro restaurants pay the launch price
 const LABEL={free:'Free',founding:'Founding',pro:'Pro'}, FIRST=20, money=p=>'$'+(+p).toLocaleString('en-US',{minimumFractionDigits:+p%1?2:0,maximumFractionDigits:2}), dayOf=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}).replace(/ /g,'\u00a0'), pays=p=>`${money(p.price)} a ${p.period==='yearly'?'year':'month'} since ${dayOf(p.started_on)}`;
 async function prices(){ const {data,error}=await sure(()=>sb.from('restaurant_plans').select('*').limit(liveFresh())); if(!error) D.pay=new Map(data.map(p=>[p.restaurant_id,p])); return !error; }
-async function photosGo(id){ // the photos of a restaurant that has just been removed: all of its folder, nothing else
-  if(!id) return false; const box=sb.storage.from('specials-photos'); let last='';
-  for(;;){ const {data,error}=await sure(()=>box.list(id,{limit:1000})); if(error) return false; const names=data.map(f=>`${id}/${f.name}`), key=names.join(); if(!names.length) return true;
-    if(key===last){ console.error('photos the login may not remove',id); return false; } last=key; const gone=await sure(()=>box.remove(names)); if(gone.error) return false; } }
 function paidFor(){ // the prices have come; what somebody typed meanwhile stays
   const f=$('dkPay'), at=f&&f.contains(document.activeElement)&&document.activeElement.name, mine=f?[...f.querySelectorAll('input')].filter(e=>e.type==='radio'?e.checked&&!e.defaultChecked:e.value!==e.defaultValue).map(e=>[e.name,e.value]):[]; paint(); const g=$('dkPay'); if(!g) return;
   mine.forEach(([n,v])=>[...g.querySelectorAll(`[name="${n}"]`)].forEach(e=>{ if(e.type==='radio') e.checked=e.value===v; else e.value=v; })); if(at) g.querySelector(`[name="${at}"]`)?.focus({preventScroll:true}); }

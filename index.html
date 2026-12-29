@@ -4378,6 +4378,11 @@ async function adminSelectRestaurant(id){
   if(r.region && REGIONS[r.region]) setRegion(r.region);
   goScreen('screenDashboard'); await loadDashboard();
 }
+async function photosGo(id){ // the photos of a restaurant an admin has just removed: all of its folder, nothing else. False: some are still there
+  if(!id) return false; const box=sb.storage.from('specials-photos'), soon=q=>Promise.race([q.then(r=>r,error=>({error})),new Promise(ok=>setTimeout(()=>ok({error:'no answer'}),15000))]); let last='';
+  for(;;){ const {data,error}=await soon(box.list(id,{limit:1000})); if(error) return false; const names=data.map(f=>`${id}/${f.name}`), key=names.join(); if(!names.length) return true;
+    if(key===last){ console.error('photos the login may not remove',id); return false; } last=key; if((await soon(box.remove(names))).error) return false; }
+}
 async function adminDeleteRestaurant(id, btn){
   if(btn.dataset.confirming !== 'yes'){
     btn.dataset.confirming = 'yes';
@@ -4398,7 +4403,8 @@ async function adminDeleteRestaurant(id, btn){
     return;
   }
   adminRestaurants=adminRestaurants.filter(r=>String(r.id)!==String(id));
-  await loadAdminPicker();
+  const rest=await photosGo(id); await loadAdminPicker(); const st=document.getElementById('adminListStatus');
+  if(!rest&&st){ st.textContent='The restaurant is removed. Its photos are still stored.'; st.className='status-msg err'; }
 }
 function adminBackToPicker(){
   if(window.deskShow){ window.history.back(); return; }
