@@ -6172,13 +6172,22 @@ async function pushEnable(flags){
 }
 async function pushFlag(field,on){
   const st=await pushStatus();
-  if(on && !(st.sub&&st.row)) { await pushEnable({[field]:true}); }
-  else if(st.row){ await sb.from('push_subscriptions').update({[field]:on}).eq('endpoint',st.sub.endpoint); }
+  if(on && !(st.sub&&st.row)) { if(field!=='quiet') await pushEnable({[field]:true}); }
+  else if(st.row){
+    const r=Object.assign({},st.row,{[field]:on});
+    if(isAdmin||r.favs||r.reminders) await sb.from('push_subscriptions').update({[field]:on}).eq('endpoint',st.sub.endpoint);
+    else await pushForget(st.sub);
+  }
   renderPushCards();
+}
+/* The last alert is off: what we saved for this phone goes too. If that doesn't work, the switch stays on. */
+async function pushForget(sub){
+  const {error}=await sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint);
+  if(error) console.error(error);
 }
 async function adminPushOff(){
   const st=await pushStatus();
-  if(st.sub){ try{ await sb.from('push_subscriptions').delete().eq('endpoint',st.sub.endpoint); }catch(e){} try{ await st.sub.unsubscribe(); }catch(e){} }
+  if(st.row) await pushForget(st.sub);
   renderPushCards();
 }
 async function adminPushOn(){
@@ -6216,7 +6225,7 @@ async function renderPushCards(){
     if(st.perm==='denied') return `<div class="hint">${esc(t('pushDenied'))}</div>`;
     const r=st.row||{};
     return kind==='diner'
-      ? tg('pushFavs','pushFavsS',!!r.favs,`pushFlag('favs',${!r.favs})`)+tg('pushQuiet','pushQuietS',r.quiet!==false,`pushFlag('quiet',${r.quiet===false})`)
+      ? tg('pushFavs','pushFavsS',!!r.favs,`pushFlag('favs',${!r.favs})`)+(r.favs?tg('pushQuiet','pushQuietS',r.quiet!==false,`pushFlag('quiet',${r.quiet===false})`):'')
       : tg('pushRem','pushRemS',!!r.reminders,`pushFlag('reminders',${!r.reminders})`);
   };
   if(diner&&dEl){ const b=body('diner'); dEl.style.display=b?'':'none'; dEl.innerHTML=`<div class="th-h">${esc(t('pushTitle'))}</div>`+b; }
