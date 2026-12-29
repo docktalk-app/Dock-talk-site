@@ -6643,7 +6643,7 @@ function barSize(){ // the two bars, as tall as they are with this language and 
 }
 addEventListener('resize',barSize);
 function listTo(on,back){
-  if(listBeside()) return;
+  if(listBeside()) return; listHold(false); // let go first: letting go on the way would stop the ride
   if(on!==listUp){ listUp=on; listEntry(on,back); tapOnce(); }
   const y=on?Math.max(listTop(),back?scrollY:0):0, still=matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.classList.contains('at-once'); upUntil=performance.now()+(still?60:900); window.scrollTo({top:y,behavior:still?'instant':'smooth'}); listLook();
 }
