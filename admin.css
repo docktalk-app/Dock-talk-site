@@ -173,6 +173,7 @@ html[data-theme="dark"] .dk-bar i{color:#14130f}
 #desk .dk-saved{flex:1 1 100%;display:flex;align-items:center;gap:6px;margin:-4px 0 0;font-size:14.5px;font-weight:600;color:var(--muted)}
 #desk .dk-saved.done{color:color-mix(in srgb,var(--dk-green) 68%,var(--ink))}
 .dk-saved svg{width:17px;height:17px;flex:none;stroke-width:3}
+#desk .dk-tellw{flex:1 1 9em;min-width:0;font-size:14px;font-weight:400;line-height:1.35;color:var(--muted)}
 .dk-guest{margin-top:12px;animation:dkIn .24s cubic-bezier(.2,.8,.3,1)}
 .dk-guest>small{display:block;margin-bottom:7px;font-size:14px;color:var(--muted)}
 html[data-theme] #desk .dk-guest .feed-card{margin:0}
