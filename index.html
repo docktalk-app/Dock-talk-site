@@ -3097,7 +3097,7 @@ const TN_TOWNS=['Riverhead','Westhampton','Hampton Bays','Southampton','Sag Harb
 let tonight={at:0,on:null,town:undefined}; // at: the hour the map shows (0: now), on: what is on then, town: where one is on the road ('' on the whole map)
 const tnShort=x=>String(x||'').replace(':00','');
 function dealFrom(d){ // what it costs, short: the one price, or the lowest of several
-  const all=[...(dealHeadline(d)+'\n'+(d.text||'')).matchAll(/\$\s?(\d+(?:,\d{3})*(?:\.\d\d)?)/g)].map(m=>+m[1].replace(/,/g,'')); if(!all.length) return '';
+  const all=(dealHeadline(d)+'\n'+(d.text||'')).split('\n').flatMap(l=>[...l.matchAll(/\$\s?(\d+(?:,\d{3})*(?:\.\d\d)?)/g)].filter(m=>!/\b(add|extra|save|over|win)\b[^$,;]*$/i.test(l.slice(0,m.index))&&!/^\s*(off|gift|discount|extra|more|to add)\b/i.test(l.slice(m.index+m[0].length)))).map(m=>+m[1].replace(/,/g,'')); /* what is taken off, or added on, is no price */ if(!all.length) return '';
   const low=Math.min(...all), p='$'+(low%1?low.toFixed(2):low); return new Set(all).size>1?t('tnFrom').replace('{p}',p):p;
 }
 function tonightTown(on){ // where the list and the road begin
@@ -3117,7 +3117,7 @@ function tonightRows(on){
 function laterRows(){
   const n=new LIDate(), all=tmUpcomingCache.filter(d=>d.startMs>(tonight.at||0)), lead=!tonight.at&&document.getElementById('screenDiner').classList.contains('quiet')?all[0]:null, may=all.filter(d=>d!==lead&&laterOpen(d.id)); let day='';
   may.forEach(d=>{ previewDeals[String(d.id)]=d; });
-  return may.map(d=>{ const x=new LIDate(d.startMs).toDateString()===n.toDateString()?'tmLater':'tmTomorrow', head=x===day?'':`<div class="tn-town late" data-key="${x}"><h3>${esc(t(x))}</h3></div>`; day=x; return head+tonightRow(d,true,true); }).join('')+(all.some(d=>!laterOpen(d.id))?laterShutHTML():'');
+  return may.map(d=>{ const x=new LIDate(d.startMs).toDateString()===n.toDateString()?'tmLater':'tmTomorrow', head=x===day?'':`<div class="tn-town late" data-key="${x}"><h3>${esc(t(x))}</h3></div>`; day=x; return head+tonightRow(d,true,true); }).join('')+(tmUpcomingCache.some(d=>!laterOpen(d.id))?laterShutHTML():'');
 }
 // The map moved: another hour or another town.
 function tonightFrom(at,on,town){

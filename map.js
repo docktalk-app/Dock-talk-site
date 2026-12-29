@@ -407,8 +407,8 @@ function isleSaying(){ // the line on the sheet, and the buttons
 // The block, or the whole phone: the same road, the same spot on it, and an open card comes along. Full screen is one entry in the phone's history.
 function isleWide(on,back){
   if(!!isle.wide===on) return; const open=isle.card&&isle.card.h.rid, m=isle.ride.scrollLeft+isle.W/2, s=isle.secs.find(s=>m>=s.x&&m<s.x+s.w), name=s&&s.name, u=s?m<s.x+s.tw?(m-s.x)/s.tw:1+(m-s.x-s.tw)/Math.max(1,s.w-s.tw):0;
-  if(isle.up) isleUp(false); isleShut(true); isleHush(); isle.wide=on; isle.close=isle.at; document.getElementById('screenDiner').classList.add('still'); isleRoot.classList.toggle('isle-wide',on);
-  if(on){ isle.pageAt=scrollY; window.scrollTo(0,0); window.history.pushState({isle:1},'',location.href); } else if(!back){ isle.skip=true; backBy(1); }
+  if(on) isle.pageAt=scrollY; /* before the page changes its height */ if(isle.up) isleUp(false); isleShut(true); isleHush(); isle.wide=on; isle.close=isle.at; document.getElementById('screenDiner').classList.add('still'); isleRoot.classList.toggle('isle-wide',on);
+  if(on){ window.scrollTo(0,0); window.history.pushState({isle:1},'',location.href); } else if(!back){ isle.skip=true; backBy(1); }
   { const b=document.getElementById('isleNextOne'), home=on?isle.el:isle.el.querySelector('.isle-top'); if(b.parentNode!==home) home.append(b); }
   isleResize(); const q=name&&isle.secs.find(q=>q.name===name); if(q&&isle.at){ isle.ride.scrollTo({left:q.x+(u<1?u*q.tw:q.tw+(u-1)*(q.w-q.tw))-isle.W/2,behavior:'instant'}); isleRode(); } isleTell(true); isleDraw(); if(!on) window.scrollTo(0,isle.pageAt||0);
   if(open) setTimeout(()=>{ if(!isle.card&&!!isle.wide===on&&!isle.up&&isle.open) isleOpen(open); },isleCalm()?120:460);
