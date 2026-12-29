@@ -6659,7 +6659,7 @@ function listBack(){ // the phone's Back
   if(listSkip){ listSkip=false; return true; } if(!listHere()||!listUp) return false; listTo(false,true); return true;
 }
 function listRest(){ // the page has come to rest and no finger is on it
-  if(!listFinger) listHold(false); if(!listHere()||listFinger||listBeside()||document.body.classList.contains('pv-lock')||performance.now()<upUntil) return; const y=scrollY, Y=listTop();
+  if(!listFinger) listHold(false); if(!listHere()||listFinger||listBeside()||document.body.classList.contains('pv-lock')||document.documentElement.classList.contains('tb-on')||performance.now()<upUntil) return; const y=scrollY, Y=listTop();
   if(y>=Y-1){ if(!listUp){ listUp=true; listEntry(true); } } else if(y<=1){ if(listUp){ listUp=false; listEntry(false); } } else return listTo(listUp?y>Y-60:y>60); listLook();
 }
 function listWait(){ clearTimeout(listIdle); listIdle=setTimeout(listRest,140); }
