@@ -1358,7 +1358,7 @@ function isleWalk(){ // five times a second: does the map stand still, and what 
 }
 function isleHintSay(H){
   const k=H.steps[H.n], X=ISLE_WALK[lang]||ISLE_WALK.en, town=k==='far'&&isleWhole1()&&!isle.mid, last=H.n===H.steps.length-1&&(k!=='far'||town); H.says=lang+town+(k==='house'&&isleHintDay()); H.at='';
-  H.el.innerHTML=`<p>${esc(X[town?'town':k==='house'&&isleHintDay()?'day':k]+(k==='pull'&&isle.t.shut?X.free:''))}</p><div><small>${H.n+1} / ${H.steps.length}</small>${town?'':`<button type="button" class="skip">${esc(t('tourSkip'))}</button>`}<button type="button" class="next">${esc(t(last?'tourGo':'tourNext'))}</button></div>`;
+  H.el.innerHTML=`<p>${esc(X[town?'town':k==='house'&&isleHintDay()?'day':k]+(k==='pull'&&isle.t.shut?X.free:''))}</p><div><small>${H.n+1+(town||H.n>H.steps.indexOf('far')?1:0)} / ${H.steps.length+1}</small>${town?'':`<button type="button" class="skip">${esc(t('tourSkip'))}</button>`}<button type="button" class="next">${esc(t(last?'tourGo':'tourNext'))}</button></div>`;
   const skip=H.el.querySelector('.skip'); if(skip) skip.onclick=()=>isleHintEnd();
   H.el.querySelector('.next').onclick=()=>{ if(k==='pull'){ isle.t.touched=true; return islePull(isle.t.from+3*36e5); } if(k==='far') return isleWhole(); if(k==='card') return isleShut(); if(k==='list') return isleHintEnd(); const h=isleHintHouse(); if(h) isleOpen(h.rid); else H.did.house=H.did.card=true; };
 }
