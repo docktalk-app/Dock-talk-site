@@ -2715,7 +2715,9 @@ const screenY={}; // how far down each screen was when the reader left it
 try{ history.scrollRestoration='manual'; }catch(e){} // goBack puts the reader back itself
 // The pages that belong to a login open only while that login is there: by a button, by Back, by anything.
 function mayOpen(id){ return id==='screenAdmin'?isAdmin : id==='screenDashboard'?!!currentRestaurant : id==='screenPicker'?ownerRestaurants.length>0 : id==='screenAddRest'?(isAdmin?adminMode&&!!currentRestaurant:!!ownerEmail) : true; }
+let cameBack=false; // somebody went back to the first page themselves: the login that arrives later leaves them there
 function goScreen(id,push=true){
+  cameBack=!push&&id==='screenIntro';
   if(document.getElementById('acctAgain').dataset.ended) accountMissing(false);
   if(!mayOpen(id)){ id=isAdmin?'screenAdmin':'screenIntro'; navStack=isAdmin?['screenIntro',id]:[id]; push=false; }
   try{ while(layers.length&&![window.isleShut,window.isleOut].includes(layers[layers.length-1])) layers[layers.length-1](); layers.length=0; closePreview(); }catch(e){} // the map's street and its open card stay, for whoever comes back
@@ -4594,7 +4596,7 @@ async function handleSession(session){
   if(!owned || still?.user.id!==uid || (!admin && !owned.data.length)){ authRouted=false; routedUid=null; accountMissing(true); return; }
   accountMissing(false);
   // Somebody who has begun to read meanwhile stays there; the button at the top leads to their own page.
-  const from=document.querySelector('.screen.active')?.id, reading=from!=='screenIntro'&&from!=='screenGate';
+  const from=document.querySelector('.screen.active')?.id, reading=cameBack||from!=='screenIntro'&&from!=='screenGate';
   ownerRestaurants = owned.data; try{ localStorage.setItem('dt_home',ownerRestaurants.length?'owner':admin.data?'admin':'diner'); }catch(e){} // where the next start leads
   ownerEmail = email;
   if(ownerRestaurants.length) trackEvent('auth_session',{meta:{role:'owner'}});
@@ -4622,7 +4624,7 @@ async function handleSession(session){
   gwEnter();
   const active=document.querySelector('.screen.active')?.id;
   // Returning diner with a saved login: skip the intro and go straight to the feed.
-  if(active==='screenGate'||active==='screenIntro'){ navStack=['screenIntro']; goScreen('screenDiner'); }
+  if(!cameBack&&(active==='screenGate'||active==='screenIntro')){ navStack=['screenIntro']; goScreen('screenDiner'); }
   else if(active==='screenDiner'){ buildFilters(); loadFeed(); }
   else if(active==='screenFavorites') loadFavoritesScreen();
   else if(active==='screenDetail'){ detailLater(); updateFavBtn(); } // opened before the login was known, from a shared link above all
