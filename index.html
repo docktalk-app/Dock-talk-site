@@ -6511,7 +6511,7 @@ function listTo(on,back){
 }
 let tapAt=[-99,-99]; addEventListener('pointerdown',e=>{ if(performance.now()>tapTill) tapAt=[e.clientX,e.clientY]; },{capture:true,passive:true}); let tapTill=0;
 function tapOnce(){ // two quick taps on one spot are one: the second would land on whatever has just moved under the finger. A tap anywhere else answers at once
-  const on=['mousedown','click'], [x,y]=tapAt, stop=e=>{ if(e.isTrusted&&e.detail&&performance.now()<tapTill&&Math.hypot(e.clientX-x,e.clientY-y)<30){ e.preventDefault(); e.stopPropagation(); } }; tapTill=performance.now()+500; on.forEach(n=>addEventListener(n,stop,true)); setTimeout(()=>on.forEach(n=>removeEventListener(n,stop,true)),520);
+  const on=['mousedown','click'], [x,y]=tapAt, stop=e=>{ if(e.isTrusted&&e.detail&&performance.now()<tapTill&&Math.hypot(e.clientX-x,e.clientY-y)<30){ e.preventDefault(); e.stopPropagation(); } }; tapTill=performance.now()+650; on.forEach(n=>addEventListener(n,stop,true)); setTimeout(()=>on.forEach(n=>removeEventListener(n,stop,true)),670);
 }
 // The tab pulled up stops where the list stands whole, however long the pull: until the finger is off and the page rests, the page ends there.
 function listHold(on){
