@@ -332,7 +332,9 @@ function isleNearMe(inList){ // to every town with a restaurant, as far as its n
   if(isle.asking) return; isle.asking=true; busy(true); say(''); const own=window.Capacitor?.Plugins?.Geolocation, how={enableHighAccuracy:false,timeout:10000,maximumAge:300000}; // in the app the phone's own location service answers
   const ok=p=>{ isle.asking=false; busy(false); const me=[p.coords.latitude,p.coords.longitude]; isle.houses.forEach(h=>{ const m=isleMiles(me,[40.885+h.at[1]/111.05,-72.5+h.at[0]/84.07]); if(!(by[h.town]<=m)) by[h.town]=m; });
     const [town,far]=Object.entries(by).sort((a,b)=>a[1]-b[1])[0]||[]; if(!town) return say(t('nearLost'));
-    if(Math.round(far)>ISLE_REACH) return say(t(far>500?'nearFarther':'nearFar').replace('{n}',Math.round(far).toLocaleString(osLocale())),true);
+    const miles=Math.round(far).toLocaleString(osLocale()), at=x=>[40.885+x[1]/111.05,-72.5+x[0]/84.07];
+    if(Math.round(far)>ISLE_REACH&&Object.values(ISLE_TOWNS).some(T=>isleMiles(me,at(T.at))<=ISLE_REACH)) return say(t('nearHere').replace('{n}',miles).replace('{t}',town),true); // in Montauk, say: on the map, only nobody with deals is that close yet
+    if(Math.round(far)>ISLE_REACH) return say(t(far>500?'nearFarther':'nearFar').replace('{n}',miles),true);
     nearSet(by); if(p.coords.accuracy>12000) say(t('nearRough').replace('{t}',town)); if(!inList&&!isle.at) isleGo(town); };
   const no=e=>{ isle.asking=false; busy(false); say(t(e&&(e.code===1||/denied/i.test(e.message||''))?'nearOff':'nearLost')); };
   if(own) own.getCurrentPosition(how).then(ok,no); else if(navigator.geolocation) navigator.geolocation.getCurrentPosition(ok,no,how); else no({code:2});
@@ -524,7 +526,7 @@ function isleTell(now){
 function isleSaying(){ // the words on the buttons
   const put=(e,x)=>{ if(e.textContent!==x) e.textContent=x; }, id=x=>document.getElementById(x);
   put(document.getElementById('isleNowOne'),t('isleBack')); put(document.querySelector('.isle-later'),(ISLE_HOURS[lang]||ISLE_HOURS.en).replace('{n}',TM_REACH_HOURS)); document.getElementById('isleRange').setAttribute('aria-label',isleHint(2));
-  put(id('isleNextOne').firstElementChild,t('isleNextOne')); id('isleNextOne').setAttribute('aria-label',t('isleNextOne')); id('isleNextOne').hidden=!isle.at||!isle.live.length||isleVeiled(); put(id('isleNearOne').firstElementChild,t('nearMe')); id('isleNearOne').setAttribute('aria-label',t('nearMe')); id('isleNearOne').hidden=!!isle.at; if(isle.at&&!id('isleWord').hidden) isleWord(''); id('isleWholeOne').hidden=!isle.at; put(id('isleWholeOne').lastElementChild,t('isleWhole')); id('isleWholeOne').setAttribute('aria-label',t('isleOutOne'));
+  put(id('isleNextOne').firstElementChild,t('isleNextOne')); id('isleNextOne').setAttribute('aria-label',t('isleNextOne')); id('isleNextOne').hidden=!isle.at||!isle.live.length||isleVeiled(); put(id('isleNearOne').firstElementChild,t('nearMe')); id('isleNearOne').setAttribute('aria-label',t('nearMe')); id('isleNearOne').hidden=!!isle.at||!nearMay(); if(isle.at&&!id('isleWord').hidden) isleWord(''); id('isleWholeOne').hidden=!isle.at; put(id('isleWholeOne').lastElementChild,t('isleWhole')); id('isleWholeOne').setAttribute('aria-label',t('isleOutOne'));
 }
 const isleMidAt=X=>Math.max(isle.W,X-isle.W/2); // a place in the middle of the street; the first ones stay beside it, or half of the whole map would show
 function isleRideAt(X){ const to=isleMidAt(X); if(isleCalm()||Math.abs(to-isle.ride.scrollLeft)>isle.W*5) return isleSwap(()=>{ isle.ride.scrollTo({left:to,behavior:'instant'}); isleRode(); }); isle.ride.scrollTo({left:to,behavior:'smooth'}); }
