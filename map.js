@@ -181,7 +181,7 @@ function isleMoment(){
   const live=isle.live=isleAllDay.filter(d=>d.from<=five&&d.to>five), on=new Set(live.map(d=>String(d.rid))), calm=isleCalm(), n=performance.now(); let i=0;
   isle.houses.forEach(h=>{ const was=h.want; h.want=on.has(h.rid)?1:0; if(calm&&h.lit!==h.want){ h.lit=h.want; isleStale(h.town); } else if(was!==h.want) h.go=n+(isle.began?0:500)+(i++)*(isle.began?70:120);
     if(h.door){ h.door.classList.toggle('on',!!h.want); const d=h.want&&live.find(d=>String(d.rid)===h.rid); h.door.setAttribute('aria-label',h.label+(d?', '+dealHeadline(d):'')); } });
-  isle.count={}; live.forEach(d=>isle.count[d.town]=(isle.count[d.town]||0)+1);
+  isle.count={}; live.forEach(d=>{ const x=roadTown(d.town); isle.count[x]=(isle.count[x]||0)+1; });
   Object.entries(isle.labels).forEach(([x,l])=>{ const k=isle.count[x]||0; if(l.n===k) return; l.n=k; if(k) l.num.textContent=k; l.but.classList.toggle('none',!k); }); Object.entries(isle.labels).forEach(([x,l])=>{ const a=x+(l.n||!isleVeiled()?', '+isleCount(l.n):''); if(l.says!==a) l.but.setAttribute('aria-label',l.says=a); });
   isleVeil(); isleWords(); isleCards(); islePops(); if(isle.card) isleCardFill(isle.card); T.said=isle.close?isle.count[isle.close]||0:live.length;
 }
@@ -189,7 +189,7 @@ function isleMoment(){
 // The restaurants of a town, in the order the database has them.
 function isleBuild(by){
   const was=new Map(isle.houses.map(h=>[h.rid,h])); isle.houses=[]; isle.row={}; const town={};
-  [...by].sort((a,b)=>a[0]<b[0]?-1:1).forEach(([rid,r])=>{ if(Object.hasOwn(ISLE_TOWNS,r.town)) (town[r.town]=town[r.town]||[]).push([rid,r.name]); });
+  [...by].sort((a,b)=>a[0]<b[0]?-1:1).forEach(([rid,r])=>{ const x=roadTown(r.town); if(Object.hasOwn(ISLE_TOWNS,x)) (town[x]=town[x]||[]).push([rid,r.name]); });
   for(const [name,list] of Object.entries(town)){ const n=isle.row[name]=list.length, east=q=>(isleSpotOf(q[1],name)||ISLE_TOWNS[name].at)[0]; list.sort((a,b)=>east(a)-east(b)); // along the street as they lie, west to east
     list.forEach(([rid,label],i)=>{ let h=0; for(const c of rid+label) h=(h*31+c.charCodeAt(0))>>>0; const old=was.get(rid)||{};
       isle.houses.push({n:i-(n-1)/2,rid,label,town:name,at:isleSpotOf(label,name)||ISLE_TOWNS[name].at,m:0,of:1,banner:by.get(rid).banner,big:.94+h%3*.06,kind:h%4,want:old.want||0,lit:old.lit||0}); }); }
@@ -439,7 +439,7 @@ function isleRead(rid,id){ // the same sheet as in the list, with the deal someb
   const deals=all.map(dealToRead); openPreview(deals[i],{deals,idx:i});
 }
 function islePops(){
-  if(!isle.wide) return; isle.secs.forEach(s=>{ const all=isle.live.filter(x=>x.town===s.name).sort((a,b)=>a.to-b.to), from=all.length>2?(isle.leaf[s.name]||0)%all.length:0, two=all.length>2?[all[from],all[(from+1)%all.length]]:all, at=x=>{ const h=isle.houses.find(q=>q.rid===String(x.rid)); return h?h.n:0; }; two.sort((a,b)=>at(a)-at(b)); const pic=two.length<2&&!isleVeiled(); // beside the blurred one there's no room for a photo, and the deal itself comes first
+  if(!isle.wide) return; isle.secs.forEach(s=>{ const all=isle.live.filter(x=>roadTown(x.town)===s.name).sort((a,b)=>a.to-b.to), from=all.length>2?(isle.leaf[s.name]||0)%all.length:0, two=all.length>2?[all[from],all[(from+1)%all.length]]:all, at=x=>{ const h=isle.houses.find(q=>q.rid===String(x.rid)); return h?h.n:0; }; two.sort((a,b)=>at(a)-at(b)); const pic=two.length<2&&!isleVeiled(); // beside the blurred one there's no room for a photo, and the deal itself comes first
     patchHTML(s.pops,two.map(x=>`<div class="feed-card isle-pop${pic?' pic':''}" data-key="${esc(x.id)}"${isle.wide&&s.name===isle.at&&selTowns.size===1&&selTowns.has(s.name)?isleCounts(x):''} role="button" tabindex="0" onclick="isleTold('${esc(x.rid)}',event)">${pic?islePic(x):''}<b>${esc(x.restaurant)}</b><span>${esc(dealHeadline(x))}</span>${x.endLabel?`<small>${esc(t('tmUntil').replace('{t}',x.endLabel))}</small>`:''}</div>`).join('')+(all.length>two.length?`<button type="button" class="isle-more" data-key="more" onclick="isleMore('${esc(s.name)}')">${esc(t('isleMore').replace('{n}',all.length-two.length))}</button>`:'')+(isleVeiled()?isleVeilHTML('high'):'')); isleVeilFits(s); });
 }
 
@@ -541,7 +541,7 @@ function isleCards(now0){
   if(isleStep<2) return; const T=isle.t, K=isle.cards||(isle.cards={until:0}), now=performance.now(), box=document.getElementById('isleCards'), old=document.getElementById('isleWas'); clearTimeout(K.wait);
   const again=ms=>{ K.wait=setTimeout(isleCards,ms); }, towns=isle.at?new Set([isle.at]):selTowns, look=JSON.stringify([[...towns],[...selSlots],showFavoritesOnly,lang]), fresh=look!==K.look;
   if(!fresh&&K.until>now) return again(K.until-now+10);
-  const live=isle.live.filter(d=>!towns.size||towns.has(d.town)), ids=[...box.children].map(c=>c.dataset.key), had=k=>ids.indexOf(String(k)), atNow=T.shown<=T.from;
+  const live=isle.live.filter(d=>!towns.size||towns.has(roadTown(d.town))), ids=[...box.children].map(c=>c.dataset.key), had=k=>ids.indexOf(String(k)), atNow=T.shown<=T.from;
   // now: what ends first stands first, as in the list. Pulled: what has just begun comes in on top of what stays.
   const next=fresh||atNow&&!T.busy?live.slice().sort((a,b)=>a.to-b.to):[...live.filter(d=>had(d.id)<0).sort((a,b)=>b.from-a.from),...live.filter(d=>had(d.id)>=0).sort((a,b)=>had(a.id)-had(b.id))];
   const same=next.map(d=>String(d.id)).join()===ids.join(); if(!fresh&&!same&&K.until+ISLE_STAND>now&&T.busy&&T.pace>.5) return again(130);
@@ -556,7 +556,7 @@ function isleCards(now0){
 // Nothing on at that hour: say so, and lead to the next hour something is.
 function isleNoneHTML(){
   if(isleVeiled()) return '';
-  const town=isle.at?new Set([isle.at]):selTowns, at=isle.t.shown, fits=isleAllDay.filter(d=>(!town.size||town.has(d.town))).sort((a,b)=>a.from-b.from), later=fits.find(d=>d.from>at), go=later||fits[fits.length-1], ms=go&&(later?go.from+60000:Math.max(isle.t.from,go.to-36e5));
+  const town=isle.at?new Set([isle.at]):selTowns, at=isle.t.shown, fits=isleAllDay.filter(d=>(!town.size||town.has(roadTown(d.town)))).sort((a,b)=>a.from-b.from), later=fits.find(d=>d.from>at), go=later||fits[fits.length-1], ms=go&&(later?go.from+60000:Math.max(isle.t.from,go.to-36e5));
   const here=[...town][0], i=isle.secs.findIndex(s=>s.name===here), near=i<0?null:isle.secs.filter(s=>isle.count[s.name]).sort((a,b)=>Math.abs(a.i-i)-Math.abs(b.i-i)||b.i-a.i)[0]; // nothing here: the nearest town that has something
   return `<div class="isle-none" data-key="none"><p>${esc(isleCount(0))}</p>${go&&isle.t.open?`<button type="button" class="isle-kind on" onclick="isle.t.touched=true;isle.t.trip=performance.now();islePull(${ms})">${esc(t(later?'isleNext':'tmAt').replace('{t}',tmClock(later?go.from:ms)))}</button>`:''}${near?`<button type="button" class="isle-kind" onclick="isleGo('${esc(near.name)}')">${esc(near.name)} · ${esc(isleCount(isle.count[near.name]))} ›</button>`:''}</div>`;
 }
