@@ -3124,6 +3124,8 @@ function laterRows(){
 }
 // The map moved: another hour or another town.
 let listDue=0; // the shut list is written once the hour rests
+// The first time the map goes first: the shut list is written, and its photos are fetched, once the road stands (tonightFrom, from isleTell), when somebody opens it, or after six seconds without a map.
+function listCanWait(){ return !(window.isle&&isle.open)&&!!document.querySelector('#feed>.empty-feed')&&!listBeside()&&document.documentElement.classList.contains('list-shut')&&document.getElementById('screenDiner').classList.contains('active'); }
 function tonightFrom(at,on,town,now){
   tonight={at,on,town}; clearTimeout(listDue); listDue=0; if(!now&&!listBeside()&&document.documentElement.classList.contains('list-shut')){ const e=document.getElementById('listTab').firstElementChild, w=tonightTab(), rest=()=>{ const i=window.isle; if(i&&(i.held||i.t.busy||i.v!==undefined||scrollY>0)) return void(listDue=setTimeout(rest,300)); tonightFrom(at,on,town,true); }; if(e.textContent!==w) e.textContent=w; listDue=setTimeout(rest,900); return; } // only the tab's words while the map moves
   keepPlace(()=>{
@@ -3243,11 +3245,12 @@ function drawFeedNow(){
   list=list.map((d,i)=>({d,i,k:dealEndsAtMs(d)})).sort((a,b)=>a.k-b.k||a.i-b.i).map(x=>x.d);
   feedCache=list;
   feedNextId=[...upcomingSpecials,...upcomingRecurring].reduce((a,b)=>!a||b.sortKey<a.sortKey?b:a,null)?.id||''; // before any filter: a town picked is no way to a later one
-  renderFeedCardsInto('feed','feedCount',list);
+  const later=listCanWait(); if(!later) renderFeedCardsInto('feed','feedCount',list);
   let upcomingAll=[...upcomingSpecials, ...upcomingRecurring];
   if(selSlots.size) upcomingAll=upcomingAll.filter(matchSlots);
   if(showFavoritesOnly) upcomingAll=upcomingAll.filter(s=>favoritesSet.has(s.rid));
-  renderUpcomingSectionInto('feedUpcoming', upcomingAll);
+  if(later){ tmUpcomingCache=upcomingAll.sort((a,b)=>a.sortKey-b.sortKey); quietHour(upGroupBy(tmUpcomingCache)[0]); if(!listDue) listDue=setTimeout(()=>tonightFrom(tonight.at,tonight.on,tonight.town,true),6000); listLook(); }
+  else renderUpcomingSectionInto('feedUpcoming', upcomingAll);
   try{ mapDrawn(); }catch(e){ console.error(e); } // the list stands, whatever the map does
 }
 // Full, unfiltered directory of every approved restaurant in the current
@@ -6536,13 +6539,13 @@ addEventListener('touchstart',()=>{ listFinger=true; upUntil=0; },{passive:true}
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&listUp&&listHere()&&!layers.length) listTo(false); });
 
 /* ══════════ THE MAP BEHIND THE LIST ══════════
-   The list never waits for it: the map's place and a small picture are in the page, and map.js (the drawing, its styles and
-   words) is asked for once the deals stand. Without it, or without a signal, the picture stays and the list is whole; a tap on
+   The map's place and a small picture are in the page; map.js (the drawing, its styles and words) is asked for together with
+   the deals, and the shut list waits for it (listCanWait). Without it, or without a signal, the picture stays and the list is whole; a tap on
    the picture asks again. From its arrival on, map.js answers mapDrawn and mapScreen, and tells the list its hour and town. */
-let mapAsked=null, mapSoon=false, mapGoal='', mapDrawn=mapComes, mapScreen=mapComes;
-function mapComes(){ if(mapAsked||mapSoon||!feedRows||!document.getElementById('screenDiner').classList.contains('active')) return; mapSoon=true; (window.requestIdleCallback||(f=>setTimeout(f,400)))(()=>{ mapSoon=false; mapAsk(); },{timeout:2000}); }
+let mapAsked=null, mapGoal='', mapDrawn=mapComes, mapScreen=mapComes;
+function mapComes(){ if(document.getElementById('screenDiner').classList.contains('active')) mapAsk(); } // the map is the page: it is on its way while the deals are asked for, and starts when both are here
 function mapAsk(){
-  if(!mapAsked) mapAsked=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='/map.js'; s.fetchPriority='low'; s.onload=ok; s.onerror=no; document.head.append(s); });
+  if(!mapAsked) mapAsked=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='/map.js'; s.onload=ok; s.onerror=no; document.head.append(s); });
   mapAsked.then(()=>{ if(feedRows) window.isleStart(); },()=>{ mapAsked=null; }); // here before the list (a house was wanted): it starts once the deals stand
 }
 document.getElementById('isle').classList.toggle('light',!mapLate()); document.documentElement.classList.toggle('isle-dark',mapLate());
