@@ -136,7 +136,7 @@ if(window.visualViewport) ['resize','scroll'].forEach(e=>visualViewport.addEvent
 const STEPS={
   async code(){ // somebody opened the link in the code, or the scanner read it; or "Try again" had to load the page anew
     const was=keep.get('dt_table_again'), back=was&&was.code===now.code&&Date.now()-was.t<6e4?was:null; if(was) keep.set('dt_table_again',null); now.step='looking'; page({h:w('looking'),sheet:`<div class="tb-wait"><i></i><i></i><i></i></div>`}); rule=null; const [r,u]=await Promise.all([rpc('table_here',{p_code:now.code}),ruleNow()]); if(!box||now.step!=='looking') return; if(r.no) return at('line',{back:'code'}); if(!r.ok) return at('dead'); if(r.ok.resting) return at('rest',{at:{name:r.ok.name,restaurant_id:r.ok.resting}});
-    now.at=r.ok; light(r.ok.name); await feedHere(); if(!box||now.step!=='looking') return; if(back){ now.deal=back.deal; now.tries=back.tries; return sit(); } trackEvent('table_scan',{restaurant_id:r.ok.restaurant_id}); at('which'); },
+    now.at=r.ok; light(r.ok.name); await feedHere(); if(!box||now.step!=='looking') return; if(back){ now.deal=back.deal; now.tries=back.tries; return sit(); } at('which'); },
   which(){ const s=saidNow(), rid=String(now.at.restaurant_id), mine=s&&s.rid===rid?s.deal:'', list=tonightHas({rid}).sort((a,b)=>(String(b.id)===mine)-(String(a.id)===mine)).slice(0,8);
     page({h:w('hi',{n:now.at.name}),sub:list.length?w('hiSub'):'',sheet:`<h3>${esc(w(list.length?'which':'none'))}</h3>${now.near?'':`<p class="tb-why">${esc(w('near'))}</p>`}${prize(rule)?`<p class="tb-prize">${esc(prize(rule))}</p>`:''}<div class="tb-picks">${list.map(d=>{ const m=String(d.id)===mine, when=d.startMs>Date.now()&&d.startMs?formatTime12(hhmmOf(new LIDate(d.startMs))):''; return `<button type="button" class="tb-pick${m?' first':''}" data-deal="${esc(String(d.id))}"><i ${picSmall('',d,true)}></i><span><b>${esc(dealHeadline(d).replace(/\s*:$/,''))}</b>${m||when?`<em>${esc(m?w('said'):when)}</em>`:''}</span><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M8 4l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`; }).join('')}</div><button type="button" class="tb-b quiet" data-deal="">${esc(w('just'))}</button>`});
     box.querySelectorAll('[data-deal]').forEach(b=>b.onclick=()=>{ now.deal=b.dataset.deal||null; now.pick=b; sit(); }); },
@@ -179,7 +179,7 @@ async function sit(){
   if(r.ask) return at('word',{t:r}); came(r);
 }
 async function visit(word){ const r=await rpc('check_in',{p_code:now.code,p_near:true,p_deal:now.deal||null,p_key:phoneKey(),p_word:word}); if(!r.no&&!r.ok.ask&&!r.ok.no) rule=null; return r.no?r:got(r.ok); }
-function came(t){ const s=saidNow(); if(s&&s.rid===String(now.at.restaurant_id)) keep.set('dt_table_said',{...s,came:1}); if(t.fresh) trackEvent('table_token',{restaurant_id:now.at.restaurant_id}); at(t.deal?'deal':'token',{t}); }
+function came(t){ const s=saidNow(); if(s&&s.rid===String(now.at.restaurant_id)) keep.set('dt_table_said',{...s,came:1}); at(t.deal?'deal':'token',{t}); }
 const account=step=>{ now.leave=()=>{ goScreen('screenGate'); showStep(step); }; shutTable(); };
 // Whoever signs in takes the tokens along that waited in this phone.
 async function tableSignedIn(){ const k=keep.get('dt_table_key'); if(!k||!currentDiner) return; const r=await rpc('take_waiting',{p_key:k}); rule=null; if(r.ok) tokensCard(got(r.ok)); }
