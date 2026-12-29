@@ -203,7 +203,7 @@ function isleFit(pts,yaw,f,box,steep,most){
 }
 // The sea ends where the sky should begin, about a fifth of the way down.
 function isleHorizon(c){ isleReady(c); const K=c.ay-isleSkyline(), u=c.sp*c.f-K*c.cp; c.far=u>0?isleClamp(K*c.D/u,7,900):900; return isleReady(c); }
-function isleSkyline(){ return Math.max(isle.W>700?146:128,isle.full*(isle.wide?.21:.2))+(isle.inset||0); } // where sea and sky meet
+function isleSkyline(){ return Math.max(isle.W>700?146:130,isle.full*(isle.wide?.21:.2))+(isle.inset||0); } // where sea and sky meet
 const ISLE_END=[54.1,20.7]; // the lighthouse at Montauk Point
 function isleWholeCam(){
   const W=isle.W, H=isle.full, pts=[...Object.values(ISLE_TOWNS).map(T=>T.at),ISLE_END], tall=W<H*1.25;
@@ -216,7 +216,12 @@ function isleHome(){ const key=isle.W+'/'+isle.full+isle.wide; if(isle.homeKey!=
    along the South Fork, west to east. isle.at is the town one is passing, isle.close the one one has stopped at; '' is the whole map. */
 function isleSpot(name){ const s=isle.secs.find(s=>s.name===name); return s?Math.max(0,s.x+s.tw/2-isle.W/2):0; } // how far along the road a town is
 function isleJump(name){ isle.ride.scrollTo({left:isleSpot(name),behavior:'instant'}); isle.at=name; isle.road=false; isle.beyond=''; isle.stay=isle.ride.scrollLeft; isleRode(true); isleWords(); isleHere(); isleRun(); }
-function isleHere(){ isleHintSee(); if(isle.at!==isle.stood){ isle.stood=isle.at; clearTimeout(isle.whaling); if(isle.at==='Sag Harbor') isleWhaling(1800); } isle.el.classList.toggle('town',!!isle.at); isle.secs.forEach((s,i)=>{ s.el.classList.toggle('here',s.name===isle.at); s.el.classList.toggle('west',i+1<isle.secs.length&&isle.secs[i+1].name===isle.at); }); } // the signs: on the right what comes next, on the left where one came from
+function isleHere(){ isleHintSee(); if(isle.at!==isle.stood){ isle.stood=isle.at; clearTimeout(isle.whaling); if(isle.at==='Sag Harbor') isleWhaling(1800); } isle.el.classList.toggle('town',!!isle.at); isleReach(); isle.secs.forEach((s,i)=>{ s.el.classList.toggle('here',s.name===isle.at); s.el.classList.toggle('west',i+1<isle.secs.length&&isle.secs[i+1].name===isle.at); }); } // the signs: on the right what comes next, on the left where one came from
+// The map and the street lie side by side in one long ride: only the one in sight can be reached by VoiceOver or the keyboard, or a step to the other would carry the page over there.
+function isleReach(){
+  const on=!!isle.at.trim(), street=isle.map.nextElementSibling, had=document.activeElement, id=x=>document.getElementById(x); if(isle.map.inert===on&&street.inert===!on) return; isle.map.inert=on; street.inert=!on;
+  if(had&&had!==document.body&&(isle.map.contains(had)&&on||street.contains(had)&&!on||had.id==='isleWholeOne'&&!on)) setTimeout(()=>{ const to=on?id('isleWholeOne'):isle.map.querySelector('.isle-town:not(:disabled)'); if(to&&document.activeElement===document.body) to.focus({preventScroll:true}); },60);
+}
 function isleRideTo(name){ const from=isle.ride.scrollLeft, to=isleSpot(name); if(isleCalm()||Math.abs(to-from)>isle.W*6) return isleSwap(()=>isleJump(name)); isle.ride.scrollTo({left:to,behavior:'smooth'}); }
 function isleSwap(go){ const e=isle.ride, a=e.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-in',fill:'forwards'}); a.onfinish=()=>{ go(); e.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'}); a.cancel(); }; }
 // The map comes closer around that town and gives way to its street; back again the other way round. A copy of the map does it,
@@ -568,7 +573,7 @@ function isleLamps(g,c,C){ // the places on the map: a lamp where a deal is on
 function isleAir(C){ // sky and sea; soft all over, so it needs no more than one point a dot
   const g=isle.air.getContext('2d'), W=isle.W, hy=isle.hy, H=isle.H, T=isle.t; let q=g.createLinearGradient(0,Math.min(0,hy-160),0,hy); q.addColorStop(0,isleRgb(C.sky[0])); q.addColorStop(.55,isleRgb(C.sky[1])); q.addColorStop(1,isleRgb(C.sky[2])); g.fillStyle=q; g.fillRect(0,0,W,hy+1); isle.starsEl.style.opacity=isleClamp((C.n-.3)*1.4)*(C.stars===undefined?1:C.stars);
   // the sun, and the moon that comes up as it goes down: both stand over the red grip below, so there is always one to pull
-  const mr=W>700?19:13, top=isle.inset||0, mx=isleX(), wide=W>700, words=wide?330:238, arc=top+isleMix(wide?126:102,wide?70:52,tmEase(words,words+60,mx)*(1-tmEase(W-165,W-115,mx))), set=T.sun.set, k=isleClamp((T.cur-set-300000)/144e5), up=T.cur<set-432e5?1:1-Math.pow(1-Math.min(1,k/.24),2), a=C.a;
+  const mr=W>700?19:13, top=isle.inset||0, mx=isleX(), wide=W>700, words=wide?330:238, arc=top+isleMix(wide?126:106,wide?70:52,tmEase(words,words+60,mx)*(1-tmEase(W-165,W-115,mx))), set=T.sun.set, k=isleClamp((T.cur-set-300000)/144e5), up=T.cur<set-432e5?1:1-Math.pow(1-Math.min(1,k/.24),2), a=C.a;
   const sy=a>-.8?hy-Math.pow(isleClamp((a+.8)/(T.sun.top+.8)),.42)*Math.max(20,hy-arc):hy-(a+.8)*22, my=hy+mr+6-up*(hy+mr+6-arc), put=(e,y,on)=>{ e.style.opacity=on?C.dim||1:0; if(on) e.style.transform=`translate3d(${(mx-mr).toFixed(1)}px,${(y-mr).toFixed(1)}px,0)`; };
   if(a>-3){ const s=isleSunlit(isleBlend([222,66,48],[244,132,66],isleClamp(a/22)),C,'sun'); isle.sunEl.style.background=isleRgb(s); isle.sunEl.style.boxShadow=C.day?`0 0 ${mr*1.6}px ${mr*.5}px ${isleRgb(s,.5*C.day)}`:'none'; } put(isle.sunEl,sy,a>-3);
   const dawn=T.cur<set-432e5&&a>-3; put(isle.moonEl,my,up>0&&!dawn); // the moon goes before the sun comes
@@ -1651,6 +1656,12 @@ html[data-theme].isle-letters body .tn-grab b{font-size:13.5px!important;}.isle-
 const ISLE_HTML=`    <canvas id="isleAir" aria-hidden="true"></canvas>
     <div class="isle-heaven" aria-hidden="true"><canvas id="isleStars"></canvas><i id="isleSun"></i><i id="isleMoon"></i></div>
     <div class="isle-far" id="isleFar" aria-hidden="true"><canvas></canvas></div>
+    <div class="isle-top">
+      <div class="isle-say"><button type="button" class="isle-out" id="isleWholeOne" onclick="isleWhole()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span></span></button><div class="isle-where" onclick="isleOnward()"><div class="isle-title" id="isleTitle"></div><div class="isle-sub" id="isleSub"></div></div></div>
+      <button type="button" class="isle-pill" id="isleNextOne" onclick="isleNextDeal()"><span data-i18n="isleNextOne"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+      <button type="button" class="isle-pill isle-round isle-grow" id="isleGrow" onclick="isleWide(true)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3H3v4.5M12.5 3H17v4.5M7.5 17H3v-4.5M12.5 17H17v-4.5"/></svg></button>
+      <button type="button" class="isle-pill isle-round" id="isleShrink" onclick="isleWide(false)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+    </div>
     <div class="isle-ride" id="isleRide" role="group" tabindex="0">
       <div class="isle-lane">
         <div class="isle-map" id="isleMap"><canvas id="isleCv" aria-hidden="true"></canvas><i class="isle-beam" id="isleBeam" aria-hidden="true"><b></b></i><ul class="isle-towns" id="isleTowns"></ul></div>
@@ -1658,12 +1669,6 @@ const ISLE_HTML=`    <canvas id="isleAir" aria-hidden="true"></canvas>
       </div>
     </div>
     <a class="isle-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
-    <div class="isle-top">
-      <div class="isle-say"><button type="button" class="isle-out" id="isleWholeOne" onclick="isleWhole()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span></span></button><div class="isle-where" onclick="isleOnward()"><div class="isle-title" id="isleTitle"></div><div class="isle-sub" id="isleSub"></div></div></div>
-      <button type="button" class="isle-pill" id="isleNextOne" onclick="isleNextDeal()"><span data-i18n="isleNextOne"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-      <button type="button" class="isle-pill isle-round isle-grow" id="isleGrow" onclick="isleWide(true)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3H3v4.5M12.5 3H17v4.5M7.5 17H3v-4.5M12.5 17H17v-4.5"/></svg></button>
-      <button type="button" class="isle-pill isle-round" id="isleShrink" onclick="isleWide(false)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
-    </div>
     <i id="isleProbe" aria-hidden="true">M</i>
     <div class="isle-over" id="isleOver" aria-hidden="true"></div>
     <i class="isle-string" id="isleString" aria-hidden="true"></i>
