@@ -3228,7 +3228,7 @@ function drawFeedNow(){
     return { id:s.id, rid:s.restaurant_id, restaurant:s.restaurants.name, town:s.restaurants.town,
       slot:s.slot, slotKeys:slotKeysOf(s), text:s.text, title:s.title||null, photo:s.photo_url, rphotos:s.restaurants.photos||[], rhours:s.restaurants.hours_json||null, sortKey:info.sortKey, startMs:info.startMs, whenHTML:info.whenHTML };
   }).filter(Boolean);
-  if(selTowns.size) list=list.filter(s=>selTowns.has(s.town));
+  if(selTowns.size) list=list.filter(s=>selTowns.has(roadTown(s.town)));
   if(selSlots.size) list=list.filter(matchSlots);
   if(showFavoritesOnly) list=list.filter(s=>favoritesSet.has(s.rid));
   let recurringList=[]; let upcomingRecurring=[];
@@ -3249,7 +3249,7 @@ function drawFeedNow(){
       tmSrc.rd=rdata;
     }
   }catch(e){ console.error(e); }
-  if(selTowns.size) recurringList=recurringList.filter(s=>selTowns.has(s.town));
+  if(selTowns.size) recurringList=recurringList.filter(s=>selTowns.has(roadTown(s.town)));
   if(showFavoritesOnly) recurringList=recurringList.filter(s=>favoritesSet.has(s.rid));
   if(selSlots.size) recurringList=recurringList.filter(matchSlots);
   list=[...list, ...recurringList];
@@ -3260,7 +3260,7 @@ function drawFeedNow(){
   renderFeedCardsInto('feed','feedCount',list);
   let upcomingAll=[...upcomingSpecials, ...upcomingRecurring];
   if(selSlots.size) upcomingAll=upcomingAll.filter(matchSlots);
-  if(selTowns.size) upcomingAll=upcomingAll.filter(s=>selTowns.has(s.town));
+  if(selTowns.size) upcomingAll=upcomingAll.filter(s=>selTowns.has(roadTown(s.town)));
   if(showFavoritesOnly) upcomingAll=upcomingAll.filter(s=>favoritesSet.has(s.rid));
   renderUpcomingSectionInto('feedUpcoming', upcomingAll);
   try{ mapDrawn(); }catch(e){ console.error(e); } // the list stands, whatever the map does
@@ -3275,7 +3275,11 @@ const R_PAGE=R_CARD+',phone,address,hours,menu';
 const DEAL='id,restaurant_id,title,text,days,start_time,end_time,all_day,start_open,end_close,slots,photo_url,enabled,confirmed_at,created_at'; // a recurring deal
 const SPECIAL='id,restaurant_id,title,text,slot,slots,start_time,until,until_time,photo_url,created_at'; // a special
 let exploreData=[], exploreDealSet=new Set(), exploreTown='', exploreDeal=false, exploreOpen=false;
-function townRank(town,reg){ const i=((REGIONS[reg||region]||{}).towns||[]).indexOf(town); return i<0?999:i; }
+// The town on the map a place belongs to. The page goes on showing the town as its owner wrote it; only sorting, choosing
+// and the map ask here, so "Westhampton Beach" stands with Westhampton and "hampton bays" with Hampton Bays.
+const NEAR_TOWN={quogue:'Westhampton',remsenburg:'Westhampton',speonk:'Westhampton','east quogue':'Hampton Bays',flanders:'Riverhead','water mill':'Southampton',bridgehampton:'Sag Harbor',sagaponack:'Sag Harbor',noyack:'Sag Harbor',noyac:'Sag Harbor',wainscott:'East Hampton',springs:'East Hampton',napeague:'Amagansett'};
+function roadTown(town,list=TOWNS){ if(list.includes(town)) return town; const k=String(town||'').toLowerCase().replace(/\s+/g,' ').trim(), short=k.replace(/ (beach|village)$/,''); return list.find(x=>{ const y=x.toLowerCase(); return y===k||y===short; })||list.find(x=>x===(NEAR_TOWN[k]||NEAR_TOWN[short]))||town; }
+function townRank(town,reg){ const L=(REGIONS[reg||region]||{}).towns||[], i=L.indexOf(roadTown(town,L)); return i<0?999:i; }
 
 
 function dashMenuToggle(e){ if(e) e.stopPropagation(); const m=document.getElementById('dashMenu'); if(m) m.hidden=!m.hidden; }
@@ -3377,10 +3381,10 @@ function renderExplore(){
     sel.onchange=()=>{exploreTown=sel.value;renderExplore();};
   }
   let list=exploreData.slice();
-  if(exploreTown) list=list.filter(r=>r.town===exploreTown);
+  if(exploreTown) list=list.filter(r=>roadTown(r.town)===exploreTown);
   if(exploreDeal) list=list.filter(r=>exploreDealSet.has(r.id));
   if(exploreOpen) list=list.filter(isOpenNowR);
-  list.sort((a,b)=>townRank(a.town)-townRank(b.town) || (a.name||'').localeCompare(b.name||''));
+  list.sort((a,b)=>townRank(a.town)-townRank(b.town) || (a.town||'').localeCompare(b.town||'') || (a.name||'').localeCompare(b.name||''));
   document.getElementById('exploreCount').textContent=list.length+(lang==='zh'?'':' ')+(list.length===1?t('introRest').replace(/s$/,''):t('introRest'));
   if(!list.length){
     el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t(exploreData.length?'fNone':'emptyTitle')}</div></div>`;
@@ -5059,7 +5063,7 @@ function tmDealsAt(at){
   (tmSrc.rd||[]).forEach(rd=>{ const day=rdLiveDay(rd,at); if(day===null) return; const tt=rdTimesForDay(rd,day);
     out.push({ id:'rd-'+rd.id, rid:rd.restaurant_id, restaurant:rd.restaurants.name, town:rd.restaurants.town, slotKeys:slotKeysOf(rd), text:rd.text, title:rd.title||null, photo:rd.photo_url||null, rphotos:rd.restaurants.photos||[], rhours:rd.restaurants.hours_json||null, recurring:true, endLabel:tt?formatTime12(tt.end):'', startHM:tt&&tt.start?String(tt.start).slice(0,5):'', whenHTML:when }); });
   let r=out;
-  if(selTowns.size) r=r.filter(x=>selTowns.has(x.town));
+  if(selTowns.size) r=r.filter(x=>selTowns.has(roadTown(x.town)));
   if(selSlots.size) r=r.filter(matchSlots);
   if(showFavoritesOnly) r=r.filter(x=>favoritesSet.has(x.rid));
   return r;
@@ -5466,7 +5470,7 @@ function ensurePdfJs(){
 // PDF -> text. Real text layer when there is one (exact), otherwise render the page and OCR it. Max 10 pages.
 async function pdfToText(file,st){
   await ensurePdfJs();
-  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
   const pages=Math.min(pdf.numPages,10), out=[];
   for(let p=1;p<=pages;p++){
     st.textContent=t('scanningMenu')+' (PDF '+p+'/'+pages+')';
@@ -5496,7 +5500,7 @@ const isPdfFile=f=>f&&(f.type==='application/pdf'||/\.pdf$/i.test(f.name||''));
 // PDF -> JPEG image File(s), one per page, so a PDF can go anywhere a photo can.
 async function pdfToImageFiles(file,maxPages){
   await ensurePdfJs();
-  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
   const n=Math.min(pdf.numPages,maxPages||1), out=[];
   for(let p=1;p<=n;p++){
     const page=await pdf.getPage(p);
