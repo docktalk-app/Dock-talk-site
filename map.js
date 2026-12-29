@@ -27,7 +27,7 @@ function tmEvening(){
   const on={}, out=[]; // only at these turns can anything change, so nothing in between is looked at
   [...turns].sort((a,b)=>a-b).forEach(ms=>{
     const live=new Set();
-    tmDealsAt(new LIDate(ms)).forEach(d=>{ live.add(d.id); if(!on[d.id]) out.push(on[d.id]=Object.assign(d,{from:ms,to:end})); });
+    tmDealsAt(new LIDate(ms)).forEach(d=>{ live.add(d.id); if(!on[d.id]) out.push(on[d.id]=Object.assign(d,{from:ms,to:end+864e5})); }); // still on where the handle ends: its end lies beyond, or the last hour would be dark
     Object.keys(on).forEach(id=>{ if(!live.has(on[id].id)){ on[id].to=ms; delete on[id]; } });
   });
   return out;
