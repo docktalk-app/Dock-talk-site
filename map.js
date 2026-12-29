@@ -1548,7 +1548,7 @@ function isleRealName(name,town){ const plain=x=>String(x||'').toLowerCase().rep
    x, y: the middle of its foot, w: its width in points. Gives back its height. */
 const isleShots=new Map(), ISLE_SIZES=[16,26,40,58,84,120,180];
 function isleReal(g,name,x,y,w,C,lit,dpr=2,shade=null){
-  const h=ISLE_REAL[name], late=(name.length*7+name.charCodeAt(1))%10/10, n=isleClamp((Math.round(C.n*10+late-.5)-late+.5)/10), l=Math.round(lit*5)/5, size=ISLE_SIZES.find(v=>v>=w)||Math.ceil(w), key=[name,size,n.toFixed(2),l,dpr,shade?shade[0]:''].join('|'); let p=isleShots.get(key); // late: not every house changes its light in the same frame
+  const h=ISLE_REAL[name], late=(name.length*7+name.charCodeAt(1))%10/10, n=isleClamp((Math.round(C.n*10+late-.5)-late+.5)/10), l=Math.round(lit*5)/5, size=ISLE_SIZES.find(v=>v>=w)||Math.ceil(w), key=[isle.way,name,size,n.toFixed(2),l,dpr,shade?shade[0]:''].join('|'); let p=isleShots.get(key); // late: not every house changes its light in the same frame
   if(!p){ if(isleShots.size>160) isleShots.delete(isleShots.keys().next().value); p=document.createElement('canvas'); const k=size/100*dpr; p.width=Math.ceil(126*k); p.height=Math.ceil(114*k); const q=p.getContext('2d'); q.setTransform(k,0,0,k,63*k,112*k); h(q,{...C,n},l,size); if(shade){ q.globalCompositeOperation='source-atop'; q.fillStyle=isleRgb(shade[1],(.34-.31*l)*shade[2]); q.fillRect(-70,-120,140,130); } isleShots.set(key,p); }
   const u=w/100; g.drawImage(p,x-63*u,y-112*u,126*u,114*u); return h.top*u; }
 /* ---- a banner on the house ----
