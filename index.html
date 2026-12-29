@@ -4297,7 +4297,7 @@ function doorPhoto(input){ const file=input.files&&input.files[0]; if(!file) ret
 function doorSignup(){
   if(!doorName()){ doorBox('drName').focus(); return; } const deal=doorBox('drDeal').value.trim();
   goScreen('screenGate'); showStep('stepSignup'); doorCalm(); const reg=doorBox('rsRegion'); if(reg.value!==region){ reg.value=region; onSignupRegionChange(); }
-  doorBox('rsName').value=doorName(); if(door.town) doorBox('rsTown').value=door.town; doorBox('stepSignup').classList.toggle('short',!!door.town);
+  doorBox('rsName').value=doorName(); if(door.town) doorBox('rsTown').value=door.town; doorBox('stepSignup').classList.toggle('short',!!door.town&&doorBox('rsTown').value===door.town);
   const card=doorBox('rsCard'); card.hidden=false; card.innerHTML=`<canvas aria-hidden="true"></canvas><div><b>${esc(doorName())}</b><small>${esc([deal,door.town].filter(Boolean).join(' · '))}</small></div><button type="button" onclick="goBack()" data-i18n="drEdit">${esc(t('drEdit'))}</button>`; // their house comes along, lights on
   door.draw=()=>{ const c=card.querySelector('canvas'); if(window.isleLot&&c?.offsetParent) isleLot(c,1,door.kind,roadTown(door.town),doorNear(),card.querySelector('div').offsetHeight); }; door.draw(); mapAsk(); Promise.resolve(mapAsked).then(()=>door.draw()).catch(()=>{}); if(window.ResizeObserver&&!door.eye) (door.eye=new ResizeObserver(()=>door.draw())).observe(card);
 }
@@ -4306,6 +4306,7 @@ function doorDeal(){ // their first evening: the special they typed on the card 
 }
 
 async function submitRestaurantSignup(){
+  if(joining) return; // a second press while the first is under way
   const name = document.getElementById('rsName').value.trim();
   const town = document.getElementById('rsTown').value;
   const rsRegion = document.getElementById('rsRegion').value;
@@ -4326,7 +4327,7 @@ async function submitRestaurantSignup(){
   known=known||!!signUpData?.user&&Array.isArray(signUpData.user.identities)&&!signUpData.user.identities.length;
   if(known&&!await cameAgain(email,password)){ st.textContent=t('emailInUse'); st.className='status-msg err'; return; }
   const {error:insertError} = await sb.from('restaurants').insert({region:rsRegion, name, town, phone: phone||null, email, status:'pending'});
-  if(insertError){ console.error(insertError); if(known) await endLogin('stay'); st.textContent=t('dhNot'); st.className='status-msg err'; return; }
+  if(insertError){ console.error(insertError); if(known) await outKeeping(); st.textContent=t('dhNot'); st.className='status-msg err'; return; }
   st.textContent='';
   await endLogin('stay'); showStep('stepRestaurantWelcome');
   }finally{ joining=false; }
@@ -4336,8 +4337,10 @@ let joining=false; // while the account is being made, a login without a restaur
 async function cameAgain(email,password){
   const {data,error}=await sb.auth.signInWithPassword({email,password}).then(r=>r,error=>({error})); if(error||!data?.session) return false;
   const own=data.user?.user_metadata?.region?await Promise.resolve(myRestaurants(data.user.email)).then(r=>r,error=>({error})):null; if(own&&!own.error&&own.data&&!own.data.length) return true;
-  const typed=['rsName','rsPhone','rsEmail','rsPassword'].map(id=>[id,document.getElementById(id).value]); await endLogin('stay'); typed.forEach(([id,x])=>{ document.getElementById(id).value=x; }); return false; // the form stays as it was typed
+  await outKeeping(); return false;
 }
+async function outKeeping(){ const typed=['rsName','rsPhone','rsEmail','rsPassword'].map(id=>[id,document.getElementById(id).value]); await endLogin('stay'); typed.forEach(([id,x])=>{ document.getElementById(id).value=x; }); } // signed out, and the form stays as it was typed
+const atJoin=()=>!joining&&document.querySelector('.screen.active')?.id==='screenGate'&&document.getElementById('stepSignup').classList.contains('active'); // somebody is filling in the last step: a login this phone already had, arriving now, leaves them there
 
 
 /* ══════════ ADMIN (select any restaurant, post on its behalf; also creates unclaimed listings) ══════════ */
@@ -4638,7 +4641,7 @@ async function handleSession(session){
   if(!owned || still?.user.id!==uid || (!admin && !owned.data.length)){ authRouted=false; routedUid=null; accountMissing(true); return; }
   accountMissing(false);
   // Somebody who has begun to read meanwhile stays there; the button at the top leads to their own page.
-  const from=document.querySelector('.screen.active')?.id, reading=cameBack||from!=='screenIntro'&&from!=='screenGate';
+  const from=document.querySelector('.screen.active')?.id, reading=cameBack||atJoin()||from!=='screenIntro'&&from!=='screenGate';
   ownerRestaurants = owned.data; try{ localStorage.setItem('dt_home',ownerRestaurants.length?'owner':admin.data?'admin':'diner'); }catch(e){} // where the next start leads
   ownerEmail = email;
   if(ownerRestaurants.length) trackEvent('auth_session',{meta:{role:'owner'}});
@@ -4666,7 +4669,7 @@ async function handleSession(session){
   gwEnter();
   const active=document.querySelector('.screen.active')?.id;
   // Returning diner with a saved login: skip the intro and go straight to the feed.
-  if(!cameBack&&(active==='screenGate'||active==='screenIntro')){ navStack=['screenIntro']; goScreen('screenDiner'); }
+  if(!cameBack&&!atJoin()&&(active==='screenGate'||active==='screenIntro')){ navStack=['screenIntro']; goScreen('screenDiner'); }
   else if(active==='screenDiner'){ buildFilters(); loadFeed(); }
   else if(active==='screenFavorites') loadFavoritesScreen();
   else if(active==='screenDetail'){ detailLater(); updateFavBtn(); } // opened before the login was known, from a shared link above all
@@ -5147,7 +5150,7 @@ let hqPorch=null, hqWaitT=0, hqSince=0, hqAsked=0;
 const hqLater=()=>{ clearTimeout(hqWaitT); const m=(Date.now()-hqSince)/6e4; hqWaitT=setTimeout(hqAsk,m<5?15e3:m<30?6e4:3e5); };
 function hqWaits(){ // looks again every quarter of a minute, slower after a while, only while the page is in sight, and at once when it comes back
   const r=ownerRestaurants[0], cv=document.getElementById('hqPorch'), kept=doorKept(), deal=kept&&r&&doorPlain(kept.name)===doorPlain(r.name)&&kept.deal; if(!r) return;
-  document.getElementById('hqPName').textContent=dhT('hqLine',{n:r.name}).replace(/&amp;/g,'&').replace(/&#39;/g,"'"); document.getElementById('hqPDeal').innerHTML=deal?`<span>${dhT('hqThen')}</span><b>${hqRed(deal)}</b>`:'';
+  document.getElementById('hqPName').textContent=t('hqLine').replace('{n}',()=>r.name); document.getElementById('hqPDeal').innerHTML=deal?`<span>${dhT('hqThen')}</span><b>${hqRed(deal)}</b>`:'';
   hqPorch?.stop(); hqHouses().then(H=>{ hqPorch=H.stage(cv,{name:r.name,town:r.town,id:r.id,B:hqBare,time:'dusk',foot:16,over:16,sun:-4,lit:0}); }).catch(()=>{}); hqSince=Date.now(); hqLater();
 }
 async function hqAsk(){
