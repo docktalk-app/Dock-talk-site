@@ -498,9 +498,10 @@ function islePuller(){
   const T=isle.t, rail=document.getElementById('isleRail'), orb=document.getElementById('isleOrb'); isle.range=document.getElementById('isleRange'); isle.grip=document.getElementById('isleGrip'); isle.orb=orb;
   const at=x=>T.from+(x-T.x0-ISLE_EDGE)/(T.w-2*ISLE_EDGE)*(T.to-T.from);
   [rail,orb].forEach(el=>{
-    el.addEventListener('pointerdown',e=>{ e.stopPropagation(); if(e.button||!T.open) return; T.down=true; T.touched=true; sdSeen(); T.off=el===orb||Math.abs(e.clientX-isleX())<34?e.clientX-isleX():0; try{ el.setPointerCapture(e.pointerId); }catch(x){} if(Math.abs(e.clientX-T.off-isleX())>12) T.trip=performance.now(); islePull(at(e.clientX-T.off)); });
+    el.addEventListener('pointerdown',e=>{ e.stopPropagation(); if(e.button||!T.open||e.pointerType==='touch'&&e.clientX<20) return; /* from the very edge it's the way back */ T.down=true; T.was=T.goal; T.touched=true; sdSeen(); T.off=el===orb||Math.abs(e.clientX-isleX())<34?e.clientX-isleX():0; try{ el.setPointerCapture(e.pointerId); }catch(x){} if(Math.abs(e.clientX-T.off-isleX())>12) T.trip=performance.now(); islePull(at(e.clientX-T.off)); });
     el.addEventListener('pointermove',e=>{ if(T.down){ e.stopPropagation(); islePull(at(e.clientX-T.off)); } });
-    const end=()=>{ if(!T.down) return; T.down=false; islePull(T.goal); try{ const m=Math.round((T.goal-T.from)/1800000); trackEvent('tm_slide',{meta:{a:m,b:m}}); }catch(e){} }; el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end); el.addEventListener('click',e=>e.stopPropagation());
+    const end=()=>{ if(!T.down) return; T.down=false; islePull(T.goal); try{ const m=Math.round((T.goal-T.from)/1800000); trackEvent('tm_slide',{meta:{a:m,b:m}}); }catch(e){} }; el.addEventListener('pointerup',end); el.addEventListener('pointercancel',()=>{ if(T.down) islePull(T.was); T.down=false; }); // taken over by the browser: the clock is where it was
+    el.addEventListener('click',e=>e.stopPropagation());
   });
   isle.range.addEventListener('input',()=>{ T.touched=true; islePull(T.from+isle.range.value*60000); });
 }
@@ -680,7 +681,7 @@ function isleGrow(h){
   const up=()=>{ if(y1===null) return; y1=null; if(dy>10) k.pulled=performance.now(); if(dy>34) isleShut(); else if(el.style.translate){ el.style.translate=''; if(dy>4&&!isleCalm()) el.animate([{translate:`0 ${dy}px`},{translate:'0 0'}],{duration:220,easing:'ease-out'}); } }; el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up);
 }
 function isleShut(now){
-  const l=layers.indexOf(isleShut), k=isle.card; if(l>=0) layers.splice(l,1); if(!k) return; isle.card=null; if(k.h.door) k.h.door.classList.remove('told'); isle.el.classList.remove('reading','tight'); const e=k.el; e.style.pointerEvents='none'; if(now||isleCalm()||!e.isConnected) return e.remove();
+  const l=layers.indexOf(isleShut), k=isle.card; if(l>=0) layers.splice(l,1); if(!k) return; isle.card=null; if(k.h.door) k.h.door.classList.remove('told'); isle.el.classList.remove('reading','tight'); const e=k.el; e.style.pointerEvents='none'; if(now||isleCalm()||!e.isConnected||document.documentElement.classList.contains('at-once')) return e.remove();
   const go=e.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.35)'}],{duration:260,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'}); go.onfinish=()=>e.remove(); setTimeout(()=>e.remove(),500);
 }
 function isleBeside(e){ // a tap anywhere on the map while a card is open
