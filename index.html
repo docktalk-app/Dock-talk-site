@@ -2813,10 +2813,11 @@ function kindsHTML(){ // everything, the four times of day, and with an account 
 // "Near me": the towns in the list go by how far their nearest restaurant is. Only the distances are here (in miles, by town), and only until the page is closed.
 let nearBy=null;
 const nearMay=()=>!window.Capacitor?.isNativePlatform?.()||!!window.Capacitor.Plugins?.Geolocation; // in the iPhone app only once it brings the phone's own question
+const nextUp=(a,b)=>a.sortKey-b.sortKey||(nearBy?(nearBy[roadTown(a.town)]??1e6)-(nearBy[roadTown(b.town)]??1e6):0); // of those that start together, the nearest first
 function nearSet(by){ nearBy=by; kindDone(); }
 function nearTell(x){ const e=document.getElementById('nearSay'); e.textContent=x; e.hidden=!x; }
 function kindNear(){ nearTell(''); if(nearBy) return nearSet(null); mapAsk(); Promise.resolve(mapAsked).then(()=>{ const go=n=>window.isle?.houses?.length?isleNearMe(true):n>0?setTimeout(()=>go(n-1),150):nearTell(t('nearLost')); go(40); },()=>nearTell(t('nearLost'))); }
-function kindAll(){ nearBy=null; nearTell(''); selSlots.clear(); showFavoritesOnly=false; kindDone(); }
+function kindAll(){ window.isleNearOff?.(); nearBy=null; nearTell(''); selSlots.clear(); showFavoritesOnly=false; kindDone(); }
 function kindSlot(i){ selSlots.has(i)?selSlots.delete(i):selSlots.add(i); kindDone(); }
 function kindFav(){ showFavoritesOnly=!showFavoritesOnly; trackEvent('filter_tap',{meta:{l:'\u2665 '+t('myFavorites'),on:showFavoritesOnly?1:0}}); kindDone(); }
 function kindDone(){ buildFilters(); if(feedRows) drawFeed(); }
@@ -3310,7 +3311,7 @@ function drawFeedNow(){
   let upcomingAll=[...upcomingSpecials, ...upcomingRecurring];
   if(selSlots.size) upcomingAll=upcomingAll.filter(matchSlots);
   if(showFavoritesOnly) upcomingAll=upcomingAll.filter(s=>favoritesSet.has(s.rid));
-  if(later){ tmUpcomingCache=upcomingAll.sort((a,b)=>a.sortKey-b.sortKey); quietHour(upGroupBy(tmUpcomingCache)[0]); if(!listDue) listDue=setTimeout(()=>tonightFrom(tonight.at,tonight.on,tonight.town,true),6000); listLook(); }
+  if(later){ tmUpcomingCache=upcomingAll.sort(nextUp); quietHour(upGroupBy(tmUpcomingCache)[0]); if(!listDue) listDue=setTimeout(()=>tonightFrom(tonight.at,tonight.on,tonight.town,true),6000); listLook(); }
   else renderUpcomingSectionInto('feedUpcoming', upcomingAll);
   try{ mapDrawn(); }catch(e){ console.error(e); } // the list stands, whatever the map does
 }
@@ -5210,7 +5211,7 @@ function quietHour(g){
 }
 function renderComingUpFeed(upcomingList){
   const el=document.getElementById('feedUpcoming'); if(!el) return;
-  tmUpcomingCache=upcomingList.slice().sort((a,b)=>a.sortKey-b.sortKey); quietHour(upGroupBy(tmUpcomingCache)[0]); patchHTML(el,laterRows()); listLook();
+  tmUpcomingCache=upcomingList.slice().sort(nextUp); quietHour(upGroupBy(tmUpcomingCache)[0]); patchHTML(el,laterRows()); listLook();
   if(tmUnlocked()&&tmCame()==='1'&&el.closest('.active')){ tmCame(0); setTimeout(()=>{ if(scrollY<5&&tmUpcomingCache.length) window.scrollTo(0,el.getBoundingClientRect().top+scrollY-document.querySelector('.nav').offsetHeight-24); }); } // somebody made an account to see what is coming: there it is
 }
 function renderUpcomingSectionInto(elId, upcomingList, shut=''){ // shut: what stands below for somebody without an account
