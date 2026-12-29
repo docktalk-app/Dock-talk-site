@@ -19,7 +19,7 @@ function isleHouse(g,x,y,w,kind,lit,C,big,o){ // returns its height
   g.fillStyle=isleRgb(wall); g.fillRect(l,top,w,h+1); g.fillStyle=isleRgb(C.roof); g.beginPath(); let roof;
   if(kind===0){ roof=w*.36; g.moveTo(l-w*.06,top); g.lineTo(x,top-roof); g.lineTo(r+w*.06,top); } else if(kind===1){ roof=w*.26; g.moveTo(l-w*.05,top); g.lineTo(l+w*.16,top-roof); g.lineTo(r-w*.16,top-roof); g.lineTo(r+w*.05,top); } else if(kind===2){ roof=w*.34; g.moveTo(l-w*.05,top); g.lineTo(l+w*.3,top-roof); g.lineTo(l+w*.62,top); g.lineTo(l+w*.74,top-roof*.6); g.lineTo(r+w*.05,top); } else { roof=w*.3; g.moveTo(l-w*.05,top); g.lineTo(l+w*.08,top-roof*.55); g.lineTo(x+w*.06,top-roof); g.lineTo(r+w*.05,top); }
   g.fill(); if(w>16){ g.fillRect(r-w*.26,top-roof*.95,w*.09,roof*.7); }
-  const glass=lit>0?`rgba(255,${196+kind*6},112,${(.25+.75*lit)*(.35+.65*n)})`:isleRgb(isleBlend(C.wall,n>.5?[70,84,104]:[70,84,96],.4)); g.fillStyle=glass;
+  const shut=isleBlend(C.wall,n>.5?[70,84,104]:[70,84,96],isleMix(.72,.4,n)), glass=isleRgb(isleBlend(shut,[255,isleMix(204,196+kind*6,n),isleMix(74,112,n)],lit)); g.fillStyle=glass;
   if(w<13) g.fillRect(l+w*.18,top+h*.3,w*.64,h*.42);
   else { const k=big?3:2, u=w*.8/k; for(let i=0;i<k;i++) g.fillRect(l+w*.1+i*u+u*.12,top+h*.2,u*.76,h*.38); if(big){ g.fillRect(l+w*.12,top+h*.68,w*.2,h*.2); g.fillStyle=lit>0?`rgba(255,226,170,${.5+.5*lit})`:isleRgb(C.roof); g.fillRect(x-w*.08,top+h*.64,w*.18,h*.36); g.fillStyle=lit>0?'#C8372D':isleRgb(C.roof); g.beginPath(); g.moveTo(l+w*.06,top+h*.62); g.lineTo(r-w*.06,top+h*.62); g.lineTo(r-w*.02,top+h*.7); g.lineTo(l+w*.02,top+h*.7); g.fill(); } }
   if(o) o.box=[l,top-roof,w,h+roof]; return h+roof;
@@ -47,7 +47,7 @@ const ISLE_PART={
   // brick or clapboard: thin courses, and for brick a few joints
   courses(g,c,x,y,w,h,step,joints){ const p=[]; for(let i=1;i*step<h;i++){ const Y=y+i*step; p.push(x,Y,x+w,Y); if(joints) for(let X=x+(i%2?4:8);X<x+w;X+=8) p.push(X,Y,X,Y+Math.min(step,y+h-Y)); } ISLE_PART.lines(g,c,.35,p); },
   // glass: dark by day, dark with a little moon in it by night, warm once a deal is on
-  glass(g,C,lit,x,y,w,h){ g.fillStyle=isleRgb(isleBlend(isleBlend([88,102,112],[38,50,70],C.n),[255,200,112],lit*Math.min(.96,.3+1.1*C.n))); g.fillRect(x,y,w,h); if(w>7){ g.fillStyle=`rgba(255,255,255,${(.15-.07*C.n)*(1-lit*C.n)})`; g.beginPath(); g.moveTo(x+w*.16,y); g.lineTo(x+w*.46,y); g.lineTo(x+w*.22,y+h); g.lineTo(x,y+h); g.lineTo(x,y+h*.55); g.fill(); } },
+  glass(g,C,lit,x,y,w,h){ g.fillStyle=isleRgb(isleBlend(isleBlend([88,102,112],[38,50,70],C.n),isleBlend([255,204,74],[255,200,112],C.n),lit*.96)); g.fillRect(x,y,w,h); if(w>7){ g.fillStyle=`rgba(255,255,255,${(.15-.07*C.n)*(1-lit*C.n)})`; g.beginPath(); g.moveTo(x+w*.16,y); g.lineTo(x+w*.46,y); g.lineTo(x+w*.22,y+h); g.lineTo(x,y+h); g.lineTo(x,y+h*.55); g.fill(); } },
   // light that falls on the wall from above, by night
   wash(g,C,lit,x,y,w,h){ const a=C.n*(.08+.5*lit); if(a<.02) return; g.save(); g.beginPath(); g.rect(x,y,w,h); g.clip(); g.translate(x+w/2,y+h*.62); g.scale(1,h/w*1.25); const q=g.createRadialGradient(0,0,0,0,0,w*.52); q.addColorStop(0,`rgba(255,214,120,${a})`); q.addColorStop(.55,`rgba(255,206,110,${a*.62})`); q.addColorStop(1,'rgba(255,190,90,0)'); g.fillStyle=q; g.fillRect(-w/2,-w*2,w,w*4); g.restore(); },
   // a striped awning that comes forward; a, b: the two colours; drop: the hanging edge with its scallops
