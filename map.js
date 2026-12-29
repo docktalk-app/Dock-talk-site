@@ -639,8 +639,9 @@ function isleGrow(h){
     // The whole island: under the house where it fits above the hour's handle and the bar at the bottom, else above it in the place of the clock, else wherever all of it is in sight.
     const box=isle.map.getBoundingClientRect(), grip=document.getElementById('isleGrip').getBoundingClientRect(), bar=document.getElementById('tabbar').getBoundingClientRect(), end=Math.min(isle.map.clientHeight,grip.height?grip.top-box.top:1e4,bar.height?bar.top-box.top:1e4)-8, high=isle.wide?8+(isle.inset||0):8+under; // under: what the page's bar hides of the map once somebody has scrolled
     if(y+32+H<=end){ down=true; y0=y+32; } else if(y0>=high) isle.el.classList.add('tight'); else { over=true; y0=Math.min(top,end-H); if(y0<top){ y0=Math.max(high-under,y0); isle.el.classList.add('tight'); } } } }
-  const free=!isle.wide&&isleFree(y0,H), L0=free&&s&&x>left0+free-24?x-W/2:left0, left=isleClamp(x-w/2,L0+10,Math.max(L0+10,L0+(free||W-10)-w)), tip=isleClamp(x-left,20,w-20); el.style.left=left.toFixed(1)+'px'; el.style.top=y0.toFixed(1)+'px'; el.style.setProperty('--tip',tip.toFixed(1)+'px'); el.classList.toggle('down',down); el.classList.toggle('over',over); el.style.transformOrigin=`${tip}px ${down?'-9px':'calc(100% + 9px)'}`;
-  if(s&&(L0!==left0||x<left0+30||x>left0+W-30)) isle.ride.scrollTo({left:isle.ride.scrollLeft+x-left0-W/2,behavior:isleCalm()?'auto':'smooth'});
+  const free=!isle.wide&&isleFree(y0,H), far=s&&(x<left0+30||x>left0+W-30||free&&x>left0+free-24), L0=far?isleClamp(x-W/2,-s.x,isle.ride.scrollWidth-W-s.x):left0, /* a house at the edge comes to the middle first, and the card stands where it will be */ left=isleClamp(x-w/2,L0+10,Math.max(L0+10,L0+(free||W-10)-w)), tip=isleClamp(x-left,20,w-20); el.style.left=left.toFixed(1)+'px'; el.style.top=y0.toFixed(1)+'px'; el.style.setProperty('--tip',tip.toFixed(1)+'px'); el.classList.toggle('down',down); el.classList.toggle('over',over); el.style.transformOrigin=`${tip}px ${down?'-9px':'calc(100% + 9px)'}`;
+  if(far) isle.ride.scrollTo({left:isle.ride.scrollLeft+x-left0-W/2,behavior:isleCalm()?'auto':'smooth'});
+  if(!isle.wide){ const hid=document.getElementById('nav').getBoundingClientRect().bottom+8-(s?isle.el:isle.map).getBoundingClientRect().top-y0; if(hid>0) pageUp(Math.max(0,scrollY-hid)); } // somebody had scrolled a little: the page comes down until all of the card is in sight
   if(isleCalm()) el.animate([{opacity:0},{opacity:1}],{duration:200});
   else { const o={duration:720,easing:'cubic-bezier(.45,.05,.2,1)'}; el.animate([{transform:'scale(.08)'},{transform:'none'}],o); el.animate([{opacity:0},{opacity:1}],{duration:160}); [...el.children].forEach(c=>c.animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],{duration:720,easing:'ease-out'})); }
   let y1=null, dy=0; el.addEventListener('pointerdown',e=>{ y1=e.clientY; dy=0; }); el.addEventListener('pointermove',e=>{ if(y1===null) return; dy=Math.max(0,e.clientY-y1); if(dy>4) el.style.translate=`0 ${dy}px`; });
@@ -1392,7 +1393,7 @@ const ISLE_CSS=`/* ══════════ THE SOUTH FORK FROM ABOVE ("is
 .isle-say{min-width:0;margin-right:auto;}
 .isle-round{width:44px;padding:0;justify-content:center;flex:none;}
 html[data-theme] body .isle-title{font:500 29px/1.05 'Newsreader',serif!important;letter-spacing:-.5px;color:#fff;margin:0;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums;}
-.isle-sub{font-size:14.5px;font-weight:600;line-height:1.25;margin-top:1px;white-space:nowrap;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.86);}
+.isle-sub{font-size:14.5px;font-weight:600;line-height:1.25;margin-top:1px;text-wrap:balance;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.86);}
 .isle.light .isle-title,.isle.light .isle-sub,html[data-theme] body .isle.light .isle-title{color:#141414;}
 .isle-pill{display:inline-flex;align-items:center;gap:7px;min-height:44px;border:0;border-radius:10px;padding:0 16px;background:#1A2333;color:#fff;font:600 15px/1 'Libre Franklin',sans-serif;cursor:pointer;white-space:nowrap;}
 .isle-pill svg{width:16px;height:16px;flex:none;}

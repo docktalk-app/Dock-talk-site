@@ -2833,7 +2833,7 @@ function patchNode(old,w){
 // even when a deal above it ends or a new one comes in. A reader who hasn't
 // scrolled past a card yet simply sees the new list.
 let upUntil=0; // on the way up to the map: the redraw that comes with it leaves the page alone
-function pageUp(){ if(scrollY<8) return; upUntil=performance.now()+1500; window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}); }
+function pageUp(to=0){ if(scrollY-to<1) return; upUntil=performance.now()+1500; window.scrollTo({top:to,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}); }
 function keepPlace(redraw,marks='.screen.active .feed-card',eye=0){ // eye: hold the part that is being read, the last one that begins above this height
   if(performance.now()<upUntil&&!eye) return redraw();
   const nav=document.querySelector('.nav').getBoundingClientRect().bottom;
