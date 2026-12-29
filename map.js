@@ -469,7 +469,7 @@ function isleSetUp(){
 function isleSize(){
   isle.W=isle.el.offsetWidth||innerWidth; isle.tall=innerHeight; const W=isle.W, nav=document.querySelector('.nav').offsetHeight, bar=document.getElementById('tabbar').offsetHeight||66;
   isle.inset=document.querySelector('.isle-top').offsetTop-(W>700?20:11);
-  if(isle.wide){ const tabs=document.getElementById('tabbar'); isle.bar=(tabs.offsetHeight||66)+Math.max(0,parseFloat(getComputedStyle(tabs).bottom)||0)+4; isleRoot.style.setProperty('--bar',isle.bar+'px'); isle.full=isle.low=innerHeight+22-(parseFloat(getComputedStyle(isle.el.nextElementSibling).bottom)||0)|0; } else isle.full=isle.low=isleClamp(innerHeight-nav-bar-150,384,Math.max(384,Math.min(innerHeight*.72,620)))|0; // a big block, and below it always the first deal. The same for the map and the ride: nothing moves up or down while a finger pulls sideways
+  if(isle.wide){ const tabs=document.getElementById('tabbar'); isle.bar=(tabs.offsetHeight||66)+Math.max(0,parseFloat(getComputedStyle(tabs).bottom)||0)+4; isleRoot.style.setProperty('--bar',isle.bar+'px'); isle.full=isle.low=innerHeight+22-(parseFloat(getComputedStyle(isle.el.nextElementSibling).bottom)||0)|0; } else isle.full=isle.low=isleClamp(innerHeight-nav-bar-174,356,Math.max(384,Math.min(innerHeight*.72,620)))|0; // a big block, and below it always the first deal. The same for the map and the ride: nothing moves up or down while a finger pulls sideways
    const sheet=isle.el.nextElementSibling; isle.t.x0=sheet.offsetLeft; isle.t.w=sheet.offsetWidth;
   isle.dpr=Math.min(W>900?1.5:2,devicePixelRatio||1); isle.H=isle.full+30; isle.hy=Math.round(isleHome().hy); isle.big=document.getElementById('isleProbe').offsetHeight>21;
   // where the street runs, and how big a house is: f its feet, k its size, street how broad the road is
@@ -1532,7 +1532,6 @@ html.isle-wide.isle-on,html.isle-wide.isle-on body{overflow:hidden;height:100%;o
 @media (min-width:700px){.isle-heaven i{width:38px;height:38px;}.isle-ride{cursor:grab;}}
 @media (prefers-reduced-motion:reduce){.isle-beam b{animation:none;}.isle-door i,.isle-door span,.isle-towns li,.isle-string{transition:none!important;}}
 /* in a town the round button steps up into the sky, away from the houses */
-.isle-on .isle.town .isle-grow{bottom:auto;top:62px;right:14px;}
 .isle-grow{pointer-events:auto;}
 /* pictures of all towns lie at the bottom, then the doors, the signs, and on top the cards: also over the next town's picture */
 .isle-sec canvas{z-index:0;}.isle-door{z-index:1;}.isle-post{z-index:2;}
@@ -1631,7 +1630,7 @@ html[data-theme] body .isle-grown b{display:block;font:500 19px/1.15 'Newsreader
 /* ---- the map as a card in tonight's list ---- */
 /* ---- tonight's page: the block on top, the list below; full screen keeps the bars and has the list as a sheet ---- */
 .isle-on .isle-top{align-items:center;gap:8px;}#isleWholeOne{order:1;}#isleShrink{order:2;}#isleNextOne{order:3;padding:0 11px 0 15px;}#isleNextOne[hidden]{display:none;}#isleWholeOne svg{width:20px;height:20px;}#isleWholeOne.on{background:#fff;color:#141414;}.isle.light #isleWholeOne.on{background:#141414;color:#fff;}
-.isle-on .isle.town .isle-grow{top:64px;}@media (min-width:700px){.isle-on .isle.town .isle-grow{top:82px;right:32px;}}
+.isle-on .isle .isle-grow{top:64px;right:14px;bottom:auto;}@media (min-width:700px){.isle-on .isle .isle-grow{top:82px;right:32px;}}
 .isle-on:not(.isle-wide) .isle.reading .isle-grow{opacity:1;visibility:visible;z-index:8;}.isle-on:not(.isle-wide) .isle-grown{max-width:min(calc(100vw - 76px),290px);}.isle-on:not(.isle-wide) .isle-grown.bare{max-width:min(calc(100vw - 76px),310px);}
 .isle-grown.bare .isle-grown-in>i{display:none;}.isle-grown.bare .isle-grown-in{padding-left:14px;}
 html[data-theme].isle-on:not(.isle-wide) body .isle:not(.big) .ahead .isle-title{font-size:21px;line-height:1.3;}

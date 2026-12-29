@@ -1216,7 +1216,7 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
 /* ── tonight: the map as a block on top, every deal right below it. The block's place and a small picture are here from the first moment; the map itself is in map.js and comes once the deals stand ── */
 .map-fork{display:block;--sky:#D3E9F1;--sea:#67A5CC;--land:#A9C08D;--sand:#F3E9CF;--lamp:#C8372D;}.map-late .map-fork{--sky:#223458;--sea:#2A4166;--land:#0F1720;--sand:#3A3A3C;--lamp:#FFC361;}
 .map-fork circle{stroke:var(--lamp);stroke-width:var(--ring,0);}
-.isle{position:relative;overflow:hidden;height:var(--isle-h,clamp(384px,calc(100dvh - 260px),620px));background:linear-gradient(#D3E9F1 30%,#67A5CC 30%);}.map-late .isle{background:linear-gradient(#223458 30%,#2A4166 30%);}
+.isle{position:relative;overflow:hidden;height:var(--isle-h,clamp(356px,calc(100dvh - 284px),620px));background:linear-gradient(#D3E9F1 30%,#67A5CC 30%);}.map-late .isle{background:linear-gradient(#223458 30%,#2A4166 30%);}
 .isle>.map-fork{position:absolute;left:0;top:calc(30% - 7.5vw);width:100%;height:auto;}
 #screenDiner .inner{position:relative;z-index:3;margin-top:-22px;min-height:100vh;padding-top:8px;border-radius:20px 20px 0 0;background:var(--sand-light);display:flex;flex-direction:column;}
 #screenDiner .hd2{padding-top:0;min-height:36px;}html[data-theme] body #screenDiner .hd2 .page-title{font-size:25px!important;}
@@ -1234,7 +1234,7 @@ html[data-theme] body .tn-side .fav-btn{position:relative;z-index:1;width:44px;h
 /* somebody reads with large letters: the map says so (isle-letters) */
 html[data-theme].isle-letters body #screenDiner .hd2 .page-title{font-size:14.5px!important;}.isle-letters .tn-kinds button{font-size:10.5px;}html[data-theme].isle-letters body .tn-town h3{font-size:14px!important;}.isle-letters .tn-town button{font-size:9px;}
 html[data-theme].isle-letters body .tn-w b{font-size:12.5px!important;}.isle-letters .tn-w span{font-size:10.5px;}.isle-letters .tn-w small{font-size:9px;}html[data-theme].isle-letters body .tn-side strong{font-size:14px!important;}.isle-letters .tn-side strong i{font-size:7.5px;}html[data-theme].isle-letters body .tn-side .fav-btn{font-size:12px;}.isle-letters .tn-row>i{display:none;}html[data-theme].isle-letters body .feed-card.tn-row{padding:10px 4px 10px 14px;}
-@media (min-width:700px){.isle{height:var(--isle-h,clamp(384px,min(calc(100dvh - 266px),72dvh),620px));}}
+@media (min-width:700px){.isle{height:var(--isle-h,clamp(356px,min(calc(100dvh - 290px),72dvh),620px));}}
 /* The admin's page (admin.js, admin.css) stands in front of the one before it, which shows only if those files don't come */
 #screenAdmin>.inner{display:none}
 #screenAdmin.plain>.inner{display:block}
