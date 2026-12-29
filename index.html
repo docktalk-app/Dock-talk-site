@@ -4379,9 +4379,10 @@ async function adminSelectRestaurant(id){
   goScreen('screenDashboard'); await loadDashboard();
 }
 async function photosGo(id){ // the photos of a restaurant an admin has just removed: all of its folder, nothing else. False: some are still there
-  if(!id) return false; const box=sb.storage.from('specials-photos'), soon=q=>Promise.race([q.then(r=>r,error=>({error})),new Promise(ok=>setTimeout(()=>ok({error:'no answer'}),15000))]); let last='';
-  for(;;){ const {data,error}=await soon(box.list(id,{limit:1000})); if(error) return false; const names=data.map(f=>`${id}/${f.name}`), key=names.join(); if(!names.length) return true;
-    if(key===last){ console.error('photos the login may not remove',id); return false; } last=key; if((await soon(box.remove(names))).error) return false; }
+  if(!id) return false; const box=sb.storage.from('specials-photos'), soon=q=>Promise.race([q.then(r=>r,error=>({error})),new Promise(ok=>setTimeout(()=>ok({error:'no answer'}),15000))]); let last='', miss=0;
+  for(;;){ const {data,error}=await soon(box.list(id,{limit:1000})); let bad=error; if(!bad){ const names=data.map(f=>`${id}/${f.name}`), key=names.join(); if(!names.length) return true;
+    if(key===last){ console.error('photos the login may not remove',id); return false; } last=key; bad=(await soon(box.remove(names))).error; }
+    if(bad){ if(++miss===3) return false; last=''; await new Promise(ok=>setTimeout(ok,600*miss)); } } // an answer that got lost: look again, three times. The restaurant is off the page by now, so nobody could press a second time
 }
 async function adminDeleteRestaurant(id, btn){
   if(btn.dataset.confirming !== 'yes'){
