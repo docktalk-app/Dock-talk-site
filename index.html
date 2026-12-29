@@ -55,16 +55,16 @@ html,body{min-height:100%;background:var(--sand-light);color:var(--ink);font-fam
 .wordmark{font-family:'Fraunces',serif;font-weight:700;font-size:22px;letter-spacing:-0.3px;}
 .wordmark em{font-style:italic;font-weight:500;color:var(--sunset);}
 .nav-right{display:flex;align-items:center;gap:12px;}
-/* The one way back: same shape, same corner, on every page and on an open deal */
-.nav-back{display:none;flex:none;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:44px;padding:0 14px 0 10px;box-sizing:border-box;border:1.5px solid var(--ink);background:var(--sand);color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-.nav-back svg{width:1.3em;height:1.3em;flex:none;}
+/* The one way back: an arrow and the word, in the same corner on every page and on an open deal */
+.nav-back{display:none;flex:none;align-items:center;justify-content:flex-start;gap:2px;min-height:44px;min-width:44px;margin:0 0 0 -7px;padding:0 8px 0 0;box-sizing:border-box;border:0;background:none;color:var(--ink);font-family:inherit;font-size:17px;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.nav-back svg{width:1.59em;height:1.59em;flex:none;}
 .nav.back #navBack{display:flex;}
 .nav.back .wordmark{margin:0 auto 0 6px;}
 .nav.back .nav-right{gap:8px;}
 .nav.back .nav-login:not(.nav-avatar){padding:7px 12px;}
 html[data-theme] .nav.back .lang-select{padding-left:8px;}
 @media(max-width:560px){.nav.back,.nav.back .nav-right{gap:6px;}}
-.nav-back:active{background:var(--ink);color:var(--sand);}
+.nav-back:active{opacity:.45;}
 .nav.tight .nav-back{padding:0;}
 .nav-right{min-width:0;}
 .nav .lang-select{min-width:0;flex-shrink:1;} /* very large text: the box gets narrower, it never leaves the screen */
@@ -160,6 +160,7 @@ h1,h2,h3,h4{font-family:'Fraunces',serif;}
 .btn-ghost{background:transparent;color:var(--sea);border:1px solid var(--line);width:auto;}
 .btn-ghost:hover{background:var(--sea-light);}
 .btn-sm{padding:7px 14px;font-size:12.5px;}
+.agree{font-size:13px;line-height:1.5;text-align:center;text-wrap:balance;color:var(--muted);margin:12px 0 0;} .agree a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
 .status-msg{font-size:13px;text-align:center;min-height:18px;color:var(--sea);margin-top:10px;}
 .status-msg.err{color:var(--sunset);}
 
@@ -756,7 +757,7 @@ html body .fc-ph .mdeal-dot.active{background:#fff;}
 #pvSheet .pv-top{position:relative;margin:-10px -20px 0;height:176px;align-items:flex-end;padding:14px 18px;background:linear-gradient(135deg,#0E9A9A,#7FD6D0) center/cover;}
 #pvSheet .pv-top:before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.7) 40%,rgba(0,0,0,.15) 80%);}
 #pvSheet .pv-top>*{position:relative;z-index:1;}
-#pvSheet .pv-top>.nav-back{display:flex;position:absolute;left:14px;top:14px;z-index:3;}
+#pvSheet .pv-top>.nav-back{display:flex;position:absolute;left:14px;top:14px;z-index:3;margin:0;padding:0 15px 0 5px;background:var(--sand);} /* it stands on a photo here, so it keeps a ground */
 #pvSheet .pv-name{color:#fff;font-size:24px;letter-spacing:-.5px;white-space:normal;text-shadow:0 2px 8px #000;}
 #pvSheet .pv-sub{color:rgba(255,255,255,.92);}
 #pvSheet .pv-open{color:#fff;}
@@ -1373,7 +1374,7 @@ html[data-theme] .intro-mos button>b{font:600 19px/1.08 'Newsreader',serif!impor
 <noscript><p style="padding:16px;font-family:sans-serif">docktalk shows today's restaurant specials, happy hours and recurring deals in Sag Harbor, Southampton, East Hampton, Hampton Bays and the rest of the South Fork. Turn on JavaScript to see what's on tonight.</p></noscript>
 
 <div class="nav" id="nav">
-  <button type="button" class="nav-back" id="navBack" onclick="navBackTap()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7"/></svg><span data-i18n="navBack"></span></button>
+  <button type="button" class="nav-back" id="navBack" onclick="navBackTap()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5L7.5 12l7.5 7.5"/></svg><span data-i18n="navBack"></span></button>
   <div class="wordmark" id="navWordmark" role="button" tabindex="0" onclick="goHome()" onkeydown="if(event.key==='Enter')goHome()" style="cursor:pointer;">dock<em>talk</em>.</div>
   <div class="nav-right">
     <button class="nav-login" id="navLogin" onclick="goScreen('screenGate')"></button>
@@ -1436,7 +1437,7 @@ html[data-theme] .intro-mos button>b{font:600 19px/1.08 'Newsreader',serif!impor
 <div class="pv-scrim" id="pvScrim" onclick="closePreview()"></div>
 <div class="pv" id="pvSheet" role="dialog" aria-modal="true">
   <div class="pv-grab"></div>
-  <div class="pv-top" id="pvTop"><div style="min-width:0"><span class="pv-live" id="pvLive"></span><div class="pv-name" id="pvName"></div><div class="pv-sub" id="pvSub"></div></div><button type="button" class="nav-back" onclick="closePreview()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7"/></svg><span data-i18n="navBack"></span></button><button type="button" class="pv-whole" id="pvWhole"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>
+  <div class="pv-top" id="pvTop"><div style="min-width:0"><span class="pv-live" id="pvLive"></span><div class="pv-name" id="pvName"></div><div class="pv-sub" id="pvSub"></div></div><button type="button" class="nav-back" onclick="closePreview()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5L7.5 12l7.5 7.5"/></svg><span data-i18n="navBack"></span></button><button type="button" class="pv-whole" id="pvWhole"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>
   <div class="pv-scroll"><div class="pv-head"><div class="pv-title" id="pvTitle"></div><div class="pv-vote" id="pvVote"></div></div><div class="pv-items" id="pvItems"></div><div class="pv-meta" id="pvMetaRow"></div></div>
   <div class="mdeal-nav pv-nav" id="pvNav" hidden>
     <button type="button" class="mdeal-arrow" onclick="pvStep(-1)" aria-label="Previous deal" data-i18n-label="prevDeal">‹</button>
@@ -1663,6 +1664,7 @@ try{ const e=document.getElementById('isle'), v=JSON.parse(localStorage.getItem(
       </div>
       <br>
       <button class="btn btn-sea" onclick="submitDinerSignup()" data-i18n="dinerSignupCta"></button>
+      <p class="agree" data-i18n="signAgree" data-i18n-html></p>
       <div class="status-msg" id="dinerSignupStatus"></div>
       <p style="text-align:center;font-size:12.5px;color:var(--muted);margin-top:18px;">
         <span data-i18n="alreadyHaveAccount"></span>
@@ -1795,6 +1797,7 @@ try{ const e=document.getElementById('isle'), v=JSON.parse(localStorage.getItem(
       </div>
       <br>
       <button class="btn btn-sea" onclick="submitRestaurantSignup()" data-i18n="restaurantSignupCta"></button>
+      <p class="agree" data-i18n="signAgree" data-i18n-html></p>
       <div class="status-msg" id="restaurantSignupStatus"></div>
       <p style="text-align:center;font-size:12.5px;color:var(--muted);margin-top:18px;">
         <span data-i18n="alreadyHaveAccount"></span>
@@ -2171,6 +2174,7 @@ sendCode:"Send magic link",newRestaurant:"New restaurant? ",signUp:"Learn more",
 claimSpot:"Mind if we talk about you?",claimSub:"Create your own login below — once we verify your restaurant you can start posting.",emailUsCta:"Email us to get set up",restaurantLoginCta:"Log in",restaurantSignUpCta:"Sign up",yourPhone:"Phone",restaurantPhone:"Restaurant phone",regionVT:"Stowe, VT",restaurantSignupCta:"Create restaurant account",restaurantWelcomeTitle:"Account created",restaurantWelcomeBody:"Log in anytime to check your status. Once we verify your restaurant, you'll be able to post specials right away.",restaurantWelcomeCta:"Go to log in",
 restaurantName:"Restaurant name",yourName:"Your name",town:"Town",email:"Email",
 
+signAgree:"By signing up you say you're 18 or older and agree to our <a href=\"/terms.html\" target=\"_blank\">terms</a> and <a href=\"/privacy.html\" target=\"_blank\">privacy page</a>.",
 sendVerification:"Send verification code",haveAccount:"Already have an account? ",logIn:"Back to login",
 checkTexts:"Check your email",verifySubTxt:"We sent a login link to your email — click it to come back here signed in.",verify:"Verify",
 verifiedTitle:"Thank you, you’re in line",verifiedBody:"Your account is under review. We check every restaurant personally, usually within a few hours.",
@@ -2210,6 +2214,7 @@ sendCode:"Enviar enlace mágico",newRestaurant:"¿Restaurante nuevo? ",signUp:"M
 claimSpot:"¿Quieres docktalk en tu restaurante?",claimSub:"Crea tu acceso aquí abajo. En cuanto verifiquemos tu restaurante, puedes publicar.",emailUsCta:"Escríbenos para empezar",
 restaurantName:"Nombre del restaurante",yourName:"Tu nombre",town:"Pueblo",email:"Correo",
 
+signAgree:"Al registrarte confirmas que tienes 18 años o más y aceptas nuestros <a href=\"/terms.html\" target=\"_blank\">términos</a> y nuestra <a href=\"/privacy.html\" target=\"_blank\">página de privacidad</a>.",
 sendVerification:"Enviar código de verificación",haveAccount:"¿Ya tienes cuenta? ",logIn:"Volver a iniciar sesión",
 checkTexts:"Revisa tu correo",verifySubTxt:"Te enviamos un enlace de acceso — haz clic para volver aquí con la sesión iniciada.",verify:"Verificar",
 verifiedTitle:"Gracias, ya estás en la lista",verifiedBody:"Tu cuenta está en revisión. Revisamos cada restaurante personalmente, normalmente en unas horas.",
@@ -2243,6 +2248,7 @@ sendCode:"Envoyer le lien magique",newRestaurant:"Nouveau restaurant ? ",signUp:
 claimSpot:"Envie de docktalk dans votre restaurant ?",claimSub:"Créez votre accès ci-dessous. Dès que nous avons vérifié votre restaurant, vous pouvez publier.",emailUsCta:"Écrivez-nous pour démarrer",
 restaurantName:"Nom du restaurant",yourName:"Votre nom",town:"Ville",email:"E-mail",
 
+signAgree:"En vous inscrivant, vous confirmez avoir 18 ans ou plus et vous acceptez nos <a href=\"/terms.html\" target=\"_blank\">conditions</a> et notre <a href=\"/privacy.html\" target=\"_blank\">page de confidentialité</a>.",
 sendVerification:"Envoyer le code de vérification",haveAccount:"Déjà un compte ? ",logIn:"Retour à la connexion",
 checkTexts:"Vérifiez vos e-mails",verifySubTxt:"Nous avons envoyé un lien de connexion — cliquez dessus pour revenir ici connecté.",verify:"Vérifier",
 verifiedTitle:"Merci, vous êtes sur la liste",verifiedBody:"Votre compte est en cours d'examen. Nous vérifions chaque restaurant personnellement, généralement en quelques heures.",
@@ -2276,6 +2282,7 @@ sendCode:"发送登录链接",newRestaurant:"新餐厅？",signUp:"了解更多"
 claimSpot:"想让你的餐厅加入 docktalk？",claimSub:"在下面创建你的登录账号。我们核实餐厅后，你就可以发布了。",emailUsCta:"发邮件联系我们开通",
 restaurantName:"餐厅名称",yourName:"你的姓名",town:"城镇",email:"邮箱",
 
+signAgree:"注册即表示您已年满 18 岁，并同意我们的<a href=\"/terms.html\" target=\"_blank\">使用条款</a>和<a href=\"/privacy.html\" target=\"_blank\">隐私页面</a>。",
 sendVerification:"发送验证码",haveAccount:"已有账户？",logIn:"返回登录",
 checkTexts:"查看邮箱",verifySubTxt:"我们已发送登录链接 — 点击它即可登录返回此处。",verify:"验证",
 verifiedTitle:"谢谢，已收到你的申请",verifiedBody:"你的账户正在审核中。我们会亲自核实每家餐厅，通常几小时内完成。",
@@ -2309,6 +2316,7 @@ sendCode:"Magic Link senden",newRestaurant:"Neues Restaurant? ",signUp:"Mehr erf
 claimSpot:"docktalk für dein Restaurant?",claimSub:"Leg unten deinen Zugang an. Sobald wir dein Restaurant geprüft haben, kannst du posten.",emailUsCta:"Schreib uns, um loszulegen",
 restaurantName:"Name des Restaurants",yourName:"Dein Name",town:"Ort",email:"E-Mail",
 
+signAgree:"Mit der Anmeldung bestätigst du, dass du mindestens 18 bist, und stimmst unseren <a href=\"/terms.html\" target=\"_blank\">Bedingungen</a> und unserer <a href=\"/privacy.html\" target=\"_blank\">Datenschutzseite</a> zu.",
 sendVerification:"Bestätigungscode senden",haveAccount:"Schon ein Konto? ",logIn:"Zurück zur Anmeldung",
 checkTexts:"Schau in dein Postfach",verifySubTxt:"Wir haben einen Anmeldelink gesendet — klick ihn an, um angemeldet zurückzukehren.",verify:"Bestätigen",
 verifiedTitle:"Danke, du stehst auf der Liste",verifiedBody:"Dein Konto wird geprüft. Wir prüfen jedes Restaurant persönlich, meist innerhalb weniger Stunden.",
@@ -2741,7 +2749,9 @@ const screenY={}; // how far down each screen was when the reader left it
 try{ history.scrollRestoration='manual'; }catch(e){} // goBack puts the reader back itself
 // The pages that belong to a login open only while that login is there: by a button, by Back, by anything.
 function mayOpen(id){ return id==='screenAdmin'?isAdmin : id==='screenDashboard'?!!currentRestaurant : id==='screenPicker'?ownerRestaurants.length>0 : id==='screenAddRest'?(isAdmin?adminMode&&!!currentRestaurant:!!ownerEmail) : true; }
+let cameBack=false; // somebody went back to the first page themselves: the login that arrives later leaves them there
 function goScreen(id,push=true){
+  cameBack=!push&&id==='screenIntro';
   if(document.getElementById('acctAgain').dataset.ended) accountMissing(false);
   if(!mayOpen(id)){ id=isAdmin?'screenAdmin':'screenIntro'; navStack=isAdmin?['screenIntro',id]:[id]; push=false; }
   try{ while(layers.length&&![window.isleShut,window.isleOut].includes(layers[layers.length-1])) layers[layers.length-1](); layers.length=0; closePreview(); }catch(e){} // the map's street and its open card stay, for whoever comes back
@@ -4620,7 +4630,7 @@ async function handleSession(session){
   if(!owned || still?.user.id!==uid || (!admin && !owned.data.length)){ authRouted=false; routedUid=null; accountMissing(true); return; }
   accountMissing(false);
   // Somebody who has begun to read meanwhile stays there; the button at the top leads to their own page.
-  const from=document.querySelector('.screen.active')?.id, reading=from!=='screenIntro'&&from!=='screenGate';
+  const from=document.querySelector('.screen.active')?.id, reading=cameBack||from!=='screenIntro'&&from!=='screenGate';
   ownerRestaurants = owned.data; try{ localStorage.setItem('dt_home',ownerRestaurants.length?'owner':admin.data?'admin':'diner'); }catch(e){} // where the next start leads
   ownerEmail = email;
   if(ownerRestaurants.length) trackEvent('auth_session',{meta:{role:'owner'}});
@@ -4648,7 +4658,7 @@ async function handleSession(session){
   gwEnter();
   const active=document.querySelector('.screen.active')?.id;
   // Returning diner with a saved login: skip the intro and go straight to the feed.
-  if(active==='screenGate'||active==='screenIntro'){ navStack=['screenIntro']; goScreen('screenDiner'); }
+  if(!cameBack&&(active==='screenGate'||active==='screenIntro')){ navStack=['screenIntro']; goScreen('screenDiner'); }
   else if(active==='screenDiner'){ buildFilters(); loadFeed(); }
   else if(active==='screenFavorites') loadFavoritesScreen();
   else if(active==='screenDetail'){ detailLater(); updateFavBtn(); } // opened before the login was known, from a shared link above all
