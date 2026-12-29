@@ -39,7 +39,7 @@ function tmLastMs(list){
 /* ══════════ THE SOUTH FORK FROM ABOVE ("isle") ══════════
    The top of the Tonight page. First the whole fork as a map, with a lamp for every place that has a deal on. A tap on
    a town closes in on it, and from there one finger rides along the South Fork from west to east, town by town, as one
-   drives out. It shares its filters with the list: selTowns, selSlots and
+   drives out. It shares its filters with the list: selSlots and
    showFavoritesOnly, so whatever is picked here is picked there too. Pull the sun (or the red grip under it) and the evening
    moves: the sky, the lamps, the numbers and the cards show that hour.
 
