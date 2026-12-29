@@ -130,9 +130,9 @@ const isleSunlit=(c,C,what)=>isleSnowed(C.day?isleBlend(c,C.D[what],C.day):c,C,I
 const ISLE_LIES={map:.84,mid:.9,near:.95,far:.6,lawn:.97,hedge:.5,wood:.2,roof:.88,sand:.7}; // how white each thing gets
 const isleSnowy=C=>isleBlend(isleBlend([249,252,255],[116,134,170],C.n),C.sky[2],.14*(1-C.n)); // by day with a little of the sky, by night in the moon's blue
 const isleSnowed=(c,C,k)=>C.snow&&k?isleBlend(c,isleSnowy(C),k*C.snow):c;
-function isleSnowPlan(S){ // from now on, one point an hour
-  const H=S.hours, N=S.now; let d=N&&N.snow&&N.temp<=34.5?.3:0; if(!H.length) return S.lies=[];
-  S.lies=[[H[0].at-18e5,d]]; H.forEach(h=>{ const T=h.temp; if(!Number.isFinite(T)) d=0; else { if(h.snow&&T<=34.5) d+=h.snow*(h.slush?.1:.32); if(T>33) d-=(T-33)*.011; if(h.rain&&T>32) d-=h.rain*.2; if(h.cloud<.5&&T>28&&T<=33) d-=.008; d=isleClamp(d,0,1.4); } S.lies.push([h.at+18e5,d]); });
+function isleSnowPlan(S){ // the days before, then from now on one point an hour
+  const H=S.hours, N=S.now, P=(S.past||[]).filter(h=>!H.length||h.at<H[0].at); let d=N&&N.snow&&N.temp<=34.5&&!P.length?.3:0; if(!H.length) return S.lies=[];
+  S.lies=[]; [...P,...H].forEach(h=>{ if(h===H[0]) S.lies.push([h.at-18e5,d]); const T=h.temp; if(!Number.isFinite(T)&&!S.lies.length) return; if(!Number.isFinite(T)) d=0; else { if(h.snow&&T<=34.5) d+=h.snow*(h.slush?.1:.32); if(T>33) d-=(T-33)*.011; if(h.rain&&T>32) d-=h.rain*.2; if(h.cloud<.5&&T>28&&T<=33) d-=.008; d=isleClamp(d,0,1.4); } if(S.lies.length) S.lies.push([h.at+18e5,d]); });
 }
 function isleSnowAt(ms){ const L=isle.weather&&isle.weather.lies; if(!L||!L.length) return 0; const i=L.findIndex(q=>q[0]>ms), d=i<0?L[L.length-1][1]:!i?L[0][1]:isleMix(L[i-1][1],L[i][1],(ms-L[i-1][0])/(L[i][0]-L[i-1][0])); return Math.round(Math.pow(isleClamp(d),.8)*16)/16; }
 function isleRim(g,C,P,t){ if(!C.snow) return; g.strokeStyle=isleRgb(isleSnowy(C)); g.lineWidth=t*(.35+.65*C.snow); g.lineJoin=g.lineCap='round'; g.beginPath(); P.forEach(([x,y],i)=>i?g.lineTo(x,y-g.lineWidth*.3):g.moveTo(x,y-g.lineWidth*.3)); g.stroke(); g.lineCap='butt'; g.lineJoin='miter'; } // snow along an edge, a little above it
@@ -1039,7 +1039,7 @@ function isleReads(text,wind){ // the Weather Service's own few words, as five n
 }
 async function isleAskSky(){
   const S=isle.weather=isle.weather||{hours:[]}, now=Date.now(); if(S.asked&&now-S.asked<ISLE_WEATHER.every) return; S.asked=now; let W=null; try{ const r=await fetch(ISLE_WEATHER.ask); if(r.ok) W=await r.json(); }catch(e){} if(!W) return;
-  S.now=W.now&&now-Date.parse(W.now.at)<2*36e5?{...isleReads(W.now.text,W.now.wind),temp:W.now.temp}:null; if(W.hours&&W.hours.length) S.hours=W.hours.map(h=>({at:Date.parse(h.at)+18e5,...isleReads(h.text,h.wind),temp:h.temp})); isleSnowPlan(S);
+  S.now=W.now&&now-Date.parse(W.now.at)<2*36e5?{...isleReads(W.now.text,W.now.wind),temp:W.now.temp}:null; if(W.hours&&W.hours.length) S.hours=W.hours.map(h=>({at:Date.parse(h.at)+18e5,...isleReads(h.text,h.wind),temp:h.temp})); S.past=(W.past||[]).map(h=>({at:Date.parse(h.at)+18e5,...isleReads(h.text,6),temp:h.temp})); isleSnowPlan(S);
   isle.sky=''; isle.lit0=null; isleRun();
 }
 function isleWeatherAt(ms){ // between two hours it changes softly
