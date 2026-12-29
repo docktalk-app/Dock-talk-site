@@ -160,6 +160,7 @@ h1,h2,h3,h4{font-family:'Fraunces',serif;}
 .btn-ghost{background:transparent;color:var(--sea);border:1px solid var(--line);width:auto;}
 .btn-ghost:hover{background:var(--sea-light);}
 .btn-sm{padding:7px 14px;font-size:12.5px;}
+.agree{font-size:13px;line-height:1.5;text-align:center;text-wrap:balance;color:var(--muted);margin:12px 0 0;} .agree a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
 .status-msg{font-size:13px;text-align:center;min-height:18px;color:var(--sea);margin-top:10px;}
 .status-msg.err{color:var(--sunset);}
 
@@ -1632,6 +1633,7 @@ try{ const e=document.getElementById('isle'), v=JSON.parse(localStorage.getItem(
       </div>
       <br>
       <button class="btn btn-sea" onclick="submitDinerSignup()" data-i18n="dinerSignupCta"></button>
+      <p class="agree" data-i18n="signAgree" data-i18n-html></p>
       <div class="status-msg" id="dinerSignupStatus"></div>
       <p style="text-align:center;font-size:12.5px;color:var(--muted);margin-top:18px;">
         <span data-i18n="alreadyHaveAccount"></span>
@@ -1764,6 +1766,7 @@ try{ const e=document.getElementById('isle'), v=JSON.parse(localStorage.getItem(
       </div>
       <br>
       <button class="btn btn-sea" onclick="submitRestaurantSignup()" data-i18n="restaurantSignupCta"></button>
+      <p class="agree" data-i18n="signAgree" data-i18n-html></p>
       <div class="status-msg" id="restaurantSignupStatus"></div>
       <p style="text-align:center;font-size:12.5px;color:var(--muted);margin-top:18px;">
         <span data-i18n="alreadyHaveAccount"></span>
@@ -2137,6 +2140,7 @@ sendCode:"Send magic link",newRestaurant:"New restaurant? ",signUp:"Learn more",
 claimSpot:"Mind if we talk about you?",claimSub:"Create your own login below — once we verify your restaurant you can start posting.",emailUsCta:"Email us to get set up",restaurantLoginCta:"Log in",restaurantSignUpCta:"Sign up",yourPhone:"Phone",restaurantPhone:"Restaurant phone",regionVT:"Stowe, VT",restaurantSignupCta:"Create restaurant account",restaurantWelcomeTitle:"Account created",restaurantWelcomeBody:"Log in anytime to check your status. Once we verify your restaurant, you'll be able to post specials right away.",restaurantWelcomeCta:"Go to log in",
 restaurantName:"Restaurant name",yourName:"Your name",town:"Town",email:"Email",
 
+signAgree:"By signing up you say you're 18 or older and agree to our <a href=\"/terms.html\" target=\"_blank\">terms</a> and <a href=\"/privacy.html\" target=\"_blank\">privacy page</a>.",
 sendVerification:"Send verification code",haveAccount:"Already have an account? ",logIn:"Back to login",
 checkTexts:"Check your email",verifySubTxt:"We sent a login link to your email — click it to come back here signed in.",verify:"Verify",
 verifiedTitle:"Thank you, you’re in line",verifiedBody:"Your account is under review. We check every restaurant personally, usually within a few hours.",
@@ -2176,6 +2180,7 @@ sendCode:"Enviar enlace mágico",newRestaurant:"¿Restaurante nuevo? ",signUp:"M
 claimSpot:"¿Quieres docktalk en tu restaurante?",claimSub:"Crea tu acceso aquí abajo. En cuanto verifiquemos tu restaurante, puedes publicar.",emailUsCta:"Escríbenos para empezar",
 restaurantName:"Nombre del restaurante",yourName:"Tu nombre",town:"Pueblo",email:"Correo",
 
+signAgree:"Al registrarte confirmas que tienes 18 años o más y aceptas nuestros <a href=\"/terms.html\" target=\"_blank\">términos</a> y nuestra <a href=\"/privacy.html\" target=\"_blank\">página de privacidad</a>.",
 sendVerification:"Enviar código de verificación",haveAccount:"¿Ya tienes cuenta? ",logIn:"Volver a iniciar sesión",
 checkTexts:"Revisa tu correo",verifySubTxt:"Te enviamos un enlace de acceso — haz clic para volver aquí con la sesión iniciada.",verify:"Verificar",
 verifiedTitle:"Gracias, ya estás en la lista",verifiedBody:"Tu cuenta está en revisión. Revisamos cada restaurante personalmente, normalmente en unas horas.",
@@ -2209,6 +2214,7 @@ sendCode:"Envoyer le lien magique",newRestaurant:"Nouveau restaurant ? ",signUp:
 claimSpot:"Envie de docktalk dans votre restaurant ?",claimSub:"Créez votre accès ci-dessous. Dès que nous avons vérifié votre restaurant, vous pouvez publier.",emailUsCta:"Écrivez-nous pour démarrer",
 restaurantName:"Nom du restaurant",yourName:"Votre nom",town:"Ville",email:"E-mail",
 
+signAgree:"En vous inscrivant, vous confirmez avoir 18 ans ou plus et vous acceptez nos <a href=\"/terms.html\" target=\"_blank\">conditions</a> et notre <a href=\"/privacy.html\" target=\"_blank\">page de confidentialité</a>.",
 sendVerification:"Envoyer le code de vérification",haveAccount:"Déjà un compte ? ",logIn:"Retour à la connexion",
 checkTexts:"Vérifiez vos e-mails",verifySubTxt:"Nous avons envoyé un lien de connexion — cliquez dessus pour revenir ici connecté.",verify:"Vérifier",
 verifiedTitle:"Merci, vous êtes sur la liste",verifiedBody:"Votre compte est en cours d'examen. Nous vérifions chaque restaurant personnellement, généralement en quelques heures.",
@@ -2242,6 +2248,7 @@ sendCode:"发送登录链接",newRestaurant:"新餐厅？",signUp:"了解更多"
 claimSpot:"想让你的餐厅加入 docktalk？",claimSub:"在下面创建你的登录账号。我们核实餐厅后，你就可以发布了。",emailUsCta:"发邮件联系我们开通",
 restaurantName:"餐厅名称",yourName:"你的姓名",town:"城镇",email:"邮箱",
 
+signAgree:"注册即表示您已年满 18 岁，并同意我们的<a href=\"/terms.html\" target=\"_blank\">使用条款</a>和<a href=\"/privacy.html\" target=\"_blank\">隐私页面</a>。",
 sendVerification:"发送验证码",haveAccount:"已有账户？",logIn:"返回登录",
 checkTexts:"查看邮箱",verifySubTxt:"我们已发送登录链接 — 点击它即可登录返回此处。",verify:"验证",
 verifiedTitle:"谢谢，已收到你的申请",verifiedBody:"你的账户正在审核中。我们会亲自核实每家餐厅，通常几小时内完成。",
@@ -2275,6 +2282,7 @@ sendCode:"Magic Link senden",newRestaurant:"Neues Restaurant? ",signUp:"Mehr erf
 claimSpot:"docktalk für dein Restaurant?",claimSub:"Leg unten deinen Zugang an. Sobald wir dein Restaurant geprüft haben, kannst du posten.",emailUsCta:"Schreib uns, um loszulegen",
 restaurantName:"Name des Restaurants",yourName:"Dein Name",town:"Ort",email:"E-Mail",
 
+signAgree:"Mit der Anmeldung bestätigst du, dass du mindestens 18 bist, und stimmst unseren <a href=\"/terms.html\" target=\"_blank\">Bedingungen</a> und unserer <a href=\"/privacy.html\" target=\"_blank\">Datenschutzseite</a> zu.",
 sendVerification:"Bestätigungscode senden",haveAccount:"Schon ein Konto? ",logIn:"Zurück zur Anmeldung",
 checkTexts:"Schau in dein Postfach",verifySubTxt:"Wir haben einen Anmeldelink gesendet — klick ihn an, um angemeldet zurückzukehren.",verify:"Bestätigen",
 verifiedTitle:"Danke, du stehst auf der Liste",verifiedBody:"Dein Konto wird geprüft. Wir prüfen jedes Restaurant persönlich, meist innerhalb weniger Stunden.",
