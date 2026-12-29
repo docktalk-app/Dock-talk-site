@@ -4300,7 +4300,7 @@ async function submitNewPassword(){
   st.textContent=t('checking'); st.className='status-msg';
   const {error} = await sb.auth.updateUser({password:p1});
   if(error){ console.error(error); st.textContent=t('loadError'); st.className='status-msg err'; return; }
-  st.textContent=t('passwordUpdatedMsg'); st.className='status-msg';
+  st.textContent=t('passwordUpdatedMsg'); st.className='status-msg'; trackEvent('reset_done');
   // Route them straight into their dashboard/admin panel/feed, same as a
   // normal login — the recovery session Supabase just gave them is a real,
   // valid session.
