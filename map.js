@@ -36,7 +36,7 @@ function tmEvening(){
    The top of the Tonight page. First the whole fork as a map, with a lamp for every place that has a deal on. A tap on
    a town closes in on it, and from there one finger rides along the South Fork from west to east, town by town, as one
    drives out. It shares its filters with the list: selSlots and
-   showFavoritesOnly, so whatever is picked here is picked there too. Pull the sun (or the red grip under it) and the evening
+   showFavoritesOnly, so whatever is picked here is picked there too. Pull the red grip and the evening
    moves: the sky, the lamps, the numbers and the cards show that hour.
 
    Good to know before changing something:
@@ -146,7 +146,7 @@ function isleSync(){
 function isleMayRead(all,now){
   return tmUnlocked()?all:all.filter(d=>d.from<=now||laterOpen(d.id));
 }
-const isleVeiled=()=>!!isle.t.shut&&isle.t.shown>isle.t.from; // the sun is pulled, and there is more than one may read
+const isleVeiled=()=>!!isle.t.shut&&isle.t.shown>isle.t.from; // the hour is pulled, and there is more than one may read
 const isleAtLeast=n=>n&&isleVeiled()?t('isleMany').replace('{n}',n+'+'):isleCount(n); // one may not read them all
 const isleSays=n=>!n&&isleVeiled()?t('tmLockH'):isleAtLeast(n);
 // Every restaurant has its house, also on an evening without a deal of its own. The list is asked for once an hour at most.
@@ -248,7 +248,7 @@ function isleWords(){ // the hour, and how many deals are on
   const c=isle.at, n=c?isle.count[c]||0:isle.live.length, clock=tmClock(isle.t.shown), many=isleAtLeast(n);
   const T=document.getElementById('isleTitle'), S=document.getElementById('isleSub'), ahead=c&&isle.road?ISLE_AHEAD[lang]||ISLE_AHEAD.en:null, title=ahead?ahead[0].replace('{n}',c):c&&isle.beyond?isle.beyond[0]==='='?isle.beyond.slice(1):(ISLE_AHEAD[lang]||ISLE_AHEAD.en)[0].replace('{n}',isle.beyond):c||clock, sub=!n&&isleVeiled()?(c?clock:''):c&&isle.beyond&&!ahead?clock:c?clock+' · '+many+(ahead?ahead[1]:''):many; T.closest('.isle-say').classList.toggle('ahead',!!ahead);
   if(T.textContent!==title) T.textContent=title; if(S.textContent!==sub) S.textContent=sub;
-  if(isle.spoke!==lang){ isle.spoke=lang; const say=(e,key)=>e.setAttribute('aria-label',t(key)), id=x=>document.getElementById(x); say(isle.ride,'isleWhole'); say(id('isleRange'),'tmTime'); } // read aloud in the language of the page
+  if(isle.spoke!==lang){ isle.spoke=lang; const say=(e,key)=>e.setAttribute('aria-label',t(key)), id=x=>document.getElementById(x); say(isle.ride,'isleWhole'); } // read aloud in the language of the page
 }
 function isleLabels(){
   const ul=document.getElementById('isleTowns'), sub=document.getElementById('isleProbe'); isle.big=sub.offsetHeight>21; isle.el.classList.toggle('big',isle.big); document.documentElement.classList.toggle('isle-letters',isle.big); // somebody reads with large letters
@@ -393,7 +393,7 @@ function isleTell(now){
 }
 function isleSaying(){ // the words on the buttons
   const put=(e,x)=>{ if(e.textContent!==x) e.textContent=x; }, id=x=>document.getElementById(x);
-  put(document.querySelector('.isle-later'),isleHint(2));
+  put(document.querySelector('.isle-later'),isleHint(2)); document.getElementById('isleRange').setAttribute('aria-label',isleHint(2));
   put(id('isleNextOne').firstElementChild,t('isleNextOne')); id('isleNextOne').setAttribute('aria-label',t('isleNextOne')); id('isleNextOne').hidden=!isle.at||!isle.live.length; id('isleWholeOne').hidden=!isle.at; put(id('isleWholeOne').lastElementChild,t('isleWhole')); id('isleWholeOne').setAttribute('aria-label',t('isleOutOne'));
 }
 function isleRideAt(X){ const to=X-isle.W/2; if(isleCalm()||Math.abs(to-isle.ride.scrollLeft)>isle.W*5) return isleSwap(()=>{ isle.ride.scrollTo({left:to,behavior:'instant'}); isleRode(); }); isle.ride.scrollTo({left:to,behavior:'smooth'}); }
@@ -530,7 +530,7 @@ function isleAir(C){ // sky and sea; soft all over, so it needs no more than one
   const sy=a>-.8?hy-Math.pow(isleClamp((a+.8)/(T.sun.top+.8)),.42)*Math.max(20,hy-arc):hy-(a+.8)*22, my=hy+mr+6-up*(hy+mr+6-arc), put=(e,y,on)=>{ e.style.opacity=on?C.dim||1:0; if(on) e.style.transform=`translate3d(${(mx-mr).toFixed(1)}px,${(y-mr).toFixed(1)}px,0)`; };
   if(a>-3){ const s=isleSunlit(isleBlend([222,66,48],[244,132,66],isleClamp(a/22)),C,'sun'); isle.sunEl.style.background=isleRgb(s); isle.sunEl.style.boxShadow=C.day?`0 0 ${mr*1.6}px ${mr*.5}px ${isleRgb(s,.5*C.day)}`:'none'; } put(isle.sunEl,sy,a>-3);
   const dawn=a>-3&&(T.cur<set-432e5||T.cur>set+216e5); put(isle.moonEl,my,up>0&&!dawn); // the moon goes before the sun comes
-  const oy=a>-1.2||dawn?sy:my; isle.moon=[mx,oy,mr];
+  
   g.fillStyle=isleRgb(isleBlend(C.w0,C.w1,.5)); g.fillRect(0,hy,W,H-hy);
 }
 function islePoly(g,c,r,lift){ // one outline, cut off behind the viewer
@@ -1161,7 +1161,7 @@ function isleSign(g,o,F,W,C){ // returns how high the house stands with its sign
 }
 /* ---- the first time somebody opens the map ----
    Three small notes, one at a time, in the bottom row of the map: tap a town, slide along the road, pull to see later (that
-   one only for people who may pull the sun). A dot shows the movement where the finger goes, and doing it brings the next
+   one only for people who may look ahead). A dot shows the movement where the finger goes, and doing it brings the next
    note. They come once on a phone; "How it works" in the profile brings them back. Nothing of it is counted. */
 const ISLE_HINTS={en:['Tap a town','Slide along the road','Pull for the next {n} hours'],es:['Toca un pueblo','Desliza por la carretera','Tira: las próximas {n} horas'],fr:['Touchez une ville','Glissez le long de la route','Tirez : les {n} heures à venir'],de:['Tippe auf einen Ort','Wisch die Straße entlang','Zieh für die nächsten {n} Stunden'],zh:['点一个小镇','沿着公路滑动','拖动看未来{n}小时']};
 const isleHint=n=>(ISLE_HINTS[lang]||ISLE_HINTS.en)[n].replace('{n}',TM_REACH_HOURS);
@@ -1172,7 +1172,7 @@ function isleHintNext(n){ // which note comes, and when: as soon as the map stan
   H.wait=setTimeout(function show(){ if(isle.hint!==H) return; if(isle.held||isle.closing||isle.card||isle.t.busy||isle.t.shown>isle.t.from||!document.getElementById('screenDiner').classList.contains('active')) return void(H.wait=setTimeout(show,400)); isleHintOn(H); },n?900:1100);
 }
 function isleHintOn(H){
-  const sheet=isle.el.nextElementSibling, words=(ISLE_HINTS[lang]||ISLE_HINTS.en)[H.n], e=H.el=document.createElement('div'); e.className='isle-hint'+(H.n===2?' sun':''); e.setAttribute('role','status'); e.innerHTML=`<span>${esc(words)}</span><button type="button" aria-label="${esc(t('isleShutIt'))}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>`;
+  const sheet=isle.el.nextElementSibling, words=isleHint(H.n), e=H.el=document.createElement('div'); e.className='isle-hint'+(H.n===2?' sun':''); e.setAttribute('role','status'); e.innerHTML=`<span>${esc(words)}</span><button type="button" aria-label="${esc(t('isleShutIt'))}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>`;
   e.lastChild.onclick=isleHintEnd; document.getElementById('isleRail').after(e); sheet.classList.add('hinting'); if(!isleCalm()) e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
   H.x=isle.ride.scrollLeft; // where the finger goes
   const f=H.dot=document.createElement('i'), W=isle.W, box=isle.el.getBoundingClientRect(), y0=isle.f+isle.street/2; f.className='isle-dot'; f.setAttribute('aria-hidden','true'); let x=W/2, y=y0, go=[];
