@@ -1909,6 +1909,7 @@ function isleLot(cv,on,kind,town,near=[],S=52){
   g.fillStyle=isleRgb(C.land); g.beginPath(); g.moveTo(0,F-30); g.quadraticCurveTo(w*.3,F-52,w*.6,F-34); g.quadraticCurveTo(w*.85,F-20,w,F-38); g.lineTo(w,F); g.lineTo(0,F); g.fill();
   [[x-92,44,1],[x+90,38,0],[x-w*.44,34,0],[x+w*.45,46,1]].forEach(([a,z,k])=>ISLE_DRAW.tree(g,a,F,z,C,0,{kind:k}));
   near.slice(0,2).forEach((name,i)=>{ const a=x+(i?1:-1)*Math.max(146,w*.4), real=isleRealName(name,town); if(real) isleReal(g,real,a,F,104,C,.25,d); else isleHouse(g,a,F,104,(name.length+i)%4,.25,C,true); });
+  if(!near.length&&town==='Montauk') ISLE_DRAW.light(g,x+Math.max(120,w*.36),F,58,C); // nobody there yet, but the lighthouse is
   if(on){ const q=g.createRadialGradient(x,F-30,6,x,F-30,120); q.addColorStop(0,`rgba(255,190,105,${.5*on})`); q.addColorStop(1,'rgba(255,170,84,0)'); g.fillStyle=q; g.fillRect(x-120,F-150,240,150); }
   isleHouse(g,x,F,W,kind,on,C,true);
   g.fillStyle='#2A313C'; g.fillRect(0,F,w,S); g.fillStyle=isleRgb(isleBlend([232,230,220],[74,82,94],C.n)); g.fillRect(0,F-1.5,w,3);
