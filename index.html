@@ -5068,7 +5068,7 @@ function dhStack(el){ const b=el.querySelector('.f-seg button')||el.querySelecto
 // The deal as it was when its form opened: a save sends only what differs from that, so what somebody else changed meanwhile stays. The headline and its lines go together as one, and so do the times.
 let dealHad=null; const sameSet=(a,b)=>[...a].sort().join()===[...b].sort().join();
 function dhEdit(id){
-  const p=specialsCache.find(x=>String(x.id)===String(id)), ta=document.getElementById('tnText'); if(!p||tn.busy) return; if(!tn.edit&&ta.value.trim()) dhDraft={txt:ta.value,tn,photo:pendingPhoto,file:pendingPhotoFile};
+  const p=specialsCache.find(x=>String(x.id)===String(id)), ta=document.getElementById('tnText'); if(!p||tn.busy) return; if(String(tn.edit)===String(id)&&hqTurned()) return showDashTab('today'); if(!tn.edit&&ta.value.trim()) dhDraft={txt:ta.value,tn,photo:pendingPhoto,file:pendingPhotoFile};
   tn={slots:new Set(slotKeysOf(p)||['dinner']),from:upcomingSpecialInfo(p,null)?p.start_time:'',until:p.until_time||'',close:false,time:false,open:true,busy:false,edit:p.id,was:p}; Object.assign(tn,{had:{slots:[...tn.slots],from:tn.from,until:tn.until}});
   pendingPhoto=p.photo_url||null; pendingPhotoFile=null; dhGone=null; dhSay(''); ta.value=dhJoin(p); tn.had.text=ta.value.trim(); hqAt=null; showDashTab('today'); tnMore(); tnDraw(); ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length,ta.value.length);
 }
@@ -5096,9 +5096,9 @@ async function tnPost(){
   if(st.classList.contains('err')){ dhSay(st.textContent===t('loadError')?t('dhNot'):st.textContent,true); tnMore(); return; }
   const more=ta.value.trim()!==txt&&ta.value; ta.value=more||''; if(!more) ta.blur(); dhGone=null; tnStart(); if(!more) tnBack(); if(dhTab==='today') dhHome(); renderDashHome(); }
 // The price in the headline, if there is one and only one: a thumb can turn it. A line with two of them is changed in words.
-const HQ_PRICE=/\$\s?(\d+(?:\.\d\d)?)(?![\d.,]*\d)|(\d+(?:\.\d\d)?)\s?\$/, hqSwap=(x,n)=>x.replace(HQ_PRICE,(m,a)=>a?hqMoney(n):hqMoney(n).slice(1)+' $'), hqCam='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>';
+const HQ_PRICE=/\$\s?(\d+(?:\.\d\d)?)(?![\d.,]*\d|\s?[-–\/]\s?\$?\d)|(\d+(?:\.\d\d)?)\s?\$(?!\s?\d)/, hqSwap=(x,n)=>x.replace(HQ_PRICE,(m,a)=>a?hqMoney(n):hqMoney(n).slice(1)+' $'), hqCam='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>';
 let hqAt=null, hqSeen=null; // hqAt: the row that is open, and its price as it is being turned
-const hqMoney=n=>'$'+(n%1?n.toFixed(2):n), hqRed=x=>esc(x).replace(/\$\s?\d+(?:\.\d\d)?|\d+(?:\.\d\d)?\s?\$/g,'<i>$&</i>');
+const hqMoney=n=>'$'+(n%1?n.toFixed(2):n), hqRed=x=>esc(x).replace(/\$\s?\d+(?:\.\d\d)?|\d+(?:\.\d\d)?\s?\$(?!\s?\d)/g,'<i>$&</i>');
 function hqPrice(p){ const x=dealHeadline(p), m=HQ_PRICE.exec(x); return m&&x.split('$').length===2?+(m[1]||m[2]):null; }
 function hqOpen(id){ const p=specialsCache.find(x=>String(x.id)===String(id)); hqAt=hqAt&&hqAt.id===String(id)||!p?null:{id:String(id),was:hqPrice(p),now:hqPrice(p)}; dhLiveDraw(); }
 function hqTurn(d){ const s=hqAt.was%1?.5:1; hqAt.now=Math.max(s,hqAt.now+d*s); dhLiveDraw(); }
@@ -5115,7 +5115,7 @@ function dhLiveDraw(){
   if(dhGone) live.push(`<div class="hq-row" role="status"><div class="hq-line"><span class="hq-t" style="min-height:0;"><span>${dhT('hqOff',{d:dealHeadline(dhGone)})}</span></span><button type="button" class="hq-x" ${dhWait.gone?'disabled':''} onclick="dhPut(dhGone,'gone')">${dhT(dhWait.gone?'dhSaving':'hqBack')}</button></div>${dhBad.gone?`<div class="dh-m no">${dhT('dhNot')}</div>`:''}</div>`);
   if(dhLost.today) live.unshift(`<div class="hq-row" role="status"><div class="dh-m no">${dhT('loadError')}</div><button type="button" class="dh-a" onclick="loadPosted()">${dhT('acctAgain')}</button></div>`);
   el.innerHTML=live.join(''); if(tn.slots) hqSeen=new Set(specialsCache.map(p=>String(p.id)));
-  const dish=p=>liveNorm(dealHeadline(p).replace(/\$\s?\d+(?:\.\d\d)?|\d+(?:\.\d\d)?\s?\$/g,' ')), seen=new Set([...specialsCache,...(dhGone?[dhGone]:[])].map(dish)), old=[], wd=new LIDate().getDay();
+  const dish=p=>liveNorm(dealHeadline(p).replace(/\$\s?\d+(?:\.\d\d)?|\d+(?:\.\d\d)?\s?\$(?!\s?\d)/g,' ')), seen=new Set([...specialsCache,...(dhGone?[dhGone]:[])].map(dish)), old=[], wd=new LIDate().getDay();
   for(const p of specialsOld){ const k=dish(p); if(!k||seen.has(k)||daysSince(p.created_at)>60) continue; seen.add(k); old.push(p); if(old.length===6) break; }
   old.sort((a,b)=>(new LIDate(b.created_at).getDay()===wd)-(new LIDate(a.created_at).getDay()===wd)); // last Tuesday's first on a Tuesday, then the newest
   const bad=old.some(p=>dhBad[p.id]); patchHTML(document.getElementById('dhAgain'),old.length?`<div class="hq-again"><p>${dhT('hqAgain')}</p><div class="hq-chips">${old.map(p=>`<button type="button" ${dhWait[p.id]?'disabled':''} onclick="dhPut(specialsOld.find(x=>String(x.id)==='${p.id}'),'${p.id}')">${esc(dhWait[p.id]?t('dhPosting'):dealHeadline(p))}</button>`).join('')}</div>${bad?`<div class="dh-m no" role="status">${dhT('dhNot')}</div>`:''}</div>`:'');
@@ -5137,8 +5137,8 @@ function hqWeekNow(){ const n=new LIDate(), m=n.getHours()*60+n.getMinutes(); re
 function hqDraw(){
   if(!currentRestaurant||!tn.slots) return; const r=currentRestaurant, all=recurringDealsCache, st=x=>'confirmed_at' in x||x.enabled===false?rdState(x):'fresh', P=all.filter(x=>st(x)==='paused'), D=all.filter(x=>st(x)==='due'), txt=document.getElementById('tnText').value.trim(), has=Array.isArray(r.hours_json)&&r.hours_json.length===7;
   let h='', strong=false; const say=(a,b,go)=>`<p class="hq-say">${a}${b?`<small>${b}</small>`:''}</p><div class="hq-go">${go}</div>`, btn=(k,on,x='btn-sunset')=>`<button type="button" class="btn ${x}" onclick="${on}">${dhT(k)}</button>`, a=(k,on)=>`<button type="button" class="dh-a" onclick="${on}">${dhT(k)}</button>`, busy=dhWait.week;
-  if(txt&&!tn.edit){ strong=true; h=say(hqRed(dhSplit(txt)[0]||dhSplit(txt)[1].split('\n')[0]),dhT('hqReady'),btn(tn.busy?'dhPosting':'dhPost','tnPost()')+a('dhChange','hqWrite()')); }
-  else if(P.length) h=say(dhT(P.length===1?'hqSleep1':'hqSleep',{n:P.length,d:rdLabel(P[0])}),'',btn(busy?'dhSaving':P.length===1?'hqStill1':'hqStill','dhYes()')+a('hqLook',"showDashTab('week')"));
+  if(txt&&(!tn.edit||hqTurned())){ strong=true; h=say(hqRed(dhSplit(txt)[0]||dhSplit(txt)[1].split('\n')[0]),dhT('hqReady'),btn(tn.edit?tn.busy?'dhSaving':'dhSaveIt':tn.busy?'dhPosting':'dhPost','tnPost()')+a('dhChange',tn.edit?"showDashTab('today')":'hqWrite()')); }
+  else if(P.length) h=say(dhT(P.length===1?'hqSleep1':'hqSleep',{n:P.length,d:rdLabel(P[0])}),'',btn(busy?'dhSaving':P.length===1?'hqStill1':'hqStill',"dhYes('',1)")+a('hqLook',"showDashTab('week')"));
   else if(D.length&&!dhLost.week) h=say(dhT('dhDue',{day:dhDay(Math.min(...D.map(x=>new Date(x.confirmed_at).getTime()))+CONFIRM_PAUSE_DAYS*864e5)}),D.map(x=>esc(rdLabel(x))).join(', '),btn(busy?'dhSaving':'dhYesAll','dhYes()','btn-ghost')+a('hqLook',"showDashTab('week')"));
   else if(!has) h=say(dhT('hqHours'),dhT('hqHours2'),btn('hqHoursGo',"showDashTab('profile','hours')",specialsCache.length?'btn-sunset':'btn-ghost'));
   if(dhBad.week&&h) h+=`<div class="dh-m no" role="status">${dhT('dhNot')}</div>`;
@@ -5148,12 +5148,13 @@ function hqDraw(){
   patchHTML(document.getElementById('hqDoors'),row('dhWeek',P.length?dhT('hqAsleep',{n:P.length}):on?dhT('hqOn',{n:on}):dhT(all.length?'hqNoneOn':'hqNone'),"showDashTab('week')",P.length)+row('dhPage',r.off_season?dhT('dhSeason'):gaps?dhT(gaps===1?'hqGap':'hqGaps',{n:gaps}):dhT('hqPage'),"showDashTab('page')"));
   hqLight();
 }
+const hqTurned=()=>!!tn.edit&&!!tn.had&&(document.getElementById('tnText').value.trim()!==tn.had.text||(pendingPhoto||null)!==(tn.was.photo_url||null)||tn.from!==tn.had.from||tn.until!==tn.had.until); // words, photo or time of a posted one, changed and not saved yet
 function hqWrite(){ if(tn.edit) tnDrop(true); showDashTab('today'); const ta=document.getElementById('tnText'); ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length,ta.value.length); }
 async function dhDown(id){
   const p=specialsCache.find(x=>String(x.id)===String(id)); if(!p||dhWait[id]) return; dhWait[id]=1; delete dhBad[id]; dhSay(''); dhLiveDraw(); const forId=currentRestaurant.id;
   const {data,error}=await sb.from('specials').delete().eq('id',id).select('id').then(r=>r,error=>({error})); if(!currentRestaurant||currentRestaurant.id!==forId) return; delete dhWait[id];
   if(error||!data||!data.length){ console.error(error); dhBad[id]=1; dhLiveDraw(); return; }
-  dhGone=p; specialsCache=specialsCache.filter(x=>x!==p); renderDashHome();
+  dhGone=p; specialsCache=specialsCache.filter(x=>x!==p); if(String(tn.edit)===String(id)) tnDrop(); renderDashHome();
 }
 // The same special once more: what was taken down a moment ago, or the one from last Friday.
 async function dhPut(p,key){
@@ -5192,8 +5193,8 @@ function dhWeekDraw(){
   h+=[...P,...D,...F,...by('off')].map(x=>{ const s=st(x), w=dhWait[x.id]||busy&&ask.includes(x.id); return `<div class="dh-row${s==='off'||s==='paused'?' dh-off':''}${dhDone===String(x.id)?' dh-done':''}"><div class="dh-line" style="justify-content:space-between;"><span style="flex:1 1 60%;"><button type="button" class="dh-a dh-n" onclick="showDashTab('recurring');editRecurringDeal('${x.id}')">${esc(rdLabel(x))}</button><span class="dh-m" style="display:block;margin:0;">${esc(dhWhen(x))}${s==='paused'?auto?'':'. '+dhT('dhPaused'):s==='off'?rests(x)?'':'. '+dhT('dhSwOff'):s==='due'?'. '+dhT('dhPausesOn',{day:day([x],CONFIRM_PAUSE_DAYS)}):''}</span>${auto?runs(x,s):''}</span>${s==='fresh'||rests(x)&&auto.over?'':`<button type="button" class="dh-a" ${w?'disabled':''} onclick="${rests(x)?'autoKeep':'dhYes'}('${x.id}')">${dhT(w?'dhSaving':rests(x)?'autoKeep':s==='off'?'cfTurnOn':'dhYes')}</button>`}</div>${dhBad[x.id]?`<div class="dh-m no" role="status">${dhT('dhNot')}</div>`:dhDone===String(x.id)&&!rests(x)?`<div class="dh-m dh-yes" role="status">${esc(t('profileSaved'))}</div>`:''}</div>`; }).join('');
   if(tn.slots) dhLiveDraw(); el.innerHTML=h+(auto&&(auto.over||auto.kept)?'':`<button type="button" class="dh-a" style="margin-top:6px;" onclick="showDashTab('recurring')">${dhT('dhWkAdd')}</button>`);
 }
-async function dhYes(id){ // "still on", for one or for all that wait
-  const key=id||'week', rows=recurringDealsCache.filter(x=>id?String(x.id)===String(id):['due','paused'].includes(rdState(x))); if(!rows.length||dhWait[key]||!sbReady()) return;
+async function dhYes(id,asleep){ // "still on", for one or for all that wait
+  const key=id||'week', rows=recurringDealsCache.filter(x=>id?String(x.id)===String(id):(asleep?['paused']:['due','paused']).includes(rdState(x))); if(!rows.length||dhWait[key]||!sbReady()) return;
   dhWait[key]=1; delete dhBad[key]; dhWeekDraw(); const forId=currentRestaurant.id, now=new Date().toISOString(), pl={confirmed_at:now,confirmed_by:cfAsAdmin()?'admin':'owner'}; if(id&&rows[0].enabled===false) pl.enabled=true;
   const {data,error}=await sb.from('recurring_deals').update(pl).in('id',rows.map(x=>x.id)).select('id').then(r=>r,error=>({error})); delete dhWait[key]; if(!currentRestaurant||currentRestaurant.id!==forId) return;
   const ok=new Set((data||[]).map(x=>String(x.id))); rows.forEach(x=>{ if(ok.has(String(x.id))) Object.assign(x,pl); }); if(error||ok.size<rows.length){ console.error(error); dhBad[key]=1; } else touchActivity();
@@ -5304,7 +5305,7 @@ function showDashTab(tab,part){
   try{ syncAllDayForms(); }catch(e){} try{ updateDeleteCards(); }catch(e){}
   draftSoon(); const was=dhTab, home=tab==='home'; if(was==='home'&&!home) dhY=scrollY; dhTab=tab; dhPart=tab==='profile'?part||'hours':''; if(!home&&tab!=='week') dhDone=null; if(was==='today'&&!home) return; if(!home&&hqAt){ hqAt=null; dhLiveDraw(); } if(tab==='profile') document.getElementById('profileStatus').textContent='';
   if(home&&dhFrom){ dhFrom=false; window.history.replaceState({navDepth:navStack.length},'',location.href); }
-  if(was!=='home'&&tab!==was){ if(editingRecurringId){ resetRecurringForm(); document.getElementById('wkText').value=''; } if(editingSpecialId) resetSpecialForm(); if(was==='today'&&tn.edit&&!tn.busy) tnDrop(); }
+  if(was!=='home'&&tab!==was){ if(editingRecurringId){ resetRecurringForm(); document.getElementById('wkText').value=''; } if(editingSpecialId) resetSpecialForm(); if(was==='today'&&tn.edit&&!tn.busy&&!hqTurned()) tnDrop(); }
   if(tab==='recurring'){ if(editingRecurringId) resetRecurringForm(); if(!wk.days||wk.id||wk.busy||!document.getElementById('wkText').value.trim()) wkStart(null); else wkMore(); }
   if(tab==='post'||tab==='stats'&&!weekOpen(currentRestaurant)) return showDashTab('home');
   document.getElementById('dashSwitchWrap').hidden=!home; document.getElementById('dashHome').hidden=!home; document.getElementById('dhTop').hidden=home; document.getElementById('dhTop').classList.toggle('hq-near',tab==='today'); document.querySelector('#screenDashboard .dash-header').hidden=!home;
@@ -7388,7 +7389,7 @@ function weekDraw(el,d,r){
   ${told?`<h2>${dhT('ywWhen')}</h2><p class="dh-p" style="margin:0;">${dhT('ywPeak',{a:at(pk),b:at(pk+2)})}</p><div class="yw-h" aria-hidden="true">${hrs.map((v,h)=>`<i${h===pk||h===(pk+1)%24?' class="on"':''} style="height:${Math.round(v/top*100)}%"></i>`).join('')}</div><div class="yw-x" aria-hidden="true">${[0,6,12,18].map(h=>`<span>${esc(at(h))}</span>`).join('')}<span></span></div>`:''}
   ${deals.length?`<h2>${dhT('ywDeal')}</h2>${deals.map((x,i)=>`<div class="yw-r"${i?'':' style="border-top:0"'}><span>${esc(x.text)}</span><b>${+x.taps||0}</b></div>`).join('')}`:''}</div>`;
 }
-function weekPost(){ window.history.go(-2); setTimeout(hqWrite,250); }
+function weekPost(){ window.history.go(-2); setTimeout(()=>{ showDashTab('home'); hqWrite(); },250); }
 async function loadAnalyticsRestaurant(id){
   anRest=id; anChips();
   const st=document.getElementById('anStatus'), body=document.getElementById('anBody');
