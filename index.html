@@ -28,7 +28,7 @@
 <script>/* whether it is dark out on Long Island: the map's place has the right light before the map is there */
 function mapLate(){ const p=new Date().toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit'}).split(':'), m=new Date().getMonth(), h=+p[0]+p[1]/60; return h<6.5||h>=[16.8,17.4,18.8,19.5,20,20.3,20.2,19.7,18.9,18,16.8,16.4][m]; }
 document.documentElement.classList.toggle('map-late',mapLate());</script>
-<script>try{var __m=localStorage.getItem("dt_theme")||"light";document.documentElement.setAttribute("data-theme",__m);}catch(e){document.documentElement.setAttribute("data-theme","light");}</script>
+<script>try{var __m=localStorage.getItem("dt_theme")||"light";document.documentElement.setAttribute("data-theme",__m);}catch(e){document.documentElement.setAttribute("data-theme","light");}try{if(!/type=recovery|error=/.test(location.hash)&&Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)))document.documentElement.classList.add("knows");}catch(e){}</script>
 <style>
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -1127,7 +1127,7 @@ html[data-theme] .deal-card .deal-meta{color:#B8BDC5}
 html[data-theme] .rd-chip{border-radius:999px!important}
 html[data-theme] .detail-panel{border-radius:20px!important}
 html[data-theme] .photo-row.view-only img{border-radius:16px!important}
-.intro-acct{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+.knows #screenIntro{visibility:hidden;}.intro-acct{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
 .intro-acct button{min-height:46px;border-radius:100px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;}
 html[data-theme] .about-link{padding-top:18px}html[data-theme] .about-link a{color:var(--ink)!important;font-family:'Newsreader',serif!important;font-size:20px;font-weight:600;text-decoration:underline!important;text-decoration-color:var(--accent)!important;text-decoration-thickness:3px!important;text-underline-offset:6px!important}
 .intro-legal{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:18px;font-size:11.5px;color:var(--muted);opacity:.8;}
@@ -2431,6 +2431,7 @@ let editingRecurringId=null, recurringDealsCache=[];
 let editingSpecialId=null, specialsCache=[];
 let pendingLoginEmail=null, gateIntent='diner';
 let currentDiner=null, favoritesSet=new Set();
+let knows=false; // this phone holds a login. Whose page it is may still be on its way: until then nothing says "Log in", and nothing changes the page
 
 /* ══════════ ROTATING HERO OPENER (en) ══════════ */
 // One line per app open, never the same line twice in a row.
@@ -2695,7 +2696,7 @@ function goScreen(id,push=true){
   if(!mayOpen(id)){ id=isAdmin?'screenAdmin':'screenIntro'; navStack=isAdmin?['screenIntro',id]:[id]; push=false; }
   try{ while(layers.length&&layers[layers.length-1]!==window.isleShut) layers[layers.length-1](); layers.length=0; closePreview(); }catch(e){} // the open card of the map stays, for whoever comes back
   const leaving=document.querySelector('.screen.active'); if(leaving) screenY[leaving.id]=window.scrollY;
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active','still'));
+  document.documentElement.classList.remove('knows'); document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active','still'));
   { const l=id==='screenAdmin'?'en':document.getElementById('langSelect').value; if(l!==lang) setLang(l); } // the admin page is in English only; everywhere else it's the language somebody picked
   document.getElementById(id).classList.add('active');
   if(push){
@@ -3505,6 +3506,7 @@ async function loadFavorites(){
 }
 async function toggleFavorite(rid,evt){
   if(evt) evt.stopPropagation();
+  if(!currentDiner&&knows){ accountMissing(true); return; } // logged in, but the account isn't here yet
   if(!currentDiner){ goScreen('screenGate'); showStep('stepDiner'); return; }
   if(favoritesSet.has(rid)){
     favoritesSet.delete(rid);
@@ -3540,6 +3542,11 @@ async function loadFavoritesScreen(){
     em.textContent=mail;
     const lbl=isAdmin?t('backAdmin'):t('backDash');
     list0.innerHTML=`<div class="card guest-card"><div class="th-h">${isAdmin?'Signed in as admin':'Signed in as a restaurant'}</div><div class="th-s">${esc(mail)}</div><button type="button" class="btn btn-sea" style="margin-top:14px" onclick="returnToDashboard()">${lbl}</button></div>`;
+    return;
+  }
+  if(!currentDiner&&knows){ // logged in, the account is on its way: no page for guests meanwhile
+    ttl.setAttribute('data-i18n','guestTitle'); ttl.textContent=t('guestTitle'); if(so) so.style.display=''; em.textContent=savedPerson().email;
+    list0.innerHTML='<div class="empty-feed"><div class="ef-sub">…</div></div>';
     return;
   }
   if(!currentDiner){
@@ -3651,8 +3658,9 @@ function navLogin(){
   const btn=document.getElementById('navLogin');
   if(!btn) return;
   btn.classList.remove('nav-return');
-  if(currentDiner){
-    btn.textContent=initialsFor(currentDiner.name, currentDiner.email);
+  const me=currentDiner||(knows&&!isAdmin&&!currentRestaurant&&!ownerRestaurants.length?savedPerson():null);
+  if(me){
+    btn.textContent=initialsFor(me.name, me.email);
     btn.title=t('myFavorites');
     btn.classList.add('nav-avatar');
     btn.onclick=()=>goScreen('screenFavorites');
@@ -4492,7 +4500,7 @@ async function askSure(question){
   const run=routeRun;
   for(let i=0;i<3&&run===routeRun;i++){
     if(i) await new Promise(ok=>setTimeout(ok,600*i));
-    const stop=new AbortController(), late=setTimeout(()=>stop.abort(),8000); // dropped for good, or the browser lets the next try wait behind it
+    const stop=new AbortController(), late=setTimeout(()=>stop.abort(),8000*(i+1)); // longer each time, for a line that is only slow. Dropped for good, or the browser lets the next try wait behind it
     asking.add(stop); const r=await question(stop.signal).then(r=>r,error=>({error}));
     clearTimeout(late); asking.delete(stop);
     if(run!==routeRun) return null; // somebody else by now, or a fresh start
@@ -4506,7 +4514,7 @@ async function handleSession(session){
   const uid=session.user.id;
   // Same person signing in again from the sign-in screen (e.g. Face ID autofill while already logged in): route them instead of doing nothing.
   if(authRouted && routedUid===uid && document.querySelector('.screen.active')?.id!=='screenGate') return;
-  forgetPerson(); // also when a DIFFERENT account signs in over an existing session: start clean
+  knows=true; forgetPerson(); // also when a DIFFERENT account signs in over an existing session: start clean
   if(!mayOpen(document.querySelector('.screen.active')?.id)) goScreen('screenIntro');
   authRouted=true; routedUid=uid;
   const run=routeRun, email=session.user.email;
@@ -4521,7 +4529,7 @@ async function handleSession(session){
   accountMissing(false);
   // Somebody who has begun to read meanwhile stays there; the button at the top leads to their own page.
   const from=document.querySelector('.screen.active')?.id, reading=from!=='screenIntro'&&from!=='screenGate';
-  ownerRestaurants = owned.data;
+  ownerRestaurants = owned.data; try{ localStorage.setItem('dt_home',ownerRestaurants.length?'owner':admin.data?'admin':'diner'); }catch(e){} // where the next start leads
   ownerEmail = email;
   if(ownerRestaurants.length) trackEvent('auth_session',{meta:{role:'owner'}});
   if(ownerRestaurants.length){
@@ -4574,6 +4582,7 @@ async function accountAgain(){
   if(r&&r.data.session) await handleSession(r.data.session); else location.reload(); // the library remembers a lost answer for a minute, a fresh page doesn't
   b.disabled=false;
 }
+function savedPerson(){ try{ const u=JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k)))).user; return {name:u.user_metadata?.name||'',email:u.email||''}; }catch(e){ return {name:'',email:''}; } }
 window.addEventListener('storage',e=>{ if(/^sb-.*-auth-token$/.test(e.key||'')&&!e.newValue) signedOutHere(); }); // ended by hand in another tab
 function savedLogin(){ try{ const k=Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k)); return k?JSON.parse(localStorage.getItem(k))?.user?.id||'somebody':null; }catch(e){ return null; } } // whose login this phone remembers
 
@@ -5179,7 +5188,7 @@ function dhLang(){
 function dhTitle(){ rdActsDraw(); document.getElementById('dhTitle').textContent=t({post:'dhEditSp',recurring:editingRecurringId?'dhEditWk':'dhNewWk',menu:'dhMenu',stats:'ywTitle',profile:{hours:'dhHours',reach:webOpen(currentRestaurant)?'dhReachWeb':'dhReach',photos:'dhPhotos',season:'dhSeason',account:'dhAcct'}[dhPart]}[dhTab]||'dhPage'); }
 /* ══════════ COMING UP ══════════ */
 let tmSrc={sp:[],rd:[]}, tmUpcomingCache=[];
-function tmUnlocked(){ return !!(currentDiner||isAdmin||currentRestaurant); }
+function tmUnlocked(){ return !!(currentDiner||isAdmin||currentRestaurant||knows); }
 function hhmmOf(d){ return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
 function tmDayName(d){ return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]; }
 // One way to look ahead, the red handle on the map, and one reach for all: what starts after it is said nowhere, not in the list either.
@@ -6647,7 +6656,7 @@ async function endLogin(how){
 }
 // However a login ended (the button, another tab, an expired login): nothing of it stays, and Back leads to nothing of it.
 function signedOutHere(){
-  const had=!!(currentDiner||isAdmin||currentRestaurant||ownerRestaurants.length), how=leaving; leaving='';
+  const had=!!(knows||currentDiner||isAdmin||currentRestaurant||ownerRestaurants.length), how=leaving; leaving=''; knows=false; document.documentElement.classList.remove('knows'); try{ localStorage.removeItem('dt_home'); }catch(e){}
   if(had||how) ['dPassword','lPassword','dsPassword','dsPassword2','rsPassword','rsPassword2','npPassword','npPassword2','dpNewPassword','dpNewPassword2'].forEach(id=>{ document.getElementById(id).value=''; });
   if(how) ['lEmail','dEmail','fpEmail','dsName','dsEmail','rsName','rsEmail','rsPhone'].forEach(id=>{ document.getElementById(id).value=''; });
   if(had||how) draftsGone(); forgetPerson(); showFavoritesOnly=false; dinerPreviewActive=false; navStack=navStack.filter(mayOpen); if(!navStack.length) navStack=['screenIntro'];
@@ -6786,8 +6795,12 @@ if(sbReady()){
   // is allowed to route them in after that, once there's a real new password set.
   // A saved login that hasn't led anywhere after nine seconds: say so instead of looking like a guest's page.
   const saved=savedLogin();
+  // A phone that holds a login opens on the map at once and stays there; the account comes along when it can. Restaurants and the admin have a page
+  // of their own, and whoever's login doesn't say yet which it is: for them it waits up to three seconds, then the map stands, with the way to their page at the top.
+  if(saved&&!isPasswordRecoveryLink){ knows=true; let home=''; try{ home=localStorage.getItem('dt_home')||''; }catch(e){}
+    const open=()=>{ if(document.documentElement.classList.contains('knows')){ navStack=['screenIntro']; goScreen('screenDiner'); } }; if(home==='diner') open(); else setTimeout(open,3000); } else document.documentElement.classList.remove('knows');
   if(saved&&!isPasswordRecoveryLink) setTimeout(()=>{ if(savedLogin()&&!currentDiner&&!isAdmin&&!ownerRestaurants.length) accountMissing(true); },9000);
-  if(!isPasswordRecoveryLink) sb.auth.getSession().then(({data})=>{ if(data.session) handleSession(data.session); else if(saved) accountMissing(true,!savedLogin()); });
+  if(!isPasswordRecoveryLink) sb.auth.getSession().then(({data})=>{ if(data.session) handleSession(data.session); else if(saved){ if(!savedLogin()&&knows) signedOutHere(); accountMissing(true,!savedLogin()); } });
   // Supabase silently refreshes the login token in the background (and also
   // re-checks it whenever the tab regains focus) — that fires this same
   // callback with event 'TOKEN_REFRESHED', not a real sign-in. handleSession()
