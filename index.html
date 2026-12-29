@@ -3991,7 +3991,7 @@ function panelInSight(){
   const p=document.getElementById('detailPanels').getBoundingClientRect(), g=document.getElementById('iconGrid').getBoundingClientRect(), nav=document.getElementById('nav').getBoundingClientRect(), bar=document.querySelector('.tabbar'), low=bar&&bar.offsetHeight?bar.getBoundingClientRect().top:innerHeight;
   const go=Math.min(p.bottom+10-low,g.top-nav.bottom-10); if(go>4) window.scrollBy({top:go,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); // as far as it takes, and the buttons stay
 }
-const telOf=v=>String(v||'').replace(/[^\d+]/g,'');
+const telOf=v=>{ const s=String(v||'').trim(), d=s.replace(/[^\d+]/g,''); return /^[\d\s().+\-‐‑–]+$/.test(s)&&/^(\+\d{7,15}|\d{7,11})$/.test(d)?d:''; }; // one plain number, else nothing: two numbers or an extension never become one long one
 /* ---- "Take me there": the way in the map app somebody likes. Asked once, kept on this phone, changed on the restaurant's page ---- */
 const TAKE_ICON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 2.400 2.900 10.200c-.9.4-.8 1.700.1 2l7.500 2.300 2.300 7.500c.3.9 1.600 1 2 .1z"/></svg>', TAKE_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 const MAPS={apple:['Apple Maps',(n,a)=>'https://maps.apple.com/?daddr='+a+'&dirflg=d'],google:['Google Maps',(n,a)=>'https://www.google.com/maps/dir/?api=1&destination='+n+a],waze:['Waze',(n,a)=>'https://www.waze.com/ul?q='+a+'&navigate=yes']};
@@ -4008,7 +4008,7 @@ function takeDraw(a,r){ // a: the button; r: the restaurant. Until a map is chos
 }
 function takeSheetDraw(){
   const a=document.getElementById('pvTake'), d=pvCur; if(!d||!d.id||!d.rid){ a.hidden=true; return; } const r=placeOf(d.rid); takeDraw(a,r);
-  if(!r) detailAsk(d.rid).then(([x])=>{ if(pvCur===d&&x.data) takeDraw(a,x.data); },()=>{});
+  if(!r) detailAsk(d.rid).then(([x])=>{ if(pvRid===d.rid&&x.data) takeDraw(a,x.data); },()=>{});
 }
 function takeTap(e){ if(mapMine()) return true; e.preventDefault(); openTake(e.currentTarget.takes,e.currentTarget); return false; }
 let takeFrom=null;
@@ -4029,7 +4029,7 @@ function renderDetailPanels(){
     }
     const val=x==='hours'?info.hours:x==='location'?info.address:info.phone;
     let shown=esc(val||t('notListed'));
-    if(val && x==='phone'){ const d=telOf(val); if(d) shown=`<a href="tel:${d}" data-track="call_tap" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px;">${esc(val)}</a>`; }
+    if(val && x==='phone'){ const s=String(val), m=/\+?[\d(][\d\s().\-‐‑–]{5,}\d/.exec(s), one=m?m[0]:'', d=telOf(one); if(d) shown=`${esc(s.slice(0,m.index))}<a href="tel:${d}" data-track="call_tap" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px;">${esc(one)}</a>${esc(s.slice(m.index+one.length))}`; }
     let more=''; if(val && x==='location'){ const m=mapMine(); more=`<a class="btn tk-go" id="rdTake" target="_blank" rel="noopener" onclick="return takeTap(event)"></a>`+(m?`<p class="tk-in">${esc(t('takeIn').replace('{m}',MAPS[m][0]))} <button type="button" onclick="openTake(detailR.info,this)">${esc(t('takeSwap'))}</button></p>`:''); }
     return `<div class="detail-panel"><div class="dp-label">${t(x)}</div><div class="dp-value">${shown}</div>${more}</div>`;
   }).join('');
