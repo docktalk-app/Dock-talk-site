@@ -1219,12 +1219,12 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
 .map-fork circle{stroke:var(--lamp);stroke-width:var(--ring,0);}
 .isle{position:fixed;left:0;right:0;top:0;z-index:1;height:var(--sv);overflow:hidden;overflow:clip;background:linear-gradient(#D3E9F1 30%,#67A5CC 30%);}.map-late .isle{background:linear-gradient(#223458 30%,#2A4166 30%);}
 #screenDiner.active{animation:none;}
-.on-map .nav{position:fixed;left:0;right:0;transition:background-color .25s;}.on-map .nav .wordmark{transition:color .25s;}
+.on-map:not(.list-up) .nav{pointer-events:none;}.on-map:not(.list-up) .nav>*{pointer-events:auto;}.on-map .nav{position:fixed;left:0;right:0;transition:background-color .25s;}.on-map .nav .wordmark{transition:color .25s;}
 .on-map:not(.list-up) .nav{background:none!important;border-color:transparent!important;}.on-map:not(.list-up) .nav #navBack{display:none;}.on-map:not(.list-up) .nav .wordmark{margin:0 auto 0 0;}
 .on-map:not(.list-up):has(#isle:not(.light)) .nav .wordmark{color:#fff;}.on-map:not(.list-up):has(#isle:not(.light)) .nav .wordmark em{color:#FF6A5C;}
 html[data-theme].on-map:not(.list-up):has(#isle:not(.light)) .nav :is(select.lang-select,button.nav-login){-webkit-appearance:none;appearance:none;background:rgba(18,27,42,.72)!important;color:#fff!important;border-color:rgba(255,255,255,.28)!important;}.on-map .nav .lang-select option{color:#141414;}
 .list-part .isle-top{opacity:0!important;visibility:hidden;}#tonightList>:not(.tn-tab){transition:opacity .2s;}.list-shut #tonightList>:not(.tn-tab){opacity:0;}
-.tn-tab{position:absolute;left:14px;top:-45px;display:flex;align-items:center;gap:8px;height:46px;max-width:calc(100vw - 172px);padding:0 15px 0 17px;border:0;border-radius:15px 15px 0 0;background:var(--sand-light);color:var(--ink);font:600 16px/1.1 'Libre Franklin',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.tn-tab{position:absolute;left:14px;top:-45px;display:flex;align-items:center;gap:8px;height:46px;max-width:calc(100vw - 156px);padding:0 15px 0 17px;border:0;border-radius:15px 15px 0 0;background:var(--sand-light);color:var(--ink);font:600 16px/1.1 'Libre Franklin',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .tn-tab span{overflow:hidden;text-overflow:ellipsis;}.tn-tab svg{flex:none;width:15px;height:15px;transition:transform .3s;}.list-part .tn-tab svg{transform:rotate(180deg);}.tn-tab:focus-visible{outline:3px solid var(--accent);outline-offset:-4px;}.isle-letters .tn-tab{font-size:10px;}
 .isle>.map-fork{position:absolute;left:0;top:calc(30% - 7.5vw);width:100%;height:auto;}
 #screenDiner .inner{position:relative;z-index:3;margin-top:calc(var(--sv) - var(--bar));min-height:100vh;padding-top:12px;border-radius:20px 20px 0 0;background:var(--sand-light);display:flex;flex-direction:column;}
