@@ -6497,7 +6497,7 @@ function signedOutHere(){
 }
 
 /* ══════════ THE LIST, A TAB AT THE FOOT OF THE MAP ══════════
-   The page scrolls as any page: at its top the map fills the phone, a push up or a tap on the tab brings the list over it. A page
+   The page scrolls as any page: at its top the map fills the phone, and the tab, tapped or pulled up, brings the list over it. A page
    left half way goes on to the one or the other by itself. The open list is one entry in the phone's history, so Back closes it.
    None of it needs the map. On a computer the list stands beside the map, and all of this rests. */
 let listUp=false, listSkip=false, listFinger=false, listIdle=0, listSeen=0;
@@ -6509,15 +6509,25 @@ function barSize(){ // the two bars, as tall as they are with this language and 
 addEventListener('resize',barSize);
 function listTo(on,back){
   if(listBeside()) return;
-  if(on!==listUp){ listUp=on; listEntry(on,back); }
+  if(on!==listUp){ listUp=on; listEntry(on,back); tapOnce(); }
   const y=on?Math.max(listTop(),back?scrollY:0):0, still=matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.classList.contains('at-once'); upUntil=performance.now()+(still?60:900); window.scrollTo({top:y,behavior:still?'instant':'smooth'}); listLook();
 }
+function tapOnce(){ // two quick taps are one: the second would land on whatever has just moved under the finger
+  const till=performance.now()+380, on=['mousedown','click'], stop=e=>{ if(e.isTrusted&&e.detail&&performance.now()<till){ e.preventDefault(); e.stopPropagation(); } }; on.forEach(n=>addEventListener(n,stop,true)); setTimeout(()=>on.forEach(n=>removeEventListener(n,stop,true)),400);
+}
+// The tab pulled up stops where the list stands whole, however long the pull: until the finger is off and the page rests, the page ends there.
+function listHold(on){
+  const L=document.getElementById('screenDiner'); if(!on){ if(L.style.maxHeight) L.style.maxHeight=L.style.overflow=''; return; }
+  const more=document.documentElement.scrollHeight-innerHeight-listTop()-listTall(); if(more>0) { L.style.maxHeight=L.offsetHeight-more+'px'; L.style.overflow='clip'; }
+}
+function listTall(){ const p=document.createElement('i'); p.style.cssText='position:fixed;top:0;height:100lvh;visibility:hidden'; document.body.append(p); const d=Math.max(0,p.offsetHeight-innerHeight); p.remove(); return d; } // what the phone's own bars will still give back
+document.getElementById('listTab').addEventListener('touchstart',()=>{ if(document.documentElement.classList.contains('list-shut')) listHold(true); },{passive:true});
 function listEntry(on,back){ if(on&&window.isleShut) isleShut(true); const has=!!window.history.state?.list; if(on){ if(!has) window.history.pushState({list:1},'',location.href); } else if(has&&!back){ listSkip=true; backBy(1); } }
 function listBack(){ // the phone's Back
   if(listSkip){ listSkip=false; return true; } if(!listHere()||!listUp) return false; listTo(false,true); return true;
 }
 function listRest(){ // the page has come to rest and no finger is on it
-  if(!listHere()||listFinger||listBeside()||document.body.classList.contains('pv-lock')||performance.now()<upUntil) return; const y=scrollY, Y=listTop();
+  if(!listFinger) listHold(false); if(!listHere()||listFinger||listBeside()||document.body.classList.contains('pv-lock')||performance.now()<upUntil) return; const y=scrollY, Y=listTop();
   if(y>=Y-1){ if(!listUp){ listUp=true; listEntry(true); } } else if(y<=1){ if(listUp){ listUp=false; listEntry(false); } } else return listTo(listUp?y>Y-60:y>60); listLook();
 }
 function listWait(){ clearTimeout(listIdle); listIdle=setTimeout(listRest,140); }
