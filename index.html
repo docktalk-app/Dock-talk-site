@@ -3144,8 +3144,8 @@ function updateOfflineBar(){
   document.body.classList.toggle('is-offline', off);
   const tx=document.getElementById('offBarTxt'), tm=document.getElementById('offBarTime');
   if(!tx) return;
-  tx.textContent=t('offlineBar');
-  let ts=null; try{ ts=+localStorage.getItem('dt_feed_ts')||null; }catch(e){}
+  tx.textContent=feedRows?t('offlineBar'):t('offlineBar').replace(/\. .*|，.*/,m=>m[0]==='.'?'.':'。'); // no list on the page: then only that one is offline
+  let ts=null; try{ ts=feedRows&&+localStorage.getItem('dt_feed_ts')||null; }catch(e){}
   tm.textContent = ts ? new Date(ts).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}) : '';
 }
 window.addEventListener('offline', updateOfflineBar);
@@ -3163,7 +3163,7 @@ async function loadFeed(arriving){
   const el=document.getElementById('feed');
   if(!sbReady()){ el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
   if(feedRows && feedRows.region!==region) feedRows=null;
-  if(!feedRows){ el.innerHTML=`<div class="empty-feed"><div class="ef-sub">…</div></div>`; feedLost=feedSlow=false; listLook(); }
+  if(!feedRows){ el.innerHTML=`<div class="empty-feed"><div class="ef-sub">…</div></div>`; feedLost=feedSlow=false; listLook(); updateOfflineBar(); }
   else if(arriving && feedShown===feedLook()){ if(Date.now()-feedDrawnAt>60000) setTimeout(()=>{ if(feedRows && el.closest('.active')) drawFeed(); },260); } // the page slides in first, then its minutes catch up
   else drawFeed();
   feedAskedAt=Date.now();
@@ -3192,7 +3192,7 @@ async function loadFeed(arriving){
   if(feedRows && (rd.error || feedRows.text===text)) return;
   if(feedRows) await whenStill();
   if(ask<feedGot||forRegion!==region) return;
-  feedGot=ask; feedRows={region:forRegion, text, sp:sp.data||[], rd:rd.data||[]};
+  feedGot=ask; feedRows={region:forRegion, text, sp:sp.data||[], rd:rd.data||[]}; updateOfflineBar();
   drawFeed();
 }
 function detailDraw(){ keepPlace(detailR.draw,'#rdBadges,#iconGrid,#rdUpcoming,#detailPanels,#rdPhotos',innerHeight*.4); }
