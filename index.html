@@ -2486,6 +2486,7 @@ function setLang(l){
   if(detailR && document.getElementById('screenDetail').classList.contains('active')) openDetail(detailR.id);
   if(currentRestaurant && document.getElementById('screenDashboard').classList.contains('active')) dhLang();
   if(currentDiner && document.getElementById('screenFavorites').classList.contains('active')) loadFavoritesScreen();
+  if(document.getElementById('screenDoor').classList.contains('active')){ drawDoor(); doorHint(); }
 }
 function fillRsRegion(){
   const el=document.getElementById('rsRegion'); if(!el) return;
@@ -4132,8 +4133,9 @@ async function submitDinerSignup(){
 // phone until they sign up; the name and the town stand in the form already, and tonight's special waits for their first evening (doorDeal).
 const door={town:'',photo:'',kind:0,on:0,run:0,hint:0,list:null}, doorKey='dt_door';
 const doorBox=k=>document.getElementById(k), doorName=()=>doorBox('drName').value.trim();
+function doorKept(){ try{ const d=JSON.parse(localStorage.getItem(doorKey)||'null'); if(d&&Date.now()-d.at<14*864e5) return d; localStorage.removeItem(doorKey); }catch(e){} return null; } // for two weeks, then it's thrown away
 function openDoor(){
-  if(!doorName()) try{ const d=JSON.parse(localStorage.getItem(doorKey)||'null'); if(d&&Date.now()-d.at<14*864e5){ doorBox('drName').value=d.name||''; doorBox('drDeal').value=d.deal||''; door.town=d.town||''; } }catch(e){}
+  if(!doorName()){ const d=doorKept(); if(d){ doorBox('drName').value=d.name||''; doorBox('drDeal').value=d.deal||''; door.town=d.town||''; } }
   goScreen('screenDoor'); drawDoor(); doorHint(); doorPlaces(); mapAsk(); Promise.resolve(mapAsked).then(()=>doorLight(true)).catch(()=>{});
 }
 async function doorPlaces(){ // names already on docktalk, so nobody signs up twice; and who the neighbours are
@@ -4176,11 +4178,11 @@ function doorSignup(){
   if(!doorName()){ doorBox('drName').focus(); return; } const deal=doorBox('drDeal').value.trim();
   goScreen('screenGate'); showStep('stepSignup'); const reg=doorBox('rsRegion'); if(reg.value!==region){ reg.value=region; onSignupRegionChange(); }
   doorBox('rsName').value=doorName(); if(door.town) doorBox('rsTown').value=door.town;
-  const card=doorBox('rsCard'); card.hidden=false; card.innerHTML=`<canvas aria-hidden="true"></canvas><div><b>${esc(doorName())}</b><small>${esc([deal,door.town].filter(Boolean).join(' · '))}</small></div><button type="button" onclick="goBack()">${esc(t('drEdit'))}</button>`; // their house comes along, lights on
+  const card=doorBox('rsCard'); card.hidden=false; card.innerHTML=`<canvas aria-hidden="true"></canvas><div><b>${esc(doorName())}</b><small>${esc([deal,door.town].filter(Boolean).join(' · '))}</small></div><button type="button" onclick="goBack()" data-i18n="drEdit">${esc(t('drEdit'))}</button>`; // their house comes along, lights on
   door.draw=()=>{ const c=card.querySelector('canvas'); if(window.isleLot&&c?.offsetParent) isleLot(c,1,door.kind,roadTown(door.town),doorNear(),card.querySelector('div').offsetHeight); }; door.draw(); if(window.ResizeObserver&&!door.eye) (door.eye=new ResizeObserver(()=>door.draw())).observe(card);
 }
 function doorDeal(){ // their first evening: the special they typed on the card stands in the box already
-  try{ const d=JSON.parse(localStorage.getItem(doorKey)||'null'); if(!d||!currentRestaurant||doorPlain(d.name)!==doorPlain(currentRestaurant.name)) return; localStorage.removeItem(doorKey); if(d.deal&&!specialsCache.length&&!specialsOld.length&&!doorBox('tnText').value.trim()) doorBox('tnText').value=d.deal; }catch(e){}
+  try{ const d=doorKept(); if(!d||!currentRestaurant||doorPlain(d.name)!==doorPlain(currentRestaurant.name)) return; localStorage.removeItem(doorKey); if(d.deal&&!specialsCache.length&&!specialsOld.length&&!doorBox('tnText').value.trim()) doorBox('tnText').value=d.deal; }catch(e){}
 }
 
 async function submitRestaurantSignup(){
