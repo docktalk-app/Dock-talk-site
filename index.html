@@ -1451,6 +1451,7 @@ html[data-theme] .intro-mos button>b{font:600 19px/1.08 'Newsreader',serif!impor
     <div class="mdeal-dots" id="pvDots"></div>
     <button type="button" class="mdeal-arrow" onclick="pvStep(1)" aria-label="Next deal" data-i18n-label="nextDeal">›</button>
   </div>
+  <div class="tb-deal" id="tbDeal" hidden></div>
   <div class="pv-actions"><a class="btn tk-go" id="pvTake" target="_blank" rel="noopener" onclick="return takeTap(event)" hidden></a><button type="button" class="btn pv-share" id="pvShare" onclick="shareDeal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span data-i18n="shareBtn"></span></button><button type="button" class="btn btn-sea pv-go" id="pvGo" data-i18n="viewRestaurant"></button></div>
   <button type="button" class="rp-open" id="rpOpen" onclick="openReport()" data-i18n="rpBtn"></button>
 </div>
@@ -1862,6 +1863,7 @@ try{ const e=document.getElementById('isle'), v=JSON.parse(localStorage.getItem(
       <section id="dhToday"><h2 class="sr-only" data-i18n="dhToday"></h2><div id="dhLive" aria-live="polite"></div><div id="dhAgain"></div></section>
       <button type="button" class="btn btn-sunset hq-add" id="hqAdd" onclick="hqWrite()"></button>
       <div class="hq-word" id="dhWord" hidden></div>
+      <div class="tb-own" id="dhTable" hidden></div>
       <nav class="hq-doors" id="hqDoors"></nav>
     </div>
     <div class="dh-top" id="dhTop" hidden><h2 id="dhTitle"></h2></div>
@@ -2149,6 +2151,7 @@ try{ const e=document.getElementById('isle'), v=JSON.parse(localStorage.getItem(
       </div>
       <button class="btn-ghost btn-sm btn" id="favSignOut" style="width:auto;" onclick="signOut()" data-i18n="signOut"></button>
     </div>
+    <button type="button" class="card tb-tokens" id="tbTokens" hidden></button>
     <div id="favoritesList"></div>
     <button type="button" class="dr-in" id="favDoor" onclick="openDoor()"><svg viewBox="0 0 22 20" aria-hidden="true"><path d="M1 9 11 1l10 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9.500V19h14V9.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 19v-6h4v6z" fill="#C8372D"/></svg><span data-i18n="drEntry"></span></button>
     <div class="card" id="favThemeCard"><div class="th-h" data-i18n="themeTitle"></div><div class="th-s" data-i18n="themeSub"></div><div class="th-seg"><button type="button" id="thLight" onclick="setTheme('light')" data-i18n="themeLight"></button><button type="button" id="thDark" onclick="setTheme('dark')" data-i18n="themeDark"></button></div></div>
@@ -2545,6 +2548,7 @@ function setLang(l){
   document.querySelectorAll('[data-i18n="heroSub"]').forEach(el=>el.textContent=R.heroSub[l]||R.heroSub.en);
   document.querySelectorAll('[data-i18n="tonightEyebrow"]').forEach(el=>el.textContent=R.tonight[l]||R.tonight.en);
   refreshNavLogin(); { const b=document.getElementById('acctBar'); if(!b.hidden) accountMissing(true,!!b.children[1].dataset.ended); }
+  if(window.tablePill) tablePill();
   document.getElementById('verifySub').textContent=t('verifySubTxt');
   document.getElementById('pvText').textContent=t('previewPlaceholder');
   document.getElementById('gateTagline').innerHTML=gateIntent==='diner'?taglineHTML('forDiners'):taglineHTML('forRestaurants');
@@ -2792,7 +2796,7 @@ function goScreen(id,push=true){
   if(id==='screenExplore'){loadExplore();}
   if(id==='screenFavorites'){loadFavoritesScreen();}
   if(id==='screenAdmin'&&window.deskShow) deskShow();
-  if(id==='screenDiner'){ listUp=!push&&!!window.history.state?.list; barSize(); } listLook(); updateDeleteCards(); mapScreen(id);
+  if(id==='screenDiner'){ listUp=!push&&!!window.history.state?.list; barSize(); } listLook(); updateDeleteCards(); mapScreen(id); if(window.tablePill) tablePill();
 }
 function goHome(){
   // Tapping the docktalk wordmark always lands on the live feed, from any screen.
@@ -3598,7 +3602,7 @@ function updateFavBtn(){
   btn.classList.toggle('active',fav);
 }
 async function loadFavoritesScreen(){
-  const run=routeRun;
+  const run=routeRun; if(window.tableTokens) tableTokens();
   try{ renderPushCards(); }catch(e){}
   const ttl=document.getElementById('favTitle'), so=document.getElementById('favSignOut'), em=document.getElementById('favEmail'), list0=document.getElementById('favoritesList');
   document.getElementById('favDoor').hidden=!!(isAdmin||currentRestaurant||(ownerRestaurants&&ownerRestaurants.length));
@@ -4660,6 +4664,7 @@ async function handleSession(session){
   // No restaurant or admin row matches this email — treat them as a diner account.
   currentDiner={id:uid, email, name:session.user.user_metadata?.name || ''};
   trackEvent('auth_session',{meta:{role:'diner'}});
+  if(window.tableSignedIn) tableSignedIn();
   await loadFavorites();
   if(run!==routeRun) return;
   refreshNavLogin();
@@ -4823,7 +4828,7 @@ async function loadDashboard(){
   const rest=currentRestaurant, here=()=>currentRestaurant&&currentRestaurant.id===rest.id; updatePreview(); const [row]=await Promise.all([restaurantNow(rest.id,'hours,hours_json,phone,address,photos,menu'),loadPosted(),loadRecurringList()]);
   if(row) Object.assign(rest,row); if(!here()) return; if(row){ Object.assign(currentRestaurant,row); loadProfileForm(); loadMenuForm(); } // a place is opened with what stands there now, not with what the list knew
   renderRdPhotoThumb();
-  tnStart(); draftBack(); showDashTab('home'); dhNums(); hqWord(); 
+  tnStart(); draftBack(); showDashTab('home'); dhNums(); hqWord(); document.getElementById('dhTable').hidden=true; if(window.tableNumbers) tableNumbers(); 
   try{ renderConfirmCard(); renderPushCards(); }catch(e){}
   try{ if(new URLSearchParams(location.search).get('confirm')){ history.replaceState(null,'','/'); openConfirmSheet(); } }catch(e){}
 }
@@ -5369,7 +5374,7 @@ function dhRefill(){
 function dhLang(){
   if(!tn.slots){ loadProfileForm(); loadMenuForm(); tnDraw(); return; } // still loading
   renderDashSwitcher(); renderPushCards(); renderConfirmCard(); updatePreview();
-  dhNumsDraw(); dhRefill(); renderDashHome(); if(dhTab==='home') return; if(dhTab==='today') tnMore();
+  dhNumsDraw(); if(window.tableNumbers) tableNumbers(); dhRefill(); renderDashHome(); if(dhTab==='home') return; if(dhTab==='today') tnMore();
   dhTitle();
   if(dhTab==='recurring'){ wkSize(); wkMore(); } if(dhTab==='stats') renderRestStats();
 }
@@ -6729,6 +6734,7 @@ function pvFill(d){
   document.getElementById('pvItems').innerHTML = pvRowsShown = rows;
   document.getElementById('pvMetaRow').innerHTML = pvMetaShown = d.whenHTML ? `<div class="upcoming-when"><span class="dot"></span>${d.whenHTML}</div>` : dealMetaHTMLSoon(d);
   const sc=document.querySelector('#pvSheet .pv-scroll'); if(sc) sc.scrollTop=0;
+  document.getElementById('tbDeal').hidden=true; if(window.tableDeal) tableDeal(d);
 }
 function pvDotsRender(){
   const nav=document.getElementById('pvNav');
@@ -6889,7 +6895,7 @@ function listBack(){ // the phone's Back
   if(listSkip){ listSkip=false; return true; } if(!listHere()||!listUp) return false; listTo(false,true); return true;
 }
 function listRest(){ // the page has come to rest and no finger is on it
-  if(!listFinger) listHold(false); if(!listHere()||listFinger||listBeside()||document.body.classList.contains('pv-lock')||performance.now()<upUntil) return; const y=scrollY, Y=listTop();
+  if(!listFinger) listHold(false); if(!listHere()||listFinger||listBeside()||document.body.classList.contains('pv-lock')||document.documentElement.classList.contains('tb-on')||performance.now()<upUntil) return; const y=scrollY, Y=listTop();
   if(y>=Y-1){ if(!listUp){ listUp=true; listEntry(true); } } else if(y<=1){ if(listUp){ listUp=false; listEntry(false); } } else return listTo(listUp?y>Y-60:y>60); listLook();
 }
 function listWait(){ clearTimeout(listIdle); listIdle=setTimeout(listRest,140); }
@@ -6962,6 +6968,13 @@ if(isPasswordRecoveryLink){
 try{ if(!isPasswordRecoveryLink && new URLSearchParams(location.search).get('join')==='restaurant'){
   history.replaceState(null,'','/'); openDoor();
 } }catch(e){}
+// The check-in at the table (table.js). Somebody opened the link in a restaurant's table code: straight to its one question. Everybody else
+// gets the file a moment later, and only once a restaurant has a code for its tables; until then nothing of it shows.
+let tableAsked=null;
+function tableAsk(){ return tableAsked||(tableAsked=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='/table.js'; s.onload=ok; s.onerror=()=>{ tableAsked=null; s.remove(); no(new Error('table.js')); }; document.head.append(s); })); }
+try{ const here=new URLSearchParams(location.search).get('here'); if(here&&!isPasswordRecoveryLink&&sbReady()){
+  history.replaceState(null,'',location.pathname); goScreen('screenDiner'); tableAsk().then(()=>openTable('code',{code:here})).catch(console.error);
+} else if(sbReady()) window.addEventListener('load',()=>setTimeout(()=>{ let mine=''; try{ mine=localStorage.getItem('dt_table_key')||''; }catch(e){} (mine?Promise.resolve({data:[1]}):sb.rpc('checkin_places')).then(({data})=>{ if(data&&data.length) tableAsk().catch(()=>{}); },()=>{}); },1500)); }catch(e){}
 // Re-checks every minute for specials whose "valid until" time has passed, so a
 // tile disappears from the feed (and from the restaurant's own list) on its own
 // without needing a page refresh.

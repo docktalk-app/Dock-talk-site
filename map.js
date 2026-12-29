@@ -649,6 +649,7 @@ function isleTouch(){
 function isleNear(x,y){ let best='',d=44; Object.entries(ISLE_TOWNS).forEach(([n,T])=>{ const p=isleSee(isleHome(),...T.at); if(!p||!isle.row[n]&&!isleFurther(n)) return; const k=Math.hypot(p[0]-x,p[1]-y); if(k<d){ d=k; best=n; } }); return best; }
 const isleRoot=document.documentElement, isleStill=()=>isleCalm()||isleRoot.classList.contains('at-once'); // after Safari's own swipe back nothing of ours moves
 function isleStart(){ // map.js is here and the deals stand: the road takes the place of the small picture
+  if(!innerWidth||!innerHeight) return setTimeout(isleStart,100); // a phone may open a link in a window that has no size yet: drawn for nothing, the map would stay dark
   if(isle.open||!feedRows||!document.getElementById('screenDiner').classList.contains('active')) return; isle.open=true; if(!isle.cv){ isleSetUp(); } isleRoot.classList.add('isle-on'); isle.el.querySelector('.map-fork')?.remove();
   isleSize(); isle.laidRoad=''; isle.t.key=''; isle.t.shown=null; isle.quiet=true; isleSync(); isle.began=true; isleWild();
   isle.last=tonightMost(isle.live); const town=mapGoal||tonightTown(), mine=isleLit().filter(q=>q.h.town===town); if(mapGoal) listTo(false); mapGoal=''; isle.close=isle.secs.some(s=>s.name===town)?town:''; isleJump(isle.close);
