@@ -3565,7 +3565,7 @@ function setRdHero(info,fallback){
 // What the page of a restaurant needs, asked for as soon as its card or a deal of it opens, so that the way there doesn't stand still.
 let detailCome={};
 function detailAsk(rid){
-  const x=detailCome[rid]; if(x&&Date.now()-x.t<20000) return x.p; if(!sbReady()) return Promise.resolve([{error:true},{},{}]);
+  const x=detailCome[rid], mine=isAdmin||ownerRestaurants.some(r=>String(r.id)===String(rid)); if(x&&!mine&&Date.now()-x.t<20000) return x.p; if(!sbReady()) return Promise.resolve([{error:true},{},{}]);
   const p=Promise.all([sb.from('restaurants').select(R_PAGE).eq('id',rid).single(),sb.from('recurring_deals').select(DEAL).eq('restaurant_id',rid).order('id'),sb.from('specials').select(SPECIAL).eq('restaurant_id',rid).order('created_at',{ascending:false})]);
   detailCome={[rid]:{t:Date.now(),p}}; const gone=()=>{ if(detailCome[rid]?.p===p) detailCome={}; }; p.then(r=>{ if(r.some(x=>x.error)) gone(); },gone); return p;
 }
