@@ -1513,7 +1513,7 @@ html[data-theme] .intro-mos button>b{font:600 19px/1.08 'Newsreader',serif!impor
       <canvas id="drScene" aria-hidden="true"></canvas>
       <div class="dr-card">
         <label class="dr-photo" id="drPic"><input type="file" accept="image/*" id="drPhoto" onchange="doorPhoto(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></label>
-        <div><textarea id="drName" rows="1" maxlength="60" autocomplete="organization" autocapitalize="words" enterkeyhint="next" spellcheck="false"></textarea><textarea id="drDeal" rows="1" maxlength="80" enterkeyhint="done"></textarea></div>
+        <div><textarea id="drName" rows="1" maxlength="80" autocomplete="organization" autocapitalize="words" enterkeyhint="next" spellcheck="false"></textarea><textarea id="drDeal" rows="1" maxlength="80" enterkeyhint="done"></textarea></div>
       </div>
       <span class="dr-sign" id="drSign" aria-hidden="true"></span>
       <div class="dr-road" id="drRoad" aria-hidden="true"></div>
@@ -6983,7 +6983,7 @@ function trackContext(){
     const a=e.target.closest&&e.target.closest('a[data-track]');
     if(a){ trackEvent(a.dataset.track,{restaurant_id:detailR&&detailR.id}); return; }
     const f=e.target.closest&&e.target.closest('.filter-btn');
-    if(f){ trackEvent('filter_tap',{meta:{l:(f.textContent||'').trim().slice(0,30),on:f.classList.contains('active')?0:1}}); }
+    if(f){ trackEvent(f.closest('#screenDoor')?'door_town':'filter_tap',{meta:{l:(f.textContent||'').trim().slice(0,30),on:f.classList.contains('active')?0:1}}); }
   },true);
   // ── the whole card opens the restaurant (buttons, links and the heart keep their own actions) ──
   document.addEventListener('click',e=>{
