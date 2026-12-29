@@ -27,7 +27,7 @@ function tmEvening(){
   const on={}, out=[]; // only at these turns can anything change, so nothing in between is looked at
   [...turns].sort((a,b)=>a-b).forEach(ms=>{
     const live=new Set();
-    tmDealsAt(new LIDate(ms)).forEach(d=>{ live.add(d.id); if(!on[d.id]) out.push(on[d.id]=Object.assign(d,{from:ms,to:end})); });
+    tmDealsAt(new LIDate(ms)).forEach(d=>{ live.add(d.id); if(!on[d.id]) out.push(on[d.id]=Object.assign(d,{from:ms,to:end+864e5})); }); // still on where the handle ends: its end lies beyond, or the last hour would be dark
     Object.keys(on).forEach(id=>{ if(!live.has(on[id].id)){ on[id].to=ms; delete on[id]; } });
   });
   return out;
@@ -161,7 +161,7 @@ function isleMoment(){
   isle.houses.forEach(h=>{ const was=h.want; h.want=on.has(h.rid)?1:0; if(calm&&h.lit!==h.want){ h.lit=h.want; isleStale(h.town); } else if(was!==h.want) h.go=n+(isle.began?0:500)+(i++)*(isle.began?70:120);
     if(h.door){ h.door.classList.toggle('on',!!h.want); const d=h.want&&live.find(d=>String(d.rid)===h.rid); h.door.setAttribute('aria-label',h.label+(d?', '+dealHeadline(d):'')); } });
   { const e=document.getElementById('isleLock'); if(e&&(e.hidden===shut||shut&&e.lang!==lang)){ e.hidden=!shut; isle.el.classList.toggle('locked',shut); if(shut){ e.lang=lang; if(isle.card) isleShut(true); e.innerHTML=`<p>${esc(t('isleLocked'))}</p><button type="button" class="a" onclick="isleJoin(true)">${esc(t('tmCta'))}</button><button type="button" onclick="isleJoin(false)">${esc(t('navLogIn'))}</button>`; } } }
-  isle.count={}; if(!shut) live.forEach(d=>isle.count[d.town]=(isle.count[d.town]||0)+1);
+  isle.count={}; if(!shut) live.forEach(d=>{ const x=roadTown(d.town); isle.count[x]=(isle.count[x]||0)+1; });
   Object.entries(isle.labels).forEach(([x,l])=>{ const k=isle.count[x]||0; if(l.n===k) return; l.n=k; if(k) l.num.textContent=k; l.but.classList.toggle('none',!k&&!shut); l.num.hidden=!k; }); Object.entries(isle.labels).forEach(([x,l])=>{ const a=x+(l.n||!isleVeiled()?', '+isleCount(l.n):''); if(l.says!==a) l.but.setAttribute('aria-label',l.says=a); });
   isle.secs.forEach(s=>{ const b=s.el&&s.el.querySelector('.isle-mt b'), k=String(isle.count[s.name]||''); if(b&&b.textContent!==k) b.textContent=k; });
   { const g=isle.grip&&isle.grip.firstChild, w=five>T.from?isleClock(five):t('isleNow'); if(g&&g.textContent!==w){ g.textContent=w; g.classList.toggle('long',w.length>8); } }
@@ -172,7 +172,7 @@ function isleMoment(){
 function isleJoin(anew){ try{ trackEvent('tm_cta',{meta:{a:anew?'signup':'login'}}); }catch(e){} tmCame(1); goScreen('screenGate'); showStep(anew?'stepDinerSignup':'stepDiner'); }
 function isleBuild(by){
   const was=new Map(isle.houses.map(h=>[h.rid,h])); isle.houses=[]; isle.row={}; const town={};
-  [...by].sort((a,b)=>a[0]<b[0]?-1:1).forEach(([rid,r])=>{ if(Object.hasOwn(ISLE_TOWNS,r.town)) (town[r.town]=town[r.town]||[]).push([rid,r.name]); });
+  [...by].sort((a,b)=>a[0]<b[0]?-1:1).forEach(([rid,r])=>{ const x=roadTown(r.town); if(Object.hasOwn(ISLE_TOWNS,x)) (town[x]=town[x]||[]).push([rid,r.name]); });
   for(const [name,list] of Object.entries(town)){ const n=isle.row[name]=list.length, east=q=>(isleSpotOf(q[1],name)||ISLE_TOWNS[name].at)[0]; list.sort((a,b)=>east(a)-east(b)); // along the street as they lie, west to east
     list.forEach(([rid,label],i)=>{ let h=0; for(const c of rid+label) h=(h*31+c.charCodeAt(0))>>>0; const old=was.get(rid)||{};
       isle.houses.push({n:i-(n-1)/2,rid,label,town:name,at:isleSpotOf(label,name)||ISLE_TOWNS[name].at,m:0,of:1,banner:by.get(rid)?.banner,big:.94+h%3*.06,kind:h%4,want:old.want||0,lit:old.lit||0}); }); }
@@ -1358,7 +1358,7 @@ function isleWalk(){ // five times a second: does the map stand still, and what 
 }
 function isleHintSay(H){
   const k=H.steps[H.n], X=ISLE_WALK[lang]||ISLE_WALK.en, town=k==='far'&&isleWhole1()&&!isle.mid, last=H.n===H.steps.length-1&&(k!=='far'||town); H.says=lang+town+(k==='house'&&isleHintDay()); H.at='';
-  H.el.innerHTML=`<p>${esc(X[town?'town':k==='house'&&isleHintDay()?'day':k]+(k==='pull'&&isle.t.shut?X.free:''))}</p><div><small>${H.n+1} / ${H.steps.length}</small>${town?'':`<button type="button" class="skip">${esc(t('tourSkip'))}</button>`}<button type="button" class="next">${esc(t(last?'tourGo':'tourNext'))}</button></div>`;
+  H.el.innerHTML=`<p>${esc(X[town?'town':k==='house'&&isleHintDay()?'day':k]+(k==='pull'&&isle.t.shut?X.free:''))}</p><div><small>${H.n+1+(town||H.n>H.steps.indexOf('far')?1:0)} / ${H.steps.length+1}</small>${town?'':`<button type="button" class="skip">${esc(t('tourSkip'))}</button>`}<button type="button" class="next">${esc(t(last?'tourGo':'tourNext'))}</button></div>`;
   const skip=H.el.querySelector('.skip'); if(skip) skip.onclick=()=>isleHintEnd();
   H.el.querySelector('.next').onclick=()=>{ if(k==='pull'){ isle.t.touched=true; return islePull(isle.t.from+3*36e5); } if(k==='far') return isleWhole(); if(k==='card') return isleShut(); if(k==='list') return isleHintEnd(); const h=isleHintHouse(); if(h) isleOpen(h.rid); else H.did.house=H.did.card=true; };
 }
