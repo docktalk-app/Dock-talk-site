@@ -4393,7 +4393,7 @@ async function submitForgotPassword(){
   st.textContent=t('sending'); st.className='status-msg';
   const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: window.location.origin+window.location.pathname});
   if(error){ console.error(error); st.textContent=t('loadError'); st.className='status-msg err'; return; }
-  st.textContent=t('resetLinkSentMsg'); st.className='status-msg';
+  st.textContent=t('resetLinkSentMsg'); st.className='status-msg'; trackEvent('reset_asked'); // how often, not who
 }
 // Reached automatically when someone clicks the link from that email —
 // Supabase's client parses the URL and fires a PASSWORD_RECOVERY auth event
@@ -4415,7 +4415,7 @@ async function submitNewPassword(){
   st.textContent=t('checking'); st.className='status-msg';
   const {error} = await sb.auth.updateUser({password:p1});
   if(error){ console.error(error); st.textContent=t('dhNot'); st.className='status-msg err'; return; }
-  st.textContent=t('passwordUpdatedMsg'); st.className='status-msg';
+  st.textContent=t('passwordUpdatedMsg'); st.className='status-msg'; trackEvent('reset_done');
   // Route them straight into their dashboard/admin panel/feed, same as a
   // normal login — the recovery session Supabase just gave them is a real,
   // valid session.
@@ -6699,6 +6699,7 @@ window.addEventListener('popstate', e=>{ if(!isPasswordRecoveryLink||resetReady|
     goScreen('screenGate'); showStep('stepForgotPassword');
     const st=document.getElementById('forgotPasswordStatus');
     if(st){ st.textContent=t('resetLinkExpiredMsg'); st.className='status-msg err'; }
+    setTimeout(()=>trackEvent('reset_link_over'),0); // soon after a reset_asked it means that something used the link up before the person did
     history.replaceState(null,'',location.pathname+location.search);
   }
 })();
