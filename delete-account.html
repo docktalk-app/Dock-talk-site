@@ -17,7 +17,9 @@
   .updated{font-size:12px;color:var(--muted);margin-bottom:36px;}
   h2{font-family:'Newsreader',serif;font-weight:600;font-size:19px;margin-top:34px;padding-top:18px;border-top:1px solid var(--line);}
   p, li{font-size:14.5px;line-height:1.65;color:#2B2B2B;}
-  a{color:var(--red);}
+  a{color:var(--red);overflow-wrap:anywhere}
+  h1{text-wrap:balance;overflow-wrap:break-word}
+  p,li{overflow-wrap:break-word}
   .back{display:none;}
 .nav .bk{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 14px 0 10px;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:100px;background:#F4F5F7;color:var(--ink);font-size:15px;font-weight:700;line-height:1;white-space:nowrap;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .nav .bk svg{width:1.3em;height:1.3em;flex:none}
@@ -28,29 +30,39 @@
 </style>
 </head>
 <body>
-<nav class="nav"><a class="bk" id="bk" href="/" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7"/></svg><span>Back</span></a><a class="wm" href="/">dock<em>talk</em>.</a><a class="home" id="tonight" href="/">What&#39;s on tonight →</a></nav>
+<nav class="nav"><a class="bk" id="bk" href="/" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7"/></svg><span data-w="back">Back</span></a><a class="wm" href="/">dock<em>talk</em>.</a><a class="home" id="tonight" href="/" data-w="tonight">What&#39;s on tonight →</a></nav>
 <script>
 // Whoever comes from Dock Talk gets the same Back as there; whoever comes from a search or a link gets the way in.
 try{ if(sessionStorage.getItem('dt_in')){ const b=document.getElementById('bk'); b.hidden=false; b.parentNode.classList.add('has-bk'); document.getElementById('tonight').hidden=true; b.onclick=e=>{ if(history.length>1){ e.preventDefault(); history.back(); } }; } }catch(e){}
 </script>
 <div class="wrap">
   <a class="back" href="index.html">← Back to Dock Talk</a>
-  <h1>Delete your Dock Talk account</h1>
-  <p>Dock Talk LLC lets you delete your account and its data at any time. Deleting is permanent and can't be undone.</p>
+  <h1 data-w="h1">Delete your Dock Talk account</h1>
+  <p data-w="lead">Dock Talk LLC lets you delete your account and its data at any time. Deleting is permanent and can't be undone.</p>
 
-  <h2>Delete it in the app</h2>
-  <p><b>Diners:</b> open <b>Profile</b>, scroll to the bottom, tap <b>Delete my account</b>, type DELETE and confirm.</p>
-  <p><b>Restaurants:</b> sign in, tap <b>Alerts, password, account</b> under <b>Your page</b>, scroll to the bottom, tap <b>Delete my account</b>, type DELETE and confirm.</p>
+  <h2 data-w="a">Delete it in the app</h2>
+  <p data-w="a1"><b>Diners:</b> open <b>Profile</b>, scroll to the bottom, tap <b>Delete my account</b>, type DELETE and confirm.</p>
+  <p data-w="a2"><b>Restaurants:</b> log in, tap <b>Alerts, password, account</b> under <b>Your page</b>, scroll to the bottom, tap <b>Delete my account</b>, type DELETE and confirm.</p>
 
-  <h2>What gets deleted</h2>
+  <h2 data-w="b">What gets deleted</h2>
   <ul>
-    <li><b>Diner accounts:</b> your login, profile and saved favorites.</li>
-    <li><b>Restaurant accounts:</b> your login and profile, your restaurant listing with its hours and menus, all of your deals (including recurring deals), and the photos you uploaded.</li>
+    <li data-w="b1"><b>Diner accounts:</b> your login, profile and saved favorites.</li>
+    <li data-w="b2"><b>Restaurant accounts:</b> your login and profile, your restaurant listing with its hours and menus, all of your deals (including recurring deals), and the photos you uploaded.</li>
   </ul>
-  <p>Our statistics carry no name and no email, so they stay when your account goes. You can switch them off on our <a href="/privacy.html#statistics">privacy page</a>.</p>
+  <p data-w="b3">Our statistics carry no name and no email, so they stay when your account goes. You can switch them off on our <a href="/privacy.html#statistics">privacy page</a>.</p>
 
-  <h2>Can't sign in?</h2>
-  <p>Email <a href="mailto:southforkdocktalk@gmail.com?subject=Delete%20my%20account">southforkdocktalk@gmail.com</a> from the address you signed up with and ask us to delete your account. We'll confirm and complete it within 30 days.</p>
+  <h2 data-w="c">Can't log in?</h2>
+  <p data-w="c1">Email <a href="mailto:southforkdocktalk@gmail.com?subject=Delete%20my%20account">southforkdocktalk@gmail.com</a> from the address you signed up with and ask us to delete your account. We'll confirm and complete it within 30 days.</p>
 </div>
+<script>
+// The language somebody picked on docktalk, from the same place the site keeps it. Without one, or in English, the page stays as it is above.
+const WORDS={
+es:{"title": "Eliminar tu cuenta — Dock Talk", "back": "Volver", "tonight": "Qué hay esta noche →", "h1": "Elimina tu cuenta de Dock Talk", "lead": "Dock Talk LLC te permite eliminar tu cuenta y sus datos en cualquier momento. Es definitivo y no se puede deshacer.", "a": "Elimínala en la app", "a1": "<b>Si buscas ofertas:</b> abre <b>Perfil</b>, baja hasta el final, toca <b>Eliminar mi cuenta</b>, escribe DELETE y confirma.", "a2": "<b>Restaurantes:</b> inicia sesión, toca <b>Avisos, contraseña, cuenta</b> en <b>Tu página</b>, baja hasta el final, toca <b>Eliminar mi cuenta</b>, escribe DELETE y confirma.", "b": "Qué se elimina", "b1": "<b>Cuentas personales:</b> tu acceso, tu perfil y tus favoritos guardados.", "b2": "<b>Cuentas de restaurante:</b> tu acceso y tu perfil, la página de tu restaurante con su horario y sus menús, todas tus ofertas (también las que se repiten) y las fotos que subiste.", "b3": "Nuestras estadísticas no llevan nombre ni email, así que se quedan cuando tu cuenta se va. Puedes desactivarlas en nuestra <a href=\"/privacy.html#statistics\">página de privacidad</a> (en inglés).", "c": "¿No puedes iniciar sesión?", "c1": "Escribe a <a href=\"mailto:southforkdocktalk@gmail.com?subject=Delete%20my%20account\">southforkdocktalk@gmail.com</a> desde la dirección con la que te registraste y pídenos que eliminemos tu cuenta. Te lo confirmaremos y lo haremos en un plazo de 30 días."},
+fr:{"title": "Supprimer votre compte — Dock Talk", "back": "Retour", "tonight": "Ce soir →", "h1": "Supprimer votre compte Dock Talk", "lead": "Dock Talk LLC vous permet de supprimer votre compte et ses données à tout moment. C'est définitif et irréversible.", "a": "Le supprimer dans l'app", "a1": "<b>Si vous cherchez des offres :</b> ouvrez <b>Profil</b>, descendez tout en bas, touchez <b>Supprimer mon compte</b>, tapez DELETE et confirmez.", "a2": "<b>Restaurants :</b> connectez-vous, touchez <b>Alertes, mot de passe, compte</b> sous <b>Votre page</b>, descendez tout en bas, touchez <b>Supprimer mon compte</b>, tapez DELETE et confirmez.", "b": "Ce qui est supprimé", "b1": "<b>Comptes personnels :</b> votre accès, votre profil et vos favoris enregistrés.", "b2": "<b>Comptes de restaurant :</b> votre accès et votre profil, la page de votre restaurant avec ses horaires et ses menus, toutes vos offres (y compris celles qui se répètent) et les photos que vous avez ajoutées.", "b3": "Nos statistiques ne contiennent ni nom ni email : elles restent donc quand votre compte disparaît. Vous pouvez les désactiver sur notre <a href=\"/privacy.html#statistics\">page de confidentialité</a> (en anglais).", "c": "Vous ne pouvez pas vous connecter ?", "c1": "Écrivez à <a href=\"mailto:southforkdocktalk@gmail.com?subject=Delete%20my%20account\">southforkdocktalk@gmail.com</a> depuis l'adresse utilisée pour votre inscription et demandez-nous de supprimer votre compte. Nous vous le confirmerons et le ferons sous 30 jours."},
+zh:{"title": "删除您的账户 — Dock Talk", "back": "返回", "tonight": "今晚有什么 →", "h1": "删除您的 Dock Talk 账户", "lead": "Dock Talk LLC 让您可以随时删除账户及其数据。删除后无法恢复。", "a": "在应用中删除", "a1": "<b>普通用户：</b>打开<b>个人资料</b>，滑到最底部，点<b>删除我的账户</b>，输入 DELETE 并确认。", "a2": "<b>餐厅：</b>登录后，在<b>您的页面</b>下点<b>提醒、密码、账户</b>，滑到最底部，点<b>删除我的账户</b>，输入 DELETE 并确认。", "b": "会删除哪些内容", "b1": "<b>普通用户账户：</b>您的登录信息、个人资料和收藏。", "b2": "<b>餐厅账户：</b>您的登录信息和个人资料、餐厅页面及其营业时间和菜单、您的所有优惠（包括定期重复的优惠），以及您上传的照片。", "b3": "我们的统计数据不含姓名和邮箱，因此账户删除后仍会保留。您可以在我们的<a href=\"/privacy.html#statistics\">隐私页面</a>（英文）关闭统计。", "c": "无法登录？", "c1": "请用注册时的邮箱写信到 <a href=\"mailto:southforkdocktalk@gmail.com?subject=Delete%20my%20account\">southforkdocktalk@gmail.com</a>，请我们删除您的账户。我们会向您确认，并在 30 天内完成。"},
+de:{"title": "Konto löschen — Dock Talk", "back": "Zurück", "tonight": "Was heute läuft →", "h1": "Dein Dock-Talk-Konto löschen", "lead": "Bei Dock Talk LLC kannst du dein Konto und seine Daten jederzeit löschen. Das ist endgültig und lässt sich nicht rückgängig machen.", "a": "In der App löschen", "a1": "<b>Wenn du Angebote suchst:</b> Öffne <b>Profil</b>, geh ganz nach unten, tippe auf <b>Mein Konto löschen</b>, gib DELETE ein und bestätige.", "a2": "<b>Restaurants:</b> Melde dich an, tippe unter <b>Deine Seite</b> auf <b>Benachrichtigungen, Passwort, Konto</b>, geh ganz nach unten, tippe auf <b>Mein Konto löschen</b>, gib DELETE ein und bestätige.", "b": "Was gelöscht wird", "b1": "<b>Persönliche Konten:</b> dein Zugang, dein Profil und deine gespeicherten Favoriten.", "b2": "<b>Restaurantkonten:</b> dein Zugang und dein Profil, die Seite deines Restaurants mit Öffnungszeiten und Speisekarten, alle deine Angebote (auch die wiederkehrenden) und die Fotos, die du hochgeladen hast.", "b3": "Unsere Statistik enthält weder Namen noch E-Mail-Adressen, darum bleibt sie, wenn dein Konto geht. Abschalten kannst du sie auf unserer <a href=\"/privacy.html#statistics\">Datenschutzseite</a> (auf Englisch).", "c": "Du kannst dich nicht anmelden?", "c1": "Schreib von der Adresse, mit der du dich registriert hast, an <a href=\"mailto:southforkdocktalk@gmail.com?subject=Delete%20my%20account\">southforkdocktalk@gmail.com</a> und bitte uns, dein Konto zu löschen. Wir bestätigen es dir und erledigen es innerhalb von 30 Tagen."}
+};
+try{ const l=localStorage.getItem('dt_lang'), w=Object.keys(WORDS).includes(l)&&WORDS[l]; if(w){ document.documentElement.lang=l; document.title=w.title; document.querySelectorAll('[data-w]').forEach(e=>{ e.innerHTML=w[e.dataset.w]; }); } }catch(e){}
+</script>
 </body>
 </html>
