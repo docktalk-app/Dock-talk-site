@@ -4299,7 +4299,7 @@ function doorSignup(){
   goScreen('screenGate'); showStep('stepSignup'); doorCalm(); const reg=doorBox('rsRegion'); if(reg.value!==region){ reg.value=region; onSignupRegionChange(); }
   doorBox('rsName').value=doorName(); if(door.town) doorBox('rsTown').value=door.town; doorBox('stepSignup').classList.toggle('short',!!door.town);
   const card=doorBox('rsCard'); card.hidden=false; card.innerHTML=`<canvas aria-hidden="true"></canvas><div><b>${esc(doorName())}</b><small>${esc([deal,door.town].filter(Boolean).join(' · '))}</small></div><button type="button" onclick="goBack()" data-i18n="drEdit">${esc(t('drEdit'))}</button>`; // their house comes along, lights on
-  door.draw=()=>{ const c=card.querySelector('canvas'); if(window.isleLot&&c?.offsetParent) isleLot(c,1,door.kind,roadTown(door.town),doorNear(),card.querySelector('div').offsetHeight); }; door.draw(); if(window.ResizeObserver&&!door.eye) (door.eye=new ResizeObserver(()=>door.draw())).observe(card);
+  door.draw=()=>{ const c=card.querySelector('canvas'); if(window.isleLot&&c?.offsetParent) isleLot(c,1,door.kind,roadTown(door.town),doorNear(),card.querySelector('div').offsetHeight); }; door.draw(); mapAsk(); Promise.resolve(mapAsked).then(()=>door.draw()).catch(()=>{}); if(window.ResizeObserver&&!door.eye) (door.eye=new ResizeObserver(()=>door.draw())).observe(card);
 }
 function doorDeal(){ // their first evening: the special they typed on the card stands in the box already
   try{ const d=doorKept(); if(!d||!currentRestaurant||doorPlain(d.name)!==doorPlain(currentRestaurant.name)) return; localStorage.removeItem(doorKey); if(d.deal&&!specialsCache.length&&!specialsOld.length&&!doorBox('tnText').value.trim()) doorBox('tnText').value=d.deal; }catch(e){}
