@@ -6448,13 +6448,13 @@ function pvRegister(d){ const k='u'+(++pvSeq); previewDeals[k]=d; return k; }
 function pvRows(text){
   return String(text||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
     const m=l.match(/^(.*?)\s+[-–—]\s+(\$?\d[\d.,]*\S*|free)\s*$/i) || l.match(/^(.*?)\s*[-–—:]?\s*(\$\s?\d[\d.,]*)\s*$/);
-    if(m && m[1].trim()) return `<div><span>${esc(m[1].replace(/[\s\-–—:]+$/,''))}</span><b>${esc(m[2].replace(/\.00$/,''))}</b></div>`;
+    if(m && m[1].trim()) return `<div><span>${esc(m[1].replace(/[\s\-–—:,;·|，：；、]+$/,''))}</span><b>${esc(m[2].replace(/\.00$/,''))}</b></div>`;
     if(/:$/.test(l) && l.length<40) return `<div class="pv-hd"><span>${esc(l.replace(/:$/,''))}</span></div>`;
     return `<div><span>${esc(l)}</span></div>`;
   }).join('');
 }
 // Without a headline of its own a short first line is the headline, as on the list.
-function pvWords(d){ const own=(d.title||'').trim(), [first,...rest]=String(d.text||'').trim().split('\n'); return own?[d.title,pvRows(d.text)]:first.trim().length<=70?[first.trim().replace(/\s*:$/,''),pvRows(rest.join('\n'))]:['',pvRows(d.text)]; }
+function pvWords(d){ const own=(d.title||'').trim(), [first,...rest]=String(d.text||'').trim().split('\n'); return own?[own.replace(/\s*:$/,''),pvRows(d.text)]:first.trim().length<=70?[first.trim().replace(/\s*:$/,''),pvRows(rest.join('\n'))]:['',pvRows(d.text)]; }
 let pvCtx=null, pvCur=null;
 /* Like or not: one tap, no account, one's own answer stays on this phone and a second tap takes it back. It is counted like a tap
    on a phone number (one event, the last one of a phone counts), so whoever switched that off isn't counted; only an admin can read it. */
