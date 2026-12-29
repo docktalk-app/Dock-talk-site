@@ -1803,6 +1803,7 @@ html[data-theme] .intro-mos button>b{font:600 19px/1.08 'Newsreader',serif!impor
         <div class="status-msg" id="tnStatus" role="status"></div>
         <div id="dhAgain"></div>
         <p class="dh-p" id="dhNums" hidden></p>
+        <p class="dh-p" id="dhTable" hidden></p>
       </section>
       <section class="dh" id="dhWeek"></section>
       <section class="dh" id="dhPage"></section>
@@ -4686,7 +4687,7 @@ async function loadDashboard(){
   const rest=currentRestaurant, here=()=>currentRestaurant&&currentRestaurant.id===rest.id; updatePreview(); const [row]=await Promise.all([restaurantNow(rest.id,'hours,hours_json,phone,address,photos,menu'),loadPosted(),loadRecurringList()]);
   if(row) Object.assign(rest,row); if(!here()) return; if(row){ Object.assign(currentRestaurant,row); loadProfileForm(); loadMenuForm(); } // a place is opened with what stands there now, not with what the list knew
   renderRdPhotoThumb();
-  tnStart(); draftBack(); showDashTab('home'); dhNums(); 
+  tnStart(); draftBack(); showDashTab('home'); dhNums(); document.getElementById('dhTable').hidden=true; if(window.tableNumbers) tableNumbers(); 
   try{ renderConfirmCard(); renderPushCards(); }catch(e){}
   try{ if(new URLSearchParams(location.search).get('confirm')){ history.replaceState(null,'','/'); openConfirmSheet(); } }catch(e){}
 }
@@ -5148,7 +5149,7 @@ function dhRefill(){
 function dhLang(){
   if(!tn.slots){ loadProfileForm(); loadMenuForm(); tnDraw(); return; } // still loading
   renderDashSwitcher(); renderPushCards(); renderConfirmCard(); updatePreview();
-  dhNumsDraw(); dhRefill(); if(dhTab==='home'){ renderDashHome(); if(tn.open) tnMore(); return; }
+  dhNumsDraw(); if(window.tableNumbers) tableNumbers(); dhRefill(); if(dhTab==='home'){ renderDashHome(); if(tn.open) tnMore(); return; }
   dhTitle();
   if(dhTab==='recurring'){ wkSize(); wkMore(); } if(dhTab==='stats') renderRestStats();
 }
