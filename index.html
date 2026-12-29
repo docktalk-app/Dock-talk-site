@@ -5166,18 +5166,18 @@ const hqHouses=()=>window.dtHouses?Promise.resolve(dtHouses):hqFile||(hqFile=new
 let hqPorch=null, hqWaitT=0, hqSince=0, hqAsked=0;
 const hqStand=(name,town,id,lit)=>{ // '3' draws the plain house with one gable, as on the front door
   const cv=document.getElementById('hqPorch'); hqPorch?.stop(); hqPorch=null; hqHouses().then(H=>{ hqPorch?.stop(); hqPorch=H.stage(cv,{name,town,id,B:hqBare,time:'dusk',foot:42,over:lit?160:76,sun:-4,lit}); }).catch(()=>{}); };
-const hqLater=()=>{ clearTimeout(hqWaitT); const m=(Date.now()-hqSince)/6e4; hqWaitT=setTimeout(hqAsk,m<5?15e3:m<30?6e4:3e5); };
+const hqLater=()=>{ clearTimeout(hqWaitT); const m=(Date.now()-hqSince)/6e4; hqWaitT=setTimeout(hqLetIn,m<5?15e3:m<30?6e4:3e5); };
 function hqWaits(){ // looks again every quarter of a minute, slower after a while, only while the page is in sight, and at once when it comes back
   const r=ownerRestaurants[0], kept=doorKept(), deal=kept&&r&&doorPlain(kept.name)===doorPlain(r.name)&&kept.deal; if(!r) return;
   document.getElementById('hqPName').textContent=t('hqLine').replace('{n}',()=>r.name); document.getElementById('hqPDeal').innerHTML=deal?`<span>${dhT('hqThen')}</span><b>${hqRed(deal)}</b>`:'';
   document.getElementById('hqSaid').innerHTML=''; hqStand(r.name,r.town,door.last?'3':r.id,0); hqSince=Date.now(); hqLater();
 }
-async function hqAsk(){
+async function hqLetIn(){
   if(!document.getElementById('stepPending').classList.contains('active')||!ownerRestaurants.length){ clearTimeout(hqWaitT); hqWaitT=0; return; } if(document.hidden||!sbReady()) return hqLater(); hqAsked=Date.now();
   const run=routeRun, {data}=await Promise.resolve(myRestaurants(ownerEmail)).then(r=>r||{},()=>({})); if(run!==routeRun||!hqWaitT) return; if(!data||!data.some(r=>r.status==='approved')) return hqLater(); clearTimeout(hqWaitT); hqWaitT=0;
   document.getElementById('hqPName').textContent=t('hqIn'); hqPorch?.light(false,4); const s=(await sb.auth.getSession()).data.session; setTimeout(()=>{ if(run!==routeRun) return; authRouted=false; routedUid=null; handleSession(s); hqPorch?.stop(); hqPorch=null; },matchMedia('(prefers-reduced-motion:reduce)').matches?600:1900);
 }
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&hqWaitT&&Date.now()-hqAsked>5e3){ hqSince=Date.now(); hqAsk(); } });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&hqWaitT&&Date.now()-hqAsked>5e3){ hqSince=Date.now(); hqLetIn(); } });
 const hqBare={words:'',cloth:[31,58,95],mark:'',logo:null};
 function hqLight(){ // on as soon as something is on; a restaurant closed for the season keeps them off
   const r=currentRestaurant, cv=document.getElementById('hqHouse'), n=specialsCache.filter(p=>!upcomingSpecialInfo(p,null)).length+hqWeekNow(); if(!r||!cv||!tn.slots) return;
