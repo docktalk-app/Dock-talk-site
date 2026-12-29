@@ -1264,7 +1264,8 @@ de:['Licht an heißt: Hier läuft gerade ein Angebot. Tippe auf ein Haus.','Der 
 zh:['亮着灯的房子正在做优惠。点一个房子看看。','红色滑块就是时间：拖动它，看看稍后。']};
 const isleWhole1=()=>!(isle.at||'').trim();
 function isleHintSeen(){ try{ return localStorage.getItem('dt_walk')==='1'||localStorage.getItem('dt_admin')==='1'; }catch(e){ return true; } }
-function isleHints(){ if(isle.hint||isleHintSeen()) return; try{ localStorage.setItem('dt_walk','1'); }catch(e){} isle.hint={n:0,calm:0,steps:isle.t.open?['house','pull']:['house']}; isleWalk(); }
+function isleHints(){ if(isle.hint||isleHintSeen()) return; let half=false; try{ half=localStorage.getItem('dt_walk')==='half'; }catch(e){} isle.hint={n:0,calm:0,steps:!isle.t.open?['house']:half||!isle.live.length?['pull']:['house','pull']}; isleHintKeep(half?'1':'half'); isleWalk(); }
+function isleHintKeep(how){ try{ localStorage.setItem('dt_walk',how); }catch(e){} } // half: whoever reloads or signs in before the red handle was shown sees that note the next time, once
 function isleWalk(){
   const H=isle.hint; if(!H) return; H.run=setTimeout(isleWalk,200); const k=H.steps[H.n], here=document.getElementById('screenDiner').classList.contains('active');
   const still=here&&!listUp&&!isle.held&&!isle.closing&&isle.v===undefined&&!(isle.zoom&&isle.zoom.busy)&&!document.querySelector('#pvSheet.on,#tourOv.show'), free=still&&!isle.card;
@@ -1274,8 +1275,8 @@ function isleWalk(){
 }
 function isleHintSay(H){
   const pull=H.steps[H.n]==='pull', last=H.n===H.steps.length-1; H.says=lang;
-  H.el.innerHTML=`<p><small>${H.n+1} / ${H.steps.length}</small>${esc((ISLE_WALK[lang]||ISLE_WALK.en)[+pull])}</p><div><button type="button" class="skip">${esc(t('tourSkip'))}</button><button type="button" class="next">${esc(t(last?'tourGo':'tourNext'))}</button></div>`;
-  H.el.querySelector('.skip').onclick=isleHintEnd;
+  H.el.innerHTML=`<p>${H.steps.length>1?`<small>${H.n+1} / ${H.steps.length}</small>`:''}${esc((ISLE_WALK[lang]||ISLE_WALK.en)[+pull])}</p><div><button type="button" class="skip">${esc(t('tourSkip'))}</button><button type="button" class="next">${esc(t(last?'tourGo':'tourNext'))}</button></div>`;
+  H.el.querySelector('.skip').onclick=()=>{ isleHintKeep('1'); isleHintEnd(); };
   H.el.querySelector('.next').onclick=()=>{ if(pull){ isle.t.touched=true; return islePull(isle.t.from+3*36e5); } const h=isleHintHouse(); h?isleOpen(h.rid):H.opened=true; };
 }
 function isleHintHouse(){ // the lit house nearest to the middle of what one sees, else any
@@ -1283,7 +1284,7 @@ function isleHintHouse(){ // the lit house nearest to the middle of what one see
 }
 function isleHintOn(H){
   const k=H.steps[H.n], low=isle.el.nextElementSibling, e=H.el=document.createElement('div'); e.className='isle-hint'+(k==='house'?' up':''); e.setAttribute('role','status'); isleHintSay(H); document.getElementById('isleRail').after(e); low.classList.add('hinting'); if(!isleCalm()) e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
-  if(k==='pull'){ if(!isleCalm()){ isle.t.touched=false; isle.t.nudge=performance.now(); isle.t.busy=true; isleRun(); } return; } // the handle itself moves a little and comes back
+  if(k==='pull'||H.steps.length<2) isleHintKeep('1'); if(k==='pull'){ if(!isleCalm()){ isle.t.touched=false; isle.t.nudge=performance.now(); isle.t.busy=true; isleRun(); } return; } // the handle itself moves a little and comes back
   // where the finger goes
   const box=isle.el.getBoundingClientRect(), h=isleHintHouse(), p=h&&isleWhole1()&&isleSee(isleHome(),...h.at), q=p?{left:box.left+p[0],top:box.top+p[1],width:0,height:0}:h&&h.door&&h.door.getBoundingClientRect();
   if(!q||q.left+q.width/2<8||q.left+q.width/2>innerWidth-8) return; const f=H.dot=document.createElement('i'); f.className='isle-dot'; f.setAttribute('aria-hidden','true'); f.style.cssText=`left:${(q.left+q.width/2).toFixed(1)}px;top:${(q.top+q.height/2).toFixed(1)}px`; document.body.append(f); if(isleCalm()) return void f.classList.add('calm');
