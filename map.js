@@ -615,9 +615,12 @@ function isleRest(){ const T=isle.t; if(isle.lawnNear){ isle.lawnNear=false; isl
 // Once, the sun moves twenty minutes on and back, so one sees that it can be pulled.
 function isleNudge(){ const T=isle.t; if(T.touched||T.busy||!T.open||isleCalm()||tmAt!==null||isle.card||scrollY>40||!document.getElementById('screenDiner').classList.contains('active')) return; T.nudge=performance.now(); T.busy=true; isleRun(); }
 // The grip and the sun's own handle go where the hour is; a thin thread ties them together while one pulls.
+function isleRoofs(){ // how high on the screen the houses' buttons begin on a street, measured once per size
+  const key=[isle.W,isle.full,isle.big].join(); if(isle.roofKey!==key){ const d=document.querySelector('.isle-sec .isle-door'); if(!d) return 1e4; isle.roofKey=key; isle.roofY=Math.round(d.getBoundingClientRect().top-isle.el.getBoundingClientRect().top); } return isle.roofY;
+}
 function isleThread(){
-  const T=isle.t, x=isleX(), y=isle.orbAt[1]+(isle.skyY||0), key=[x.toFixed(1),y.toFixed(1),T.slide||0].join('/'); if(!T.open) return;
-  if(key!==T.key){ T.key=key; isle.grip.style.transform=`translateX(${(x-T.x0).toFixed(1)}px)`; isle.orb.style.transform=`translate(${isle.orbAt[0].toFixed(1)}px,${y.toFixed(1)}px)`; isle.string.style.transform=`translate3d(${x.toFixed(1)}px,${(y+17).toFixed(1)}px,0)`; { const on=(T.slide||0)/ISLE_WINDOW*(T.w-2*ISLE_EDGE), l=Math.max(0,ISLE_EDGE-37-on); isle.slideEl.style.transform=`translate3d(${-on.toFixed(1)}px,0,0)`; isle.goneEl.style.transform=`translate3d(${l.toFixed(1)}px,0,0) scaleX(${Math.max(0,x-T.x0-l).toFixed(1)})`; } }
+  const T=isle.t, x=isleX(), y=isle.orbAt[1]+(isle.skyY||0), roof=isle.at&&!isle.mid&&isle.v===undefined?isleRoofs():1e4, key=[x.toFixed(1),y.toFixed(1),T.slide||0,roof].join('/'); if(!T.open) return;
+  if(key!==T.key){ T.key=key; { const cut=Math.max(0,Math.min(64,y+32-roof)); isle.orb.style.clipPath=cut?`inset(0 0 ${cut.toFixed(1)}px 0)`:''; } /* its reach ends where the houses begin */ isle.grip.style.transform=`translateX(${(x-T.x0).toFixed(1)}px)`; isle.orb.style.transform=`translate(${isle.orbAt[0].toFixed(1)}px,${y.toFixed(1)}px)`; isle.string.style.transform=`translate3d(${x.toFixed(1)}px,${(y+17).toFixed(1)}px,0)`; { const on=(T.slide||0)/ISLE_WINDOW*(T.w-2*ISLE_EDGE), l=Math.max(0,ISLE_EDGE-37-on); isle.slideEl.style.transform=`translate3d(${-on.toFixed(1)}px,0,0)`; isle.goneEl.style.transform=`translate3d(${l.toFixed(1)}px,0,0) scaleX(${Math.max(0,x-T.x0-l).toFixed(1)})`; } }
   { const o=T.busy&&!T.nudge?.42:0; if(T.tied!==o) isle.string.style.opacity=T.tied=o; }
   if(T.touchedShown!==!!(!T.nudge&&(T.busy||T.cur!==T.from))){ T.touchedShown=!!(!T.nudge&&(T.busy||T.cur!==T.from)); document.getElementById('isleRail').classList.toggle('on',T.touchedShown); }
 }
