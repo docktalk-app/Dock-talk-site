@@ -1264,7 +1264,7 @@ function isleHintSeen(){ try{ return localStorage.getItem('dt_walk')==='1'||loca
 const isleHintKeep=x=>{ try{ localStorage.setItem('dt_walk',x); }catch(e){} };
 function isleHints(asked){
   if(isle.hint||isleHintSeen()) return; let had=''; try{ had=localStorage.getItem('dt_walk')||''; }catch(e){} const did={}; had.split(',').forEach(k=>{ if(k) did[k]=true; });
-  const H=isle.hint={n:0,calm:0,did,had:did.house,quiet:performance.now()-(asked?1e4:0),steps:['house',...(isle.t.open?['pull']:[]),'far']}; H.hand=()=>{ H.quiet=performance.now(); }; ['pointerdown','keydown','wheel'].forEach(n=>addEventListener(n,H.hand,{passive:true,capture:true})); isleWalk();
+  const H=isle.hint={n:0,calm:0,did,quiet:performance.now()-(asked?1e4:0),steps:['house',...(isle.t.open?['pull']:[]),'far']}; H.hand=()=>{ H.quiet=performance.now(); }; ['pointerdown','keydown','wheel'].forEach(n=>addEventListener(n,H.hand,{passive:true,capture:true})); isleWalk();
 }
 function isleWalk(){ // five times a second: does the map stand still, and what has been done
   const H=isle.hint; if(!H) return; H.run=setTimeout(isleWalk,200); const D=H.did, whole=isleWhole1()&&!isle.mid, here=document.getElementById('screenDiner').classList.contains('active'), sheet=!!document.querySelector('#pvSheet.on,#tourOv.show');
@@ -1278,7 +1278,7 @@ function isleWalk(){ // five times a second: does the map stand still, and what 
   if(H.says!==lang+(k==='far'&&whole)) isleHintSay(H); isleHintAt(H);
 }
 function isleHintSay(H){
-  const k=H.steps[H.n], X=ISLE_WALK[lang]||ISLE_WALK.en, town=k==='far'&&isleWhole1()&&!isle.mid, last=H.n===H.steps.length-1; H.says=lang+town; H.at='';
+  const k=H.steps[H.n], X=ISLE_WALK[lang]||ISLE_WALK.en, town=k==='far'&&isleWhole1()&&!isle.mid, last=H.n===H.steps.length-1&&(k!=='far'||town); H.says=lang+town; H.at='';
   H.el.innerHTML=`<p>${esc(X[town?'town':k]+(k==='pull'&&isle.t.shut?X.free:''))}</p><div><small>${H.n+1} / ${H.steps.length}</small><button type="button" class="skip">${esc(t('tourSkip'))}</button><button type="button" class="next">${esc(t(last?'tourGo':'tourNext'))}</button></div>`;
   H.el.querySelector('.skip').onclick=()=>isleHintEnd();
   H.el.querySelector('.next').onclick=()=>{ if(k==='pull'){ isle.t.touched=true; return islePull(isle.t.from+3*36e5); } if(k==='far') return isleWhole(); const h=isleHintHouse(); if(h) isleOpen(h.rid); else H.did.house=true; };
