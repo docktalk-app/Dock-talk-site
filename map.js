@@ -250,7 +250,7 @@ function isleZoomAt(v){ // the picture at this distance
   if(!isle.mid){ if(isle.closing) isle.closing(); isleHush(); isleShut(true); const whole=!isle.at.trim(); if(whole){ isle.at=isle.last||tonightTown(isle.live); isle.close=isle.at; } Z.c=isleWiden(true,whole?isleSpot(isle.at)+W/2:undefined); }
   const z=v<.5?Math.pow(m,v*2):m, k=(1-z)/(1-m), out=v>.5?(v-.5)*2:0, seen=isleSeen(), at=seen.x+seen.w/2, off=-(Z.c-at)*z*(1-k), down=isleDrop()*k;
   if(out&&!Z.map) isleZoomMap(); if(!out&&Z.map){ Z.map.remove(); Z.map=null; }
-  r.style.transform=`translate3d(${off.toFixed(2)}px,${down.toFixed(2)}px,0) scale(${z.toFixed(4)})`; r.style.opacity=out?Math.max(0,1-out*1.6):''; isleSky((isle.down+down)*(1-out),true);
+  r.style.transform=`translate3d(${off.toFixed(2)}px,${(down-(isle.down+down)*out).toFixed(2)}px,0) scale(${z.toFixed(4)})`; /* its horizon stays on the sky's */ r.style.opacity=out?Math.max(0,1-out*1.6):''; isleSky((isle.down+down)*(1-out),true);
   if(Z.map){ const p=Z.p, e=tmEase(0,1,out); Z.map.style.opacity=isleClamp((out-.12)*1.5); Z.map.style.transform=`translate(${((W/2-p[0])*(1-e)).toFixed(1)}px,${((Z.y-p[1])*(1-e)).toFixed(1)}px) scale(${isleMix(1.8,1,e).toFixed(4)})`; Z.map.lastElementChild.style.opacity=tmEase(.5,1,out); }
   if(isle.beach) isle.beach.style.opacity=isleClamp((k-.3)*1.7); const far=v>.28; if(far!==isle.el.classList.contains('mid')){ isle.el.classList.toggle('mid',far); isleWords(); } isleRode(); isleRun(); isleKnob();
 }
