@@ -4573,8 +4573,10 @@ function forgetPerson(){
   adminRestaurants=[]; liveItems=[]; adminDealsByRest={}; adminCfSel=new Set(); ['adminRestaurantList','adminLiveBody','anBody','gwAdminBody','adminStays'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=''; });
 }
 // One line with one button: the login is there but the account didn't load, or the login has ended by itself.
+let acctOff=0;
 function accountMissing(on,ended){
-  const b=document.getElementById('acctBar'); b.hidden=!on; b.children[1].dataset.ended=on&&ended?'1':''; if(!on) return;
+  const b=document.getElementById('acctBar'); b.hidden=!on; b.children[1].dataset.ended=on&&ended?'1':''; clearTimeout(acctOff); if(!on) return;
+  acctOff=setTimeout(()=>{ if(document.querySelector('#screenDiner.active')) accountMissing(false); },12000); // on the map it lies over the way to the list: read once, it goes. A heart or the profile says it again, and "Log in" stands at the top
   signSaid(); b.children[0].textContent=t(ended?'acctEnded':'acctMissing'); b.children[1].textContent=t(ended?'introLogin':'acctAgain'); b.children[1].onclick=ended?()=>{ accountMissing(false); goScreen('screenGate'); showStep('stepLogin'); }:accountAgain;
 }
 async function accountAgain(){
