@@ -3087,11 +3087,11 @@ function renderFeedCardsInto(elId,countId,list){
    One row for a deal, town by town, the town one stands in on the map first. The map says which town that is and which hour
    is looked at (tonightFrom); without the map it is now, and the town somebody was in last or the one with the most on. */
 const TN_WORDS={
-  en:{tnAll:'All',tnNow:'{n} deals on now',tnNow1:'1 deal on now',tnNone:'Nothing on right now',tnNoneAt:'Nothing on at {t}',tnAt:'{n} deals at {t}',tnAt1:'1 deal at {t}',tnFrom:'from {p}',tnThere:'On the map',tnMap:'Map',tnNext:'Next at {t}'},
-  es:{tnAll:'Todo',tnNow:'{n} ofertas ahora',tnNow1:'1 oferta ahora',tnNone:'Nada por ahora',tnNoneAt:'Nada a las {t}',tnAt:'{n} ofertas a las {t}',tnAt1:'1 oferta a las {t}',tnFrom:'desde {p}',tnThere:'En el mapa',tnMap:'Mapa',tnNext:'Lo próximo a las {t}'},
-  fr:{tnAll:'Tout',tnNow:'{n} offres en cours',tnNow1:'1 offre en cours',tnNone:'Rien en cours',tnNoneAt:'Rien à {t}',tnAt:'{n} offres à {t}',tnAt1:'1 offre à {t}',tnFrom:'dès {p}',tnThere:'Sur la carte',tnMap:'Carte',tnNext:'Prochaine offre à {t}'},
-  de:{tnAll:'Alles',tnNow:'{n} Angebote laufen',tnNow1:'1 Angebot läuft',tnNone:'Gerade nichts los',tnNoneAt:'Nichts los um {t}',tnAt:'{n} Angebote um {t}',tnAt1:'1 Angebot um {t}',tnFrom:'ab {p}',tnThere:'Auf der Karte',tnMap:'Karte',tnNext:'Das nächste um {t}'},
-  zh:{tnAll:'全部',tnNow:'现在有 {n} 个优惠',tnNow1:'现在有 1 个优惠',tnNone:'现在没有优惠',tnNoneAt:'{t} 没有优惠',tnAt:'{t} 有 {n} 个优惠',tnAt1:'{t} 有 1 个优惠',tnFrom:'{p} 起',tnThere:'在地图上看',tnMap:'地图',tnNext:'下一个 {t}'}};
+  en:{tnTab:'{n} deals, all towns',tnTab1:'1 deal, all towns',tnAll:'All',tnNow:'{n} deals on now',tnNow1:'1 deal on now',tnNone:'Nothing on right now',tnNoneAt:'Nothing on at {t}',tnAt:'{n} deals at {t}',tnAt1:'1 deal at {t}',tnFrom:'from {p}',tnThere:'On the map',tnMap:'Map',tnNext:'Next at {t}'},
+  es:{tnTab:'{n} ofertas en total',tnTab1:'1 oferta en total',tnAll:'Todo',tnNow:'{n} ofertas ahora',tnNow1:'1 oferta ahora',tnNone:'Nada por ahora',tnNoneAt:'Nada a las {t}',tnAt:'{n} ofertas a las {t}',tnAt1:'1 oferta a las {t}',tnFrom:'desde {p}',tnThere:'En el mapa',tnMap:'Mapa',tnNext:'Lo próximo a las {t}'},
+  fr:{tnTab:'{n} offres en tout',tnTab1:'1 offre en tout',tnAll:'Tout',tnNow:'{n} offres en cours',tnNow1:'1 offre en cours',tnNone:'Rien en cours',tnNoneAt:'Rien à {t}',tnAt:'{n} offres à {t}',tnAt1:'1 offre à {t}',tnFrom:'dès {p}',tnThere:'Sur la carte',tnMap:'Carte',tnNext:'Prochaine offre à {t}'},
+  de:{tnTab:'{n} Angebote insgesamt',tnTab1:'1 Angebot insgesamt',tnAll:'Alles',tnNow:'{n} Angebote laufen',tnNow1:'1 Angebot läuft',tnNone:'Gerade nichts los',tnNoneAt:'Nichts los um {t}',tnAt:'{n} Angebote um {t}',tnAt1:'1 Angebot um {t}',tnFrom:'ab {p}',tnThere:'Auf der Karte',tnMap:'Karte',tnNext:'Das nächste um {t}'},
+  zh:{tnTab:'全部城镇 {n} 个优惠',tnTab1:'全部城镇 1 个优惠',tnAll:'全部',tnNow:'现在有 {n} 个优惠',tnNow1:'现在有 1 个优惠',tnNone:'现在没有优惠',tnNoneAt:'{t} 没有优惠',tnAt:'{t} 有 {n} 个优惠',tnAt1:'{t} 有 1 个优惠',tnFrom:'{p} 起',tnThere:'在地图上看',tnMap:'地图',tnNext:'下一个 {t}'}};
 for(const l in TN_WORDS) Object.assign(I18N[l],TN_WORDS[l]);
 const TN_TOWNS=['Riverhead','Westhampton','Hampton Bays','Southampton','Sag Harbor','East Hampton','Amagansett','Montauk']; // from west to east, as on the road
 let tonight={at:0,on:null,town:undefined}; // at: the hour the map shows (0: now), on: what is on then, town: where one is on the road ('' on the whole map)
@@ -3128,6 +3128,7 @@ function tonightFrom(at,on,town){
   });
 }
 function tonightSays(){ // one line for what is on at the hour one looks at
+  if(tonight.at&&window.isleVeiled&&isleVeiled()) return isleDay(tonight.at)+', '+tnShort(formatTime12(hhmmOf(new LIDate(tonight.at)))); // a guest looks ahead: only the hour, since there is more than they see
   const n=(tonight.at?tonight.on:feedCache).length, kind=selSlots.size?[...selSlots].map(i=>t('slots')[i]).join(', ')+' · ':'', more=tonight.at&&tmUpcomingCache.some(d=>!laterOpen(d.id));
   return kind+(!n&&more?t('tmLockH'):t(n?(tonight.at?'tnAt':'tnNow')+(n===1&&!more?1:''):tonight.at?'tnNoneAt':'tnNone').replace('{n}',n+(more?'+':'')).replace('{t}',tonight.at?tnShort(formatTime12(hhmmOf(new LIDate(tonight.at)))):''));
 }
@@ -5029,7 +5030,7 @@ function laterShutHTML(bare){
   const pics=feedRows?[...new Set([...feedRows.rd,...feedRows.sp].map(x=>x.restaurants&&(x.restaurants.photos||[])[0]).filter(Boolean))].slice(0,3):[]; // any three places, not the ones that come
   const bar=(w,k='')=>`<i class="zu-shape${k}" style="width:${w}%"></i>`;
   const row=i=>`<div class="zu"><div class="tmc">${bar(78)}${bar(48,' r')}</div><div class="feed-card zu-card"><div class="zu-ph" style="${phBgStyle({rphotos:pics.slice(i,i+1),restaurant:'dock'+i},PHOTO_SMALL)}"></div><div class="zu-t">${bar([72,54,66][i])}${bar([50,64,44][i],' p')}${bar(26,' r')}</div></div></div>`;
-  return `<div class="zu-lock${bare?' bare':''}">${bare?'':`<div class="zu-blur" aria-hidden="true"><div class="zu-list">${[0,1,2].map(row).join('')}</div></div>`}<div class="zu-lockcard"><h4>${esc(t(bare?'tmLockB':'tmLockH'))}</h4><p>${esc(t('tmLockP').replace('{h}',TM_REACH_HOURS))}</p><button type="button" class="b1" onclick="try{trackEvent('tm_cta',{meta:{a:'signup'}})}catch(e){} tmCame(1);goScreen('screenGate');showStep('stepDinerSignup')">${esc(t('tmCta'))}</button><button type="button" class="b2" onclick="tmCame(1);goScreen('screenGate');showStep('stepDiner')">${esc(t('tmLogin'))}</button></div></div>`;
+  return `<div class="zu-lock${bare?' bare':''}">${bare?'':`<div class="zu-blur" aria-hidden="true"><div class="zu-list">${[0,1,2].map(row).join('')}</div></div>`}<div class="zu-lockcard"><h4>${esc(t(bare?'tmLockB':'tmLockH'))}</h4><p>${esc(tonight.at?t('isleLocked'):t('tmLockP').replace('{h}',TM_REACH_HOURS))}</p><button type="button" class="b1" onclick="try{trackEvent('tm_cta',{meta:{a:'signup'}})}catch(e){} tmCame(1);goScreen('screenGate');showStep('stepDinerSignup')">${esc(t('tmCta'))}</button><button type="button" class="b2" onclick="tmCame(1);goScreen('screenGate');showStep('stepDiner')">${esc(t('tmLogin'))}</button></div></div>`;
 }
 // Nothing on this minute and nobody has filtered: the page leads with the next deal instead of an empty list.
 function quietHour(g){
@@ -6477,8 +6478,8 @@ function listLook(){ // the tab's words, and the bar on top once the list has co
 function tonightTab(){ // what is on, or when it starts again; nothing before the deals are here
   if(!feedRows) return '';
   if(selSlots.size||showFavoritesOnly) return [...(showFavoritesOnly?['\u2665\uFE0E']:[]),...[...selSlots].map(i=>t('slots')[i])].join(', ')+' \u00b7 '+(tonight.at?tonight.on:feedCache).length; // a filter is on: the tab says so, short
-  if(tonight.at){ const n=tonight.on.length, more=isleVeiled(); return more&&!n?isleDay(tonight.at)+', '+tnShort(formatTime12(hhmmOf(new LIDate(tonight.at)))):t(n===1&&!more?'isleDeal':'isleDeals').replace('{n}',n+(more?'+':'')); } // the hour stands on the map already
-  const next=!feedCache.length&&tmUpcomingCache[0]; return next?t('tnNext').replace('{t}',tnShort(formatTime12(hhmmOf(new LIDate(next.startMs))))):tonightSays();
+  const n=(tonight.at?tonight.on:feedCache).length; if(n&&!(tonight.at&&isleVeiled())) return t(n===1?'tnTab1':'tnTab').replace('{n}',n); // of every town, whichever one the map stands at
+  const next=!tonight.at&&tmUpcomingCache[0]; return next?t('tnNext').replace('{t}',tnShort(formatTime12(hhmmOf(new LIDate(next.startMs))))):tonightSays();
 }
 addEventListener('scroll',()=>{ if(!listHere()) return; if(!listSeen) listSeen=requestAnimationFrame(()=>{ listSeen=0; listLook(); }); listWait(); },{passive:true});
 addEventListener('touchstart',()=>{ listFinger=true; upUntil=0; },{passive:true}); ['touchend','touchcancel'].forEach(n=>addEventListener(n,e=>{ listFinger=e.touches.length>0; if(listHere()) listWait(); },{passive:true}));
