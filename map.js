@@ -132,9 +132,9 @@ const isleSnowy=C=>isleBlend(isleBlend([249,252,255],[116,134,170],C.n),C.sky[2]
 const isleSnowed=(c,C,k)=>C.snow&&k?isleBlend(c,isleSnowy(C),k*C.snow):c;
 function isleSnowPlan(S){ // from now on, one point an hour
   const H=S.hours, N=S.now; let d=N&&N.snow&&N.temp<=34.5?.3:0; if(!H.length) return S.lies=[];
-  S.lies=[[H[0].at-18e5,d]]; H.forEach(h=>{ const T=h.temp; if(!Number.isFinite(T)) d=0; else { if(h.snow&&T<=34.5) d+=h.snow*.32; if(T>33) d-=(T-33)*.011; if(h.rain&&T>32) d-=h.rain*.2; if(h.cloud<.5&&T>28&&T<=33) d-=.008; d=isleClamp(d,0,1.4); } S.lies.push([h.at+18e5,d]); });
+  S.lies=[[H[0].at-18e5,d]]; H.forEach(h=>{ const T=h.temp; if(!Number.isFinite(T)) d=0; else { if(h.snow&&T<=34.5) d+=h.snow*(h.slush?.1:.32); if(T>33) d-=(T-33)*.011; if(h.rain&&T>32) d-=h.rain*.2; if(h.cloud<.5&&T>28&&T<=33) d-=.008; d=isleClamp(d,0,1.4); } S.lies.push([h.at+18e5,d]); });
 }
-function isleSnowAt(ms){ const L=isle.weather&&isle.weather.lies; if(!L||!L.length||ms>L[L.length-1][0]) return 0; let i=L.findIndex(q=>q[0]>ms); const d=i<1?L[0][1]:isleMix(L[i-1][1],L[i][1],(ms-L[i-1][0])/(L[i][0]-L[i-1][0])); return Math.round(Math.pow(isleClamp(d),.8)*16)/16; }
+function isleSnowAt(ms){ const L=isle.weather&&isle.weather.lies; if(!L||!L.length) return 0; const i=L.findIndex(q=>q[0]>ms), d=i<0?L[L.length-1][1]:!i?L[0][1]:isleMix(L[i-1][1],L[i][1],(ms-L[i-1][0])/(L[i][0]-L[i-1][0])); return Math.round(Math.pow(isleClamp(d),.8)*16)/16; }
 function isleRim(g,C,P,t){ if(!C.snow) return; g.strokeStyle=isleRgb(isleSnowy(C)); g.lineWidth=t*(.35+.65*C.snow); g.lineJoin=g.lineCap='round'; g.beginPath(); P.forEach(([x,y],i)=>i?g.lineTo(x,y-g.lineWidth*.3):g.moveTo(x,y-g.lineWidth*.3)); g.stroke(); g.lineCap='butt'; g.lineJoin='miter'; } // snow along an edge, a little above it
 const isleRoadOf=C=>isleBlend(isleSunlit(isleBlend([98,104,110],[25,31,41],C.n),C,'road'),isleSnowy(C),C.snow?isleMix(.93,.42,C.n)*tmEase(.06,.62,C.snow):0);
 function isleDrifts(g,s,C,part){ // along the houses, and on the near side of the road; and somebody has been building
@@ -1035,7 +1035,7 @@ const ISLE_CLEAR={cloud:0,rain:0,snow:0,fog:0,wind:6};
 function isleReads(text,wind){ // the Weather Service's own few words, as five numbers
   const s=(text||'').toLowerCase(), has=r=>r.test(s), maybe=has(/chance/), hard=has(/heavy|thunder|storm/)?1:has(/light|drizzle|likely|showers/)?.55:.8, wet=!maybe&&has(/rain|drizzle|shower|thunder/), white=!maybe&&has(/snow|flurr|sleet|wintry|blizzard/);
   const cloud=has(/rain|drizzle|shower|thunder|snow|flurr|sleet|wintry|storm/)?(maybe?.8:1):has(/partly|few/)?.4:has(/mostly (sunny|clear)/)?.2:has(/mostly cloudy|broken/)?.75:has(/cloudy|overcast/)?1:has(/fog|mist|haze/)?.6:0;
-  return {cloud, rain:wet&&!has(/snow (?!.*rain)/)?hard:0, snow:white?hard:0, fog:has(/fog/)?1:has(/mist|haze/)?.45:0, wind:Number.isFinite(wind)?wind:6};
+  return {cloud, rain:wet&&!has(/snow (?!.*rain)/)?hard:0, snow:white?hard:0, fog:has(/fog/)?1:has(/mist|haze/)?.45:0, slush:white&&has(/rain|sleet|wintry|drizzle/), wind:Number.isFinite(wind)?wind:6};
 }
 async function isleAskSky(){
   const S=isle.weather=isle.weather||{hours:[]}, now=Date.now(); if(S.asked&&now-S.asked<ISLE_WEATHER.every) return; S.asked=now; let W=null; try{ const r=await fetch(ISLE_WEATHER.ask); if(r.ok) W=await r.json(); }catch(e){} if(!W) return;
