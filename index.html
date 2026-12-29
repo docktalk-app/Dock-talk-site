@@ -5177,7 +5177,7 @@ async function dhBack(id){ // as it was, with its own end; if that has passed by
 // The same special once more: what was taken down a moment ago, or the one from last Friday.
 async function dhPut(p,key){
   if(!p||dhWait[key]||!sbReady()) return; dhWait[key]=1; delete dhBad[key]; dhSay(''); dhLiveDraw(); const forId=currentRestaurant.id;
-  const d=todayHoursOf(currentRestaurant), same=!!p.slip, until=same||!d?p.until_time:hLast(d), row={restaurant_id:forId,slot:p.slot,text:p.text,photo_url:p.photo_url||null,until:until?formatTime12(until):'',until_time:until||null,start_time:same?p.start_time||null:null};
+  const d=todayHoursOf(currentRestaurant), same=!!p.slip, until=same?p.until_time:hLast(d), row={restaurant_id:forId,slot:p.slot,text:p.text,photo_url:p.photo_url||null,until:until?formatTime12(until):'',until_time:until||null,start_time:same?p.start_time||null:null};
   if(p.slots) row.slots=p.slots; if(p.title) row.title=p.title;
   const {error}=await sb.from('specials').insert(row).then(r=>r,error=>({error})); delete dhWait[key]; if(!currentRestaurant||currentRestaurant.id!==forId) return;
   if(error){ console.error(error); dhBad[key]=1; dhLiveDraw(); return; }
