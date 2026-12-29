@@ -561,7 +561,7 @@ function isleStretch(s,C,p,pull,ahead){ // one piece of a stretch, about as wide
   isleBunting(g,s,C); isle.houses.filter(h=>h.town===s.name).forEach(o=>{ const W=78*k*o.big, real=isleRealName(o.label,s.name);
     o.high=real?isleReal(g,real,o.x,F,W,C,o.lit,d,isleShade(C)):isleHouse(g,o.x,F,W,o.kind,o.lit,C,true,o); if(!real) o.high=isleSign(g,o,F,W,C)||o.high;
     if(real&&o.banner) isleBanner(g,ISLE_REAL[real],o.x,F,W,o.banner,C,0,1,0,d);
-    if(o.door) o.door.style.setProperty('--up',Math.round(o.high+9)+'px'); }); isleDrifts(g,s,C); if(C.snow&&s.scene) isleSnowman(g,s.mid+(s.n/2*112+7)*k,F+3*k,34*k,C);
+    if(o.door) o.door.style.setProperty('--up',Math.round(o.high+9)+'px'); }); isleDrifts(g,s,C); if(C.snow&&s.scene) isleSnowman(g,s.mid+(s.n/2*112+7)*k,F+2*k,35*k,C);
   if(over){ const X=Math.round(p.w*d); g.setTransform(1,0,0,1,0,0); g.drawImage(cv,X-2,0,1,H,X-1,0,W-X+1,H); }
 }
 const isleShade=C=>C.day?[C.D.key+Math.round(C.day*5),C.D.light,Math.round(C.day*5)/5]:null; // the day's light on a house drawn after its real front
@@ -1977,7 +1977,7 @@ html.isle-on,html.isle-on body{overscroll-behavior-x:none;}/* a swipe at the end
 .isle-sec{position:relative;flex:none;height:100%;}.isle-sec:before{content:"";position:absolute;left:0;right:-1px;top:var(--low,420px);bottom:0;background:var(--lawn,transparent);}.isle-mead{position:absolute;left:0;right:0;top:var(--mead,426px);height:var(--meadow,0);background-repeat:repeat-x;opacity:.95;pointer-events:none;}.isle:not(.light) .isle-mead{opacity:.5;}
 .isle-door{position:absolute;top:calc(var(--f) - var(--roof));height:calc(var(--roof) + var(--street));padding:0;border:0;background:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .isle-door span{position:absolute;left:4px;right:4px;bottom:11px;height:calc(var(--street) - 13px);display:flex;align-items:center;justify-content:center;text-align:center;font:600 13px/1.15 'Libre Franklin',sans-serif;color:rgba(255,255,255,.72);transition:color .5s;text-wrap:balance;}
-.isle-door.on span{color:#fff;}.isle.snowed .isle-door span{color:#3a444d;}.isle.snowed .isle-door.on span{color:#12171c;}.isle.snowed .isle-by{color:#2f3942;} /* white under the names: they turn dark */
+.isle-door.on span{color:#fff;}.isle.snowed .isle-door span{color:#3a444d;}.isle.snowed .isle-door.on span{color:#12171c;}.isle.snowed .isle-by{color:#2f3942;}.isle.light.snowed.town:not(.mid)~.isle-low :is(.isle-later,.isle-hours),.isle.light.snowed.town :is(#isleNextOne,#isleNearOne){color:#141414;text-shadow:none;} /* white under the names: they turn dark */
 .isle.wintry .isle-bee{display:none;}.isle.wintry .isle-mead{opacity:.4;}.isle.wintry:not(.light) .isle-mead{opacity:.2;}
 .isle-door i{position:absolute;left:50%;bottom:calc(var(--street) + var(--up,80px));width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#e8402f;box-shadow:0 0 0 2px #fff;opacity:0;transform:scale(.3);transition:opacity .4s,transform .4s;pointer-events:none;} .isle-door.on i{opacity:1;transform:none;} .isle-door.told i{opacity:0!important;} /* a deal is on in there. Its card says so instead */
 .isle-door span.long{font-size:11.5px;line-height:1.1;}
