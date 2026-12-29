@@ -319,7 +319,7 @@ function isleRedo(){ buildFilters(); drawFeed(); }
 function isleCount(n){ return n===1?t('isleOne'):n?t('isleMany').replace('{n}',n):t('isleNone'); }
 const ISLE_AHEAD={en:['To {n}',' there'],es:['A {n}',' allí'],fr:['Vers {n}',' là-bas'],de:['Nach {n}',' dort'],zh:['前往 {n}','']}; // out in the country: the town ahead
 function isleWords(){ // the hour, and how many deals are on
-  const c=isle.el.classList.contains('mid')?'':isle.at, clock=tmClock(isle.t.shown), now=isle.t.shown<=isle.t.from, day=now?t('isleNow'):isleDay(isle.t.shown);
+  const c=isle.el.classList.contains('mid')?'':isle.at, clock=tmClock(isle.t.shown), now=isle.t.shown<=isle.t.from, day=now?lang==='fr'?'Maintenant':t('isleNow'):isleDay(isle.t.shown);
   const T=document.getElementById('isleTitle'), S=document.getElementById('isleSub'), back=document.getElementById('isleNowOne'), ahead=c&&isle.road?ISLE_AHEAD[lang]||ISLE_AHEAD.en:null, title=ahead?ahead[0].replace('{n}',c):c&&isle.beyond?isle.beyond[0]==='='?isle.beyond.slice(1):(ISLE_AHEAD[lang]||ISLE_AHEAD.en)[0].replace('{n}',isle.beyond):c||clock, sub=c?day+', '+clock:day; T.closest('.isle-say').classList.toggle('ahead',!!ahead);
   if(T.textContent!==title) T.textContent=title; if(S.textContent!==sub) S.textContent=sub; if(back.hidden!==now) back.hidden=now;
   if(isle.spoke!==lang){ isle.spoke=lang; const say=(e,key)=>e.setAttribute('aria-label',t(key)), id=x=>document.getElementById(x); say(isle.ride,'isleWhole'); } // read aloud in the language of the page
@@ -525,7 +525,7 @@ function isleAhead(){ clearTimeout(isle.ahead); isle.ahead=0; const later=ms=>{ 
 }
 // The list rises when a town is near and sinks again with the whole fork. It takes its new place at once and only its picture slides.
 /* ---- pulling the sun ---- */
-const ISLE_EDGE=50; // how far the grip stays from the sides
+const ISLE_EDGE=55; // how far the grip stays from the sides
 function isleX(ms){ const T=isle.t; return T.x0+ISLE_EDGE+isleClamp(((ms===undefined?T.cur:ms)-T.from)/(T.to-T.from))*(T.w-2*ISLE_EDGE); }
 function isleHours(){ // the band under the handle: from now to its end, sixteen hours on
   const T=isle.t, H=3600000, x1=isleX(T.to)-T.x0, wide=(x1-isleX(T.from)+T.x0)/(T.to-T.from)*H, each=isle.big?wide<16?4:3:wide<15?3:2; let out='';
@@ -1248,7 +1248,7 @@ function isleSign(g,o,F,W,C){ // returns how high the house stands with its sign
    Three small notes, one at a time, in the bottom row of the map: tap a town, slide along the road, pull to see later (that
    one only for people who may look ahead). A dot shows the movement where the finger goes, and doing it brings the next
    note. They come once on a phone; "How it works" in the profile brings them back. Nothing of it is counted. */
-const ISLE_HINTS={en:['Tap a town','Slide along the road','Pull for the next {n} hours'],es:['Toca un pueblo','Desliza por la carretera','Tira: las próximas {n} horas'],fr:['Touchez une ville','Glissez le long de la route','Tirez : les {n} heures à venir'],de:['Tippe auf einen Ort','Wisch die Straße entlang','Zieh für die nächsten {n} Stunden'],zh:['点一个小镇','沿着公路滑动','拖动看未来{n}小时']};
+const ISLE_HINTS={en:['Tap a town','Slide along the road','Pull for the next {n} hours'],es:['Toca un pueblo','Desliza por la carretera','Tira: próximas {n} horas'],fr:['Touchez une ville','Glissez le long de la route','Tirez : {n} heures à venir'],de:['Tippe auf einen Ort','Wisch die Straße entlang','Zieh: nächste {n} Stunden'],zh:['点一个小镇','沿着公路滑动','拖动看未来{n}小时']};
 const isleHint=n=>(ISLE_HINTS[lang]||ISLE_HINTS.en)[n].replace('{n}',TM_REACH_HOURS);
 function isleHintSeen(){ try{ return localStorage.getItem('dt_map_tour')==='1'||localStorage.getItem('dt_admin')==='1'; }catch(e){ return true; } }
 function isleHints(){ if(isle.hint||isleHintSeen()) return; try{ localStorage.setItem('dt_map_tour','1'); }catch(e){} isle.hint={n:-1}; isleHintNext(isle.at?1:0); }
@@ -1455,15 +1455,15 @@ html[data-theme] body .isle-title{font:500 29px/1.05 'Newsreader',serif!importan
 .isle-on .isle-rail{display:block;position:absolute;left:0;right:0;bottom:100%;height:56px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;}
 .isle-rail:active{cursor:grabbing;}
 .isle-rail:before{content:"";position:absolute;left:8px;right:8px;top:-1px;bottom:0;border-radius:13px;background:rgba(18,27,42,.66);}.isle.light~.isle-low .isle-rail:before{background:rgba(255,255,255,.76);}
-.isle-grip{position:absolute;left:-40px;bottom:20px;width:80px;height:32px;border-radius:9px;background:#C8372D;color:#fff;font-style:normal;pointer-events:none;will-change:transform;display:flex;align-items:center;justify-content:center;}.isle-grip b{font:700 14px/1 'Libre Franklin',sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums;}
-.isle-grip:before,.isle-grip:after{content:"";position:absolute;top:10px;left:8px;width:2px;height:12px;border:solid rgba(255,255,255,.62);border-width:0 2px;}
-.isle-grip:after{left:auto;right:8px;}
+.isle-grip{position:absolute;left:-46px;bottom:20px;width:92px;height:32px;border-radius:9px;background:#C8372D;color:#fff;font-style:normal;pointer-events:none;will-change:transform;display:flex;align-items:center;justify-content:center;}.isle-grip b{font:700 13.5px/1 'Libre Franklin',sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.isle-grip:before,.isle-grip:after{content:"";position:absolute;top:10px;left:7px;width:1.5px;height:12px;border:solid rgba(255,255,255,.62);border-width:0 1.5px;}
+.isle-grip:after{left:auto;right:7px;}.isle-on .big~.isle-low .isle-grip b{font-size:8.5px;}
 .isle-range:focus-visible~.isle-grip{outline:3px solid #fff;outline-offset:2px;}
 .isle-range{position:absolute!important;opacity:0;pointer-events:none;left:0;right:0;bottom:21px;width:100%;height:30px;margin:0;}
 .isle-hours{position:absolute;left:0;right:0;bottom:2px;height:17px;font-size:12.5px;font-weight:600;line-height:17px;color:#fff;pointer-events:none;}
 .isle-hours span{position:absolute;transform:translateX(-50%);}
 /* until one pulls: a word that there is more to come */
-.isle-later{position:absolute;left:100px;bottom:21px;line-height:30px;font-size:14px;font-weight:600;color:#fff;opacity:.9;pointer-events:none;transition:opacity .4s;}
+.isle-later{position:absolute;left:112px;bottom:21px;line-height:30px;font-size:14px;font-weight:600;color:#fff;opacity:.9;pointer-events:none;transition:opacity .4s;}
 .isle-rail.on .isle-later{opacity:0;}
 .isle.light~.isle-low :is(.isle-later,.isle-hours){color:#141414;}
 /* the list below, as it always was, now a sheet that rises when a town is picked */
@@ -1576,7 +1576,7 @@ button.isle-mark:focus-visible{outline:3px solid #fff;outline-offset:4px;border-
 .isle-post.split{transform:none;}.isle-post.split button{transform:translateX(-50%);left:50%;}.isle-post.split:before{opacity:0;transition:opacity .45s;}.here .isle-post.split:not(.back):before,.west .isle-post.split.back:before{opacity:1;}
 .isle:not(.light) .isle-marks .bridge{--m6:#8390AC!important;--m1:#B9C4D8!important;}
 /* one place, on the map: a card that grows out of its house */
-.isle-grown{position:absolute;z-index:7;width:max-content;min-width:216px;max-width:min(calc(100vw - 20px),290px);box-sizing:border-box;border-radius:12px;background:#fff;color:#141414;box-shadow:0 2px 10px rgba(6,12,24,.24);touch-action:pan-x;cursor:default;text-align:left;}
+.isle-grown{position:absolute;z-index:7;width:max-content;min-width:216px;max-width:min(calc(100vw - 20px),312px);box-sizing:border-box;border-radius:12px;background:#fff;color:#141414;box-shadow:0 2px 10px rgba(6,12,24,.24);touch-action:pan-x;cursor:default;text-align:left;}
 .isle-grown:after{content:"";position:absolute;left:var(--tip,50%);bottom:-6px;width:13px;height:13px;margin-left:-6.5px;background:inherit;transform:rotate(45deg);border-radius:2px;}
 .isle-grown.down:after{bottom:auto;top:-6px;}.isle-grown.over:after{display:none;}
 .isle-grown-in{display:flex;gap:11px;align-items:center;padding:10px 14px 10px 10px;}
@@ -1652,10 +1652,10 @@ html[data-theme] body .isle-grown b{display:block;font:500 19px/1.15 'Newsreader
 #isleNextOne{position:absolute;right:14px;bottom:calc(var(--bar) + 8px);z-index:8;padding:0 12px 0 17px;}#isleNextOne[hidden],#isleWholeOne[hidden]{display:none;}
 @media (min-width:900px) and (min-height:560px){.isle-low{right:430px;top:calc(var(--sv) - var(--bar) - 10px);}#isleNextOne{bottom:auto;top:20px;right:24px;}}
 /* the way back out to the whole South Fork, right above the town one is in */
-.isle-out{position:relative;display:flex;align-items:center;gap:3px;height:30px;margin:0 0 6px -4px;padding:0 12px 0 7px;border:0;border-radius:9px;background:#1A2333;color:#fff;font:600 14.5px/1 'Libre Franklin',sans-serif;white-space:nowrap;cursor:pointer;}.isle-out:before{content:"";position:absolute;inset:-7px -10px -7px -14px;}.isle-now{margin:9px 0 0;padding:0 12px;}.isle-now[hidden]{display:none;}.isle-out svg{width:14px;height:14px;flex:none;}.isle-out:focus-visible{outline:3px solid #fff;outline-offset:-3px;}
+.isle-out{position:relative;display:flex;align-items:center;gap:3px;height:30px;margin:0 0 6px -4px;padding:0 12px 0 7px;border:0;border-radius:9px;background:#1A2333;color:#fff;font:600 14.5px/1 'Libre Franklin',sans-serif;white-space:nowrap;cursor:pointer;}.isle-out:before{content:"";position:absolute;inset:-7px -10px -7px -14px;}.isle-row{display:flex;flex-wrap:wrap;gap:8px 12px;min-height:36px;}.isle-now{margin:0;padding:0 12px;background:#fff;color:#141414;}.isle.light .isle-now{background:#141414;color:#fff;}.isle-now[hidden]{display:none;}.isle-out svg{width:14px;height:14px;flex:none;}.isle-out:focus-visible{outline:3px solid #fff;outline-offset:-3px;}
 .isle-where{transition:opacity .3s;}.isle.big .isle-out{font-size:10px;}
 html[data-theme].isle-on body .isle:not(.big) .ahead .isle-title{font-size:24px;line-height:1.3;}
-@media (max-height:480px) and (min-width:600px){.isle-on .isle-top{top:9px;left:170px;right:190px;}.isle-say{display:flex;align-items:center;gap:14px;}.isle-say .isle-out{margin:0;}.isle-say .isle-now{order:3;}html[data-theme].isle-on body .isle .isle-title{font-size:22px!important;}.isle .isle-post{display:none;}.isle-low{top:calc(var(--sv) - var(--bar) + 4px);max-width:none;left:calc(max(0px,50% - 320px) + 214px);right:150px;}}/* a phone on its side: all of it in two rows, the street between them */
+@media (max-height:480px) and (min-width:600px){.isle-on .isle-top{top:9px;left:170px;right:190px;}.isle-say{display:flex;align-items:center;gap:14px;}.isle-say .isle-out{margin:0;}.isle-row{min-height:0;flex-wrap:nowrap;}html[data-theme].isle-on body .isle .isle-title{font-size:22px!important;}.isle .isle-post{display:none;}.isle-low{top:calc(var(--sv) - var(--bar) + 4px);max-width:none;left:calc(max(0px,50% - 320px) + 214px);right:150px;}}/* a phone on its side: all of it in two rows, the street between them */
 @media (max-width:350px){#isleNextOne{width:44px;padding:0;justify-content:center;}#isleNextOne span{display:none;}}
 .isle-lane,.isle-street{position:relative;}.isle-beach{position:absolute;z-index:3;pointer-events:none;}
 .isle-mt{position:absolute;top:calc(var(--low) + 6px);z-index:4;transform:translateX(-50%) scale(2.38);transform-origin:50% 0;display:flex;gap:6px;color:#fff;font:600 16px/1.1 'Libre Franklin',sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s;text-shadow:0 1px 0 rgba(10,16,28,.75),0 -1px 0 rgba(10,16,28,.75),1px 0 0 rgba(10,16,28,.75),-1px 0 0 rgba(10,16,28,.75);}.isle-mt b{color:var(--lamp);font-variant-numeric:tabular-nums;}
@@ -1670,7 +1670,7 @@ const ISLE_HTML=`    <canvas id="isleAir" aria-hidden="true"></canvas>
     <div class="isle-heaven" aria-hidden="true"><canvas id="isleStars"></canvas><i id="isleSun"></i><i id="isleMoon"></i></div>
     <div class="isle-far" id="isleFar" aria-hidden="true"><canvas></canvas></div>
     <div class="isle-top">
-      <div class="isle-say"><button type="button" class="isle-out" id="isleWholeOne" onclick="isleWhole()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span></span></button><div class="isle-where" onclick="isleOnward()"><div class="isle-title" id="isleTitle"></div><div class="isle-sub" id="isleSub"></div></div><button type="button" class="isle-out isle-now" id="isleNowOne" onclick="islePull(0)" hidden></button></div>
+      <div class="isle-say"><div class="isle-row"><button type="button" class="isle-out" id="isleWholeOne" onclick="isleWhole()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span></span></button><button type="button" class="isle-out isle-now" id="isleNowOne" onclick="islePull(0)" hidden></button></div><div class="isle-where" onclick="isleOnward()"><div class="isle-title" id="isleTitle"></div><div class="isle-sub" id="isleSub"></div></div></div>
     </div>
     <button type="button" class="isle-pill" id="isleNextOne" onclick="isleNextDeal()"><span data-i18n="isleNextOne"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
     <div class="isle-ride" id="isleRide" role="group" tabindex="0">
