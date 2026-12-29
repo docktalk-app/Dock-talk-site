@@ -215,7 +215,7 @@ function isleHome(){ const key=isle.W+'/'+isle.full+'/'+isle.inset; if(isle.home
    along the South Fork, west to east. isle.at is the town one is passing, isle.close the one one has stopped at; '' is the whole map. */
 function isleSpot(name){ const s=isle.secs.find(s=>s.name===name); return s?Math.max(0,s.x+s.tw/2-isle.W/2):0; } // how far along the road a town is
 function isleJump(name){ isle.ride.scrollTo({left:isleSpot(name),behavior:'instant'}); isle.at=name; isle.road=false; isle.beyond=''; isle.stay=isle.ride.scrollLeft; isleRode(true); isleWords(); isleHere(); isleRun(); }
-function isleHere(){ isleHintSee(); if(isle.at!==isle.stood){ isle.stood=isle.at; clearTimeout(isle.whaling); if(isle.at==='Sag Harbor') isleWhaling(1800); } isle.el.classList.toggle('town',!!isle.at); isleReach(); isleKnob(); isle.secs.forEach((s,i)=>{ s.el.classList.toggle('here',s.name===isle.at); s.el.classList.toggle('west',i+1<isle.secs.length&&isle.secs[i+1].name===isle.at); }); } // the signs: on the right what comes next, on the left where one came from
+function isleHere(){ if(isle.at!==isle.stood){ isle.stood=isle.at; clearTimeout(isle.whaling); if(isle.at==='Sag Harbor') isleWhaling(1800); } isle.el.classList.toggle('town',!!isle.at); isleReach(); isleKnob(); isle.secs.forEach((s,i)=>{ s.el.classList.toggle('here',s.name===isle.at); s.el.classList.toggle('west',i+1<isle.secs.length&&isle.secs[i+1].name===isle.at); }); } // the signs: on the right what comes next, on the left where one came from
 // The map and the street lie side by side in one long ride: only the one in sight can be reached by VoiceOver or the keyboard, or a step to the other would carry the page over there.
 function isleReach(){
   const on=!!isle.at.trim(), street=isle.map.nextElementSibling, had=document.activeElement, id=x=>document.getElementById(x); if(isle.map.inert===on&&street.inert===!on) return; isle.map.inert=on; street.inert=!on;
@@ -266,7 +266,7 @@ function isleZoomMap(){ // a finished picture of the whole fork, over the road
 function isleZoomGo(v,x,then){ // on its way to one of the three; x: the place on the road that comes to the middle
   const Z=isle.zoom||(isle.zoom={c:0}); cancelAnimationFrame(Z.run); const from=isle.v===undefined?isle.at.trim()?isle.mid?.5:0:1:isle.v, still=isleStill(), end=()=>{ Z.busy=false; isle.v=undefined; if(Z.map&&v!==1){ Z.map.remove(); Z.map=null; }
       if(v===.5){ isleHere(); isleArrived(); } else { const c=Z.c; isleWiden(false,c); isle.el.classList.remove('mid'); isle.ride.style.opacity=''; if(v===1){ isle.last=isle.at||isle.last; isle.close=''; isleJump(''); isleSaying(); if(Z.map){ Z.map.remove(); Z.map=null; } } else { isleRode(); isleWords(); isleHere(); isleRest(); } } isleKnob(); isleRun(); if(then) then(); };
-  if(v===from&&isle.v===undefined) return then&&then(); isle.t.touched=true; isleHintZoom(); isleZoomAt(from); const c0=Z.c, c1=x!==undefined?x:v===0?isleZoomSpot():Z.c;
+  if(v===from&&isle.v===undefined) return then&&then(); isle.t.touched=true; isleZoomAt(from); const c0=Z.c, c1=x!==undefined?x:v===0?isleZoomSpot():Z.c;
   Z.busy=true;
   if(still){ Z.c=c1; isleZoomAt(v); return end(); } const t0=performance.now(), long=280+Math.abs(v-from)*900; const go=n=>{ const k=isleClamp((n-t0)/long), e=tmEase(0,1,k); Z.c=isleMix(c0,c1,e); isleZoomAt(isleMix(from,v,e)); if(k<1) Z.run=requestAnimationFrame(go); else end(); }; Z.run=requestAnimationFrame(go);
 }
@@ -278,16 +278,15 @@ function isleKnob(){ const e=isle.knob; if(!e) return; const v=isle.v!==undefine
 function isleZoomer(){
   const e=isle.knob=document.getElementById('isleZoom'); let on=false, moved=false, y0=0; const at=y=>{ const b=e.getBoundingClientRect(); return isleClamp((b.bottom-36-y)/(b.height-72)); }, now=()=>isle.v!==undefined?isle.v:!isle.at.trim()?1:isle.mid?.5:0;
   e.addEventListener('pointerdown',x=>{ x.stopPropagation(); if(x.button) return; on=true; moved=false; y0=x.clientY; e.off=at(x.clientY)-now(); try{ e.setPointerCapture(x.pointerId); }catch(q){} isle.t.touched=true; });
-  e.addEventListener('pointermove',x=>{ if(!on||!moved&&Math.abs(x.clientY-y0)<5) return; if(!moved){ moved=true; isleHintZoom(); if(isle.zoom) cancelAnimationFrame(isle.zoom.run); if(Math.abs(e.off)>.3) e.off=0; if(isle.zoom) isle.zoom.busy=true; else isle.zoom={c:0,busy:true}; } isleZoomAt(at(x.clientY)-e.off); });
+  e.addEventListener('pointermove',x=>{ if(!on||!moved&&Math.abs(x.clientY-y0)<5) return; if(!moved){ moved=true; if(isle.zoom) cancelAnimationFrame(isle.zoom.run); if(Math.abs(e.off)>.3) e.off=0; if(isle.zoom) isle.zoom.busy=true; else isle.zoom={c:0,busy:true}; } isleZoomAt(at(x.clientY)-e.off); });
   const up=x=>{ if(!on) return; on=false; if(moved) isleZoomGo(isleStops3(isle.v)); else if(x.type==='pointerup'){ const v=isleStops3(at(x.clientY)); if(v!==now()) isleZoomGo(v); } }; e.addEventListener('pointerup',up); e.addEventListener('pointercancel',up); e.addEventListener('click',x=>x.stopPropagation());
   e.addEventListener('keydown',x=>{ const by={ArrowUp:.5,ArrowRight:.5,PageUp:.5,ArrowDown:-.5,ArrowLeft:-.5,PageDown:-.5}[x.key], v=x.key==='Home'?0:x.key==='End'?1:by&&isleClamp(isleStops3(now())+by); if(v===undefined||by===undefined&&x.key!=='Home'&&x.key!=='End') return; x.preventDefault(); if(v!==now()) isleZoomGo(v); });
   // two fingers
   let d0=0, v0=0; const gap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
   isle.el.addEventListener('touchstart',x=>{ if(x.touches.length!==2||isleRoot.classList.contains('isle-zoomed')) return; d0=gap(x.touches); v0=now(); if(isle.zoom) cancelAnimationFrame(isle.zoom.run); },{passive:true});
-  isle.el.addEventListener('touchmove',x=>{ if(!d0||x.touches.length!==2) return; if(x.cancelable) x.preventDefault(); const by=Math.log(d0/gap(x.touches))/Math.log(1/ISLE_OUT)*.5; if(isle.v===undefined&&Math.abs(by)<.03) return; isleHintZoom(); isleZoomAt(v0+by); },{passive:false});
+  isle.el.addEventListener('touchmove',x=>{ if(!d0||x.touches.length!==2) return; if(x.cancelable) x.preventDefault(); const by=Math.log(d0/gap(x.touches))/Math.log(1/ISLE_OUT)*.5; if(isle.v===undefined&&Math.abs(by)<.03) return; isleZoomAt(v0+by); },{passive:false});
   ['touchend','touchcancel'].forEach(n=>isle.el.addEventListener(n,()=>{ if(!d0) return; d0=0; if(isle.v!==undefined) isleZoomGo(isle.v>v0?isleStops3(isle.v+.12):isleStops3(isle.v-.12)); },{passive:true}));
 }
-function isleHintZoom(){ if(isle.hint) isleHintEnd(); }
 // The beach before the road, as long as the road: dunes, sand, surf and the open ocean, as it lies out here. Painted once for each light, small as it is seen.
 function isleBeach(){
   if(!isle.end) return; const C=isleFresh(isleSkyOf(isleColours())), m=ISLE_OUT, d=Math.min(1.5,isle.dpr,4000/(isle.end*m)), top=isle.f+isle.street+15*isle.k, w=isle.end, h=(isle.H-isle.hy-isleDrop())/m+isle.hy-top, key=[isle.lit0,w,h|0,isle.f].join(); let cv=isle.beach; if(!cv||!cv.isConnected){ cv=isle.beach=document.createElement('canvas'); cv.className='isle-beach'; cv.setAttribute('aria-hidden','true'); isle.map.nextElementSibling.append(cv); } if(cv.key===key) return; cv.key=key;
@@ -418,7 +417,6 @@ function isleFar(C){ C=isleFresh(C);
 }
 // The road moves by itself. This only says what is passing: the far shore, the name on top, and what to paint next.
 function isleRode(quiet){
-  if(isle.hint&&isle.hint.n===1&&isle.hint.el) isleHintSee();
   if(isle.mid){ const v=isleSeen(), m=v.x+v.w/2, q=isle.secs.map(q=>[Math.abs(q.x+isleMid(q)-m),q.name]).sort((a,b)=>a[0]-b[0])[0]; isle.shift=-(m-isle.W*1.5)*.22; isle.fcv.style.transform=`translate3d(${isle.shift.toFixed(1)}px,0,0)`; isle.cv.style.display='none'; isle.mapOff=true; isle.road=false; isle.beyond=''; if(isle.v===undefined&&isle.zoom) isle.zoom.c=m;
     if(q&&q[1]!==isle.at){ isle.at=isle.last=q[1]; isleHere(); } clearTimeout(isle.rest); if(isle.v===undefined) isle.rest=setTimeout(isleArrived,160); return isleRun(); }
   const s=isle.ride.scrollLeft, W=isle.W, m=s+W/2, off=s>W*1.15; if(off!==isle.mapOff){ isle.mapOff=off; isle.cv.style.display=off?'none':''; } isle.shift=s<W?W-s:-(s-W)*.22; isle.fcv.style.transform=`translate3d(${isle.shift.toFixed(1)}px,0,0)`; { const sea=isle.far.querySelector('.isle-sea'); if(sea) sea.style.transform=isle.fcv.style.transform; }
@@ -1249,30 +1247,47 @@ function isleSign(g,o,F,W,C){ // returns how high the house stands with its sign
    Three small notes, one at a time, in the bottom row of the map: tap a town, slide along the road, pull to see later (that
    one only for people who may look ahead). A dot shows the movement where the finger goes, and doing it brings the next
    note. They come once on a phone; "How it works" in the profile brings them back. Nothing of it is counted. */
-const ISLE_HINTS={en:['Tap a town','Slide along the road','Pull for the next {n} hours'],es:['Toca un pueblo','Desliza por la carretera','Tira: próximas {n} horas'],fr:['Touchez une ville','Glissez le long de la route','Tirez : {n} heures à venir'],de:['Tippe auf einen Ort','Wisch die Straße entlang','Zieh: nächste {n} Stunden'],zh:['点一个小镇','沿着公路滑动','拖动看未来{n}小时']};
-const isleHint=n=>(ISLE_HINTS[lang]||ISLE_HINTS.en)[n].replace('{n}',TM_REACH_HOURS);
-function isleHintSeen(){ try{ return localStorage.getItem('dt_map_tour')==='1'||localStorage.getItem('dt_admin')==='1'; }catch(e){ return true; } }
-function isleHints(){ if(isle.hint||isleHintSeen()) return; try{ localStorage.setItem('dt_map_tour','1'); }catch(e){} isle.hint={n:-1}; isleHintNext(isle.at?1:0); }
-function isleHintNext(n){ // which note comes, and when: as soon as the map stands still
-  const H=isle.hint; if(H&&n===2&&H.pulled) n=3; if(!H||n<=H.n) return; H.n=n; H.from=isle.at; isleHintOff(); if(n>2||n===2&&!isle.t.open) return void(isle.hint=null);
-  H.wait=setTimeout(function show(){ if(isle.hint!==H) return; if(isle.held||isle.closing||isle.card||isle.t.busy||isle.t.shown>isle.t.from||!document.getElementById('screenDiner').classList.contains('active')) return void(H.wait=setTimeout(show,400)); isleHintOn(H); },n?900:1100);
+const ISLE_HINTS={"en": "Pull for the next {n} hours", "es": "Tira: próximas {n} horas", "fr": "Tirez : {n} heures à venir", "de": "Zieh: nächste {n} Stunden", "zh": "拖动看未来{n}小时"};
+const isleHint=()=>(ISLE_HINTS[lang]||ISLE_HINTS.en).replace('{n}',TM_REACH_HOURS);
+// Whoever is here for the first time does it once, on the map itself: a house, then a later hour. Each note stays until it
+// is done; "Next" does it for them, "Skip" ends it. It looks five times a second whether the map stands still and whether it was done.
+const ISLE_WALK={
+en:['Lights on: a deal is on right now. Tap a house.','The red handle is the time: pull it to see later.'],
+es:['Luces encendidas: hay una oferta ahora mismo. Toca una casa.','El control rojo es la hora: muévelo para ver más tarde.'],
+fr:['Lumières allumées : une offre est en cours. Touchez une maison.','La poignée rouge, c’est l’heure : tirez-la pour voir plus tard.'],
+de:['Licht an heißt: Hier läuft gerade ein Angebot. Tippe auf ein Haus.','Der rote Griff ist die Uhrzeit: Zieh ihn und sieh, was später ist.'],
+zh:['亮着灯的房子正在做优惠。点一个房子看看。','红色滑块就是时间：拖动它，看看稍后。']};
+const isleWhole1=()=>!(isle.at||'').trim();
+function isleHintSeen(){ try{ return localStorage.getItem('dt_walk')==='1'||localStorage.getItem('dt_admin')==='1'; }catch(e){ return true; } }
+function isleHints(){ if(isle.hint||isleHintSeen()) return; try{ localStorage.setItem('dt_walk','1'); }catch(e){} isle.hint={n:0,calm:0,steps:isle.t.open?['house','pull']:['house']}; isleWalk(); }
+function isleWalk(){
+  const H=isle.hint; if(!H) return; H.run=setTimeout(isleWalk,200); const k=H.steps[H.n], here=document.getElementById('screenDiner').classList.contains('active');
+  const still=here&&!listUp&&!isle.held&&!isle.closing&&isle.v===undefined&&!(isle.zoom&&isle.zoom.busy)&&!document.querySelector('#pvSheet.on,#tourOv.show'), free=still&&!isle.card;
+  if(free&&(k==='house'?H.opened:H.pulled&&!isle.t.busy&&!isle.t.down)){ isleHintOff(); H.opened=H.pulled=false; H.calm=0; if(++H.n>=H.steps.length) isleHintEnd(); return; }
+  if(!free||isle.t.busy&&!isle.t.nudge){ H.calm=0; if(H.el) isleHintOff(); return; } if(!H.el&&++H.calm>3) isleHintOn(H);
+  if(H.el&&H.says!==lang) isleHintSay(H);
+}
+function isleHintSay(H){
+  const pull=H.steps[H.n]==='pull', last=H.n===H.steps.length-1; H.says=lang;
+  H.el.innerHTML=`<p><small>${H.n+1} / ${H.steps.length}</small>${esc((ISLE_WALK[lang]||ISLE_WALK.en)[+pull])}</p><div><button type="button" class="skip">${esc(t('tourSkip'))}</button><button type="button" class="next">${esc(t(last?'tourGo':'tourNext'))}</button></div>`;
+  H.el.querySelector('.skip').onclick=isleHintEnd;
+  H.el.querySelector('.next').onclick=()=>{ if(pull){ isle.t.touched=true; return islePull(isle.t.from+3*36e5); } const h=isleHintHouse(); h?isleOpen(h.rid):H.opened=true; };
+}
+function isleHintHouse(){ // the lit house nearest to the middle of what one sees, else any
+  const mid=innerWidth/2, box=isle.el.getBoundingClientRect(), at=h=>{ if(isleWhole1()){ const p=isleSee(isleHome(),...h.at); return p?box.left+p[0]:1e6; } if(!h.door) return 1e6; const b=h.door.getBoundingClientRect(); return b.left+b.width/2; }; let best=null, d=1e5; for(const h of isle.houses){ const x=Math.abs(at(h)-mid)+(h.want?0:3e3); if(x<d){ d=x; best=h; } } return best;
 }
 function isleHintOn(H){
-  const sheet=isle.el.nextElementSibling, words=isleHint(H.n), e=H.el=document.createElement('div'); e.className='isle-hint'+(H.n===2?' sun':''); e.setAttribute('role','status'); e.innerHTML=`<span>${esc(words)}</span><button type="button" aria-label="${esc(t('isleShutIt'))}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>`;
-  e.lastChild.onclick=isleHintEnd; document.getElementById('isleRail').after(e); sheet.classList.add('hinting'); if(!isleCalm()) e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
-  H.x=isle.ride.scrollLeft; // where the finger goes
-  const f=H.dot=document.createElement('i'), W=isle.W, box=isle.el.getBoundingClientRect(), y0=isle.f+isle.street/2; f.className='isle-dot'; f.setAttribute('aria-hidden','true'); let x=W/2, y=y0, go=[];
-  if(H.n===0){ const T=[...document.querySelectorAll('#isleTowns .isle-town:not(:disabled)')].map(b=>({r:b.getBoundingClientRect(),n:+(b.querySelector('b')||{}).textContent||0})).filter(o=>o.r.width&&o.r.left>box.left+4&&o.r.right<box.right-4).sort((a,b)=>b.n-a.n)[0]; if(!T) return; x=T.r.left-box.left+T.r.width/2; y=T.r.top-box.top+T.r.height/2; go=[{opacity:0,transform:'scale(1.7)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:1,transform:'scale(.72)',offset:.42},{opacity:.9,transform:'scale(1)',offset:.54},{opacity:0,transform:'scale(1.5)',offset:.8},{opacity:0,transform:'scale(1.5)'}]; }
-  else if(H.n===1){ const d=Math.min(W*.42,220); x=W/2+d/2; go=[{opacity:0,transform:'none'},{opacity:1,transform:'none',offset:.18},{opacity:1,transform:`translateX(${-d}px)`,offset:.68},{opacity:0,transform:`translateX(${-d}px)`,offset:.84},{opacity:0,transform:`translateX(${-d}px)`}]; }
-  else { const g=document.getElementById('isleGrip').getBoundingClientRect(); x=g.left-box.left+g.width/2; y=g.top-box.top+g.height/2; if(!isleCalm()){ isle.t.touched=false; isle.t.nudge=performance.now(); isle.t.busy=true; isleRun(); } return; } // the grip itself moves a little and comes back
-  f.style.cssText=`left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`; isle.el.append(f); if(isleCalm()){ f.classList.add('calm'); return; } f.animate(go,{duration:1900,iterations:3,easing:'ease-in-out'}).onfinish=()=>f.remove();
+  const k=H.steps[H.n], low=isle.el.nextElementSibling, e=H.el=document.createElement('div'); e.className='isle-hint'+(k==='house'?' up':''); e.setAttribute('role','status'); isleHintSay(H); document.getElementById('isleRail').after(e); low.classList.add('hinting'); if(!isleCalm()) e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
+  if(k==='pull'){ if(!isleCalm()){ isle.t.touched=false; isle.t.nudge=performance.now(); isle.t.busy=true; isleRun(); } return; } // the handle itself moves a little and comes back
+  // where the finger goes
+  const box=isle.el.getBoundingClientRect(), h=isleHintHouse(), p=h&&isleWhole1()&&isleSee(isleHome(),...h.at), q=p?{left:box.left+p[0],top:box.top+p[1],width:0,height:0}:h&&h.door&&h.door.getBoundingClientRect();
+  if(!q||q.left+q.width/2<8||q.left+q.width/2>innerWidth-8) return; const f=H.dot=document.createElement('i'); f.className='isle-dot'; f.setAttribute('aria-hidden','true'); f.style.cssText=`left:${(q.left+q.width/2).toFixed(1)}px;top:${(q.top+q.height/2).toFixed(1)}px`; document.body.append(f); if(isleCalm()) return void f.classList.add('calm');
+  f.animate([{opacity:0,transform:'scale(1.7)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:1,transform:'scale(.72)',offset:.42},{opacity:.9,transform:'scale(1)',offset:.54},{opacity:0,transform:'scale(1.5)',offset:.8},{opacity:0,transform:'scale(1.5)'}],{duration:1900,iterations:4,easing:'ease-in-out'}).onfinish=()=>f.remove();
 }
-// Somebody pulls the sun already: the third note isn't needed any more, and another one makes room until the sun is back at now.
-function isleHintPull(){ const H=isle.hint; if(!H) return; if(H.n===2) return isleHintNext(3); H.pulled=true; isleHintRoom(); }
-function isleHintRoom(){ const H=isle.hint; if(!H||!H.el) return; const n=H.n; H.n=n-1; isleHintNext(n); } // it comes back once the card or the pulled sun is gone
-function isleHintOff(){ const H=isle.hint; if(!H) return; clearTimeout(H.wait); if(H.dot) H.dot.remove(); const e=H.el; H.el=H.dot=null; if(!e) return; isle.el.nextElementSibling.classList.remove('hinting'); if(isleCalm()) return e.remove(); e.style.pointerEvents='none'; e.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).onfinish=()=>e.remove(); setTimeout(()=>e.remove(),400); }
-function isleHintEnd(){ isleHintOff(); isle.hint=null; }
-function isleHintSee(){ const H=isle.hint; if(!H) return; if(H.n===0&&isle.at) isleHintNext(1); else if(H.n===1&&!H.el) H.from=isle.at; else if(H.n===1&&isle.at&&(isle.at!==H.from||Math.abs(isle.ride.scrollLeft-H.x)>isle.W*.2)) isleHintNext(2); } // done: the next one. A slide is a slide, even if it doesn't lead to another town
+function isleHintPull(){ if(isle.hint) isle.hint.pulled=true; }
+function isleHintRoom(){ if(isle.hint) isle.hint.opened=true; } // a house's card opens
+function isleHintOff(){ const H=isle.hint; if(!H) return; if(H.dot) H.dot.remove(); const e=H.el; H.el=H.dot=null; if(!e) return; isle.el.nextElementSibling.classList.remove('hinting'); if(isleCalm()) return e.remove(); e.style.pointerEvents='none'; e.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).onfinish=()=>e.remove(); setTimeout(()=>e.remove(),400); }
+function isleHintEnd(){ isleHintOff(); if(isle.hint) clearTimeout(isle.hint.run); isle.hint=null; }
 
 /* ---- the real places ----
    One house is one function (g, C, lit, w): 100 wide, standing on y = 0, centred on x = 0. w is its width on the screen in points:
@@ -1634,15 +1649,19 @@ html[data-theme] body .isle-grown b{display:block;font:500 19px/1.15 'Newsreader
 .isle.big .isle-credit{font-size:5.5px;}
 .isle-say.ahead .isle-where{pointer-events:auto;cursor:pointer;}
 /* ---- the notes for the first time ---- */
-.isle-hint{position:absolute;right:12px;bottom:calc(100% + 6px);z-index:4;display:flex;align-items:center;max-width:calc(100% - 92px);min-height:44px;padding-left:15px;border-radius:12px;background:#fff;color:#141414;font:600 15px/1.25 'Libre Franklin',sans-serif;}
-.isle-hint.sun{right:auto;left:72px;}
-.isle-hint button{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:none;color:#5b6470;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-.isle-hint svg{width:15px;height:15px;}
-.isle-hint button:focus-visible{outline:3px solid #141414;outline-offset:-5px;border-radius:12px;}
+.isle-hint{position:absolute;left:12px;right:12px;bottom:calc(100% + 60px);z-index:6;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:2px 12px;max-width:430px;margin:0 auto;padding:13px 10px 9px 16px;box-sizing:border-box;border-radius:20px;background:#fff;color:#141414;box-shadow:0 10px 30px rgba(0,0,0,.28);}
+.isle-hint.up{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);bottom:auto;}
+@media (min-width:900px) and (min-height:560px){.isle-hint.up{right:442px;}}
+@media (max-height:480px) and (min-width:600px){.isle-hint.up{right:auto;margin:0;width:290px;}}
+.isle-hint p{flex:1 1 100%;margin:0;padding-right:6px;font:600 17px/1.32 'Libre Franklin',sans-serif;}
+.isle-hint small{display:block;margin-bottom:2px;font:600 13px/1.3 'Libre Franklin',sans-serif;color:#5b6470;}
+.isle-hint div{display:flex;align-items:center;gap:4px;}
+.isle-hint button{min-height:44px;padding:0 14px;border:0;border-radius:22px;background:none;color:#5b6470;font:600 16px/1.2 'Libre Franklin',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.isle-hint .next{padding:0 22px;background:#141414;color:#fff;}
+.isle-hint button:focus-visible{outline:3px solid #C8372D;outline-offset:2px;}
 .hinting .isle-later{opacity:0!important;}
-.isle-dot{position:absolute;z-index:5;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 2px #fff,0 0 0 3.5px rgba(20,20,20,.35);pointer-events:none;opacity:0;}
+.isle-dot{position:fixed;z-index:60;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 2px #fff,0 0 0 3.5px rgba(20,20,20,.35);pointer-events:none;opacity:0;}
 .isle-dot.calm{opacity:1;background:none;}
-.isle.big+.isle-low .isle-hint{font-size:9.5px;}
 /* two quick taps or two fingers on the map never enlarge the page; on the list below they work as anywhere. Once the page is enlarged, two fingers bring it back everywhere */
 :where(.isle-on:not(.isle-zoomed) .isle,.isle-on:not(.isle-zoomed) .isle *){touch-action:pan-x pan-y;}
 /* without an account: what comes later is a shape, with the way to a free account on it */
@@ -1704,5 +1723,5 @@ function isleHousePic(name,town,kind,big){
   const W=big?124:82, x=w*(big?.66:.70), real=isleRealName(name,town), o={x,kind,lit:C.n>.3?1:0,label:name}; if(real) isleReal(g,real,x,F,W,C,o.lit,d); else { isleHouse(g,x,F,W,o.kind,o.lit,C,true,o); isleSign(g,o,F,W,C); }
   return cv.toDataURL('image/webp',.92);
 }
-Object.assign(window,{isle,isleDay,isleJoin,isleVeiled,isleZoomAt,isleZoomGo,isleSeen,isleComesUp,isleFalls,isleGo,isleHousePic,isleMarkTap,isleNextDeal,isleOnward,isleOpen,islePull,isleRead,isleRedo,isleShut,isleStart,isleSync,isleWhole,isleX});
+Object.assign(window,{isle,isleHintEnd,isleHintHouse,isleHints,isleDay,isleJoin,isleVeiled,isleZoomAt,isleZoomGo,isleSeen,isleComesUp,isleFalls,isleGo,isleHousePic,isleMarkTap,isleNextDeal,isleOnward,isleOpen,islePull,isleRead,isleRedo,isleShut,isleStart,isleSync,isleWhole,isleX});
 })();
