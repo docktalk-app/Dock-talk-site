@@ -6506,7 +6506,7 @@ function mapAsk(){
 }
 document.getElementById('isle').classList.toggle('light',!mapLate()); document.documentElement.classList.toggle('isle-dark',mapLate());
 function mapAgain(){ if(!window.isleStart) mapAsk(); }
-function mapTown(x){ if(window.isleGo) return isleGo(x,true); mapGoal=x; listTo(false); mapAsk(); } // "On the map" beside a town in the list
+function mapTown(x){ if(window.isleGo) return isleGo(x); mapGoal=x; listTo(false); mapAsk(); } // "On the map" beside a town in the list
 
 /* ══════════ INIT ══════════ */
 document.getElementById('regionSelect').value=region;
