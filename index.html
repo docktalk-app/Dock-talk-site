@@ -4682,7 +4682,7 @@ function forgetPerson(){
   ['favPushCard','dashPushCard','adminPushCard'].forEach(id=>{ document.getElementById(id).innerHTML=''; });
   routeRun++; asking.forEach(stop=>stop.abort()); closeConfirmSheet();
   if(window.deskEnd) deskEnd();
-  currentRestaurant=null; currentDiner=null; favoritesSet=new Set(); isAdmin=false; adminMode=false; dinerPreviewActive=false; authRouted=false; routedUid=null; ownerRestaurants=[]; ownerEmail='';
+  hqWd=null; hqWordDraw(); currentRestaurant=null; currentDiner=null; favoritesSet=new Set(); isAdmin=false; adminMode=false; dinerPreviewActive=false; authRouted=false; routedUid=null; ownerRestaurants=[]; ownerEmail='';
   adminRestaurants=[]; liveItems=[]; adminDealsByRest={}; adminCfSel=new Set(); ['adminRestaurantList','adminLiveBody','anBody','gwAdminBody','adminStays'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=''; });
 }
 // One line with one button: the login is there but the account didn't load, or the login has ended by itself.
@@ -4813,7 +4813,7 @@ function exitDinerPreview(){
 
 /* ══════════ DASHBOARD ══════════ */
 async function loadDashboard(){
-  dhFrom=false;
+  dhFrom=false; hqWd=null; hqWordDraw();
   // Whatever was half-typed or being edited for the previous restaurant must not carry over to this one.
   try{ resetRecurringForm(); }catch(e){}
   try{ if(typeof resetSpecialForm==='function') resetSpecialForm(); }catch(e){}
@@ -5175,18 +5175,23 @@ function hqDraw(){
 const hqTurned=()=>!!tn.edit&&!!tn.had&&(document.getElementById('tnText').value.trim()!==tn.had.text||(pendingPhoto||null)!==(tn.was.photo_url||null)||tn.from!==tn.had.from||tn.until!==tn.had.until); // words, photo or time of a posted one, changed and not saved yet
 /* ---- the code word a server says to a guest; the database makes it and alone knows it ---- */
 let hqWd=null; // {id, word, ask, busy, bad, fresh}
+const hqAsk=(f,id)=>sb.rpc(f,{p_id:id}).then(r=>r,error=>({error}));
 async function hqWord(){
-  const id=currentRestaurant.id; if(!hqWd||hqWd.id!==id){ hqWd=null; hqWordDraw(); } const {data,error}=await sb.rpc('table_word',{p_id:id}).then(r=>r,error=>({error})); if(!currentRestaurant||currentRestaurant.id!==id) return;
-  if(error||!data||!data.word){ if(error&&!['PGRST202','42883'].includes(error.code)) console.error(error); return; } // no word yet, or none here at all: nothing to show
-  hqWd={id,word:data.word}; hqWordDraw();
+  const id=currentRestaurant.id, was=hqWd, {data,error}=await hqAsk('table_word',id); if(!currentRestaurant||currentRestaurant.id!==id||hqWd!==was||was&&(was.ask||was.busy)) return; // meanwhile somebody is making a new one here, or has
+  if(error){ if(!['PGRST202','42883'].includes(error.code)) console.error(error); return; }
+  const word=data&&data.word; if(was?was.word===word:!word) return; // no word yet, or none here at all: nothing to show
+  hqWd=word?{id,word}:null; hqWordDraw();
 }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&hqWd&&document.getElementById('screenDashboard').classList.contains('active')) hqWord(); }); // another phone may have changed it
 function hqWordDraw(){
   const el=document.getElementById('dhWord'), x=hqWd; el.hidden=!x; if(!x){ el.innerHTML=''; return; } x.lang=lang;
   const a=(k,on)=>`<button type="button" class="dh-a" onclick="${on}" ${x.busy?'disabled':''}>${dhT(k)}</button>`;
-  el.innerHTML=`<div class="hq-hang"><div class="hq-slip${x.fresh?' hq-next':''}"><div class="dh-line"><p>${dhT('hqWd')}</p>${x.ask?a('hqWdNo','hqWd.ask=false;hqWd.bad=false;hqWordDraw()'):a('hqWdNew','hqWd.ask=true;hqWd.fresh=hqWd.done=false;hqWordDraw()')}</div><b class="hq-say-it">${esc(x.word)}</b><p role="status">${dhT(x.bad?'dhNot':x.ask?'hqWdSure':x.done?'hqWdDone':'hqWdFor')}</p>${x.ask?`<button type="button" class="btn" onclick="hqWordNew()" ${x.busy?'disabled':''}>${dhT(x.busy?'dhSaving':'hqWdYes')}</button>`:''}</div></div>`;
+  el.innerHTML=`<div class="hq-hang"><div class="hq-slip${x.fresh?' hq-next':''}"><div class="dh-line"><p>${dhT('hqWd')}</p>${x.ask?a('hqWdNo','hqWd.ask=hqWd.bad=false;hqWordDraw();hqWord()'):a('hqWdNew','hqWd.ask=true;hqWd.fresh=hqWd.done=false;hqWordDraw()')}</div><b class="hq-say-it">${esc(x.word)}</b><p role="status">${dhT(x.bad?'dhNot':x.ask?'hqWdSure':x.done?'hqWdDone':'hqWdFor')}</p>${x.ask?`<button type="button" class="btn" onclick="hqWordNew()" ${x.busy?'disabled':''}>${dhT(x.busy?'dhSaving':'hqWdYes')}</button>`:''}</div></div>`;
 }
 async function hqWordNew(){
-  const x=hqWd, el=document.getElementById('dhWord'); if(!x||x.busy) return; x.busy=true; x.bad=false; hqWordDraw(); const {data,error}=await sb.rpc('new_table_word',{p_id:x.id}).then(r=>r,error=>({error})); x.busy=false; if(hqWd!==x||!currentRestaurant||currentRestaurant.id!==x.id) return;
+  const x=hqWd, el=document.getElementById('dhWord'); if(!x||x.busy) return; x.busy=true; x.bad=false; hqWordDraw(); let {data,error}=await hqAsk('new_table_word',x.id);
+  if(error){ const now=await hqAsk('table_word',x.id); if(now.data&&now.data.word&&now.data.word!==x.word){ data=now.data; error=null; } } // the new one was made and only the answer got lost
+  x.busy=false; if(!currentRestaurant||currentRestaurant.id!==x.id) return; if(hqWd!==x){ hqWord(); return; }
   if(error||!data||!data.word){ console.error(error); x.bad=true; hqWordDraw(); return; }
   const off=el.querySelector('.hq-slip').cloneNode(true); off.classList.remove('hq-next'); off.classList.add('hq-off'); off.setAttribute('aria-hidden','true'); off.querySelectorAll('button').forEach(b=>b.remove()); hqWd={id:x.id,word:data.word,done:true,fresh:true}; hqWordDraw(); el.append(off); setTimeout(()=>off.remove(),700);
 }
