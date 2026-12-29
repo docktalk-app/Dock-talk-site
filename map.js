@@ -230,7 +230,14 @@ function isleScenes(names){
 function isleSpot(name){ // how far along the road a town is
   const s=isle.secs.find(s=>s.name===name), v=!s&&ISLE_ON_THE_WAY[name], x=v?isleOn(...v):0, q=isleTail(); if(x) return name==='Montauk'&&q?q.x+q.w-isle.W:x-isle.W/2; return s?Math.max(isle.W,s.x+s.tw/2-isle.W/2):0; }
 function isleJump(name){ isle.ride.scrollTo({left:isleSpot(name),behavior:'instant'}); isle.at=name; isle.road=false; isle.beyond=''; isle.stay=isle.ride.scrollLeft; isleRode(true); isleWords(); isleHere(); isleRun(); }
-function isleHere(){ if(isle.at!==isle.stood){ isle.stood=isle.at; clearTimeout(isle.whaling); if(isle.at==='Sag Harbor') isleWhaling(1800); } isle.el.classList.toggle('town',!!isle.at); if(!isle.mid&&isle.v===undefined) isleSky(isle.at?isle.down:0); isleReach(); isle.secs.forEach((s,i)=>{ s.el.classList.toggle('here',s.name===isle.at); s.el.classList.toggle('west',i+1<isle.secs.length&&isle.secs[i+1].name===isle.at); }); } // the signs: on the right what comes next, on the left where one came from
+// The phone's Back leads from a street, or from halfway up, to the whole South Fork: the street lies over it like a layer, below an open card.
+function isleTrail(on=!!isle.at.trim()||!!isle.mid){
+  const i=layers.indexOf(isleOut); if(!on){ if(i>=0) layers.splice(i,1); return; } if(i>=0||!document.getElementById('screenDiner').classList.contains('active')) return;
+  layers.unshift(isleOut); if(!listSkip) isleStep(); // the list's own entry goes first (listSkip): the street's comes after it, in isleOut
+}
+function isleStep(){ if(layerAt()<layers.length) window.history.pushState({...window.history.state,layer:layerAt()+1},'',location.href); }
+function isleOut(){ const late=listSkip; if(listBack()){ if(late) isleStep(); return; } isleTrail(false); isleZoomGo(1); setTimeout(isleSaying,60); } // the list, if it stands, goes down first
+function isleHere(){ if(isle.v===undefined) isleTrail(); if(isle.at!==isle.stood){ isle.stood=isle.at; clearTimeout(isle.whaling); if(isle.at==='Sag Harbor') isleWhaling(1800); } isle.el.classList.toggle('town',!!isle.at); if(!isle.mid&&isle.v===undefined) isleSky(isle.at?isle.down:0); isleReach(); isle.secs.forEach((s,i)=>{ s.el.classList.toggle('here',s.name===isle.at); s.el.classList.toggle('west',i+1<isle.secs.length&&isle.secs[i+1].name===isle.at); }); } // the signs: on the right what comes next, on the left where one came from
 // The map and the street lie side by side in one long ride: only the one in sight can be reached by VoiceOver or the keyboard, or a step to the other would carry the page over there.
 function isleReach(){
   const on=!!isle.at.trim(), street=isle.map.nextElementSibling, had=document.activeElement, id=x=>document.getElementById(x); if(isle.map.inert===on&&street.inert===!on) return; isle.map.inert=on; street.inert=!on;
@@ -274,7 +281,7 @@ function isleZoomMap(){ // a finished picture of the whole fork, over the road
 function isleZoomGo(v,x,then){ // on its way to one of the three; x: the place on the road that comes to the middle
   const Z=isle.zoom||(isle.zoom={c:0}); cancelAnimationFrame(Z.run); const from=isle.v===undefined?isle.at.trim()?isle.mid?.5:0:1:isle.v, still=isleStill(), end=()=>{ Z.busy=Z.through=false; isle.v=undefined; if(Z.map&&v!==1){ Z.map.remove(); Z.map=null; }
       if(v===.5){ isleHere(); isleArrived(); } else { const c=Z.c; isleWiden(false,c,v===1); isle.el.classList.remove('mid'); isleAloud(false); isle.ride.style.opacity=''; if(v===1){ isle.last=isle.at||isle.last; isle.close=''; isleJump(''); isleSaying(); if(Z.map){ Z.map.remove(); Z.map=null; } } else { isleRode(); isleWords(); isleHere(); isleRest(); } } isleRun(); if(then) then(); };
-  if(v===from&&isle.v===undefined) return then&&then(); isleHush(); isle.t.touched=true; isleZoomAt(from); const c0=Z.c, c1=x!==undefined?x:v===0?isleZoomSpot():Z.c;
+  if(v===from&&isle.v===undefined) return then&&then(); isleHush(); isle.t.touched=true; if(v<1) isleTrail(true); isleZoomAt(from); const c0=Z.c, c1=x!==undefined?x:v===0?isleZoomSpot():Z.c;
   Z.busy=true;
   if(still){ Z.c=c1; isleZoomAt(v); return end(); } const through=Math.abs(v-from)===1, t0=performance.now(), long=through?(Z.flown=(Z.flown||0)+1)>2?1050:1450:280+Math.abs(v-from)*900; Z.through=through; if(through&&v===0) isleScout(c1,long);
   const go=n=>{ const k=isleClamp((n-t0)/long), e=through?isleFlight(k):tmEase(0,1,k); Z.c=isleMix(c0,c1,e); isleZoomAt(isleMix(from,v,e)); if(k<1) Z.run=requestAnimationFrame(go); else end(); }; Z.run=requestAnimationFrame(go);
@@ -1764,7 +1771,7 @@ function isleBanner(g,house,x,y,w,B,C,near=0,drop=1,t=0,dpr=2,gust=0){
 
 /* ---- to the page and away from it ---- */
 function isleScreen(id){ // the bars come back on every other page
-  const here=id==='screenDiner'; if(here&&!isle.open) isleStart(); isleRoot.classList.toggle('isle-on',here&&!!isle.open); if(here) setTimeout(isleRun,0);
+  const here=id==='screenDiner'; if(here&&!isle.open) isleStart(); isleRoot.classList.toggle('isle-on',here&&!!isle.open); if(here&&isle.open&&isle.v===undefined) isleTrail(); if(here) setTimeout(isleRun,0);
 }
 
 /* ---- into the page ---- */
@@ -2129,5 +2136,5 @@ function isleLot(cv,on,kind,town,near=[],S=52){
   isleHouse(g,x,F,W,kind,on,C,true);
   g.fillStyle='#2A313C'; g.fillRect(0,F,w,S); g.fillStyle=isleRgb(isleBlend([232,230,220],[74,82,94],C.n)); g.fillRect(0,F-1.5,w,3);
 }
-Object.assign(window,{isleLot,isleNearMe,isleNearOff,isleWord,isle,isleHintEnd,isleHintSees,isleHintHouse,isleHints,isleDay,isleJoin,isleVeiled,isleZoomAt,isleZoomGo,isleSeen,isleComesUp,isleFalls,isleGo,isleHousePic,isleMarkTap,isleNextDeal,isleOnward,isleOpen,islePull,isleRead,isleRedo,isleShut,isleStart,isleSync,isleWhole,isleX});
+Object.assign(window,{isleLot,isleNearMe,isleNearOff,isleWord,isle,isleHintEnd,isleHintSees,isleHintHouse,isleHints,isleDay,isleJoin,isleVeiled,isleZoomAt,isleZoomGo,isleSeen,isleComesUp,isleFalls,isleGo,isleHousePic,isleMarkTap,isleNextDeal,isleOnward,isleOpen,isleOut,islePull,isleRead,isleRedo,isleShut,isleStart,isleSync,isleWhole,isleX});
 })();
