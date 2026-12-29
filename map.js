@@ -1694,5 +1694,5 @@ function isleHousePic(name,town,kind,big){
   const W=big?124:82, x=w*(big?.66:.70), real=isleRealName(name,town), o={x,kind,lit:C.n>.3?1:0,label:name}; if(real) isleReal(g,real,x,F,W,C,o.lit,d); else { isleHouse(g,x,F,W,o.kind,o.lit,C,true,o); isleSign(g,o,F,W,C); }
   return cv.toDataURL('image/webp',.92);
 }
-Object.assign(window,{isle,isleComesUp,isleFalls,isleGo,isleHousePic,isleMarkTap,isleNextDeal,isleOnward,isleOpen,islePull,isleRead,isleRedo,isleShut,isleStart,isleSync,isleWhole,isleX});
+Object.assign(window,{isle,isleZoomAt,isleZoomGo,isleSeen,isleComesUp,isleFalls,isleGo,isleHousePic,isleMarkTap,isleNextDeal,isleOnward,isleOpen,islePull,isleRead,isleRedo,isleShut,isleStart,isleSync,isleWhole,isleX});
 })();
