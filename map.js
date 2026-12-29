@@ -436,7 +436,7 @@ function isleSize(){
   isle.inset=document.querySelector('.isle-top').offsetTop-(W>700?20:11);
   barSize(); isle.full=isle.low=isle.el.nextElementSibling.offsetTop-isle.el.offsetTop+22|0; // down to the red handle's band; below it stand the tab and the bar
    const sheet=isle.el.nextElementSibling; isle.t.x0=sheet.offsetLeft; isle.t.w=sheet.offsetWidth;
-  isle.dpr=Math.min(W>900?1.5:2,devicePixelRatio||1); isle.H=isle.full+30; isle.hy=Math.round(isleHome().hy); isle.big=document.getElementById('isleProbe').offsetHeight>21;
+  isle.dpr=Math.min(W>900?1.5:2,devicePixelRatio||1); isle.H=Math.max(isle.full+30,isle.tall); isle.hy=Math.round(isleHome().hy); isle.big=document.getElementById('isleProbe').offsetHeight>21;
   // where the street runs, and how big a house is: f its feet, k its size, street how broad the road is
   const rail=isle.low-78, low=isle.full; isle.k=isleClamp(isle.full/620,1,1.25); isle.street=isle.big?66:50; isle.f=Math.round(Math.min(rail-(low<480?104:low<600?132:150)-(isle.big?16:0),isle.full*.7));
   const X=80, d=isle.dpr; isle.cv.width=Math.round((W+X)*d); isle.cv.height=Math.round(isle.H*d); isle.cv.style.cssText=`left:${-X}px;width:${W+X}px;height:${isle.H}px`; isle.air.width=W; isle.air.height=isle.H; isle.looks=[]; isle.sky=''; isle.laid=''; isle.drawn=null;

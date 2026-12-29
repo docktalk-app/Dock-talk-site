@@ -1214,7 +1214,7 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
 .dh-pay{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;}
 .dh-a:focus-visible,.dh-go:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:3px;}
 /* ── tonight: the map fills the page, and the list is a tab at its foot. The page itself scrolls: up comes the list, over the map, which stands still behind it. The map's place and a small picture are here from the first moment; the map itself is in map.js and comes once the deals stand ── */
-:root{--sv:100vh;--bar:78px;--navh:57px;}@supports(height:100svh){:root{--sv:100svh;}}
+:root{--sv:100vh;--bar:67px;--navh:57px;}@supports(height:100svh){:root{--sv:100svh;}}
 .map-fork{display:block;--sky:#D3E9F1;--sea:#67A5CC;--land:#A9C08D;--sand:#F3E9CF;--lamp:#C8372D;}.map-late .map-fork{--sky:#223458;--sea:#2A4166;--land:#0F1720;--sand:#3A3A3C;--lamp:#FFC361;}
 .map-fork circle{stroke:var(--lamp);stroke-width:var(--ring,0);}
 .isle{position:fixed;left:0;right:0;top:0;z-index:1;height:var(--sv);overflow:hidden;overflow:clip;background:linear-gradient(#D3E9F1 30%,#67A5CC 30%);}.map-late .isle{background:linear-gradient(#223458 30%,#2A4166 30%);}
@@ -6487,7 +6487,8 @@ function listLook(){ // the tab's words, and the bar on top once the list has co
   const R=document.documentElement, on=listHere(), y=on?scrollY:0, Y=on?listTop():1, part=on&&!listBeside()&&(listUp||y>Y*.5), tab=document.getElementById('listTab'), w=part?t('tnMap'):tonightTab(); R.classList.toggle('list-part',part); R.classList.toggle('list-up',on&&y>Y+18); R.classList.toggle('list-shut',on&&!listBeside()&&!listUp&&y<6);
   if(tab.firstElementChild.textContent!==w) tab.firstElementChild.textContent=w; tab.setAttribute('aria-expanded',part);
 }
-function tonightTab(){ // what is on, or when it starts again
+function tonightTab(){ // what is on, or when it starts again; nothing before the deals are here
+  if(!feedRows) return '';
   const next=!tonight.at&&!feedCache.length&&!selSlots.size&&!showFavoritesOnly&&tmUpcomingCache[0]; return next?t('tnNext').replace('{t}',tnShort(formatTime12(hhmmOf(new LIDate(next.startMs))))):tonightSays();
 }
 addEventListener('scroll',()=>{ if(!listHere()) return; if(!listSeen) listSeen=requestAnimationFrame(()=>{ listSeen=0; listLook(); }); listWait(); },{passive:true});
