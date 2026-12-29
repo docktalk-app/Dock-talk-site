@@ -6124,9 +6124,6 @@ async function adminLiveLoad(){
     const age=Math.floor(daysSince(sp.created_at)||0);
     items.push({kind:'sp',id:sp.id,rid:r.id,rest:r,town:r.town||'',head:liveHead(sp),meta:'Special · '+(sp.until_time?('until '+formatTime12(sp.until_time)):'no end time')+(age>=1?(' · posted '+age+'d ago'):' · posted today'),bucket,when,flags:(!sp.until_time&&age>=2)?['No end time, posted '+age+'d ago']:[],state:'fresh'});
   });
-  // same headline at two different restaurants
-  const byHead={}; items.filter(i=>i.bucket!=='paused').forEach(i=>{ const k=liveNorm(i.head); if(!k||k==='no headline') return; (byHead[k]=byHead[k]||[]).push(i); });
-  Object.values(byHead).forEach(g=>{ const names=[...new Set(g.map(i=>i.rest.name))]; if(names.length>1) g.forEach(i=>{ const other=names.find(n=>n!==i.rest.name); i.flags.push('Same headline as '+other); }); });
   liveItems=items;
   const liveIds=new Set(items.filter(i=>i.bucket==='live').map(i=>i.rid));
   liveOpenNoDeal=Object.values(rests).filter(r=>isOpenNowR(r)&&!liveIds.has(r.id));
