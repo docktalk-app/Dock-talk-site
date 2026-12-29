@@ -330,8 +330,8 @@ function isleMiles(a,b){ const R=Math.PI/180, q=Math.sin((b[0]-a[0])*R/2)**2+Mat
 function isleNearMe(inList){ // to every town with a restaurant, as far as its nearest house
   const by={}, busy=on=>document.querySelectorAll('#isleNearOne,.tn-near-me').forEach(e=>e.classList.toggle('busy',on)), say=(x,joke)=>{ nearTell(inList?x:''); if(!inList) isleWord(x,joke); };
   if(isle.asking) return; const mine=isle.asking=(isle.asked=(isle.asked||0)+1); busy(true); say(''); const own=window.Capacitor?.Plugins?.Geolocation, how={enableHighAccuracy:false,timeout:10000,maximumAge:300000}; // in the app the phone's own location service answers
-  const still=()=>{ if(isle.asking!==mine) return false; isle.asking=0; busy(false); return inList||isleActive()&&!listUp&&!isle.at.trim()&&isle.v===undefined; }; // whoever has gone on meanwhile, to a town, the list or another page, isn't fetched back
-  const ok=p=>{ if(!still()) return; const me=[p.coords.latitude,p.coords.longitude], at=x=>[40.885+x[1]/111.05,-72.5+x[0]/84.07]; isle.houses.forEach(h=>{ const m=isleMiles(me,at(h.at)); if(!(by[h.town]<=m)) by[h.town]=m; });
+  const fly=f=>isle.asking===mine&&!inList&&isle.v!==undefined&&isleActive()&&!listUp?setTimeout(f,120):0, still=()=>{ if(isle.asking!==mine) return false; isle.asking=0; busy(false); return inList||isleActive()&&!listUp&&!isle.at.trim(); }; // the answer waits while the map is on its way; whoever has gone on meanwhile, to a town, the list or another page, isn't fetched back
+  const ok=p=>{ if(fly(()=>ok(p))||!still()) return; const me=[p.coords.latitude,p.coords.longitude], at=x=>[40.885+x[1]/111.05,-72.5+x[0]/84.07]; isle.houses.forEach(h=>{ const m=isleMiles(me,at(h.at)); if(!(by[h.town]<=m)) by[h.town]=m; });
     const [town,far]=Object.entries(by).sort((a,b)=>a[1]-b[1])[0]||[]; if(!town) return say(t('nearLost'));
     const miles=Math.round(far).toLocaleString(osLocale());
     if(Math.round(far)>ISLE_REACH&&Object.values(ISLE_TOWNS).some(T=>isleMiles(me,at(T.at))<=ISLE_REACH)){ // in Montauk, say: on the map, only nobody is that close yet. A happy hour is named only where a house is lit; else the nearest restaurant
@@ -339,7 +339,7 @@ function isleNearMe(inList){ // to every town with a restaurant, as far as its n
       return say(t(on?'nearHere':'nearDark').replace('{n}',on?Math.round(mi).toLocaleString(osLocale()):miles).replace('{t}',on||town),true); }
     if(Math.round(far)>ISLE_REACH) return say(t(far>500?'nearFarther':'nearFar').replace('{n}',miles),true);
     nearSet(by); if(p.coords.accuracy>12000) say(t('nearRough').replace('{t}',town)); if(!inList) isleGo(town); };
-  const no=e=>{ if(still()) say(t(e&&(e.code===1||/denied/i.test(e.message||''))?'nearOff':'nearLost')); };
+  const no=e=>{ if(!fly(()=>no(e))&&still()) say(t(e&&(e.code===1||/denied/i.test(e.message||''))?'nearOff':'nearLost')); };
   if(own) own.getCurrentPosition(how).then(ok,no); else if(navigator.geolocation) navigator.geolocation.getCurrentPosition(ok,no,how); else no({code:2});
 }
 function isleNearOff(){ if(!isle.asking) return; isle.asking=0; document.querySelectorAll('#isleNearOne,.tn-near-me').forEach(e=>e.classList.remove('busy')); } // "All" was tapped while the phone still looked
