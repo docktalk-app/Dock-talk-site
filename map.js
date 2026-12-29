@@ -374,7 +374,7 @@ function islePlace(c=isleHome()){
     if(tall){ const roomL=p[0]-20, roomR=isle.W-p[0]-20; if(side<0&&l.w>roomL&&roomR>roomL||side>0&&l.w>roomR&&roomL>roomR) side=-side; const many=isle.row[o.x]||1, deep=isle.row[o.x]?(isleCols(many)-1)*13+16:4; dx=side<0?Math.max(6-p[0],-l.w-deep):Math.min(isle.W-6-l.w-p[0],10); } else { dx=isleClamp(-l.w/2,8-p[0],isle.W-8-l.w-p[0]); y-=34+l.h/2; }
     if(T.by){ dx+=T.by[0]; y+=T.by[1]; }
     for(let i=0;i<40;i++){ const hit=put.find(q=>p[0]+dx<q.x+q.w&&p[0]+dx+l.w>q.x&&Math.abs(y-q.y)<gap-.1); if(!hit) break; y=hit.y-gap; }
-    l.li.style.transform=`translate(${(p[0]+dx).toFixed(1)}px,${(y-l.h/2).toFixed(1)}px)`; put.push({x:p[0]+dx,y,w:l.w}); });
+    l.li.style.transform=`translate(${(p[0]+dx).toFixed(1)}px,${(y-l.h/2).toFixed(1)}px)`; put.push({x:p[0]+dx,y,w:l.w}); }); isle.named=put; isle.drawn=null;
 }
 /* ---- the ride along the South Fork ----
    One long street from west to east, as one drives out: every town with its restaurants, the ocean's beach in front,
@@ -662,8 +662,10 @@ function isleMapNow(C){ const g=isle.cv.getContext('2d'), c=isleHome(), d=isle.d
     const p=isleSee(c,...ISLE_END,.95); if(p) isle.beam.style.transform=`translate(${p[0]}px,${p[1]}px)`; isle.beam.style.opacity=isleClamp((C.n-.15)*1.2);
 }
 function isleLamps(g,c,C){ // the places on the map: a lamp where a deal is on
-  const T=C.n, dots=[]; isle.houses.map(o=>[o,isleSee(c,...o.at)]).filter(q=>q[1]).sort((a,b)=>b[1][3]-a[1][3]||b[0].m-a[0].m).forEach(([o,p])=>{ const w=isleMix(8,14+3*T,o.lit), [x,y]=isleLamp(o,p); const h=isleHouse(g,x,y,w,o.kind,o.lit,C,true); if(o.lit>.02) dots.push([x,y-h-3.2,o.lit]); });
-  dots.forEach(([x,y,a])=>{ g.globalAlpha=a; g.fillStyle='#fff'; g.beginPath(); g.arc(x,y,4.1,0,7); g.fill(); g.fillStyle='#e8402f'; g.beginPath(); g.arc(x,y,2.9,0,7); g.fill(); }); g.globalAlpha=1;
+  const T=C.n, dots={}; isle.houses.map(o=>[o,isleSee(c,...o.at)]).filter(q=>q[1]).sort((a,b)=>b[1][3]-a[1][3]||b[0].m-a[0].m).forEach(([o,p])=>{ const w=isleMix(8,14+3*T,o.lit), [x,y]=isleLamp(o,p); const h=isleHouse(g,x,y,w,o.kind,o.lit,C,true); if(o.lit>.02) (dots[o.town]=dots[o.town]||[]).push([x,y-h,w,y,o.lit]); });
+  Object.values(dots).forEach(L=>{ // one red dot for a town's lit houses, which stand too close here for one each; where a name lies it goes beside them
+    const top=Math.min(...L.map(q=>q[1])), up=L.filter(q=>q[1]<top+3), x=up.reduce((a,q)=>a+q[0],0)/up.length, y=L.reduce((a,q)=>a+q[3],0)/L.length-6, l=Math.min(...L.map(q=>q[0]-q[2]/2)), e=Math.max(...L.map(q=>q[0]+q[2]/2)), free=([a,b])=>!(isle.named||[]).some(q=>a+5>q.x&&a-5<q.x+q.w&&Math.abs(b-q.y)<14), at=[[x,top-3.4],[e+6.5,y],[l-6.5,y]].find(free)||[x,top-3.4];
+    g.globalAlpha=Math.max(...L.map(q=>q[4])); [['#fff',4.3],['#e8402f',3]].forEach(([c,R])=>{ g.fillStyle=c; g.beginPath(); g.arc(at[0],at[1],R,0,7); g.fill(); }); g.globalAlpha=1; });
   const q=isleSee(c,...ISLE_END); if(q) ISLE_DRAW.light(g,q[0],q[1],17,C,false);
 }
 // They rise from the horizon, wherever that lies now, to the same place on the screen: over the street as over the whole island
