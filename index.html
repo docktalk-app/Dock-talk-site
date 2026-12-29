@@ -6974,12 +6974,12 @@ try{ if(!isPasswordRecoveryLink && new URLSearchParams(location.search).get('joi
   history.replaceState(null,'','/'); openDoor();
 } }catch(e){}
 // The check-in at the table (table.js). Somebody opened the link in a restaurant's table code: straight to its one question. Everybody else
-// gets the file a moment later, and only once a restaurant has a code for its tables; until then nothing of it shows.
+// gets the file a moment later, and only once a restaurant is switched on for it; until then nothing of it shows. Not yet in the iPhone app.
 let tableAsked=null;
 function tableAsk(){ return tableAsked||(tableAsked=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='/table.js'; s.onload=ok; s.onerror=()=>{ tableAsked=null; s.remove(); no(new Error('table.js')); }; document.head.append(s); })); }
-try{ const here=new URLSearchParams(location.search).get('here'); if(here&&!isPasswordRecoveryLink&&sbReady()){
+try{ const here=new URLSearchParams(location.search).get('here'); if(here&&!isPasswordRecoveryLink&&sbReady()&&!window.Capacitor){
   history.replaceState(null,'',location.pathname); goScreen('screenDiner'); tableAsk().then(()=>openTable('code',{code:here})).catch(console.error);
-} else if(sbReady()) window.addEventListener('load',()=>setTimeout(()=>{ let mine=''; try{ mine=localStorage.getItem('dt_table_key')||''; }catch(e){} (mine?Promise.resolve({data:[1]}):sb.rpc('checkin_places')).then(({data})=>{ if(data&&data.length) tableAsk().catch(()=>{}); },()=>{}); },1500)); }catch(e){}
+} else if(sbReady()&&!window.Capacitor) window.addEventListener('load',()=>setTimeout(()=>{ let mine=''; try{ mine=localStorage.getItem('dt_table_key')||''; }catch(e){} (mine?Promise.resolve({data:[1]}):sb.rpc('checkin_places')).then(({data})=>{ if(data&&data.length) tableAsk().catch(()=>{}); },()=>{}); },1500)); }catch(e){}
 // Re-checks every minute for specials whose "valid until" time has passed, so a
 // tile disappears from the feed (and from the restaurant's own list) on its own
 // without needing a page refresh.
