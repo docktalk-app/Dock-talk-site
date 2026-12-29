@@ -5063,7 +5063,7 @@ async function wkSave(){
   const form=wk; wk.busy=true; wkSay(''); wkMore(); const [head,rest]=dhSplit(txt), all=wk.open&&wk.close, forId=currentRestaurant.id; // the form that has always written a weekly deal does it here too
   f('rdTitle').value=head; f('rdText').value=rest; f('rdAllDay').checked=all; f('rdStart').value=wk.open?'':wk.a; f('rdEnd').value=wk.close?'':wk.b; tmSet('rdStart',wk.open&&!all); tmSet('rdEnd',wk.close&&!all);
   document.querySelectorAll('#rdDays .day-pill').forEach(b=>b.classList.toggle('on',wk.days.size<7&&wk.days.has(+b.dataset.day))); spSet('rd',S); const st=f('recurringStatus'); st.textContent='';
-  dealHad=wk.id&&wk.was?{id:wk.id,row:wk.was,text:wk.had.text===txt,days:sameSet(wk.days,wk.had.days),slots:sameSet(S,wk.had.slots),times:['a','b','open','close'].every(k=>wk[k]===wk.had[k])}:null;
+  dealHad=wk.id&&wk.was?{id:wk.id,row:wk.was,text:wk.had.text===txt,days:!!wk.was.days?.length&&sameSet(wk.days,wk.had.days),slots:sameSet(S,wk.had.slots),times:['a','b','open','close'].every(k=>wk[k]===wk.had[k])}:null;
   try{ await saveRecurring(); }catch(e){ console.error(e); st.textContent=t('loadError'); st.className='status-msg err'; }
   form.busy=false; if(!currentRestaurant||currentRestaurant.id!==forId||wk!==form) return;
   if(st.classList.contains('err')||!st.textContent){ wkSay(!st.textContent||st.textContent.startsWith(t('loadError'))||st.textContent.startsWith(t('dhNot'))?t('dhNot'):st.textContent); wkMore(); return; }
@@ -5235,7 +5235,7 @@ async function saveRecurring(){
   const startOpen=!allDay&&tmAuto('rdStart'), endClose=!allDay&&tmAuto('rdEnd');
   const start_time=(allDay||startOpen)?null:document.getElementById('rdStart').value;
   const end_time=(allDay||endClose)?null:document.getElementById('rdEnd').value;
-  const days=[...document.querySelectorAll('#rdDays .day-pill.on')].map(b=>+b.dataset.day);
+  const picked=[...document.querySelectorAll('#rdDays .day-pill.on')].map(b=>+b.dataset.day), days=picked.length?picked:[0,1,2,3,4,5,6]; // every day is seven days by name: with none, the hours don't count
   const picks=spKeys('rd');
   if(!text){ st.textContent=t('writeFirst'); st.className='status-msg err'; return; }
   if(!picks.length){ st.textContent=t('selectSlot'); st.className='status-msg err'; return; }
