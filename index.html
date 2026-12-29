@@ -3167,8 +3167,10 @@ function dealFrom(d){ // what it costs, short: the one price, or the lowest of s
   const all=(dealHeadline(d)+'\n'+(d.text||'')).split('\n').flatMap(l=>[...l.matchAll(/\$\s?(\d+(?:,\d{3})*(?:\.\d\d)?)/g)].filter(m=>!/\b(add|extra|save|over|win)\b[^$,;]*$/i.test(l.slice(0,m.index))&&!/^\s*(off|gift|discount|extra|more|to add)\b/i.test(l.slice(m.index+m[0].length)))).map(m=>+m[1].replace(/,/g,'')); /* what is taken off, or added on, is no price */ if(!all.length) return '';
   const low=Math.min(...all), p='$'+(low%1?low.toFixed(2):low); return new Set(all).size>1?t('tnFrom').replace('{p}',p):p;
 }
-function tonightTown(on){ // where the list and the road begin
-  if(tonight.town!==undefined) return tonight.town; let was=''; try{ was=localStorage.getItem('dt_town')||''; }catch(e){}
+const mapWas=(()=>{ try{ const [town,at]=JSON.parse(sessionStorage.getItem('dt_at')||'[]'); return Date.now()-at<18e5?town:''; }catch(e){ return ''; } })(); // who comes back to this tab within half an hour stands where they stood; everybody else begins over the whole South Fork
+const tonightTown=()=>tonight.town!==undefined?tonight.town:mapWas; // where the list and the map begin
+function tonightMost(on){ // the street to go down to first: where this phone was last, else where most is on
+  let was=''; try{ was=localStorage.getItem('dt_town')||''; }catch(e){}
   const n=x=>on.filter(d=>roadTown(d.town)===x).length; return was&&n(was)?was:TN_TOWNS.reduce((a,b)=>n(b)>n(a)?b:a);
 }
 function tonightRow(d,later,near){
@@ -3177,7 +3179,7 @@ function tonightRow(d,later,near){
   return `<div class="feed-card tn-row" data-key="${esc(d.id)}" data-rid="${esc(d.rid)}" data-did="${esc(d.id)}"><button type="button" class="tn-open" aria-label="${esc([d.restaurant,what,p,d.town,when].filter(Boolean).join(', '))}"></button><i ${picSmall('',d,true)}></i><span class="tn-w" aria-hidden="true"><b>${esc(d.restaurant)}</b><span>${esc(what)}</span><small${soon?' class="soon"':''}>${near?esc(d.town)+' · ':''}${esc(tnShort(when))}</small></span><span class="tn-side">${cost?`<strong aria-hidden="true">${cost}</strong>`:''}<button type="button" class="fav-btn${fav?' active':''}" onclick="toggleFavorite('${esc(d.rid)}',event)" aria-pressed="${fav}" aria-label="${esc(t(fav?'favoriteRemove':'favoriteAdd')+': '+d.restaurant)}">${fav?'♥':'♡'}</button></span></div>`;
 }
 function tonightRows(on){
-  const here=nearBy?'':tonightTown(on), away=x=>nearBy?.[x]??1e6, towns=[...new Set([here,...TN_TOWNS,...on.map(d=>roadTown(d.town))])].filter(Boolean).sort((a,b)=>nearBy?away(a)-away(b):0), end=d=>d.to||dealEndsAtMs(d);
+  const here=nearBy?'':tonightTown(), away=x=>nearBy?.[x]??1e6, towns=[...new Set([here,...TN_TOWNS,...on.map(d=>roadTown(d.town))])].filter(Boolean).sort((a,b)=>nearBy?away(a)-away(b):0), end=d=>d.to||dealEndsAtMs(d);
   return towns.map(x=>{ const D=on.filter(d=>roadTown(d.town)===x).sort((a,b)=>end(a)-end(b)); return !D.length?'':(x===here?'':`<div class="tn-town" data-key="t${esc(x)}"><h3>${esc(x)}${away(x)<1e6?` <small>${esc(t('nearAway').replace('{n}',away(x)<.95?'<1':Math.round(away(x))))}</small>`:''}</h3>${TN_TOWNS.includes(x)?`<button type="button" onclick="mapTown('${esc(x)}')">${esc(t('tnThere'))}<i aria-hidden="true">›</i></button>`:''}</div>`)+D.map(d=>tonightRow(d,false,x===here||d.town!==x)).join(''); }).join('');
 }
 // What comes after the hour one looks at, as far as the red handle reaches. Without an account only the very next deal; the rest is a shape.
@@ -6485,13 +6487,13 @@ function pvRegister(d){ const k='u'+(++pvSeq); previewDeals[k]=d; return k; }
 function pvRows(text){
   return String(text||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
     const m=l.match(/^(.*?)\s+[-–—]\s+(\$?\d[\d.,]*\S*|free)\s*$/i) || l.match(/^(.*?)\s*[-–—:]?\s*(\$\s?\d[\d.,]*)\s*$/);
-    if(m && m[1].trim()) return `<div><span>${esc(m[1].replace(/[\s\-–—:]+$/,''))}</span><b>${esc(m[2].replace(/\.00$/,''))}</b></div>`;
+    if(m && m[1].trim()) return `<div><span>${esc(m[1].replace(/[\s\-–—:,;·|，：；、]+$/,''))}</span><b>${esc(m[2].replace(/\.00$/,''))}</b></div>`;
     if(/:$/.test(l) && l.length<40) return `<div class="pv-hd"><span>${esc(l.replace(/:$/,''))}</span></div>`;
     return `<div><span>${esc(l)}</span></div>`;
   }).join('');
 }
 // Without a headline of its own a short first line is the headline, as on the list.
-function pvWords(d){ const own=(d.title||'').trim(), [first,...rest]=String(d.text||'').trim().split('\n'); return own?[d.title,pvRows(d.text)]:first.trim().length<=70?[first.trim().replace(/\s*:$/,''),pvRows(rest.join('\n'))]:['',pvRows(d.text)]; }
+function pvWords(d){ const own=(d.title||'').trim(), [first,...rest]=String(d.text||'').trim().split('\n'); return own?[own.replace(/\s*:$/,''),pvRows(d.text)]:first.trim().length<=70?[first.trim().replace(/\s*:$/,''),pvRows(rest.join('\n'))]:['',pvRows(d.text)]; }
 let pvCtx=null, pvCur=null;
 /* Like or not: one tap, no account, one's own answer stays on this phone and a second tap takes it back. It is counted like a tap
    on a phone number (one event, the last one of a phone counts), so whoever switched that off isn't counted; only an admin can read it. */
