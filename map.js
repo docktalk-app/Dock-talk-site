@@ -1254,11 +1254,11 @@ const isleHint=()=>(ISLE_HINTS[lang]||ISLE_HINTS.en).replace('{n}',TM_REACH_HOUR
 // from "How it works". Doing it brings the next one, "Next" does it for them, "Skip" ends it. Each comes once per phone (dt_walk
 // keeps which have been there), and what somebody has done by hand isn't asked.
 const ISLE_WALK={
-en:{house:'Lights on, deal on. Tap a house.',pull:'Pull me to see what’s on later.',free:' Free with an account.',far:'This way out to the whole South Fork.',town:'Pick a town, any town.'},
-es:{house:'Luces encendidas, oferta en marcha. Toca una casa.',pull:'Muéveme y verás qué hay más tarde.',free:' Gratis con una cuenta.',far:'Por aquí sales a todo el South Fork.',town:'Elige un pueblo, el que quieras.'},
-fr:{house:'Lumière allumée, offre en cours. Touchez une maison.',pull:'Tirez-moi pour voir ce qu’il y a plus tard.',free:' Gratuit avec un compte.',far:'Par ici, tout le South Fork.',town:'Choisissez une ville, n’importe laquelle.'},
-de:{house:'Licht an, Angebot an. Tippe auf ein Haus.',pull:'Zieh mich und sieh, was später läuft.',free:' Mit Konto kostenlos.',far:'Hier geht’s raus zum ganzen South Fork.',town:'Such dir einen Ort aus, egal welchen.'},
-zh:{house:'灯亮着，优惠就在。点一个房子。',pull:'拖动我，看看稍后有什么。',free:'注册账户即可免费使用。',far:'从这里看整个南叉。',town:'挑个小镇，哪个都行。'}};
+en:{house:'Lights are on, that means deals are live! Tap a house.',pull:'Pull me to see what’s on later.',free:' Free with an account.',far:'This way out to the whole South Fork.',town:'Pick a town, any town.'},
+es:{house:'¡Si las luces están encendidas, hay ofertas ahora! Toca una casa.',pull:'Muéveme y verás qué hay más tarde.',free:' Gratis con una cuenta.',far:'Por aquí sales a todo el South Fork.',town:'Elige un pueblo, el que quieras.'},
+fr:{house:'Les lumières sont allumées : il y a des offres ! Touchez une maison.',pull:'Tirez-moi pour voir ce qu’il y a plus tard.',free:' Gratuit avec un compte.',far:'Par ici, tout le South Fork.',town:'Choisissez une ville, n’importe laquelle.'},
+de:{house:'Das Licht ist an, also läuft ein Angebot! Tippe auf ein Haus.',pull:'Zieh mich und sieh, was später läuft.',free:' Mit Konto kostenlos.',far:'Hier geht’s raus zum ganzen South Fork.',town:'Such dir einen Ort aus, egal welchen.'},
+zh:{house:'灯亮着，就是有优惠！点一个房子。',pull:'拖动我，看看稍后有什么。',free:'注册账户即可免费使用。',far:'从这里看整个南叉。',town:'挑个小镇，哪个都行。'}};
 const isleWhole1=()=>!(isle.at||'').trim();
 function isleHintSeen(){ try{ return localStorage.getItem('dt_walk')==='1'||localStorage.getItem('dt_admin')==='1'; }catch(e){ return true; } }
 const isleHintKeep=x=>{ try{ localStorage.setItem('dt_walk',x); }catch(e){} };
