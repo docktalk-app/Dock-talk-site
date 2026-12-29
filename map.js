@@ -431,7 +431,7 @@ function isleFar(C){ C=isleFresh(C);
 // The road moves by itself. This only says what is passing: the far shore, the name on top, and what to paint next.
 function isleRode(quiet){
   if(isle.mid){ if(isle.v===undefined&&isle.over.querySelector('.isle-quip')) isleHush(); const v=isleSeen(), m=v.x+v.w/2, q=isle.secs.map(q=>[Math.abs(q.x+isleMid(q)-m),q.name]).sort((a,b)=>a[0]-b[0])[0]; isle.shift=-(m-isle.W*1.5)*.22; isle.fcv.style.transform=`translate3d(${isle.shift.toFixed(1)}px,0,0)`; isle.cv.style.display='none'; isle.mapOff=true; isle.road=false; isle.beyond=''; if(isle.v===undefined&&isle.zoom) isle.zoom.c=m;
-    if(q&&q[1]!==isle.at){ isle.at=isle.last=q[1]; isleHere(); } clearTimeout(isle.rest); if(isle.v===undefined) isle.rest=setTimeout(isleArrived,160); return isleRun(); }
+    if(q&&q[1]!==isle.at){ isle.at=isle.last=q[1]; isleWords(); isleHere(); } clearTimeout(isle.rest); if(isle.v===undefined) isle.rest=setTimeout(isleArrived,160); return isleRun(); }
   const s=isle.ride.scrollLeft, W=isle.W, m=s+W/2, off=s>W*1.15; if(off!==isle.mapOff){ isle.mapOff=off; isle.cv.style.display=off?'none':''; } isle.shift=s<W?W-s:-(s-W)*.22; isle.fcv.style.transform=`translate3d(${isle.shift.toFixed(1)}px,0,0)`; { const sea=isle.far.querySelector('.isle-sea'); if(sea) sea.style.transform=isle.fcv.style.transform; }
   let at='', d=Math.abs(m-W/2)-W*.1; isle.secs.forEach(q=>{ const e=q.w>q.tw&&m>q.x+isleMid(q)&&m<q.x+q.w?-1:Math.max(0,Math.abs(m-q.x-isleMid(q))-Math.max(0,q.tw-W)/2); if(e<d){ d=e; at=q.name; } }); isle.el.classList.toggle('sight',isle.secs.some(q=>q.w>q.tw&&m>q.x+q.tw+20&&m<q.x+q.w-10)); if(quiet) return;
   // between two towns, with no restaurant in view, the name on top is the town ahead, whichever way one last went
