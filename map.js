@@ -642,7 +642,14 @@ function isleStart(){ // map.js is here and the deals stand: the road takes the 
   isleSize(); isle.laidRoad=''; isle.t.key=''; isle.t.shown=null; isle.quiet=true; isleSync(); isle.began=true; isleWild();
   isle.last=tonightMost(isle.live); const town=mapGoal||tonightTown(), mine=isleLit().filter(q=>q.h.town===town); if(mapGoal) listTo(false); mapGoal=''; isle.close=isle.secs.some(s=>s.name===town)?town:''; isleJump(isle.close);
   if(mine.length){ const a=mine[0].X, b=mine[mine.length-1].X; isle.ride.scrollTo({left:b-a<isle.W-60?(a+b-isle.W)/2:a-isle.W*.32,behavior:'instant'}); } isle.stay=isle.ride.scrollLeft; isle.quiet=false; isleTell(); isleDraw(); setTimeout(isleAhead,500); isleRun();
-  if(!isleCalm()) isle.el.animate([{opacity:.2},{opacity:1}],{duration:500,easing:'ease-out'}); if(!isleHintSeen()) isleHints(); setTimeout(isleNudge,2600);
+  if(isle.el.dataset.was){ if(!isleCalm()) [...isle.el.children].forEach(e=>e.animate([{opacity:0},{}],{duration:500,easing:'ease-out'})); setTimeout(()=>{ ['Image','Size','Repeat'].forEach(k=>isle.el.style['background'+k]=''); delete isle.el.dataset.was; },900); } // the same view lies there already
+  else if(!isleCalm()) isle.el.animate([{opacity:.2},{opacity:1}],{duration:500,easing:'ease-out'});
+  setTimeout(isleView,3500,5); if(!isleHintSeen()) isleHints(); setTimeout(isleNudge,2600);
+}
+// The next start shows the whole South Fork at once, before this file and the deals are there: the land and the sea as they stand now, without a name or a deal.
+function isleView(n){
+  if(isle.at||isle.mid||isle.v!==undefined||isle.t.busy||tmAt!==null||isle.sky===''||!isleActive()){ if(n) setTimeout(isleView,3000,n-1); return; }
+  try{ const c=document.createElement('canvas'), W=c.width=isle.W, H=c.height=isle.tall, g=c.getContext('2d'); g.drawImage(isle.air,0,-isle.down,W,isle.air.height); const C=isleSkyOf(isleColours()), land=(i,k)=>{ if(k>.005){ g.globalAlpha=k; g.drawImage(isleLook(i),-80,0,W+80,isle.H); } }; land(C.i,1); land(C.i+1,C.k); localStorage.setItem('isle_'+(mapLate()?'late':'day'),JSON.stringify([isleScreenKey(),W,H,c.toDataURL('image/jpeg',.72)])); }catch(e){}
 }
 const isleLit=()=>isle.houses.filter(h=>h.want&&h.x!==undefined).map(h=>({h,X:isle.secs.find(s=>s.name===h.town).x+h.x})).sort((a,b)=>a.X-b.X); // every house with something on, from west to east
 // The list follows the hour and the town. While the hour is pulled, four times a second is enough. The moon's little start by itself is only a hint: the list stays at now.
