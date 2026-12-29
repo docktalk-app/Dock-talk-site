@@ -666,7 +666,7 @@ function isleLamps(g,c,C){ // the places on the map: a lamp where a deal is on
 // close under the words and never in them (sayEnd: how far down these have reached so far, with this language and these letters).
 function isleOrbs(){
   const {a,dawn,mr,dim,up}=isle.orbs, W=isle.W, T=isle.t, top=isle.inset||0, gx=isleX(), y=isle.skyY||0, hy=isle.hy+y, wide=W>700, side=isle.tall<480&&W>=600, town=isleClamp(y/(isle.down||1)), free=W<900?(isle.sayEnd||0)+mr+5+6*town:0, high=Math.min(hy-mr-3,Math.max(free,side?74+24*town:top+(wide?isleMix(150,70,tmEase(330,390,gx)*(1-tmEase(W-165,W-115,gx))):(W<350?128:114)+6*town)));
-  const mx=isleMix(gx,Math.max(gx,Math.min(W-mr-8,(isle.sayFar||0)+mr+8)),isleClamp((free-hy+mr+3)/8)); // no sky left between the words and the horizon: it stands beside them
+  const mx=isleMix(gx,Math.max(gx,Math.min(W-mr-8,(isle.sayFar||0)+mr+8)),isleClamp((free-hy+mr+3)/8)*(1-town)); // over the whole island, with no sky left between the words and the horizon, it stands beside them; on a street a house would be there
   const sun=a>-.8?hy-Math.pow(isleClamp((a+.8)/(T.sun.top+.8)),.42)*Math.max(20,hy-high):hy-(a+.8)*22, moon=hy+mr+6-up*(hy+mr+6-high), put=(e,at,on)=>{ e.style.opacity=on?dim:0; if(on) e.style.transform=`translate3d(${(mx-mr).toFixed(1)}px,${(at-y-mr).toFixed(1)}px,0)`; };
   put(isle.sunEl,sun,a>-3); put(isle.moonEl,moon,up>0&&!dawn); isle.orbAt=[mx,Math.min(a>-1.2||dawn?sun:moon,hy)-y];
 }
@@ -1633,7 +1633,7 @@ html[data-theme] body .isle-title{font:500 29px/1.05 'Newsreader',serif!importan
 .isle-rail:active{cursor:grabbing;}
 .isle-rail:before{content:"";position:absolute;left:8px;right:8px;top:-1px;bottom:0;border-radius:13px;background:rgba(18,27,42,.66);}.isle.light~.isle-low .isle-rail:before{background:rgba(255,255,255,.76);}
 .isle-grip{z-index:1;position:absolute;left:-46px;bottom:20px;width:92px;height:32px;border-radius:9px;background:#C8372D;color:#fff;font-style:normal;pointer-events:none;will-change:transform;display:flex;align-items:center;justify-content:center;}.isle-grip b{font:700 13.5px/1 'Libre Franklin',sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums;}
-.isle-on .big~.isle-low .isle-grip b{font-size:8.5px;}
+.isle-on .big~.isle-low .isle-grip b{font-size:8.5px;}.isle-on .big~.isle-low .isle-grip b.long{font-size:5.5px;}
 .isle-range:focus-visible~.isle-grip{outline:3px solid #fff;outline-offset:2px;}
 .isle-range{position:absolute!important;opacity:0;pointer-events:none;left:0;right:0;bottom:21px;width:100%;height:30px;margin:0;}
 .isle-hours{position:absolute;left:0;right:0;bottom:2px;height:17px;font-size:12.5px;font-weight:600;line-height:17px;color:#fff;pointer-events:none;}
