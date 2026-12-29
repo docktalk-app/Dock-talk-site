@@ -258,18 +258,18 @@ function isleZoomGo(v,x,then){ // on its way to one of the three; x: the place o
       if(v===.5){ isleHere(); isleArrived(); } else { const c=Z.c; isleWiden(false,c); isle.el.classList.remove('mid'); isle.ride.style.opacity=''; if(v===1){ isle.last=isle.at||isle.last; isle.close=''; isleJump(''); isleSaying(); if(Z.map){ Z.map.remove(); Z.map=null; } } else { isleRode(); isleWords(); isleHere(); isleRest(); } } isleRun(); if(then) then(); };
   if(v===from&&isle.v===undefined) return then&&then(); isle.t.touched=true; isleZoomAt(from); const c0=Z.c, c1=x!==undefined?x:v===0?isleZoomSpot():Z.c;
   Z.busy=true;
-  if(still){ Z.c=c1; isleZoomAt(v); return end(); } const through=Math.abs(v-from)===1, t0=performance.now(), long=through?1750:280+Math.abs(v-from)*900; Z.through=through; if(through&&v===0) isleScout(c1);
+  if(still){ Z.c=c1; isleZoomAt(v); return end(); } const through=Math.abs(v-from)===1, t0=performance.now(), long=through?(Z.flown=(Z.flown||0)+1)>2?1050:1450:280+Math.abs(v-from)*900; Z.through=through; if(through&&v===0) isleScout(c1,long);
   const go=n=>{ const k=isleClamp((n-t0)/long), e=through?isleFlight(k):tmEase(0,1,k); Z.c=isleMix(c0,c1,e); isleZoomAt(isleMix(from,v,e)); if(k<1) Z.run=requestAnimationFrame(go); else end(); }; Z.run=requestAnimationFrame(go);
 }
-// From the whole fork to a street in one go, a little slower over the town: a finger put down on the way stops it there.
+// From the whole fork to a street in one go, a little slower over the town, and quicker once one knows the way: a finger put down stops it there.
 const isleFlight=k=>{ const h=u=>u*u*(3-2*u)+.35*(u*u*u-u*u); return k<.5?h(2*k)/2:1-h(2-2*k)/2; };
 function isleHold(){ const Z=isle.zoom; if(!Z||!Z.through||!Z.busy||isle.v===undefined) return; if(isle.v<.1||isle.v>.93) return; Z.stopped=performance.now(); document.querySelector('.isle-scout')?.remove(); isleZoomGo(.5); }
 const isleHeld=()=>!!isle.zoom&&performance.now()-(isle.zoom.stopped||-1e4)<700; // the tap that stopped it asks for nothing else
 // One of the bees flies ahead and already sits on the roof when one lands. After a while it has things to do.
-function isleScout(X){
+function isleScout(X,long){
   document.querySelector('.isle-scout')?.remove(); const bee=document.querySelector('.isle-street .isle-bee'); if(!bee||isleStill()) return; const q=isleLit().sort((a,b)=>Math.abs(a.X-X)-Math.abs(b.X-X))[0]; if(!q||Math.abs(q.X-X)>isle.W*.42||!q.h.high) return; const s=isle.secs.find(s=>s.name===q.h.town), e=bee.cloneNode(true); e.className='isle-bee isle-scout'; e.style.cssText=`left:${Math.round(q.h.x+16)}px;top:${Math.round(isle.f-q.h.high-4)}px`; s.el.append(e);
   const path=[[-190,-250,3.2,18],[-60,-150,3,-14],[70,-190,2.7,10],[96,-84,2.2,-16],[-34,-58,1.7,12],[-22,-14,1.25,-6],[0,0,1.15,0]].map(([x,y,k,r])=>({transform:`translate(${x}px,${y}px) scale(${k}) rotate(${r}deg)`}));
-  const come=e.animate(path,{duration:1650,easing:'cubic-bezier(.3,.1,.3,1)',fill:'both'}); come.onfinish=()=>{ e.classList.add('sits'); setTimeout(()=>{ if(!e.isConnected) return; e.classList.remove('sits'); e.animate([{transform:'scale(1.15)'},{transform:'translate(26px,-34px) scale(1.15) rotate(-14deg)'},{transform:'translate(150px,-210px) scale(1.1) rotate(8deg)',opacity:1},{transform:'translate(230px,-330px)',opacity:0}],{duration:1700,easing:'cubic-bezier(.5,0,.8,.6)',fill:'both'}).onfinish=()=>e.remove(); },4200); };
+  const come=e.animate(path,{duration:long-80,easing:'cubic-bezier(.3,.1,.3,1)',fill:'both'}); come.onfinish=()=>{ e.classList.add('sits'); setTimeout(()=>{ if(!e.isConnected) return; e.classList.remove('sits'); e.animate([{transform:'scale(1.15)'},{transform:'translate(26px,-34px) scale(1.15) rotate(-14deg)'},{transform:'translate(150px,-210px) scale(1.1) rotate(8deg)',opacity:1},{transform:'translate(230px,-330px)',opacity:0}],{duration:1700,easing:'cubic-bezier(.5,0,.8,.6)',fill:'both'}).onfinish=()=>e.remove(); },4200); };
 }
 function isleZoomSpot(){ // where one comes down: at the nearest house with a deal on, else in the middle of the nearest town
   const s=isleSeen(), m=s.x+s.w/2, L=isleLit().sort((a,b)=>Math.abs(a.X-m)-Math.abs(b.X-m))[0]; if(L&&Math.abs(L.X-m)<s.w*.4) return L.X; const q=isle.secs.map(q=>q.x+isleMid(q)).sort((a,b)=>Math.abs(a-m)-Math.abs(b-m))[0]; return q===undefined?m:q;
