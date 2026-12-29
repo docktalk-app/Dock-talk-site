@@ -8,9 +8,9 @@ const ASK = {
   now: "https://api.weather.gov/stations/KFOK/observations/latest", // only if the list doesn't come
   hours: "https://api.weather.gov/gridpoints/OKX/83,57/forecast/hourly",
 };
-const get = async (url) => {
+const get = async (url, wait = 6000) => {
   try {
-    const r = await fetch(url, { headers: { accept: "application/geo+json", "user-agent": "docktalk.chat" }, signal: AbortSignal.timeout(6000) });
+    const r = await fetch(url, { headers: { accept: "application/geo+json", "user-agent": "docktalk.chat" }, signal: AbortSignal.timeout(wait) });
     if (!r.ok) return null;
     const all = await r.json();
     return all.features ? all.features.map((f) => f.properties) : all.properties;
@@ -39,7 +39,7 @@ function past(seen) {
 }
 
 export default async () => {
-  const [list, plan] = await Promise.all([get(ASK.seen), get(ASK.hours)]);
+  const [list, plan] = await Promise.all([get(ASK.seen, 4000), get(ASK.hours)]);
   const seen = Array.isArray(list) ? list : [];
   const now = seen.find((q) => q.textDescription) || await get(ASK.now);
   const body = {
