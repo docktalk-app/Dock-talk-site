@@ -4799,7 +4799,7 @@ async function loadDashboard(){
   document.getElementById('dashName').textContent=currentRestaurant.name;
   try{ const av=document.getElementById('dashAv'); const w=String(currentRestaurant.name||'').replace(/^the\s+/i,'').split(/\s+/).filter(Boolean); av.textContent=((w[0]||'?')[0]+((w[1]||'')[0]||'')).toUpperCase(); }catch(e){}
   renderDashSwitcher();
-  dhNum=null; dhRep=null; dhGone=null; dhWait={}; dhBad={}; tn={}; specialsCache=[]; specialsOld=[]; recurringDealsCache=[]; auto=null; dhTab='home'; dhY=0; dhDraft=null; dhLost={}; wk={}; draftOn=false; ['tnText','wkText'].forEach(i=>{ document.getElementById(i).value=''; }); ['dhLive','dhAgain','dhWeek','dhPage','tnMore','restStats'].forEach(i=>{ document.getElementById(i).innerHTML=''; }); dhNumsDraw(); dhSay(''); dhHead();
+  dhNum=null; dhRep=null; dhGone=[]; dhWait={}; dhBad={}; tn={}; specialsCache=[]; specialsOld=[]; recurringDealsCache=[]; auto=null; dhTab='home'; dhY=0; dhDraft=null; dhLost={}; wk={}; draftOn=false; ['tnText','wkText'].forEach(i=>{ document.getElementById(i).value=''; }); ['dhLive','dhAgain','dhWeek','dhPage','tnMore','restStats'].forEach(i=>{ document.getElementById(i).innerHTML=''; }); dhNumsDraw(); dhSay(''); dhHead();
   ['dashTabToday','dashTabWeek','dashTabPage','dashTabStats','dashTabProfile','dashTabMenu','dashTabPost','dashTabRecurring','dhTop'].forEach(i=>{ document.getElementById(i).hidden=true; }); hqAt=null; hqSeen=null; ['hqNext','hqDoors'].forEach(i=>{ document.getElementById(i).innerHTML=''; }); ['dashHome','dashSwitchWrap'].forEach(i=>{ document.getElementById(i).hidden=false; }); document.querySelector('#screenDashboard .dash-header').hidden=false; loadProfileForm(); loadMenuForm();
   document.getElementById('pvName').textContent=currentRestaurant.name;
   const rest=currentRestaurant, here=()=>currentRestaurant&&currentRestaurant.id===rest.id; updatePreview(); const [row]=await Promise.all([restaurantNow(rest.id,'hours,hours_json,phone,address,photos,menu'),loadPosted(),loadRecurringList()]);
@@ -5004,7 +5004,7 @@ function mdealUpcomingGoTo(rid,i){
 // renderFeedCardsInto for the live section.
 
 /* ══════════ THE RESTAURANT'S OWN PAGE: one screen, today first ══════════ */
-let tn={}, specialsOld=[], dhGone=null, dhTab='home', dhPart='', dhY=0, dhWait={}, dhBad={}, dhFor=null;
+let tn={}, specialsOld=[], dhGone=[], dhTab='home', dhPart='', dhY=0, dhWait={}, dhBad={}, dhFor=null;
 const dhT=(k,o={})=>t(k).replace(/\{(\w+)\}/g,(m,x)=>x in o?esc(String(o[x])):m); // the page's own words, with what somebody typed put in as text
 const dhHm=v=>hFmt(String(v).slice(0,5));
 const dhSpan=(a,b)=>{ let x=dhHm(a), y=dhHm(b); const m=/ ([AP]M)$/.exec(y); if(m&&x.endsWith(m[0])) x=x.slice(0,-3); return x+'–'+y; };
@@ -5070,7 +5070,7 @@ let dealHad=null; const sameSet=(a,b)=>[...a].sort().join()===[...b].sort().join
 function dhEdit(id){
   const p=specialsCache.find(x=>String(x.id)===String(id)), ta=document.getElementById('tnText'); if(!p||tn.busy) return; if(String(tn.edit)===String(id)&&hqTurned()) return showDashTab('today'); if(!tn.edit&&ta.value.trim()) dhDraft={txt:ta.value,tn,photo:pendingPhoto,file:pendingPhotoFile};
   tn={slots:new Set(slotKeysOf(p)||['dinner']),from:upcomingSpecialInfo(p,null)?p.start_time:'',until:p.until_time||'',close:false,time:false,open:true,busy:false,edit:p.id,was:p}; Object.assign(tn,{had:{slots:[...tn.slots],from:tn.from,until:tn.until}});
-  pendingPhoto=p.photo_url||null; pendingPhotoFile=null; dhGone=null; dhSay(''); ta.value=dhJoin(p); tn.had.text=ta.value.trim(); hqAt=null; showDashTab('today'); tnMore(); tnDraw(); ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length,ta.value.length);
+  pendingPhoto=p.photo_url||null; pendingPhotoFile=null; dhGone=[]; dhSay(''); ta.value=dhJoin(p); tn.had.text=ta.value.trim(); hqAt=null; showDashTab('today'); tnMore(); tnDraw(); ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length,ta.value.length);
 }
 function tnDrop(stay){ clearPhoto(); document.getElementById('tnText').value=''; dhSay(''); tnStart(); tnBack(); renderDashHome(); }
 let dhDraft=null, dhLost={}; // a new one begun before "Change" was tapped comes back afterwards
@@ -5094,7 +5094,7 @@ async function tnPost(){
   if(!currentRestaurant||currentRestaurant.id!==forId) return;
   tn.busy=false; const st=f('postStatus');
   if(st.classList.contains('err')){ dhSay(st.textContent===t('loadError')?t('dhNot'):st.textContent,true); tnMore(); return; }
-  const more=ta.value.trim()!==txt&&ta.value; ta.value=more||''; if(!more) ta.blur(); dhGone=null; tnStart(); if(!more) tnBack(); if(dhTab==='today') dhHome(); renderDashHome(); }
+  const more=ta.value.trim()!==txt&&ta.value; ta.value=more||''; if(!more) ta.blur(); dhGone=[]; tnStart(); if(!more) tnBack(); if(dhTab==='today') dhHome(); renderDashHome(); }
 // The price in the headline, if there is one and only one: a thumb can turn it. A line with two of them is changed in words.
 const HQ_PRICE=/\$\s?(\d+(?:\.\d\d)?)(?![\d.,]*\d|\s?[-–\/]\s?\$?\d)|(\d+(?:\.\d\d)?)\s?\$(?!\s?\d)/, hqSwap=(x,n)=>x.replace(HQ_PRICE,(m,a)=>a?hqMoney(n):hqMoney(n).slice(1)+' $'), hqCam='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>';
 let hqAt=null, hqSeen=null; // hqAt: the row that is open, and its price as it is being turned
@@ -5112,10 +5112,10 @@ function dhLiveDraw(){
     const when=[later?dhT('dhUpAt',{t:dhHm(p.start_time)}):'',p.until_time?dhT('hqTill',{t:dhHm(p.until_time)}):later?'':dhT('hqNoEnd')].filter(Boolean).join(', '), fresh=hqSeen&&!hqSeen.has(id);
     return `<div class="hq-row${fresh?' hq-in':''}"><div class="hq-line">${p.photo_url?`<img class="hq-pic" src="${esc(photoAt(p.photo_url,PHOTO_SMALL))}" alt="">`:''}<button type="button" class="hq-t" aria-expanded="${!!open}" onclick="hqOpen('${id}')"><b>${hqRed(head)}</b><span>${when}</span></button><button type="button" class="hq-x" ${dhWait[id]?'disabled':''} onclick="dhDown('${id}')">${dhT(dhWait[id]&&!open?'dhSaving':'hqOut')}</button></div>${dhBad[id]?`<div class="dh-m no" role="status">${dhT('dhNot')}</div>`:''}${open?`<div class="hq-d">${hqAt.was!==null?`<div class="hq-step"><button type="button" aria-label="${dhT('hqLess')}" onclick="hqTurn(-1)">−</button><output aria-live="polite">${hqMoney(hqAt.now)}</output><button type="button" aria-label="${dhT('hqMore')}" onclick="hqTurn(1)">+</button></div>`:''}${turned?`<button type="button" class="btn btn-sunset" ${dhWait[id]?'disabled':''} onclick="hqSave()">${dhT(dhWait[id]?'dhSaving':'hqSave',{p:hqMoney(hqAt.now)})}</button>`:`<button type="button" class="dh-a" onclick="dhEdit('${id}')">${dhT('hqWords')}</button>`}</div>`:''}</div>`; });
   if(tn.slots) recurringDealsCache.filter(hqTonight).forEach(x=>live.push(`<div class="hq-row"><button type="button" class="hq-t" style="width:100%;" onclick="showDashTab('recurring');editRecurringDeal('${x.id}')"><b>${hqRed(rdLabel(x))}</b><span>${esc(dhWhen(x))}</span></button></div>`));
-  if(dhGone) live.push(`<div class="hq-row" role="status"><div class="hq-line"><span class="hq-t" style="min-height:0;"><span>${dhT('hqOff',{d:dealHeadline(dhGone)})}</span></span><button type="button" class="hq-x" ${dhWait.gone?'disabled':''} onclick="dhPut(dhGone,'gone')">${dhT(dhWait.gone?'dhSaving':'hqBack')}</button></div>${dhBad.gone?`<div class="dh-m no">${dhT('dhNot')}</div>`:''}</div>`);
+  dhGone.forEach(g=>{ const k='gone'+g.id; live.push(`<div class="hq-row" role="status"><div class="hq-line"><span class="hq-t" style="min-height:0;"><span>${dhT('hqOff',{d:dealHeadline(g)})}</span></span><button type="button" class="hq-x" ${dhWait[k]?'disabled':''} onclick="dhBack('${g.id}')">${dhT(dhWait[k]?'dhSaving':'hqBack')}</button></div>${dhBad[k]?`<div class="dh-m no">${dhT('dhNot')}</div>`:''}</div>`); });
   if(dhLost.today) live.unshift(`<div class="hq-row" role="status"><div class="dh-m no">${dhT('loadError')}</div><button type="button" class="dh-a" onclick="loadPosted()">${dhT('acctAgain')}</button></div>`);
   el.innerHTML=live.join(''); if(tn.slots) hqSeen=new Set(specialsCache.map(p=>String(p.id)));
-  const dish=p=>liveNorm(dealHeadline(p).replace(/\$\s?\d+(?:\.\d\d)?|\d+(?:\.\d\d)?\s?\$(?!\s?\d)/g,' ')), seen=new Set([...specialsCache,...(dhGone?[dhGone]:[])].map(dish)), old=[], wd=new LIDate().getDay();
+  const dish=p=>liveNorm(dealHeadline(p).replace(/\$\s?\d+(?:\.\d\d)?|\d+(?:\.\d\d)?\s?\$(?!\s?\d)/g,' ')), seen=new Set([...specialsCache,...dhGone].map(dish)), old=[], wd=new LIDate().getDay();
   for(const p of specialsOld){ const k=dish(p); if(!k||seen.has(k)||daysSince(p.created_at)>60) continue; seen.add(k); old.push(p); if(old.length===6) break; }
   old.sort((a,b)=>(new LIDate(b.created_at).getDay()===wd)-(new LIDate(a.created_at).getDay()===wd)); // last Tuesday's first on a Tuesday, then the newest
   const bad=old.some(p=>dhBad[p.id]); patchHTML(document.getElementById('dhAgain'),old.length?`<div class="hq-again"><p>${dhT('hqAgain')}</p><div class="hq-chips">${old.map(p=>`<button type="button" ${dhWait[p.id]?'disabled':''} onclick="dhPut(specialsOld.find(x=>String(x.id)==='${p.id}'),'${p.id}')">${esc(dhWait[p.id]?t('dhPosting'):dealHeadline(p))}</button>`).join('')}</div>${bad?`<div class="dh-m no" role="status">${dhT('dhNot')}</div>`:''}</div>`:'');
@@ -5150,20 +5150,27 @@ function hqDraw(){
 }
 const hqTurned=()=>!!tn.edit&&!!tn.had&&(document.getElementById('tnText').value.trim()!==tn.had.text||(pendingPhoto||null)!==(tn.was.photo_url||null)||tn.from!==tn.had.from||tn.until!==tn.had.until); // words, photo or time of a posted one, changed and not saved yet
 function hqWrite(){ if(tn.edit) tnDrop(true); showDashTab('today'); const ta=document.getElementById('tnText'); ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length,ta.value.length); }
+// Sold out: it ends this minute and stays among the earlier ones. One put up in this very minute was a slip and goes.
 async function dhDown(id){
-  const p=specialsCache.find(x=>String(x.id)===String(id)); if(!p||dhWait[id]) return; dhWait[id]=1; delete dhBad[id]; dhSay(''); dhLiveDraw(); const forId=currentRestaurant.id;
-  const {data,error}=await sb.from('specials').delete().eq('id',id).select('id').then(r=>r,error=>({error})); if(!currentRestaurant||currentRestaurant.id!==forId) return; delete dhWait[id];
+  const p=specialsCache.find(x=>String(x.id)===String(id)); if(!p||dhWait[id]) return; dhWait[id]=1; delete dhBad[id]; dhSay(''); dhLiveDraw(); const forId=currentRestaurant.id, n=new LIDate(), now=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'), slip=!isExpired(now,p.created_at);
+  const {data,error}=await (slip?sb.from('specials').delete():sb.from('specials').update({until_time:now,until:formatTime12(now),start_time:null})).eq('id',id).select('id').then(r=>r,error=>({error})); if(!currentRestaurant||currentRestaurant.id!==forId) return; delete dhWait[id];
   if(error||!data||!data.length){ console.error(error); dhBad[id]=1; dhLiveDraw(); return; }
-  dhGone=p; specialsCache=specialsCache.filter(x=>x!==p); if(String(tn.edit)===String(id)) tnDrop(); renderDashHome();
+  dhGone=[...dhGone,{...p,slip}].slice(-3); specialsCache=specialsCache.filter(x=>x!==p); if(!slip) specialsOld=[{...p,until_time:now,start_time:null},...specialsOld]; if(String(tn.edit)===String(id)) tnDrop(); renderDashHome();
+}
+async function dhBack(id){ // as it was, with its own end; if that has passed by now, it goes up like an earlier one
+  const p=dhGone.find(x=>String(x.id)===String(id)), k='gone'+id; if(!p||dhWait[k]||!sbReady()) return; if(p.slip||isExpired(p.until_time,p.created_at)) return dhPut(p,k);
+  dhWait[k]=1; delete dhBad[k]; dhSay(''); dhLiveDraw(); const forId=currentRestaurant.id, {data,error}=await sb.from('specials').update({until_time:p.until_time||null,until:p.until||'',start_time:p.start_time||null}).eq('id',id).select('id').then(r=>r,error=>({error})); delete dhWait[k]; if(!currentRestaurant||currentRestaurant.id!==forId) return;
+  if(error||!data||!data.length){ console.error(error); dhBad[k]=1; dhLiveDraw(); return; }
+  dhGone=dhGone.filter(x=>x!==p); touchActivity(); await loadPosted();
 }
 // The same special once more: what was taken down a moment ago, or the one from last Friday.
 async function dhPut(p,key){
   if(!p||dhWait[key]||!sbReady()) return; dhWait[key]=1; delete dhBad[key]; dhSay(''); dhLiveDraw(); const forId=currentRestaurant.id;
-  const d=todayHoursOf(currentRestaurant), same=key==='gone', until=same||!d?p.until_time:hLast(d), row={restaurant_id:forId,slot:p.slot,text:p.text,photo_url:p.photo_url||null,until:until?formatTime12(until):'',until_time:until||null,start_time:same?p.start_time||null:null};
+  const d=todayHoursOf(currentRestaurant), same=!!p.slip, until=same||!d?p.until_time:hLast(d), row={restaurant_id:forId,slot:p.slot,text:p.text,photo_url:p.photo_url||null,until:until?formatTime12(until):'',until_time:until||null,start_time:same?p.start_time||null:null};
   if(p.slots) row.slots=p.slots; if(p.title) row.title=p.title;
   const {error}=await sb.from('specials').insert(row).then(r=>r,error=>({error})); delete dhWait[key]; if(!currentRestaurant||currentRestaurant.id!==forId) return;
   if(error){ console.error(error); dhBad[key]=1; dhLiveDraw(); return; }
-  if(same) dhGone=null; touchActivity(); await loadPosted();
+  dhGone=dhGone.filter(x=>x!==p); touchActivity(); await loadPosted();
 }
 let dhNum=null, dhRep=null; // dhRep: the whole week, for "Your week"
 function dhNumsDraw(){ const el=document.getElementById('dhNums'), x=dhNum; el.hidden=!x; if(x) el.innerHTML=dhT('dhNums',{w:t(x.week?'dhWk1':'dhWk2'),n:x.n})+(x.c?' '+dhT(x.c===1?'dhNums1':'dhNumsC',{c:x.c}):''); }
