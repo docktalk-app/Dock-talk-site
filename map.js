@@ -1673,7 +1673,7 @@ html[data-theme] body .isle-title{font:500 29px/1.05 'Newsreader',serif!importan
 .isle-later{position:absolute;left:112px;bottom:21px;line-height:30px;font-size:14px;font-weight:600;color:#fff;opacity:.9;pointer-events:none;transition:opacity .4s;}
 .isle-rail.on .isle-later{opacity:0;}
 .isle.light~.isle-low :is(.isle-later,.isle-hours){color:#141414;}
-.isle.light.town~.isle-low :is(.isle-later,.isle-hours){color:#fff;text-shadow:0 1px 3px rgba(20,40,24,.55);}
+.isle.light.town:not(.mid)~.isle-low :is(.isle-later,.isle-hours){color:#fff;text-shadow:0 1px 3px rgba(20,40,24,.55);}
 /* the list below, as it always was, now a sheet that rises when a town is picked */
 /* one deal, one line of three: small enough that the first one stands whole above the bottom bar */
 .feed-card.isle-here{animation:isleHere 1s ease;}
