@@ -1628,6 +1628,12 @@ const ISLE_PART={
   // somebody at a table, seen against the light
   heads(g,C,lit,list){ const a=lit*C.n; if(a<.05) return; g.fillStyle=`rgba(74,38,20,${.62*a})`; g.beginPath(); list.forEach(([x,y,r])=>{ g.moveTo(x+r,y); g.arc(x,y,r,0,7); g.moveTo(x+r*2,y+r*3.4); g.arc(x,y+r*3.4,r*2,0,Math.PI,true); }); g.fill(); }
 };
+// A brick lane off the street: red bricks underfoot, the brick side of the next building, and black lamps on a wire from its wall to a post. side: where that building stands, up: how high the wire hangs
+function isleLane(g,C,lit,w,side,up){ const P=ISLE_PART, m=(a,b,c)=>P.mix(C,a,b,lit,c), big=w>=27, brick=m([170,92,74],[62,46,56]), joint=m([144,74,60],[50,38,48]), x=side<0?-61:51;
+  P.box(g,brick,x,-60,10,60); if(w>60) P.courses(g,joint,x,-60,10,60,2.6,true); P.box(g,m([122,66,54],[44,34,44]),x-1,-61.6,12,2.2); if(big) P.box(g,brick,side<0?-59:55,-69,5,8);
+  P.box(g,m([184,100,80],[70,50,58],[176,104,72]),-61,-2.6,122,4.6); if(w>60) P.courses(g,joint,-61,-2.6,122,4.6,1.5,true);
+  if(big){ const iron=m([46,46,52],[18,22,30]); P.box(g,iron,side<0?57.6:-59,-up-1,1.4,up+1); if(up>62) P.box(g,iron,side<0?-57:55.6,-up-1,1.4,up-61); g.strokeStyle=iron; g.lineWidth=.6; g.beginPath(); g.moveTo(-58.3,-up); g.quadraticCurveTo(0,-up+8,58.3,-up); g.stroke();
+    [-40,-14,14,40].forEach(X=>{ const y=-up+4*(1-Math.pow(X/58.3,2)); g.fillStyle=m([34,34,38],[16,20,28]); g.beginPath(); g.moveTo(X-1,y); g.lineTo(X+1,y); g.lineTo(X+4,y+3.6); g.lineTo(X-4,y+3.6); g.fill(); if(C.n>.2){ g.fillStyle=`rgba(255,226,150,${C.n*(.45+.55*lit)})`; g.fillRect(X-2.8,y+3.6,5.6,1.1); } }); } }
 const ISLE_REAL={
   // Sag Pizza, Main Street, Sag Harbor. Drawn after its own pictures: sagpizza.com (evening) and its page on docktalk.chat (day).
   'Sag Pizza':Object.assign((g,C,lit,w=100)=>{ const P=ISLE_PART, m=(a,b,c)=>P.mix(C,a,b,lit,c), big=w>=27, white=m([240,236,226],[62,72,90]), red=m([200,55,45],[128,44,46],[206,58,46]), cream=m([250,243,224],[112,114,118],[250,226,172]);
@@ -1720,6 +1726,44 @@ const ISLE_REAL={
     // the name on a board under the porch roof
     P.box(g,black,-22,-37.2,44,9.4); if(big) P.words(g,'SUSHI BY BOU',0,-32.4,w>60?5.4:6,m([246,238,218],[190,182,162],[255,238,200]),'600',40); else P.box(g,m([246,238,218],[190,182,162]),-15,-33.4,30,1.8);
     [[-41,40],[41,36]].forEach(([x,h],i)=>{ P.box(g,trunk,x-1,-3,2,3); P.shape(g,pine,[x-10.5,-2,x-7.4,-h*.42,x-3.6,-h*.78,x,-h,x+3.6,-h*.78,x+7.4,-h*.42,x+10.5,-2]); if(big) P.shape(g,pine2,[x-7.6,-4,x-4.6,-h*.46,x-1,-h*.86,x-1.6,-h*.5,x-3,-4]); }); },{hang:[-38,-60,38,-60],tall:13,top:93,from:'sydneysgourmet.com'}),
+  // KUMISO, East Hampton: off Newtown Lane, at the end of a brick lane. White boards above, grey-green shingles below, a white gable on two posts with the pink letters, a black door. Drawn after Matthew's photo of December 29.
+  'KUMISO':Object.assign((g,C,lit,w=100)=>{ const P=ISLE_PART, m=(a,b,c)=>P.mix(C,a,b,lit,c), big=w>=27, white=m([243,245,246],[66,78,98]), line=m([208,214,219],[53,64,83]), trim=m([255,255,253],[100,113,135]), sage=m([146,150,138],[48,58,64],[150,142,116]), sage2=m([128,133,121],[40,49,56]), black=m([34,34,38],[13,16,24]), pink=m([224,36,112],[150,40,92],[238,64,130]), clay=m([190,98,66],[84,52,52]), pine=m([56,98,66],[18,40,40]), glass=[-38,10,18];
+    isleLane(g,C,lit,w,-1,83);
+    P.box(g,white,-45,-70,90,38); P.box(g,sage,-45,-33,90,33); if(w>60){ P.courses(g,line,-45,-68,90,35,2.7); P.courses(g,sage2,-45,-33,90,33,3.6); } P.box(g,trim,-47,-72.6,94,3.4); if(big) P.box(g,line,-47,-69.4,94,.7); P.box(g,trim,-45,-33.6,90,1.2);
+    [-20.4,.6,21.6].forEach(x=>{ P.box(g,trim,x-5.4,-66.6,10.8,17.8); P.glass(g,C,lit*.45,x-4,-65.2,8,15); if(big) P.box(g,trim,x-4,-58.2,8,.9); });
+    // the wide windows on both sides of the door, and who sits behind them
+    [[-41,31],[11,20]].forEach(([x,W])=>{ P.box(g,trim,x-1.2,-30.2,W+2.4,23.2); P.glass(g,C,lit,x,-29,W,20.8); P.box(g,trim,x+W*.5-.6,-29,1.2,20.8); }); if(big) P.heads(g,C,lit,[[-35,-17,1.7],[-29.4,-16.2,1.6],[-20,-17.2,1.7],[-14,-16.4,1.6],[16,-17,1.7],[26,-16.4,1.6]]);
+    P.wash(g,C,lit,-45,-33,90,26);
+    // the porch: a wide white gable on two posts
+    P.shape(g,m([96,98,102],[24,30,42]),[-34,-37.4,0.6,-62.6,35.2,-37.4,35.2,-35.6,-34,-35.6]); P.shape(g,m([255,255,253],[100,113,135],[236,226,214]),[-32,-36.4,0.6,-60.2,33.2,-36.4]); if(w>60){ const p=[]; for(let x=-27;x<=28;x+=2.6) p.push(x+.6,-37.2,x+.6,-59+Math.abs(x)*.73); P.lines(g,line,.35,p); } P.box(g,trim,-31,-38.2,63.2,3.4); if(big) P.box(g,line,-31,-35.2,63.2,.6);
+    [-28,25.8].forEach(x=>{ P.box(g,trim,x,-35,3.4,35); if(big) P.box(g,line,x+2.7,-35,.7,35); });
+    if(big){ if(w>60) P.words(g,'KUMISO',1.2,-42.7,9.4,m([176,180,186],[44,54,72]),'900',34); P.words(g,'KUMISO',.6,-43.3,9.4,pink,'900',34); } else P.box(g,pink,-12,-46,25,4.6);
+    // the door: black, with the round sign
+    P.box(g,trim,-8.6,-33.4,18.4,33.4); P.box(g,black,-7.4,-32.4,16,32.4); P.glass(g,C,lit*.8,-5.4,-30.6,12,13); g.fillStyle=trim; g.beginPath(); g.arc(.6,-25,big?3.9:3.4,0,7); g.fill(); if(big){ g.fillStyle=pink; g.beginPath(); g.arc(.6,-25.8,1.9,Math.PI,0); g.fill(); g.fillStyle=black; g.fillRect(-1.6,-25.2,4.4,1.3); P.box(g,trim,-7.4,-15.6,16,1); }
+    // pots with little firs, and the board with what there is
+    [[-36,17],[-22.6,14],[21.4,14]].forEach(([x,h],i)=>{ P.shape(g,i?m([228,226,220],[92,98,112]):clay,[x-3.4,-5.4,x+3.4,-5.4,x+2.6,0,x-2.6,0]); P.shape(g,pine,[x-4,-5,x-2.6,-h*.7,x,-h-3,x+2.6,-h*.7,x+4,-5]); });
+    P.shape(g,black,[33,0,35.2,-15.6,43.2,-15.6,45.4,0,43.6,0,41.8,-12,36.4,-12,34.8,0]); P.box(g,trim,35.6,-14.8,7.2,11.6); if(big){ P.box(g,pink,36.8,-13.6,4.8,1.6); P.lines(g,m([120,120,126],[60,66,80]),.5,[37,-10.6,41.4,-10.6,37,-8.8,41.4,-8.8,37,-7,41.4,-7,37,-5.2,41.4,-5.2]); }
+  },{hang:[-43,-70,43,-70],tall:12,top:73,from:'a photo Matthew took, 2026-12-29'}),
+  // Smokey Buns, East Hampton: long, low and white on the same kind of brick lane, a black awning, big clay pots and the tall white words in the bay window. Drawn after Matthew's photo of December 29.
+  'Smokey Buns':Object.assign((g,C,lit,w=100)=>{ const P=ISLE_PART, m=(a,b,c)=>P.mix(C,a,b,lit,c), big=w>=27, white=m([246,246,242],[68,79,99]), line=m([216,216,210],[54,65,84]), trim=m([255,255,253],[102,115,137]), roof=m([74,72,74],[20,25,36]), black=m([34,34,38],[13,16,24]), clay=m([186,92,62],[84,50,50]), pine=m([54,94,62],[18,40,40]), hedge=m([62,98,58],[20,42,40]), stone=m([176,176,172],[62,70,84]), ink=isleRgb(isleBlend(isleBlend([252,252,250],[176,184,200],C.n),[74,40,22],lit));
+    isleLane(g,C,lit,w,1,63);
+    P.box(g,white,-52,-40,106,40); if(w>60){ P.courses(g,line,-52,-36,106,36,4); const p=[]; for(let r=0;r<8;r++) for(let x=-49+(r%2)*4.5;x<54;x+=9) p.push(x,-36+r*4,x,-32+r*4); P.lines(g,line,.35,p); }
+    // the roof comes down flat and dark, with a broad white edge
+    P.shape(g,roof,[-50,-51,51,-51,59,-40.6,-58,-40.6]); if(w>60) P.lines(g,m([92,90,92],[28,34,46]),.4,[-52.6,-47.6,53.6,-47.6,-55.2,-44.2,56.2,-44.2]); P.box(g,trim,-57,-40.8,115,4); if(big) P.box(g,line,-57,-37,115,.7);
+    // the window on the left with the name, under its black awning
+    P.box(g,trim,-47.4,-30.6,22.8,21); P.glass(g,C,lit,-46,-29.2,9.6,18.2); P.glass(g,C,lit,-35.2,-29.2,9.2,18.2); if(w>60){ P.words(g,'SMOKEY',-41.2,-20.4,2.8,ink,'900',8.4); P.words(g,'BUNS',-41.2,-17.2,3.4,ink,'900',8.4); }
+    // the door
+    P.box(g,trim,-19.6,-31,13.6,31); P.glass(g,C,lit,-17.2,-28.4,8.8,23); if(big){ P.box(g,trim,-17.2,-17,8.8,.9); P.box(g,line,-19.6,-31,.7,31); }
+    // the bay window: a narrow pane, the wide one with the words, a narrow pane
+    P.shape(g,trim,[1,-33.4,41,-33.4,43,-9.6,-1,-9.6]); P.box(g,line,-1,-9.8,44,1.4); [[3,-31.6,5.6,20],[10.6,-31.6,20.8,20],[33.4,-31.6,5.8,20]].forEach(([x,y,W,H])=>P.glass(g,C,lit,x,y,W,H)); if(big) P.heads(g,C,lit*.9,[[5.8,-16,1.4],[36.2,-15.6,1.4]]); [[3.4],[36]].forEach(([x])=>P.box(g,trim,x,-8.6,2.6,3));
+    if(big){ [["I'M IN",-29,4.4],['EAST',-24.2,5.8],['HAMPTON',-19.2,4],['VILLAGE',-14.6,4.6]].forEach(([s,y,z])=>P.words(g,s,21,y+.2,z*1.02,ink,'900',18.6)); } else P.lines(g,ink,1.8,[13,-28,29,-28,12,-23.4,30,-23.4,13,-18.8,29,-18.8,12,-14.6,30,-14.6]);
+    P.wash(g,C,lit,-52,-36,106,30);
+    P.shape(g,black,[-47.6,-33.4,-24.4,-33.4,-22.6,-27.4,-49.4,-27.4]); g.fillStyle=black; g.beginPath(); g.moveTo(-49.4,-27.6); for(let i=0;i<7;i++) g.quadraticCurveTo(-49.4+(i+.5)*26.8/7,-24,-49.4+(i+1)*26.8/7,-27); g.lineTo(-22.6,-27.6); g.fill();
+    if(big) P.arm(g,C,lit,46,-24,black);
+    // the hedge with its stone edge, and the two clay pots beside the door
+    [[-49,24],[0,46]].forEach(([x,W])=>{ g.fillStyle=hedge; g.beginPath(); g.moveTo(x,0); for(let i=0;i<W/4;i++) g.quadraticCurveTo(x+(i+.5)*4,-9.4-(i*7%3)*.7,x+Math.min(W,(i+1)*4),-5.8); g.lineTo(x+W,0); g.fill(); P.box(g,stone,x-1,-1.7,W+2,1.9); });
+    [-23,-2.6].forEach(x=>{ P.shape(g,clay,[x-3.8,-9.4,x+3.8,-9.4,x+3,0,x-3,0]); P.shape(g,pine,[x-3.6,-9,x-2.6,-16,x,-22.4,x+2.6,-16,x+3.6,-9]); if(big){ g.fillStyle=m([168,96,150],[74,54,88]); [-2.2,0,2.2].forEach(d=>{ g.beginPath(); g.arc(x+d,-9.8,1.3,0,7); g.fill(); }); } });
+  },{hang:[-50,-40,52,-40],tall:12,top:52,from:'a photo Matthew took, 2026-12-29'}),
 };
 // Two restaurants can share a name; then the town belongs to it ('Funchos, Riverhead' would be the one there alone).
 function isleRealName(name,town){ const plain=x=>String(x||'').toLowerCase().replace(/[’']/g,"'").trim(), n=plain(name); return Object.keys(ISLE_REAL).find(k=>plain(k)===n+', '+plain(town))||Object.keys(ISLE_REAL).find(k=>plain(k)===n); }
