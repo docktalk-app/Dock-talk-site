@@ -92,7 +92,7 @@ html[data-theme] .nav.tight .lang-select{padding-left:4px;padding-right:0;}
 .screen{display:none;}
 .screen.active{display:block;animation:fadeUp 0.22s ease;}
 /* a restaurant's page grows out of the card or the sheet that was tapped, and goes back into it: glide() */
-.screen.still.active{animation:none;} .glide .pv,.glide .pv-scrim,.glide .isle-grown{transition:none!important;}
+.screen.still.active{animation:none;} .glide .pv,.glide .pv-scrim,.glide .isle-grown,.at-once .pv,.at-once .pv-scrim{transition:none!important;}
 .glide::view-transition-group(root),.glide::view-transition-old(root),.glide::view-transition-new(root){animation:none;mix-blend-mode:normal;}
 .glide-on::view-transition-new(root){transform-origin:0 0;animation:glideOn .46s cubic-bezier(.32,.72,.2,1) both;}
 .glide-back::view-transition-old(root){z-index:2;transform-origin:0 0;animation:glideBack .4s cubic-bezier(.32,.72,.2,1) both;}
@@ -2732,11 +2732,13 @@ function backPressed(e){
   const from=hereWas, at=hereWas=window.history.state||{}, page=x=>(x.at||0)-(x.layer||0), same=page(from)===page(at), a=at.layer||0, b=from.layer||0;
   if(Date.now()<passOver){ passOver=0; return; }
   const ahead=(at.at||0)-(from.at||0); if(ahead>0){ passOver=Date.now()+1000; window.history.go(-ahead); return; } // the browser's forward button: what was closed stays closed, and the page stays where it is
+  if(e&&e.hasUAVisualTransition) atOnce(); // the swipe from the edge is a movement of its own: nothing of ours moves after it
   if(layers.length){ layers[layers.length-1](); return; }
   if(same&&b>a){ passOver=Date.now()+1000; window.history.go(-a-1); }
-  const slid=e&&'hasUAVisualTransition' in e?e.hasUAVisualTransition:Date.now()-backTapped>1500, home=()=>{ goBack(); backHome(at); }; // the swipe from the edge is a movement of its own
-  if(glideFrom&&glideFrom.at===at.at&&document.querySelector('.screen.active')?.id==='screenDetail'){ const box=glideFrom; glideFrom=null; box.shade=!!pvAgain&&pvAgain.at===at.at; glide(slid?null:box,true,home); } else home();
+  const slid=e&&'hasUAVisualTransition' in e?e.hasUAVisualTransition:Date.now()-backTapped>1500, home=()=>{ goBack(); backHome(at); };
+  if(glideFrom&&glideFrom.at===at.at&&document.querySelector('.screen.active')?.id==='screenDetail'){ const box=glideFrom; glideFrom=null; box.shade=!!pvAgain&&pvAgain.at===at.at; if(slid) atOnce(); glide(slid?null:box,true,home); } else home();
 }
+function atOnce(){ const c=document.documentElement.classList; c.add('at-once'); requestAnimationFrame(()=>requestAnimationFrame(()=>c.remove('at-once'))); }
 // Back on the map: what lay open there when somebody went to the full page is open again, and closes with the next Back.
 function backHome(at){
   if(document.querySelector('.screen.active')?.id!=='screenDiner') return;
