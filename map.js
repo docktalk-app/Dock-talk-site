@@ -382,7 +382,7 @@ function isleNear(x,y){ let best='',d=44; Object.entries(ISLE_TOWNS).forEach(([n
 /* ---- the block and the whole phone ----
    The road is the top of the page, and the list is right below it. One tap makes it fill the phone, on the same spot; the list
    waits at the bottom edge there and comes up with a finger. */
-const isleRoot=document.documentElement;
+const isleRoot=document.documentElement, isleStill=()=>isleCalm()||isleRoot.classList.contains('at-once'); // after Safari's own swipe back nothing of ours moves
 function isleStart(){ // map.js is here and the deals stand: the road takes the place of the small picture
   if(isle.open||!feedRows||!document.getElementById('screenDiner').classList.contains('active')) return; isle.open=true; if(!isle.cv){ isleSetUp(); isleDrag(); } isleRoot.classList.add('isle-on'); isle.el.querySelector('.map-fork')?.remove();
   isleSize(); isle.laidRoad=''; isle.t.key=''; isle.t.shown=null; isle.quiet=true; isleSync(); isle.began=true; isleWild();
@@ -407,12 +407,12 @@ function isleSaying(){ // the line on the sheet, and the buttons
 // The block, or the whole phone: the same road, the same spot on it, and an open card comes along. Full screen is one entry in the phone's history.
 function isleWide(on,back){
   if(!!isle.wide===on) return; const open=isle.card&&isle.card.h.rid, m=isle.ride.scrollLeft+isle.W/2, s=isle.secs.find(s=>m>=s.x&&m<s.x+s.w), name=s&&s.name, u=s?m<s.x+s.tw?(m-s.x)/s.tw:1+(m-s.x-s.tw)/Math.max(1,s.w-s.tw):0;
-  if(isle.up) isleUp(false); isleShut(true); isleHush(); isle.wide=on; isle.close=isle.at; isleRoot.classList.toggle('isle-wide',on);
+  if(isle.up) isleUp(false); isleShut(true); isleHush(); isle.wide=on; isle.close=isle.at; document.getElementById('screenDiner').classList.add('still'); isleRoot.classList.toggle('isle-wide',on);
   if(on){ isle.pageAt=scrollY; window.scrollTo(0,0); window.history.pushState({isle:1},'',location.href); } else if(!back){ isle.skip=true; backBy(1); }
   { const b=document.getElementById('isleNextOne'), home=on?isle.el:isle.el.querySelector('.isle-top'); if(b.parentNode!==home) home.append(b); }
   isleResize(); const q=name&&isle.secs.find(q=>q.name===name); if(q&&isle.at){ isle.ride.scrollTo({left:q.x+(u<1?u*q.tw:q.tw+(u-1)*(q.w-q.tw))-isle.W/2,behavior:'instant'}); isleRode(); } isleTell(true); isleDraw(); if(!on) window.scrollTo(0,isle.pageAt||0);
   if(open) setTimeout(()=>{ if(!isle.card&&!!isle.wide===on&&!isle.up&&isle.open) isleOpen(open); },isleCalm()?120:460);
-  if(!isleCalm()) isle.el.animate([{opacity:.25,transform:on?'scale(.985)':'none'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.22,.8,.24,1)'});
+  if(!isleStill()) isle.el.animate([{opacity:.25,transform:on?'scale(.985)':'none'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.22,.8,.24,1)'});
 }
 function isleFree(y,H){ const b=document.getElementById('isleGrow').getBoundingClientRect(), o=isle.el.getBoundingClientRect(); return b.width&&y<b.bottom-o.top+6&&y+H>b.top-o.top-6?b.left-o.left-8:0; } // how far right a card may reach beside the button for full screen
 function isleRideAt(X){ const to=X-isle.W/2; if(isleCalm()||Math.abs(to-isle.ride.scrollLeft)>isle.W*5) return isleSwap(()=>{ isle.ride.scrollTo({left:to,behavior:'instant'}); isleRode(); }); isle.ride.scrollTo({left:to,behavior:'smooth'}); }
@@ -425,7 +425,7 @@ const islePeek=()=>parseFloat(getComputedStyle(isle.tn).getPropertyValue('--peek
 function isleUp(on,from){
   const e=isle.tn, body=e.querySelector('.tn-body'), shut=e.offsetHeight-islePeek(), a=from===undefined?(isle.up?0:shut):from; isle.up=on; clearTimeout(isle.upOff); if(on) e.classList.add('open'); else isle.upOff=setTimeout(()=>e.classList.remove('open'),isleCalm()?0:320);
   body.inert=!on; e.querySelector('.tn-grab').setAttribute('aria-expanded',on); if(on){ isleShut(); isleHush(); isleTell(true); if(from===undefined) body.scrollTop=0; } else isleSaying();
-  const to=on?0:shut; e.style.transform=on?'translateY(0px)':''; if(a!==to&&!isleCalm()) e.animate([{transform:`translateY(${a}px)`},{transform:`translateY(${to}px)`}],{duration:from===undefined?420:300,easing:'cubic-bezier(.22,.8,.24,1)'});
+  const to=on?0:shut; e.style.transform=on?'translateY(0px)':''; if(a!==to&&!isleStill()) e.animate([{transform:`translateY(${a}px)`},{transform:`translateY(${to}px)`}],{duration:from===undefined?420:300,easing:'cubic-bezier(.22,.8,.24,1)'});
 }
 function isleDrag(){
   const e=isle.tn=document.getElementById('tn'), head=e.querySelector('.tn-head'), body=e.querySelector('.tn-body'), grab=e.querySelector('.tn-grab'); let y0=null, base=0, now=0, shut=0, last=[], moved=false, on=false;
@@ -647,7 +647,7 @@ function isleGrow(h){
   const up=()=>{ if(y1===null) return; y1=null; if(dy>10) k.pulled=performance.now(); if(dy>34) isleShut(); else if(el.style.translate){ el.style.translate=''; if(dy>4&&!isleCalm()) el.animate([{translate:`0 ${dy}px`},{translate:'0 0'}],{duration:220,easing:'ease-out'}); } }; el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up);
 }
 function isleShut(now){
-  const l=layers.indexOf(isleShut), k=isle.card; if(l>=0) layers.splice(l,1); if(!k) return; isle.card=null; if(k.h.door) k.h.door.classList.remove('told'); isle.el.classList.remove('reading','tight'); const e=k.el; e.style.pointerEvents='none'; if(now||isleCalm()||!e.isConnected||document.documentElement.classList.contains('at-once')) return e.remove();
+  const l=layers.indexOf(isleShut), k=isle.card; if(l>=0) layers.splice(l,1); if(!k) return; isle.card=null; if(k.h.door) k.h.door.classList.remove('told'); isle.el.classList.remove('reading','tight'); const e=k.el; e.style.pointerEvents='none'; if(now||isleCalm()||!e.isConnected||isleRoot.classList.contains('at-once')) return e.remove();
   const go=e.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.35)'}],{duration:260,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'}); go.onfinish=()=>e.remove(); setTimeout(()=>e.remove(),500);
 }
 function isleBeside(e){ if(e.target.closest('#isleNextOne,#isleGrow,#isleShrink')) return; // a tap anywhere on the map while a card is open
