@@ -467,7 +467,7 @@ function isleRode(quiet){
 function isleArrived(){
   if(!document.getElementById('screenDiner').classList.contains('active')) return; // another page is open by now
   if(isle.v!==undefined) return; isleRode(); clearTimeout(isle.rest); // a browser may keep the last bit of a slide to itself
-  { const x=isle.ride.scrollLeft, first=isle.secs[0]; if(!isle.held&&!isle.closing&&!isle.mid&&first&&x>2&&x<isle.W-2) return isle.ride.scrollTo({left:x>isle.W*.4?isleSpot(first.name):0,behavior:isleCalm()?'auto':'smooth'}); } // a swipe that ran out between the island and the first street goes on to one of them
+  { const x=isle.ride.scrollLeft, first=isle.secs[0]; if(!isle.held&&!isle.closing&&!isle.mid&&first&&x>2&&x<isle.W-2) return isle.ride.scrollTo({left:performance.now()<(isle.keyed?.[1]||0)?isle.keyed[0]:x>isle.W*.4?isleSpot(first.name):0,behavior:isleCalm()?'auto':'smooth'}); } // a swipe that ran out between the island and the first street goes on to one of them
   if(!isle.held&&!isle.mid) isle.stay=isle.ride.scrollLeft;
   if(!isle.ahead) isle.ahead=setTimeout(isleAhead,120);
   if(isle.held||isle.closing){ isle.rest=setTimeout(isleArrived,200); return; } isle.close=isle.at; if(isle.at) isle.last=isle.at; isleKeep(); isleTell();
@@ -485,7 +485,7 @@ function isleTouch(){
   addEventListener('pointermove',e=>{ if(x0===null) return; const by=e.clientX-x0; if(!isle.held&&Math.abs(by)<6) return; isle.held=true; r.style.scrollSnapType='none'; far+=Math.abs(by); r.scrollLeft-=isle.mid?by/ISLE_OUT:by; x0=e.clientX; });
   addEventListener('pointerup',()=>{ if(x0===null) return; x0=null; if(!isle.held) return; isle.held=false; if(isle.mid) return isleRode(); const at=isleSpot(isle.at); if(Math.abs(at-r.scrollLeft)<isle.W*.3) r.scrollTo({left:at,behavior:isleCalm()?'auto':'smooth'}); setTimeout(()=>r.style.scrollSnapType='',700); });
   r.addEventListener('keydown',e=>{ // an arrow goes the whole way between the island and the first street, since nothing rests between the two
-    const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0, first=isle.secs[0], x=r.scrollLeft; if(!d||!first||isle.mid||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey) return; if(d>0?x>=isle.W-2:x<3||x-42>=isle.W) return; e.preventDefault(); r.scrollTo({left:d>0?isleSpot(first.name):0,behavior:isleCalm()?'auto':'smooth'}); });
+    const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0, first=isle.secs[0], x=r.scrollLeft; if(!d||!first||isle.mid||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey) return; if(d>0?x>=isle.W-2:x<3||x-42>=isle.W) return; e.preventDefault(); const to=d>0?isleSpot(first.name):0; isle.keyed=[to,performance.now()+1500]; r.scrollTo({left:to,behavior:isleCalm()?'auto':'smooth'}); });
   r.addEventListener('click',e=>{ if(far>6){ far=0; e.preventDefault(); e.stopPropagation(); return; } const on=!isle.at&&isle.dots.map(o=>{ const q=o.el.getBoundingClientRect(); return [o,e.clientX>q.left-1&&e.clientX<q.right+1&&e.clientY>q.top-1&&e.clientY<q.bottom+1,Math.hypot(e.clientX-q.left-q.width/2,e.clientY-q.top-q.height/2)]; }).filter(q=>q[1]).sort((a,b)=>a[2]-b[2])[0]?.[0]; if(on){ e.preventDefault(); e.stopPropagation(); return isleMarkTap(on.m.id,on.el); } // right on a landmark
     if(isle.mid&&!e.target.closest('button')) return isleZoomGo(0,isleSeen().x+isleSeen().w/2+(e.clientX-isle.el.getBoundingClientRect().left-isle.W/2)/ISLE_OUT);
     if(isle.at&&!isle.card&&!e.target.closest('button,.isle-pop')) return isleAnswers(e.clientX,e.clientY);
