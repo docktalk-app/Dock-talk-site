@@ -489,7 +489,7 @@ function isleRode(quiet){
 function isleArrived(){
   if(!document.getElementById('screenDiner').classList.contains('active')) return; // another page is open by now
   if(isle.v!==undefined) return; isleRode(); clearTimeout(isle.rest); // a browser may keep the last bit of a slide to itself
-  { const x=isle.ride.scrollLeft, first=isle.secs[0]; if(!isle.held&&!isle.closing&&!isle.mid&&first&&x>2&&x<isle.W-2) return isle.ride.scrollTo({left:x>isle.W*.4?isleSpot(first.name):0,behavior:isleCalm()?'auto':'smooth'}); } // a swipe that ran out between the island and the first street goes on to one of them
+  { const x=isle.ride.scrollLeft, first=isle.secs[0]; if(!isle.held&&!isle.closing&&!isle.mid&&first&&x>2&&x<isle.W-2) return isle.ride.scrollTo({left:performance.now()<(isle.keyed?.[1]||0)?isle.keyed[0]:x>isle.W*.4?isleSpot(first.name):0,behavior:isleCalm()?'auto':'smooth'}); } // a swipe that ran out between the island and the first street goes on to one of them
   if(!isle.held&&!isle.mid) isle.stay=isle.ride.scrollLeft;
   if(!isle.ahead) isle.ahead=setTimeout(isleAhead,120);
   if(isle.held||isle.closing){ isle.rest=setTimeout(isleArrived,200); return; } isle.close=isle.at; if(isle.at) isle.last=isle.at; isleKeep(); isleTell();
@@ -506,6 +506,8 @@ function isleTouch(){
   let x0=null, far=0; r.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse'&&!e.button){ x0=e.clientX; far=0; } }); // a mouse pulls the road along, too
   addEventListener('pointermove',e=>{ if(x0===null) return; const by=e.clientX-x0; if(!isle.held&&Math.abs(by)<6) return; isle.held=true; r.style.scrollSnapType='none'; far+=Math.abs(by); r.scrollLeft-=isle.mid?by/ISLE_OUT:by; x0=e.clientX; });
   addEventListener('pointerup',()=>{ if(x0===null) return; x0=null; if(!isle.held) return; isle.held=false; if(isle.mid) return isleRode(); const at=isleSpot(isle.at); if(Math.abs(at-r.scrollLeft)<isle.W*.3) r.scrollTo({left:at,behavior:isleCalm()?'auto':'smooth'}); setTimeout(()=>r.style.scrollSnapType='',700); });
+  r.addEventListener('keydown',e=>{ // an arrow goes the whole way between the island and the first street, since nothing rests between the two
+    const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0, first=isle.secs[0], x=r.scrollLeft; if(!d||!first||isle.mid||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey) return; if(d>0?x>=isle.W-2:x<3||x-42>=isle.W) return; e.preventDefault(); const to=d>0?isleSpot(first.name):0; isle.keyed=[to,performance.now()+1500]; r.scrollTo({left:to,behavior:isleCalm()?'auto':'smooth'}); });
   r.addEventListener('click',e=>{ if(far>6){ far=0; e.preventDefault(); e.stopPropagation(); return; } const on=!isle.at&&isle.dots.map(o=>{ const q=o.el.getBoundingClientRect(); return [o,e.clientX>q.left-1&&e.clientX<q.right+1&&e.clientY>q.top-1&&e.clientY<q.bottom+1,Math.hypot(e.clientX-q.left-q.width/2,e.clientY-q.top-q.height/2)]; }).filter(q=>q[1]).sort((a,b)=>a[2]-b[2])[0]?.[0]; if(on){ e.preventDefault(); e.stopPropagation(); return isleMarkTap(on.m.id,on.el); } // right on a landmark
     if(isle.mid&&!e.target.closest('button')) return isleZoomGo(0,isleSeen().x+isleSeen().w/2+(e.clientX-isle.el.getBoundingClientRect().left-isle.W/2)/ISLE_OUT);
     if(isle.at&&!isle.card&&!e.target.closest('button,.isle-pop')) return isleAnswers(e.clientX,e.clientY);
@@ -1392,8 +1394,8 @@ function isleWalk(){ // five times a second: does the map stand still, and what 
   if(H.says!==lang+(k==='far'&&whole)+(k==='house'&&isleHintDay())) isleHintSay(H); isleHintAt(H);
 }
 function isleHintSay(H){
-  const k=H.steps[H.n], X=ISLE_WALK[lang]||ISLE_WALK.en, town=k==='far'&&isleWhole1()&&!isle.mid, last=H.n===H.steps.length-1&&(k!=='far'||town); H.says=lang+town+(k==='house'&&isleHintDay()); H.at='';
-  H.el.innerHTML=`<p>${esc(X[town?'town':k==='house'&&isleHintDay()?'day':k]+(k==='pull'&&isle.t.shut?X.free:''))}</p><div><small>${H.n+1-(H.left||0)+(town||H.n>H.steps.indexOf('far')?1:0)} / ${H.steps.length+1-(H.left||0)}</small>${town?'':`<button type="button" class="skip">${esc(t('tourSkip'))}</button>`}<button type="button" class="next">${esc(t(last?'tourGo':'tourNext'))}</button></div>`;
+  const k=H.steps[H.n], X=ISLE_WALK[lang]||ISLE_WALK.en, town=k==='far'&&isleWhole1()&&!isle.mid, last=H.n===H.steps.length-1&&(k!=='far'||town), at=H.steps.indexOf('far'); if(k==='far'&&!town) H.out1=true; const out=H.out1||H.n<at&&!(isleWhole1()&&!isle.mid)?1:0; /* whoever starts over the whole island needs no way out, so it isn't counted */ H.says=lang+town+(k==='house'&&isleHintDay()); H.at='';
+  H.el.innerHTML=`<p>${esc(X[town?'town':k==='house'&&isleHintDay()?'day':k]+(k==='pull'&&isle.t.shut?X.free:''))}</p><div><small>${H.n+1-(H.left||0)+(town||H.n>at?out:0)} / ${H.steps.length+out-(H.left||0)}</small>${town?'':`<button type="button" class="skip">${esc(t('tourSkip'))}</button>`}<button type="button" class="next">${esc(t(last?'tourGo':'tourNext'))}</button></div>`;
   const skip=H.el.querySelector('.skip'); if(skip) skip.onclick=()=>isleHintEnd();
   H.el.querySelector('.next').onclick=()=>{ if(k==='pull'){ isle.t.touched=true; return islePull(isle.t.from+3*36e5); } if(k==='far') return isleWhole(); if(k==='card') return isleShut(); if(k==='list') return isleHintEnd(); const h=isleHintHouse(); if(h) isleOpen(h.rid); else H.did.house=H.did.card=true; };
 }
@@ -1525,6 +1527,30 @@ const ISLE_REAL={
     // the tall sign: pink frame, black board, a skull of our own
     P.box(g,pink,-52,-62,21,45); P.box(g,black,-50.2,-60.2,17.4,33); P.box(g,pink,-52,-19,2,19); P.box(g,pink,-33,-19,2,19); if(big) P.words(g,'FUNCHOS',-41.5,-55.4,3.5,yellow,'900',15.6); const bone=m([246,244,236],[134,138,146],[255,240,206]); g.fillStyle=bone; g.beginPath(); g.arc(-41.5,-43.4,5.4,0,7); g.fill(); g.fillRect(-44.3,-40,5.6,5); g.fillStyle=black; [[-43.7,-43.2],[-39.3,-43.2]].forEach(([x,y])=>{ g.beginPath(); g.arc(x,y,1.5,0,7); g.fill(); }); if(big){ g.fillRect(-42.9,-37.6,.6,2.6); g.fillRect(-41.8,-37.6,.6,2.6); g.fillRect(-40.7,-37.6,.6,2.6); P.box(g,sea,-47,-31.4,11,1.6); }
     if(big){ for(let x=-55;x<-31;x+=3.4) P.box(g,black,x,-12,1.5,12); P.box(g,black,-55,-9.4,24,1.2); P.box(g,black,-55,-4,24,1.2); P.box(g,wood,48.6,-66,1.8,24); } P.wash(g,C,lit,-25,-42,75,20); },{hang:[-30,-64,49,-64],tall:13,top:66,from:'docktalk.chat'}),
+  // sen, Sag Harbor: nearly all glass in black frames under one long green awning, grey clapboard above, wooden rails along the sidewalk. Drawn after the picture on senrestaurant.com, the name in our own letters.
+  'sen':Object.assign((g,C,lit,w=100)=>{ const P=ISLE_PART, m=(a,b,c)=>P.mix(C,a,b,lit,c), big=w>=27, wall=m([138,146,152],[44,54,72]), line=m([116,124,130],[36,45,61]), trim=m([244,243,238],[92,104,126]), black=m([34,36,40],[12,16,24]), green=m([24,104,78],[16,48,50],[26,92,70]), dark=m([16,78,60],[12,36,40],[20,70,54]), wood=m([206,160,104],[74,66,64],[182,136,88]), under=m([170,124,76],[56,50,52],[146,104,66]);
+    P.box(g,wall,-50,-76,100,36); if(w>60) P.courses(g,line,-50,-76,100,36,2.9); P.box(g,trim,-52,-79.4,104,4); P.box(g,trim,-50,-75.4,1.8,34); P.box(g,trim,48.2,-75.4,1.8,34);
+    [-40,-16,8,32].forEach((x,i)=>{ P.box(g,trim,x-1.2,-71.6,10.4,21); P.glass(g,C,i===1||i===2?lit*.55:0,x,-70.4,8,18.6); if(w>60) P.box(g,trim,x,-61.6,8,.9); });
+    P.box(g,black,-50,-42,100,42); [-47.4,-30.6,16,32.6].forEach(x=>{ P.glass(g,C,lit,x,-37.6,14.6,5.6); P.glass(g,C,lit,x,-30.6,14.6,27); }); P.glass(g,C,lit,1.4,-30.6,11,30.6); P.glass(g,C,lit,1.4,-37.6,11,5.6); if(big) P.box(g,black,6.5,-30.6,.9,30.6);
+    if(big){ P.heads(g,C,lit,[[-43,-16.6,1.7],[-36.6,-16,1.6],[-26,-16.6,1.7],[20,-16.2,1.7],[27,-16.8,1.6],[38,-16.2,1.7]]); P.words(g,'sen',-6.8,-20,w>60?9.4:10.5,m([244,148,56],[206,132,66],[255,166,72]),'italic 600',12.4); }
+    P.wash(g,C,lit,-50,-42,100,42);
+    P.shape(g,green,[-50,-46,50,-46,54,-35.4,-54,-35.4]); P.box(g,dark,-54,-35.6,108,3); if(w>60) P.lines(g,dark,.45,[-25,-46,-27,-35.4,0,-46,0,-35.4,25,-46,27,-35.4]);
+    // the rails, with the way in left open
+    [[-52,36],[17,35]].forEach(([x,W])=>{ P.box(g,wood,x,-10.6,W,3.4); P.box(g,wood,x,-5.4,W,3); [x+1,x+W/2-1.2,x+W-3.4].forEach(X=>P.box(g,under,X,-11.6,2.4,11.6)); });
+    if(big){ g.fillStyle=m([88,142,84],[28,56,48]); [[-45,-13],[45.4,-13]].forEach(([x,y])=>{ g.beginPath(); g.arc(x,y,3.4,0,7); g.fill(); }); [[-46.6,-14.4],[-43.6,-13.4],[-45,-15.8],[43.9,-14.4],[46.9,-13.4],[45.4,-15.8]].forEach(([x,y],i)=>{ g.fillStyle=i%2?m([250,246,246],[132,136,152]):m([226,72,130],[122,52,92]); g.beginPath(); g.arc(x,y,1.1,0,7); g.fill(); }); } },{hang:[-48,-77,48,-77],tall:13,top:79,from:'senrestaurant.com'}),
+  // Sushi by Bou, Westhampton Beach: a white farmhouse with a wide gable, blue-grey shutters and a porch, two evergreens in front. Drawn after the picture on sydneysgourmet.com.
+  'Sushi by Bou Westhampton Beach @ Sydney\'s Taylor Made Cuisine':Object.assign((g,C,lit,w=100)=>{ const P=ISLE_PART, m=(a,b,c)=>P.mix(C,a,b,lit,c), big=w>=27, white=m([246,245,240],[66,77,97]), line=m([220,220,214],[54,65,84]), trim=m([255,255,252],[98,111,133]), roof=m([112,114,120],[22,28,40]), blue=m([118,140,158],[42,56,76]), black=m([38,38,42],[14,18,26]), pine=m([48,92,62],[16,38,38]), pine2=m([66,114,76],[22,48,46]), trunk=m([110,84,62],[38,36,42]);
+    P.box(g,white,-40,-62,80,62); P.shape(g,white,[-40,-61.8,0,-88,40,-61.8]); if(w>60){ P.courses(g,line,-40,-62,80,30,3); const p=[]; for(let y=-64.6;y>-84;y-=3){ const k=(88+y)/26.2*40-2; p.push(-k,y,k,y); } P.lines(g,line,.35,p); }
+    P.shape(g,roof,[-47,-58,-47,-61.6,0,-93,47,-61.6,47,-58,0,-88.6]); P.shape(g,trim,[-45,-58,-45,-59.8,0,-89.4,45,-59.8,45,-58,0,-86.8]);
+    // the small pointed window in the gable, and three below it with their shutters
+    [-5.4,0,5.4].forEach((x,i)=>{ const h=i===1?12:9.4; g.fillStyle=i===1?trim:blue; g.beginPath(); g.moveTo(x-2.4,-66.4); g.lineTo(x-2.4,-66.4-h*.6); g.quadraticCurveTo(x-2,-66.4-h*.9,x,-66.4-h); g.quadraticCurveTo(x+2,-66.4-h*.9,x+2.4,-66.4-h*.6); g.lineTo(x+2.4,-66.4); g.fill(); }); P.glass(g,C,lit*.6,-1.3,-74,2.6,6.6);
+    [-26,-4.6,16.8].forEach((x,i)=>{ P.box(g,blue,x-4.8,-57,4,17); P.box(g,blue,x+10,-57,4,17); P.box(g,trim,x-.6,-57.4,10.4,17.8); P.glass(g,C,i===1?lit*.8:lit*.4,x+.6,-56.2,8,15.4); if(w>60){ P.box(g,trim,x+.6,-49,8,.8); P.box(g,trim,x+4.2,-56.2,.8,15.4); } });
+    // the porch
+    P.shape(g,roof,[-46,-37.4,46,-37.4,52,-31.4,-52,-31.4]); P.box(g,trim,-52,-31.6,104,3.2); P.glass(g,C,lit,-33,-26,16,18); P.glass(g,C,lit,17,-26,16,18); P.box(g,trim,-9,-27.6,18,27.6); P.glass(g,C,lit,-7.6,-26,7,24); P.glass(g,C,lit,.6,-26,7,24); if(big) P.heads(g,C,lit,[[-28,-12,1.6],[-21,-12.6,1.5],[22,-12,1.6],[29,-12.4,1.6]]);
+    P.wash(g,C,lit,-48,-31,96,24); [-50,-25,-12.4,10.6,23.2,48].forEach(x=>P.box(g,trim,x,-28.6,1.8,28.6)); [[-50,38],[12,37]].forEach(([x,W])=>{ P.box(g,trim,x,-9.4,W,1.3); P.box(g,trim,x,-1.8,W,1.2); if(big) for(let X=x+2.6;X<x+W;X+=2.6) P.box(g,trim,X,-8.4,.7,7); });
+    // the name on a board under the porch roof
+    P.box(g,black,-22,-37.2,44,9.4); if(big) P.words(g,'SUSHI BY BOU',0,-32.4,w>60?5.4:6,m([246,238,218],[190,182,162],[255,238,200]),'600',40); else P.box(g,m([246,238,218],[190,182,162]),-15,-33.4,30,1.8);
+    [[-41,40],[41,36]].forEach(([x,h],i)=>{ P.box(g,trunk,x-1,-3,2,3); P.shape(g,pine,[x-10.5,-2,x-7.4,-h*.42,x-3.6,-h*.78,x,-h,x+3.6,-h*.78,x+7.4,-h*.42,x+10.5,-2]); if(big) P.shape(g,pine2,[x-7.6,-4,x-4.6,-h*.46,x-1,-h*.86,x-1.6,-h*.5,x-3,-4]); }); },{hang:[-38,-60,38,-60],tall:13,top:93,from:'sydneysgourmet.com'}),
 };
 // Two restaurants can share a name; then the town belongs to it ('Funchos, Riverhead' would be the one there alone).
 function isleRealName(name,town){ const plain=x=>String(x||'').toLowerCase().replace(/[’']/g,"'").trim(), n=plain(name); return Object.keys(ISLE_REAL).find(k=>plain(k)===n+', '+plain(town))||Object.keys(ISLE_REAL).find(k=>plain(k)===n); }
