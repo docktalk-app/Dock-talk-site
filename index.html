@@ -6509,8 +6509,9 @@ function listTo(on,back){
   if(on!==listUp){ listUp=on; listEntry(on,back); tapOnce(); }
   const y=on?Math.max(listTop(),back?scrollY:0):0, still=matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.classList.contains('at-once'); upUntil=performance.now()+(still?60:900); window.scrollTo({top:y,behavior:still?'instant':'smooth'}); listLook();
 }
-function tapOnce(){ // two quick taps are one: the second would land on whatever has just moved under the finger
-  const till=performance.now()+500, on=['mousedown','click'], stop=e=>{ if(e.isTrusted&&e.detail&&performance.now()<till){ e.preventDefault(); e.stopPropagation(); } }; on.forEach(n=>addEventListener(n,stop,true)); setTimeout(()=>on.forEach(n=>removeEventListener(n,stop,true)),520);
+let tapAt=[-99,-99]; addEventListener('pointerdown',e=>{ if(performance.now()>tapTill) tapAt=[e.clientX,e.clientY]; },{capture:true,passive:true}); let tapTill=0;
+function tapOnce(){ // two quick taps on one spot are one: the second would land on whatever has just moved under the finger. A tap anywhere else answers at once
+  const on=['mousedown','click'], [x,y]=tapAt, stop=e=>{ if(e.isTrusted&&e.detail&&performance.now()<tapTill&&Math.hypot(e.clientX-x,e.clientY-y)<30){ e.preventDefault(); e.stopPropagation(); } }; tapTill=performance.now()+500; on.forEach(n=>addEventListener(n,stop,true)); setTimeout(()=>on.forEach(n=>removeEventListener(n,stop,true)),520);
 }
 // The tab pulled up stops where the list stands whole, however long the pull: until the finger is off and the page rests, the page ends there.
 function listHold(on){
