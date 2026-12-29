@@ -27,7 +27,7 @@ function tmEvening(){
   const on={}, out=[]; // only at these turns can anything change, so nothing in between is looked at
   [...turns].sort((a,b)=>a-b).forEach(ms=>{
     const live=new Set();
-    tmDealsAt(new LIDate(ms)).forEach(d=>{ live.add(d.id); if(!on[d.id]) out.push(on[d.id]=Object.assign(d,{from:ms,to:end})); });
+    tmDealsAt(new LIDate(ms)).forEach(d=>{ live.add(d.id); if(!on[d.id]) out.push(on[d.id]=Object.assign(d,{from:ms,to:end+864e5})); }); // still on where the handle ends: its end lies beyond, or the last hour would be dark
     Object.keys(on).forEach(id=>{ if(!live.has(on[id].id)){ on[id].to=ms; delete on[id]; } });
   });
   return out;
@@ -417,7 +417,8 @@ function isleGo(name){ // a town: from the map in one flight, from a sign on the
   isle.close=isle.asked=name; if(isle.mid) isleZoomGo(0,isleSpot(name)+isle.W/2); else if(!isle.at){ isle.last=name; isleZoomGo(0,isleSpot(name)+isle.W/2); } else isleRideTo(name); isleKeep();
 }
 function isleOnward(){ if(isle.road) isleGo(isle.at); }
-function isleWhole(){ if(isle.mid) return isleZoomGo(1); if(isle.at){ isle.last=(isle.beyond||'')[0]==='='?isle.beyond.slice(1):isle.at; isle.close=''; isleZoomGo(1); } else isleGo(isle.last||tonightTown(isle.live)); setTimeout(isleSaying,60); } // the whole South Fork, and back to the road
+function isleWhole(all){ // out: from a street to the middle view, from there (or tapped twice) to the whole South Fork; from there back to the road
+  if(isle.mid) return isleZoomGo(1); if(isle.at&&!all) return isleZoomGo(.5); if(isle.at){ isle.last=(isle.beyond||'')[0]==='='?isle.beyond.slice(1):isle.at; isle.close=''; isleZoomGo(1); } else isleGo(isle.last||tonightTown(isle.live)); setTimeout(isleSaying,60); }
 function isleKeep(){ if(isle.close) try{ localStorage.setItem('dt_town',isle.close); }catch(e){} } // this phone begins where somebody was last
 function isleRedo(){ buildFilters(); drawFeed(); }
 /* ---- words on the drawing ---- */
@@ -1440,11 +1441,11 @@ function isleHints(asked){
 function isleWalk(){ // five times a second: does the map stand still, and what has been done
   const H=isle.hint; if(!H) return; H.run=setTimeout(isleWalk,200); const D=H.did, whole=isleWhole1()&&!isle.mid, here=document.getElementById('screenDiner').classList.contains('active'), sheet=!!document.querySelector('#pvSheet.on,#tourOv.show');
   if(isle.card) D.house=H.met=true; else if(H.met) D.card=true; if(sheet&&H.met) D.card=true; if(listUp) D.list=true; if(!isle.card&&!isleLit().length) D.house=D.card=true; // no lights on: nothing to say about them
-  if(H.was!==whole||isle.v!==undefined||isle.closing){ H.was=whole; H.for=0; } if(++H.for>2){ if(!whole){ if(H.out) D.far=true; H.in=true; } else if(H.in||H.steps[H.n]==='far') H.out=true; } // out to all towns, and into one again
+  if(H.was!==whole||isle.v!==undefined||isle.closing){ H.was=whole; H.for=0; } if(++H.for>2){ if(isle.mid) H.out=true; else if(!whole){ if(H.out) D.far=true; H.in=true; } else if(H.in||H.steps[H.n]==='far') H.out=true; } // out to all towns, and into one again
   if(D[H.steps[H.n]]&&(isle.t.busy||isle.t.down)&&!isle.t.nudge) return void(H.el&&isleHintOff()); // the hand is still at it
   if(D[H.steps[H.n]]){ isleHintOff(); H.calm=0; while(D[H.steps[H.n]]) H.n++; if(H.n>=H.steps.length){ isleHintEnd(); return; } }
   const now=performance.now(); if(isle.held||isle.t.down||isle.t.busy&&!isle.t.nudge||isle.v!==undefined||isle.closing) H.quiet=H.stir=now; // nothing is said while something is pulled or slid
-  const k=H.steps[H.n], free=here&&now-H.stir>300&&!isle.t.down&&!sheet&&!listUp&&!isle.held&&!isle.closing&&isle.v===undefined&&!(isle.zoom&&isle.zoom.busy)&&(k==='card')===!!isle.card&&(!isle.t.busy||isle.t.nudge)&&(k!=='house'||isleHintSees());
+  const k=H.steps[H.n], free=here&&!(k==='far'&&isle.mid)&&now-H.stir>300&&!isle.t.down&&!sheet&&!listUp&&!isle.held&&!isle.closing&&isle.v===undefined&&!(isle.zoom&&isle.zoom.busy)&&(k==='card')===!!isle.card&&(!isle.t.busy||isle.t.nudge)&&(k!=='house'||isleHintSees());
   if(k==='house'&&H.wait<1e3&&!free&&!H.went&&here&&!isle.mid&&!isleWhole1()&&now-H.stir>300&&!isleHintSees()){ H.went=true; const h=isleHintHouse(); if(h&&h.want) isleGo(h.town); } // asked for, and no such house in sight: over to one
   if(!free){ H.calm=0; if(H.el) isleHintOff(); return; }
   if(!H.el){ if(now-H.quiet>=(!H.on?1e4:k==='far'&&isleVeiled()?5000:H.wait)&&++H.calm>3) isleHintOn(H); return; } // a guest reads first why the houses stay as they are
@@ -1452,9 +1453,9 @@ function isleWalk(){ // five times a second: does the map stand still, and what 
 }
 function isleHintSay(H){
   const k=H.steps[H.n], X=ISLE_WALK[lang]||ISLE_WALK.en, town=k==='far'&&isleWhole1()&&!isle.mid, last=H.n===H.steps.length-1&&(k!=='far'||town); H.says=lang+town+(k==='house'&&isleHintDay()); H.at='';
-  H.el.innerHTML=`<p>${esc(X[town?'town':k==='house'&&isleHintDay()?'day':k]+(k==='pull'&&isle.t.shut?X.free:''))}</p><div><small>${H.n+1} / ${H.steps.length}</small>${town?'':`<button type="button" class="skip">${esc(t('tourSkip'))}</button>`}<button type="button" class="next">${esc(t(last?'tourGo':'tourNext'))}</button></div>`;
+  H.el.innerHTML=`<p>${esc(X[town?'town':k==='house'&&isleHintDay()?'day':k]+(k==='pull'&&isle.t.shut?X.free:''))}</p><div><small>${H.n+1+(town||H.n>H.steps.indexOf('far')?1:0)} / ${H.steps.length+1}</small>${town?'':`<button type="button" class="skip">${esc(t('tourSkip'))}</button>`}<button type="button" class="next">${esc(t(last?'tourGo':'tourNext'))}</button></div>`;
   const skip=H.el.querySelector('.skip'); if(skip) skip.onclick=()=>isleHintEnd();
-  H.el.querySelector('.next').onclick=()=>{ if(k==='pull'){ isle.t.touched=true; return islePull(isle.t.from+3*36e5); } if(k==='far') return isleWhole(); if(k==='card') return isleShut(); if(k==='list') return isleHintEnd(); const h=isleHintHouse(); if(h) isleOpen(h.rid); else H.did.house=H.did.card=true; };
+  H.el.querySelector('.next').onclick=()=>{ if(k==='pull'){ isle.t.touched=true; return islePull(isle.t.from+3*36e5); } if(k==='far') return isleWhole(true); if(k==='card') return isleShut(); if(k==='list') return isleHintEnd(); const h=isleHintHouse(); if(h) isleOpen(h.rid); else H.did.house=H.did.card=true; };
 }
 const isleHintDay=()=>isle.el.classList.contains('light'); // by day one sees no lights
 function isleHintSees(){ // a house with a deal, whole in the picture
