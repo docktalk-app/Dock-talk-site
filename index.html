@@ -5402,7 +5402,7 @@ function ensurePdfJs(){
 // PDF -> text. Real text layer when there is one (exact), otherwise render the page and OCR it. Max 10 pages.
 async function pdfToText(file,st){
   await ensurePdfJs();
-  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
   const pages=Math.min(pdf.numPages,10), out=[];
   for(let p=1;p<=pages;p++){
     st.textContent=t('scanningMenu')+' (PDF '+p+'/'+pages+')';
@@ -5432,7 +5432,7 @@ const isPdfFile=f=>f&&(f.type==='application/pdf'||/\.pdf$/i.test(f.name||''));
 // PDF -> JPEG image File(s), one per page, so a PDF can go anywhere a photo can.
 async function pdfToImageFiles(file,maxPages){
   await ensurePdfJs();
-  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
   const n=Math.min(pdf.numPages,maxPages||1), out=[];
   for(let p=1;p<=n;p++){
     const page=await pdf.getPage(p);
