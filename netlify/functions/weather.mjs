@@ -17,8 +17,8 @@ const get = async (url) => {
 export default async () => {
   const [now, plan] = await Promise.all([get(ASK.now), get(ASK.hours)]);
   const body = {
-    now: now && now.textDescription ? { text: now.textDescription, at: now.timestamp, wind: ((now.windSpeed && now.windSpeed.value) || 0) * 0.621 } : null,
-    hours: ((plan && plan.periods) || []).slice(0, 48).map((p) => ({ at: p.startTime, text: p.shortForecast, wind: Math.max(...(String(p.windSpeed).match(/\d+/g) || [6])) })),
+    now: now && now.textDescription ? { text: now.textDescription, at: now.timestamp, wind: ((now.windSpeed && now.windSpeed.value) || 0) * 0.621, temp: now.temperature && Number.isFinite(now.temperature.value) ? Math.round(now.temperature.value * 1.8 + 32) : null } : null,
+    hours: ((plan && plan.periods) || []).slice(0, 48).map((p) => ({ at: p.startTime, text: p.shortForecast, wind: Math.max(...(String(p.windSpeed).match(/\d+/g) || [6])), temp: p.temperature })),
   };
   const keep = body.now || body.hours.length ? 600 : 60;
   return new Response(JSON.stringify(body), { headers: {
