@@ -43,7 +43,7 @@ try{ if(sessionStorage.getItem('dt_in')){ const b=document.getElementById('bk');
 <div class="wrap">
   <a class="back" href="index.html">← Back to Dock Talk</a>
   <h1>Privacy Policy</h1>
-  <div class="updated">Last updated: December 28, 2026</div>
+  <div class="updated">Last updated: December 29, 2026</div>
 
   <p>Dock Talk LLC ("Dock Talk," "we," "us," "our") operates the Dock Talk website and app at docktalk.chat, connecting diners with restaurant specials in the South Fork of New York and, as we expand, other regions. This policy explains what we collect, why, and how you can control it. It applies to the full app — diner accounts, restaurant accounts, and the public specials feed — not just the sign-up forms.</p>
   <p style="font-style:italic;">Dock Talk is operated by Dock Talk LLC, a New York limited liability company.</p>
@@ -52,7 +52,7 @@ try{ if(sessionStorage.getItem('dt_in')){ const b=document.getElementById('bk');
   <p>If you create a diner account: your name, email address, town, and a password (stored securely — we never see or store your password in readable form; it is hashed by our authentication provider). If you favorite restaurants, we store which restaurants you've favorited against your account. For every account we also keep when it last logged in.</p>
   <p>If you create a restaurant account: your name, restaurant name, town, phone number, email address, and password, plus anything you choose to add to your restaurant profile — hours, address, menu text, photos you upload, and the specials you post (text, time slot, expiration, and an optional photo).</p>
   <p><strong>If you turn on notifications:</strong> the address your phone or browser gives us to send them to, your account and email, which notifications you chose, and your phone's time zone, so we can keep quiet hours. You can turn them off at any time.</p>
-  <p id="statistics" style="scroll-margin-top:calc(72px + env(safe-area-inset-top))"><strong>Our own statistics.</strong> We count how Dock Talk is used, so we know what to make better: which screens, restaurants, photos and deals are seen or opened and for how long, how far down the list you go, which towns, times and filters are picked, taps on a phone number or on directions, favorites, the thumbs up or down you give a deal, shares, putting Dock Talk on your Home Screen, and errors. For restaurants we also count what they open and save on their own pages, and which restaurant it was. Restaurants don't see the thumbs, only we do.</p>
+  <p id="statistics" style="scroll-margin-top:calc(72px + env(safe-area-inset-top))"><strong>Our own statistics.</strong> We count how Dock Talk is used, so we know what to make better: which screens, restaurants, photos and deals are seen or opened and for how long, how far down the list you go, which towns, times and filters are picked, taps on a phone number, on directions or on a restaurant's website, favorites, the thumbs up or down you give a deal, shares, putting Dock Talk on your Home Screen, and errors. For restaurants we also count what they open and save on their own pages, and which restaurant it was. Restaurants don't see the thumbs, only we do.</p>
   <p>With it goes a random number your browser or phone made for this, your language and time zone, the kind and width of your screen, whether you've been here before, whether you opened Dock Talk from your Home Screen, whether you're logged in as a guest or a restaurant, and where you came from, such as a link on Instagram. No name and no email, and we never ask your phone where you are. We don't use ad trackers and we don't sell any of it. We may tell a restaurant or a local partner how many people opened a page, called or asked for directions, never who. You can switch this off right here, for this phone or browser:</p>
   <p class="stat"><button type="button" id="statBtn" role="switch" aria-checked="true" aria-labelledby="statWord"><i></i></button> <span id="statWord">Count my visits</span></p>
 
@@ -76,9 +76,11 @@ try{ if(sessionStorage.getItem('dt_in')){ const b=document.getElementById('bk');
   <h2>How long we keep it</h2>
   <ul>
     <li>Your account and your favorites: until you delete your account. Then they go at once.</li>
+    <li>What we save for your notifications: until you turn them off in Dock Talk or delete your account.</li>
     <li>A restaurant's page and deals: until the restaurant deletes them or its account.</li>
     <li>Its photos: until it deletes its account, also when it takes one off its page sooner.</li>
     <li>What a restaurant has typed but not saved yet: only in its own browser. It goes when it's saved or when they sign out, and after seven days it doesn't come back.</li>
+    <li>What somebody types at the front door before they have an account: only in their own browser. After two weeks it doesn't come back.</li>
     <li>Emails and reports you send us: in our mailbox, for as long as we need them to answer and to look after the site.</li>
     <li>Our statistics: for as long as Dock Talk runs, with no name in them.</li>
     <li>Our providers may keep their own logs and backups a little longer, for security.</li>
