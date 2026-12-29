@@ -1164,7 +1164,41 @@ html[data-theme] .zu .tmc b{font-size:14.5px;letter-spacing:-.2px}
 html[data-theme] .zu .tmc:after{right:0;top:15px}
 html[data-theme] .zu-list:before{left:88.5px}
 /* the restaurant's own page: one calm screen, today first, everything else a tap behind it */
-#screenDashboard .dash-header{margin-bottom:18px;}
+#screenDashboard .inner{padding-bottom:28px;}
+html{--hq-key:#DDE1E6;} html[data-theme="dark"]{--hq-key:#2B2F35;}
+/* its own house over everything: the lights are on when something is on */
+html[data-theme] body #screenDashboard .dash-header{position:relative;display:block;margin:-32px -24px 6px;padding:139px 24px 11px;border:0;background:#39424C;color:#fff;overflow:hidden;}
+#hqHouse{position:absolute;inset:0 0 auto;width:100%;height:134px;}
+#screenDashboard .dash-header>div{position:relative;min-width:0;}
+html[data-theme] body #screenDashboard .dash-header .page-title{font:600 27px/1.15 'Newsreader',serif!important;letter-spacing:-.3px;margin:0;color:#fff;overflow-wrap:anywhere;}
+html[data-theme] body #screenDashboard .dash-header #dashTown{font-size:14.5px!important;line-height:1.35;color:#d9dee4!important;}
+#hqNext:not(:empty){padding:10px 0 14px;border-bottom:1px solid var(--line);}
+.hq-say{font:600 19px/1.3 'Newsreader',serif;margin:0 0 10px;text-wrap:pretty;overflow-wrap:break-word;} .hq-say i{font-style:normal;color:var(--accent);white-space:nowrap;} html[data-theme] body .hq-say{font-family:'Newsreader',serif!important;} html[data-theme] body .hq-say small{display:block;font:400 15px/1.4 'Libre Franklin',sans-serif;color:var(--muted);margin-top:2px;}
+.hq-go{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;} .hq-go .btn{flex:1 1 10em;width:auto;margin:0;}
+.hq-row{border-bottom:1px solid var(--line);}
+.hq-line{display:flex;align-items:center;gap:12px;min-height:66px;}
+.hq-t{flex:1 1 0;min-width:0;min-height:66px;padding:9px 0;border:0;background:none;color:var(--ink);font:400 15px/1.35 'Libre Franklin',sans-serif;text-align:left;cursor:pointer;}
+.hq-t b{display:block;font-size:18px;font-weight:700;line-height:1.3;overflow-wrap:break-word;} .hq-t b i{font-style:normal;color:var(--accent);white-space:nowrap;}
+.hq-t span{color:var(--muted);}
+.hq-x{flex:none;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;background:none;color:var(--ink);font:600 15px/1.2 'Libre Franklin',sans-serif;cursor:pointer;} .hq-x:disabled{opacity:.5;}
+.hq-in{animation:hqIn .5s cubic-bezier(.2,.8,.2,1) both;} @keyframes hqIn{from{opacity:0;transform:translateY(-14px);}}
+.hq-d{padding:2px 0 14px;} .hq-step{display:flex;align-items:center;gap:10px;}
+.hq-step button{flex:none;width:60px;height:56px;border:0;border-radius:16px;background:var(--hq-key);color:var(--ink);font:500 30px/1 'Libre Franklin',sans-serif;cursor:pointer;touch-action:manipulation;}
+.hq-step output{flex:1 1 auto;min-width:3.4em;text-align:center;font:600 34px/1.1 'Newsreader',serif;font-variant-numeric:lining-nums tabular-nums;} html[data-theme] body .hq-step output{font-family:'Newsreader',serif!important;}
+.hq-d .btn{margin:10px 0 0;}
+.hq-again{padding:14px 0 0;} .hq-again p{margin:0;font-size:15px;color:var(--muted);} .hq-chips{display:flex;gap:8px;margin:6px -24px 0;padding:2px 24px 4px;overflow-x:auto;scrollbar-width:none;scroll-padding:24px;} .hq-chips::-webkit-scrollbar{display:none;}
+.hq-chips button{flex:none;max-width:78vw;min-height:46px;padding:8px 16px;border:1.5px solid var(--line);border-radius:999px;background:none;color:var(--ink);font:600 15px/1.25 'Libre Franklin',sans-serif;text-align:left;cursor:pointer;} .hq-chips button:disabled{opacity:.5;}
+.hq-like{margin-top:10px;} .hq-like:empty{display:none;} .hq-like i{font-style:normal;color:var(--accent);}
+.btn.hq-add{margin:16px 0 4px;min-height:56px;font-size:17px;} html[data-theme] body .btn.hq-add.ghost{background:none;color:var(--ink);border:1.5px solid var(--ink);}
+.hq-doors .dh-go{min-height:56px;}
+html[data-theme] body #dashTabWeek h2,html[data-theme] body #dashTabPage h2{display:none;}
+.hq-nums{margin:0 0 10px;}
+#stepPending{overflow:hidden;padding-top:0!important;} #hqPorch{display:block;width:calc(100% + 56px);height:190px;margin:0 -28px 18px;}
+html[data-theme] body #stepPending h2{font:600 25px/1.2 'Newsreader',serif!important;margin:0 0 8px;text-wrap:balance;} #stepPending p{font-size:16px;line-height:1.5;color:var(--muted);margin:0;}
+#hqPDeal:not(:empty){margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line);} html[data-theme] body #hqPDeal b{display:block;font-size:18px;line-height:1.3;color:var(--ink);} #hqPDeal b i{font-style:normal;color:var(--accent);} #hqPDeal span{font-size:15px;color:var(--muted);}
+#stepSignup.short [data-door],#stepSignup.short .r-sub{display:none!important;}
+.hq-put{display:flex;gap:10px;align-items:stretch;} .hq-put .btn{flex:1 1 auto;margin:0!important;min-height:58px;font-size:17px;}
+.hq-cam{flex:none;display:grid;place-items:center;width:72px;min-height:58px;border:0;border-radius:18px;background:var(--hq-key) center/cover;color:var(--ink);cursor:pointer;} .hq-cam svg{width:26px;height:26px;}
 .dh{padding:20px 0 22px;border-top:1px solid var(--line);}
 html[data-theme] body #screenDashboard .dh h2,html[data-theme] body .dh-top h2{font:600 24px/1.2 'Newsreader',serif!important;letter-spacing:-.2px;margin:0 0 10px;}
 .dh-p{font-size:15px;line-height:1.5;color:var(--muted);margin:12px 0 0;}
@@ -1728,38 +1762,31 @@ try{ const e=document.getElementById('isle'), v=JSON.parse(localStorage.getItem(
       <div class="r-sub" data-i18n="claimSub"></div>
       <div class="r-sub" id="rsAuto" data-i18n="autoJoin" hidden></div>
       <div id="rsCard" hidden></div>
-      <div class="field">
+      <div class="field" data-door>
         <label data-i18n="restaurantName"></label>
         <input id="rsName" type="text" placeholder="">
       </div>
-      <div class="field">
+      <div class="field" data-door>
         <label data-i18n="yourRegion"></label>
         <select id="rsRegion" onchange="onSignupRegionChange()"></select>
       </div>
-      <div class="field">
+      <div class="field" data-door>
         <label data-i18n="yourTown"></label>
         <select id="rsTown"></select>
       </div>
       <div class="field">
         <label data-i18n="restaurantPhone"></label>
-        <input id="rsPhone" type="tel" placeholder="">
+        <input id="rsPhone" type="tel" autocomplete="tel-national" placeholder="">
       </div>
       <div class="field">
         <label data-i18n="email"></label>
-        <input id="rsEmail" type="email" placeholder="you@restaurant.com">
+        <input id="rsEmail" type="email" autocomplete="email" placeholder="you@restaurant.com">
       </div>
       <div class="field">
         <label data-i18n="password"></label>
         <div class="pw-wrap">
-          <input id="rsPassword" type="password" placeholder="••••••••">
-          <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('rsPassword',this)" data-i18n="showPw"></button>
-        </div>
-      </div>
-      <div class="field">
-        <label data-i18n="confirmPassword"></label>
-        <div class="pw-wrap">
-          <input id="rsPassword2" type="password" placeholder="••••••••">
-          <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('rsPassword2',this)" data-i18n="showPw"></button>
+          <input id="rsPassword" type="text" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('rsPassword',this)" data-i18n="hidePw"></button>
         </div>
       </div>
       <br>
@@ -1787,11 +1814,10 @@ try{ const e=document.getElementById('isle'), v=JSON.parse(localStorage.getItem(
     </div>
 
     <div class="r-card step" id="stepPending">
-      <div class="pending-box">
-        <div class="pending-icon">🌴</div>
-        <h3 data-i18n="verifiedTitle"></h3>
-        <p data-i18n="verifiedBody"></p>
-      </div>
+      <canvas id="hqPorch" aria-hidden="true"></canvas>
+      <h2 id="hqPName" role="status"></h2>
+      <p data-i18n="hqWait"></p>
+      <div id="hqPDeal"></div>
     </div>
   </div>
 </div>
@@ -1800,6 +1826,7 @@ try{ const e=document.getElementById('isle'), v=JSON.parse(localStorage.getItem(
 <div class="screen" id="screenDashboard">
   <div class="inner">
     <div class="dash-header">
+      <canvas id="hqHouse" aria-hidden="true"></canvas>
       <div>
         <span class="dash-tag" id="dashApprovedTag" data-i18n="approved"></span>
         <span class="dash-tag" id="dashAdminTag" style="display:none;background:var(--sunset);">ADMIN VIEW</span>
@@ -1816,19 +1843,20 @@ try{ const e=document.getElementById('isle'), v=JSON.parse(localStorage.getItem(
     </div>
     <div id="dashSwitchWrap"></div>
     <div id="dashHome">
-      <section class="dh" id="dhToday">
-        <h2 data-i18n="dhToday"></h2>
-        <div id="dhLive" aria-live="polite"></div>
-        <div class="field dh-say"><textarea id="tnText" rows="2" oninput="tnDraw()" onfocus="tnDraw(true);tnUp()"></textarea></div>
-        <div id="tnMore" class="dh-more" hidden></div>
-        <div class="status-msg" id="tnStatus" role="status"></div>
-        <div id="dhAgain"></div>
-        <p class="dh-p" id="dhNums" hidden></p>
-      </section>
-      <section class="dh" id="dhWeek"></section>
-      <section class="dh" id="dhPage"></section>
+      <div id="hqNext" aria-live="polite"></div>
+      <section id="dhToday"><h2 class="sr-only" data-i18n="dhToday"></h2><div id="dhLive" aria-live="polite"></div><div id="dhAgain"></div></section>
+      <button type="button" class="btn btn-sunset hq-add" id="hqAdd" onclick="hqWrite()"></button>
+      <nav class="hq-doors" id="hqDoors"></nav>
     </div>
     <div class="dh-top" id="dhTop" hidden><h2 id="dhTitle"></h2></div>
+    <div class="dh-pane" id="dashTabToday" hidden>
+      <div class="field dh-say"><textarea id="tnText" rows="2" enterkeyhint="enter" oninput="tnDraw()"></textarea></div>
+      <div class="hq-chips hq-like" id="tnLike" onmousedown="event.preventDefault()"></div>
+      <div id="tnMore" class="dh-more"></div>
+      <div class="status-msg" id="tnStatus" role="status"></div>
+    </div>
+    <div class="dh-pane" id="dashTabWeek" hidden><section id="dhWeek"></section></div>
+    <div class="dh-pane" id="dashTabPage" hidden><p class="dh-p hq-nums" id="dhNums" hidden></p><section id="dhPage"></section></div>
     <div class="dh-pane" id="dashTabStats" hidden><div id="restStats"></div></div>
     <div class="dh-pane" id="dashTabProfile" hidden>
     <div class="card os-card" id="offSeasonCard" data-part="season"></div>
@@ -2122,7 +2150,7 @@ try{ const e=document.getElementById('isle'), v=JSON.parse(localStorage.getItem(
 <script>
 /* ══════════ i18n ══════════ */
 const I18N = {
-en:{takeMe:"Take me there",takeWho:"Who’s driving?",takePick:"Pick the map you like. We’ll remember it.",takeIn:"Opens in {m}.",takeSwap:"Change",autoLeft:"One deal can post by itself until {day}, free.",autoNew:"One deal can post by itself for two weeks, free. The two weeks begin when you save it.",autoRuns:"One deal posts by itself for two weeks. Today’s deals you post by hand as ever, as many as you like.",autoOver:"Your two weeks are over. Today’s deals you post by hand as ever, as many as you like. Nothing is deleted.",autoPro:"With docktalk pro they all post by themselves again at once.",autoRests:"Paused: one at a time for now",autoKeep:"Use this one instead",autoOne:"One at a time: change the one you have, or delete it first.",autoGone:"Your two weeks are over. Please post it by hand, under Today.",autoJoin:"Post as many deals as you like, free. One of them can post by itself for your first two weeks.",autoUntil:"Posts by itself until {day}",autoRestsOver:"Paused: your two weeks are over",autoTen:"Paused: not confirmed for 10 days",autoAsk:"We ask you {day} whether it’s still on.",nearMe:"Near me",nearFar:"You're {n} miles from the nearest happy hour. Start driving!",nearFarther:"You're {n} miles from the nearest happy hour. Start packing!",nearHere:"{n} miles to the nearest happy hour, in {t}. Worth the drive!",nearDark:"{n} miles to the nearest place on docktalk, in {t}.",nearRough:"Somewhere near {t}, as far as your phone can tell.",nearOff:"Your location is off for this page. Tap any town instead.",nearLost:"Couldn't find you just now. Try again, or tap any town.",nearAway:"{n} mi",ywTitle:"Your week",ywBig:"<b>{n} people</b> looked at your page",yw7:"In the last seven days",ywSince:"All visits counted since {day}",ywMore:"{n} more than the seven before",ywFewer:"{n} fewer than the seven before",ywSame:"as many as in the seven before",ywCall:"Tapped your phone number",ywMap:"Asked for directions",ywWeb:"Opened your website",ywFav:"Have you in their favorites",ywFavN:"{n} new this week",ywWhen:"When people look",ywPeak:"Most often between {a} and {b}, so have your special up before then.",ywDeal:"What they tapped most",ywLittle:"It was a quiet week",ywEarly:"It's still early",ywLittleP:"A fresh special brings people in.",ywPost:"Post today's special",ywRow:"{n} people this week",ywOpened:"opened {n} times",drEntry:"Run a restaurant? See your house",drTitle:"This house is free.",drSub:"Type your name on the card and the lights go on.",drNamePh:"Your restaurant",drDealPh:"Tonight's special",drPhoto:"Your photo",drGo:"Put it on docktalk",drNote:"Free to post. We check every restaurant by hand, then your house goes on the map.",drKnown:"{name} is already on docktalk.",drFirst:"The first one in {t}!",drMaybe:"{name} is already on docktalk. Is that you?",drNoLogin:"No login yet? Write to us",drEdit:"Change",tabProfile:"Profile",dealNo:"Deal {n}",tnSlow:"Still loading…",website:"Website",dhReachWeb:"Phone, address and website",webBad:"That's not a web address guests can open. It should look like this: example.com",webNone:"no website yet",hrBarQ:"Separate bar hours",hrTwoQ:"Closes mid-day (two shifts)",hrOff:"Closed",hrAgain:"Reopens",hrBarTo:"Bar until",hrOpt:"optional",dhToday:"Today",dhWeek:"Every week",dhPage:"Your page",dhAskDay:"What's on today?",dhAskNight:"What's on tonight?",dhAskMore:"Anything else?",dhEg:"Fluke tacos and a beer, $19",dhPost:"Post it",dhPosting:"Posting…",dhUntilClose:"Stays up until you close, {t}.",dhUntil:"Stays up until {t}.",dhFromUntil:"Goes up at {a}, stays until {t}.",dhNoEnd:"Stays up until you take it down.",dhTomorrow:"{t} tomorrow",dhPlain:"{t}",dhTime:"Change",dhFrom:"From",dhTo:"Until",dhNow:"Right away",dhPhoto:"Add a photo",dhPhotoNo:"Leave the photo out",dhSee:"See it first",dhSaveIt:"Save it",dhNever:"Never mind",dhHint:"The first line is the headline. More lines show when somebody taps it.",dhPausesOn:"Pauses {day}",wkAsk:"What comes back every week?",wkEg:"Taco Tuesday\nFish, pork or mushroom, 3 for $12",wkDays:"On",wkAny:"Every day",wkFromTo:"From {a} to {b}.",wkFromClose:"From {a} until you close.",wkOpenTo:"From opening to {b}.",wkAllDay:"All day, as long as you are open.",wkOpens:"When you open",wkCloses:"When you close",wkSetTime:"Set a time",wkSave:"Put it up every week",wkDay:"Pick at least one day.",wkTimes:"When does it start and end?",dhGuest:"See it as a guest",dhOut:"Sign out",dhMore:"Add another restaurant",dhLiveNow:"On docktalk now",dhUpAt:"Goes up at {t}",dhTillX:"until {t}",dhChange:"Change",dhDown:"Take it down",dhDowned:"Taken down: {d}",dhBackUp:"Put it back",dhAgain:"Post again",dhLast:"{d}, {day}",dhNums:"In the last {w} your page was opened <b>{n} times</b>.",dhNumsC:"Call or Directions was tapped <b>{c} times</b>.",dhNums1:"Call or Directions was tapped <b>once</b>.",dhWk1:"seven days",dhWk2:"two weeks",dhWkNone:"Taco Tuesday, happy hour, Sunday brunch: write it once, it comes back every week.",dhWkAdd:"Add one for every week",dhAllGood:"All on. We ask you again {day}.",dhOneOff:"{n} paused. Nobody sees it.",dhSomeOff:"{n} paused. Nobody sees them.",dhDue:"Still on? If nobody says so, they pause {day}.",dhYesAll:"Yes, all still on",dhYes:"Still on",dhSaving:"Saving…",dhPaused:"Paused",dhSwOff:"Turned off",dhTurnOff:"Turn it off",dhDelete:"Delete it",dhSure:"Really delete it?",dhNot:"Not saved. Please try again.",dhHalf:"Not saved yet",dhMenu:"Menu",dhDishes:"{n} dishes",dhDish1:"1 dish",dhMenus:"{m} menus, {n} dishes",dhHours:"Hours",dhClosedT:"Closed today",dhToSet:"Not filled in yet",dhReach:"Phone and address",dhPhotos:"Photos",dhSeason:"Closed for the season",dhNo:"No",dhYesBack:"Yes, back around {m}",dhYesPlain:"Yes",dhAcct:"Alerts, password, account",dhOpenTil:"Open until {t}",dhOpenAt:"Opens at {t}",dhClosedNow:"Closed now",dhEditSp:"Change today's special",dhEditWk:"Change this deal",dhNewWk:"A deal for every week",acctEnded:"You were signed out.",acctMissing:"Your account didn't load.",acctAgain:"Try again",tourStep:"Step {n} of {t}",tabToday:"Today",tabWeek:"Auto",tabMenu:"Menu",tabInfo:"Info",taMore:"Expand ⤢",taLess:"Collapse",osTitle:"Gone for the season?",osSub:"Flip this when the umbrellas come in. Your deals hide, your page stays up, and your fans get a heads-up when you're back.",osBack:"Back around",osBackNone:"Not sure yet",osSign:"Your sign on the door",osOwn:"Write your own…",osFoot:"When you flip it back off, everyone who saved you gets a \"they're back!\" notification.",osNote1:"Gone fishing. Back in {month} with the good stuff.",osNote2:"Hibernating. Wake us when the beach chairs come out.",osNote3:"Closed for the season. Save us a seat in {month}.",osSpring:"spring",osStamp:"GONE FISHING",osPing:"♡ Save it and we'll tell you the day they reopen.",osSaved:"Saved.",osNeedsDb:"Couldn't save. The database needs a quick update first.",ownRestQ:"Own a restaurant?",ownRestGo:"Sign up here →",introLogin:"Log in",introSignup:"Create account",introRestCta:"Own a restaurant? Get listed free →",legalPrivacy:"Privacy",legalTerms:"Terms",legalHelp:"Help",rpBtn:"Report this deal",voteYes:"I like this deal",voteNo:"Not for me",rpTitle:"What's wrong with this deal?",rp1:"It's no longer on",rp2:"The price or time is wrong",rp3:"It's offensive or doesn't belong here",rp4:"Something else",rpReady:"Your email is ready. Add anything you like.",rpNoMail:"No mail app on this phone? Copy both and send them from anywhere.",rpSend:"Write the email",rpTo:"To",rpMsg:"Message",rpCopy:"Copy",rpCopied:"Copied",rpClose:"Close",aboutIntro:"Our story",aboutLink:"About docktalk",saveChanges:"Save changes",showsUnder:"Shows up under",pickOneSlot:"Pick at least one so diners can find this.",notSavedDeal:"Not saved: this account is not allowed to change that deal.",dealGone:"Not saved. This deal isn't there any more, or this login may not change it. What you wrote is still here.",region:"Guanacaste, Costa Rica",heroTitle:"Today's specials, <em>all in one place.</em>",gwRulesT:"Giveaway rules",gwR1:"<b>No purchase necessary.</b> Entry is free.",gwR2:"<b>How to enter.</b> Log in to your Dock Talk account from the Dock Talk app on your Home Screen before 11:59 PM Eastern on December 5, 2026. One entry per account. Logging in from a web browser does not count.",gwR3:"<b>Who can enter.</b> Open to US residents 13 or older with a Dock Talk account. If a winner is under 18, a parent or guardian must claim the prize. The winner must be able to use the gift card on the South Fork; if not, or if we can't confirm an entry is genuine, we draw again.",gwR4:"<b>Bonus entry.</b> Share the giveaway post publicly and tag @docktalk.chat on Instagram, then message us the email on your Dock Talk account. We add one bonus entry to accounts that have entered. One bonus per account, so the most you can have is 2 entries. Sharing is optional and is not required to enter.",gwR5:"<b>Prize.</b> One $25 gift card.",gwR6:"<b>Winner.</b> One winner is picked at random from all entries on December 6, 2026, and contacted at the email on their account. If we can't reach them within 7 days, we draw again.",gwR7:"<b>Sponsor.</b> Dock Talk LLC. We use your email only to run the drawing and contact the winner. This giveaway is not sponsored, endorsed or administered by Apple, Google or Instagram.",gwGotIt:"Got it",gwToastT:"You're entered in the $25 giveaway",gwToastS:"Drawing Dec 6. Good luck!",gwIntroT:"Giveaway · ends Dec 5",gwIntroS:"Win a $25 gift card",gwSt1:"Add docktalk to your Home Screen",gwSt2:"Create a free account or log in",gwSt3:"You're entered. One winner drawn Dec 6.",gwFine:"Free to enter. One entry per account.",gwSeeRules:"See rules",gwRulesShort:"Rules",gwBarLogin:"Log in to enter the giveaway",gwBarSignup:"Create an account to enter the giveaway",gwBarSub:"You opened docktalk from your Home Screen. Drawing Dec 6.",pvBanner:"Viewing as a diner — tap to go back to your dashboard",exploreTitle:"All restaurants",exploreSub:"Every restaurant on docktalk in this region.",viewAsDiner:"View as diner",sameMonFri:"Same Mon–Fri",sameSatSun:"Same Sat–Sun",sameEvery:"Same every day",backAdmin:"Back to admin",backDash:"Back to dashboard",cancelBtn:"Cancel",prevDeal:"Previous deal",nextDeal:"Next deal",stNew:"new",stEmpty:"No data yet for this range.",stLoading:"Loading…",
+en:{takeMe:"Take me there",takeWho:"Who’s driving?",takePick:"Pick the map you like. We’ll remember it.",takeIn:"Opens in {m}.",takeSwap:"Change",autoLeft:"One deal can post by itself until {day}, free.",autoNew:"One deal can post by itself for two weeks, free. The two weeks begin when you save it.",autoRuns:"One deal posts by itself for two weeks. Today’s deals you post by hand as ever, as many as you like.",autoOver:"Your two weeks are over. Today’s deals you post by hand as ever, as many as you like. Nothing is deleted.",autoPro:"With docktalk pro they all post by themselves again at once.",autoRests:"Paused: one at a time for now",autoKeep:"Use this one instead",autoOne:"One at a time: change the one you have, or delete it first.",autoGone:"Your two weeks are over. Please post it by hand, under Today.",autoJoin:"Post as many deals as you like, free. One of them can post by itself for your first two weeks.",autoUntil:"Posts by itself until {day}",autoRestsOver:"Paused: your two weeks are over",autoTen:"Paused: not confirmed for 10 days",autoAsk:"We ask you {day} whether it’s still on.",nearMe:"Near me",nearFar:"You're {n} miles from the nearest happy hour. Start driving!",nearFarther:"You're {n} miles from the nearest happy hour. Start packing!",nearHere:"{n} miles to the nearest happy hour, in {t}. Worth the drive!",nearDark:"{n} miles to the nearest place on docktalk, in {t}.",nearRough:"Somewhere near {t}, as far as your phone can tell.",nearOff:"Your location is off for this page. Tap any town instead.",nearLost:"Couldn't find you just now. Try again, or tap any town.",nearAway:"{n} mi",ywTitle:"Your week",ywBig:"<b>{n} people</b> looked at your page",yw7:"In the last seven days",ywSince:"All visits counted since {day}",ywMore:"{n} more than the seven before",ywFewer:"{n} fewer than the seven before",ywSame:"as many as in the seven before",ywCall:"Tapped your phone number",ywMap:"Asked for directions",ywWeb:"Opened your website",ywFav:"Have you in their favorites",ywFavN:"{n} new this week",ywWhen:"When people look",ywPeak:"Most often between {a} and {b}, so have your special up before then.",ywDeal:"What they tapped most",ywLittle:"It was a quiet week",ywEarly:"It's still early",ywLittleP:"A fresh special brings people in.",ywPost:"Post today's special",ywRow:"{n} people this week",ywOpened:"opened {n} times",drEntry:"Run a restaurant? See your house",drTitle:"This house is free.",drSub:"Type your name on the card and the lights go on.",drNamePh:"Your restaurant",drDealPh:"Tonight's special",drPhoto:"Your photo",drGo:"Put it on docktalk",drNote:"Free to post. We check every restaurant by hand, then your house goes on the map.",drKnown:"{name} is already on docktalk.",drFirst:"The first one in {t}!",drMaybe:"{name} is already on docktalk. Is that you?",drNoLogin:"No login yet? Write to us",drEdit:"Change",tabProfile:"Profile",dealNo:"Deal {n}",tnSlow:"Still loading…",website:"Website",dhReachWeb:"Phone, address and website",webBad:"That's not a web address guests can open. It should look like this: example.com",webNone:"no website yet",hrBarQ:"Separate bar hours",hrTwoQ:"Closes mid-day (two shifts)",hrOff:"Closed",hrAgain:"Reopens",hrBarTo:"Bar until",hrOpt:"optional",dhToday:"Today",hqTill:"until {t}",hqLine:"{n} is in line.",hqWait:"We look at every place by hand, usually within a few hours. Keep this page or come back later: the lights go on right here.",hqThen:"First up when you’re in:",hqIn:"You’re in!",hqTillClose:"until you close at {t}",hqNoEnd:"until you take it off",hqFrom:"{a} to {t}",hqMeal:"Pick a meal",hqDone:"Done",hqOut:"Sold out",hqLess:"A dollar less",hqMore:"A dollar more",hqSave:"Save {p}",hqWords:"Words, photo, hours",hqOff:"{d} is off.",hqBack:"Put it back",hqAgain:"One tap and it’s on again",hqWrote:"From your email of {t}. Nobody sees it yet.",hqPutOn:"Put it on",hqNot:"Not this",hqReady:"Ready. Nobody sees it yet.",hqSleep:"{n} of your weekly deals fell asleep.",hqSleep1:"“{d}” fell asleep.",hqStill:"Wake them all",hqStill1:"Wake it up",hqLook:"Let me look",hqHours:"When are you open?",hqHours2:"Then your specials end by themselves at closing time.",hqHoursGo:"Set hours",hqAsleep:"{n} asleep",hqOn:"{n} on",hqNone:"none yet",hqPage:"Menu, hours, photos",hqGap:"1 thing to fill in",hqGaps:"{n} things to fill in",hqChange:"Change it",dhWeek:"Every week",dhPage:"Your page",dhAskDay:"What's on today?",dhAskNight:"What's on tonight?",dhAskMore:"Anything else?",dhEg:"Fluke tacos and a beer, $19",dhPost:"Post it",dhPosting:"Posting…",dhUntilClose:"Stays up until you close, {t}.",dhUntil:"Stays up until {t}.",dhFromUntil:"Goes up at {a}, stays until {t}.",dhNoEnd:"Stays up until you take it down.",dhTomorrow:"{t} tomorrow",dhPlain:"{t}",dhTime:"Change",dhFrom:"From",dhTo:"Until",dhNow:"Right away",dhPhoto:"Add a photo",dhPhotoNo:"Leave the photo out",dhSee:"See it first",dhSaveIt:"Save it",dhNever:"Never mind",dhHint:"The first line is the headline. More lines show when somebody taps it.",dhPausesOn:"Pauses {day}",wkAsk:"What comes back every week?",wkEg:"Taco Tuesday\nFish, pork or mushroom, 3 for $12",wkDays:"On",wkAny:"Every day",wkFromTo:"From {a} to {b}.",wkFromClose:"From {a} until you close.",wkOpenTo:"From opening to {b}.",wkAllDay:"All day, as long as you are open.",wkOpens:"When you open",wkCloses:"When you close",wkSetTime:"Set a time",wkSave:"Put it up every week",wkDay:"Pick at least one day.",wkTimes:"When does it start and end?",dhGuest:"See it as a guest",dhOut:"Sign out",dhMore:"Add another restaurant",dhLiveNow:"On docktalk now",dhUpAt:"Goes up at {t}",dhTillX:"until {t}",dhChange:"Change",dhDown:"Take it down",dhDowned:"Taken down: {d}",dhBackUp:"Put it back",dhAgain:"Post again",dhLast:"{d}, {day}",dhNums:"In the last {w} your page was opened <b>{n} times</b>.",dhNumsC:"Call or Directions was tapped <b>{c} times</b>.",dhNums1:"Call or Directions was tapped <b>once</b>.",dhWk1:"seven days",dhWk2:"two weeks",dhWkNone:"Taco Tuesday, happy hour, Sunday brunch: write it once, it comes back every week.",dhWkAdd:"Add one for every week",dhAllGood:"All on. We ask you again {day}.",dhOneOff:"{n} paused. Nobody sees it.",dhSomeOff:"{n} paused. Nobody sees them.",dhDue:"Still on? If nobody says so, they pause {day}.",dhYesAll:"Yes, all still on",dhYes:"Still on",dhSaving:"Saving…",dhPaused:"Paused",dhSwOff:"Turned off",dhTurnOff:"Turn it off",dhDelete:"Delete it",dhSure:"Really delete it?",dhNot:"Not saved. Please try again.",dhHalf:"Not saved yet",dhMenu:"Menu",dhDishes:"{n} dishes",dhDish1:"1 dish",dhMenus:"{m} menus, {n} dishes",dhHours:"Hours",dhClosedT:"Closed today",dhToSet:"Not filled in yet",dhReach:"Phone and address",dhPhotos:"Photos",dhSeason:"Closed for the season",dhNo:"No",dhYesBack:"Yes, back around {m}",dhYesPlain:"Yes",dhAcct:"Alerts, password, account",dhOpenTil:"Open until {t}",dhOpenAt:"Opens at {t}",dhClosedNow:"Closed now",dhEditSp:"Change today's special",dhEditWk:"Change this deal",dhNewWk:"A deal for every week",acctEnded:"You were signed out.",acctMissing:"Your account didn't load.",acctAgain:"Try again",tourStep:"Step {n} of {t}",tabToday:"Today",tabWeek:"Auto",tabMenu:"Menu",tabInfo:"Info",taMore:"Expand ⤢",taLess:"Collapse",osTitle:"Gone for the season?",osSub:"Flip this when the umbrellas come in. Your deals hide, your page stays up, and your fans get a heads-up when you're back.",osBack:"Back around",osBackNone:"Not sure yet",osSign:"Your sign on the door",osOwn:"Write your own…",osFoot:"When you flip it back off, everyone who saved you gets a \"they're back!\" notification.",osNote1:"Gone fishing. Back in {month} with the good stuff.",osNote2:"Hibernating. Wake us when the beach chairs come out.",osNote3:"Closed for the season. Save us a seat in {month}.",osSpring:"spring",osStamp:"GONE FISHING",osPing:"♡ Save it and we'll tell you the day they reopen.",osSaved:"Saved.",osNeedsDb:"Couldn't save. The database needs a quick update first.",ownRestQ:"Own a restaurant?",ownRestGo:"Sign up here →",introLogin:"Log in",introSignup:"Create account",introRestCta:"Own a restaurant? Get listed free →",legalPrivacy:"Privacy",legalTerms:"Terms",legalHelp:"Help",rpBtn:"Report this deal",voteYes:"I like this deal",voteNo:"Not for me",rpTitle:"What's wrong with this deal?",rp1:"It's no longer on",rp2:"The price or time is wrong",rp3:"It's offensive or doesn't belong here",rp4:"Something else",rpReady:"Your email is ready. Add anything you like.",rpNoMail:"No mail app on this phone? Copy both and send them from anywhere.",rpSend:"Write the email",rpTo:"To",rpMsg:"Message",rpCopy:"Copy",rpCopied:"Copied",rpClose:"Close",aboutIntro:"Our story",aboutLink:"About docktalk",saveChanges:"Save changes",showsUnder:"Shows up under",pickOneSlot:"Pick at least one so diners can find this.",notSavedDeal:"Not saved: this account is not allowed to change that deal.",dealGone:"Not saved. This deal isn't there any more, or this login may not change it. What you wrote is still here.",region:"Guanacaste, Costa Rica",heroTitle:"Today's specials, <em>all in one place.</em>",gwRulesT:"Giveaway rules",gwR1:"<b>No purchase necessary.</b> Entry is free.",gwR2:"<b>How to enter.</b> Log in to your Dock Talk account from the Dock Talk app on your Home Screen before 11:59 PM Eastern on December 5, 2026. One entry per account. Logging in from a web browser does not count.",gwR3:"<b>Who can enter.</b> Open to US residents 13 or older with a Dock Talk account. If a winner is under 18, a parent or guardian must claim the prize. The winner must be able to use the gift card on the South Fork; if not, or if we can't confirm an entry is genuine, we draw again.",gwR4:"<b>Bonus entry.</b> Share the giveaway post publicly and tag @docktalk.chat on Instagram, then message us the email on your Dock Talk account. We add one bonus entry to accounts that have entered. One bonus per account, so the most you can have is 2 entries. Sharing is optional and is not required to enter.",gwR5:"<b>Prize.</b> One $25 gift card.",gwR6:"<b>Winner.</b> One winner is picked at random from all entries on December 6, 2026, and contacted at the email on their account. If we can't reach them within 7 days, we draw again.",gwR7:"<b>Sponsor.</b> Dock Talk LLC. We use your email only to run the drawing and contact the winner. This giveaway is not sponsored, endorsed or administered by Apple, Google or Instagram.",gwGotIt:"Got it",gwToastT:"You're entered in the $25 giveaway",gwToastS:"Drawing Dec 6. Good luck!",gwIntroT:"Giveaway · ends Dec 5",gwIntroS:"Win a $25 gift card",gwSt1:"Add docktalk to your Home Screen",gwSt2:"Create a free account or log in",gwSt3:"You're entered. One winner drawn Dec 6.",gwFine:"Free to enter. One entry per account.",gwSeeRules:"See rules",gwRulesShort:"Rules",gwBarLogin:"Log in to enter the giveaway",gwBarSignup:"Create an account to enter the giveaway",gwBarSub:"You opened docktalk from your Home Screen. Drawing Dec 6.",pvBanner:"Viewing as a diner — tap to go back to your dashboard",exploreTitle:"All restaurants",exploreSub:"Every restaurant on docktalk in this region.",viewAsDiner:"View as diner",sameMonFri:"Same Mon–Fri",sameSatSun:"Same Sat–Sun",sameEvery:"Same every day",backAdmin:"Back to admin",backDash:"Back to dashboard",cancelBtn:"Cancel",prevDeal:"Previous deal",nextDeal:"Next deal",stNew:"new",stEmpty:"No data yet for this range.",stLoading:"Loading…",
 heroSub:"Guanacaste restaurants post their daily specials here. Follow the places you trust, hear about it first.",
 browseCta:"Browse tonight's deals",introLive:"live now",introRest:"restaurants",introTowns:"towns",ownRestaurant:"Have an account? Login →",
 tonightEyebrow:"Guanacaste · Tonight",feedTitle:"What's on right now",
@@ -2132,7 +2160,7 @@ specialsCount:"specials tonight",specialCount:"special tonight",
 emptyTitle:"Nothing here yet",emptySub:"Try a different filter, or check back later.",quietAm:"The docks are just waking up",quietDay:"A quiet moment on the docks",quietToday:"First up today at {t}:",quietTom:"First up tomorrow at {t}:",emptyTitleLate:"Even the chefs are asleep",emptySubLate:"No specials posted at this hour — check back after the sun's up.",
 hours:"Hours",location:"Location",phone:"Phone",menu:"Menu",
 notListed:"Not listed",hKitchen:"Kitchen",hKitchenCloses:"Kitchen closes",hKitchenClosed:"Kitchen closed",hBarOpen:"Bar open",hBarUntil:"Bar until",hOpen:"Open",hClosed:"Closed",hClosingSoon:"Closing soon",hCloses:"Closes",hOpens:"Opens",hReopens:"Reopens",pushAsk:"Get notified when {name} posts?",pushAskS:"We'll ping you when they post a deal or a recurring deal goes live. Quiet hours 10 PM to 9 AM.",pushOn:"Turn on alerts",pushNot:"Not now",pushGot:"Got it",pushFavs:"Favorites alerts",pushFavsS:"When a favorite posts or a recurring deal goes live",pushQuiet:"Quiet hours",pushQuietS:"No alerts 10 PM to 9 AM. Held and sent at 9 AM.",pushIos:"Add to Home Screen for alerts",pushIosS:"On iPhone, tap Share, then Add to Home Screen. Then you can turn alerts on.",pushRem:"Posting reminders",pushRemS:"If you haven't updated or confirmed a deal in 7 days",pushDenied:"Alerts are blocked in your browser settings.",pushTitle:"Notifications",cfLive:"Live",cfConfirm:"Confirm",cfStill:"Still active",cfPaused:"Paused",cfResume:"Resume",cfOff:"Off",cfAllGood:"All deals confirmed",cfNext:"Next check-in in {n} days",cfSoonT:"Still running these?",cfSoonS:"Confirm by {day} to keep them live",cfLateT:"{n} deals paused",cfLateT1:"1 deal paused",cfLateS:"Diners can't see them until you confirm",cfLateBtn:"Confirm & resume",cfSheetT:"Confirm what's live",cfSheetS:"Untick anything that's ended. Unticked deals are turned off.",cfMenuHrs:"Menu & hours",cfMenuHrsS:"Still correct",cfAllOk:"Yes, all of this is current",cfAdminT:"Confirming as admin",cfAdminS:"Confirm on their behalf",cfFor:"Confirm for {name}",cfHow:"How did they confirm?",cfText:"Text",cfCall:"Call",cfPerson:"In person",cfEmail:"Email",cfNote:"Note (optional)",cfByAdmin:"Confirmed by docktalk on {date}, by {via}",cfBulkBtn:"Confirm {n} restaurants",cfBulkS:"Confirms every live recurring deal for these restaurants.",cfEdit:"Edit",cfDoneMsg:"Confirmed.",cfByAdmin0:"Confirmed by docktalk on {date}",cfTurnOn:"Turn on",pushThis:"this restaurant",tmTime:"Time",tmOpen:"Open",tmClose:"Close",tmToday:"{t} today",tmEach:"Follows each day",tmNoHours:"Set your hours first",tmEndsAt:"Ends at close",tmStartsAt:"Starts at open",hTomorrow:"tomorrow",hSeeAll:"See all hours",hHideAll:"Hide hours",
-dinerJoin:"Get the first invite",dinerSub:"We'll tell you when restaurants near you post something good. No spam, no ads.",dinerTownHint:"We'll start with specials in your town.",dinerCta:"Join the list",restaurantInstead:"Run a restaurant?",restaurantSignIn:"Sign in as a restaurant",backToDiner:"Back to diner sign-up",dinerDoneTitle:"You're on the list",dinerDoneBody:"We'll email you when {town} restaurants start posting.",enterEmail:"Enter a valid email.",selectTown:"Select your town.",addPhoto:"Photo (optional)",choosePhoto:"Add a photo",changePhoto:"Change photo",photoHint:"A quick phone shot works better than a stock image.",forDiners:"For *diners*",forRestaurants:"For *restaurants*",welcomeBack:"Welcome back",loginSub:"Enter your email and we'll send you a magic link.",
+dinerJoin:"Get the first invite",dinerSub:"We'll tell you when restaurants near you post something good. No spam, no ads.",dinerTownHint:"We'll start with specials in your town.",dinerCta:"Join the list",restaurantInstead:"Run a restaurant?",restaurantSignIn:"Sign in as a restaurant",backToDiner:"Back to diner sign-up",dinerDoneTitle:"You're on the list",dinerDoneBody:"We'll email you when {town} restaurants start posting.",enterEmail:"Enter a valid email.",selectTown:"Select your town.",addPhoto:"Photo (optional)",choosePhoto:"Add a photo",changePhoto:"Change photo",photoHint:"A quick phone shot works better than a stock image.",forDiners:"For *diners*",forRestaurants:"For *restaurants*",welcomeBack:"Welcome back",loginSub:"Your email and your password.",
 sendCode:"Send magic link",newRestaurant:"New restaurant? ",signUp:"Learn more",
 claimSpot:"Mind if we talk about you?",claimSub:"Create your own login below — once we verify your restaurant you can start posting.",emailUsCta:"Email us to get set up",restaurantLoginCta:"Log in",restaurantSignUpCta:"Sign up",yourPhone:"Phone",restaurantPhone:"Restaurant phone",regionVT:"Stowe, VT",restaurantSignupCta:"Create restaurant account",restaurantWelcomeTitle:"Account created",restaurantWelcomeBody:"Log in anytime to check your status. Once we verify your restaurant, you'll be able to post specials right away.",restaurantWelcomeCta:"Go to log in",
 restaurantName:"Restaurant name",yourName:"Your name",town:"Town",email:"Email",
@@ -2809,7 +2837,7 @@ document.addEventListener('pointerdown',()=>{ if(gliding) gliding.skipTransition
 function goBack(){
   if(listBack()) return;
   if(window.deskBack&&deskBack()) return; // from one restaurant back to the list
-  if(dhTab!=='home'&&!dhFrom&&document.querySelector('.screen.active')?.id==='screenDashboard'){ showDashTab('home'); return; } // back to the restaurant's page first
+  if(dhTab!=='home'&&!dhFrom&&document.querySelector('.screen.active')?.id==='screenDashboard'){ showDashTab(HQ_UP[dhTab]||'home'); return; } // back to the restaurant's page first
   // The sign-in screen holds several steps that have no entry of their own (gateTrail walks them), so leaving it goes
   // to where somebody came from: the list after a tap on a heart, the opening page after its own Log in.
   if(document.querySelector('.screen.active')?.id==='screenGate'){
@@ -4067,7 +4095,7 @@ function renderPhotoThumb(){
     ? `<div class="thumb-wrap"><img src="${esc(pendingPhoto)}" alt=""><button class="thumb-x" onclick="clearPhoto()">✕</button></div>`
     : '';
   document.getElementById('photoBtnText').textContent = pendingPhoto ? t('changePhoto') : t('choosePhoto');
-  if(dhTab==='home'&&tn.open) tnMore();
+  if(dhTab==='today'&&tn.open) tnMore();
 }
 function clearPhoto(){
   pendingPhoto = null; pendingPhotoFile = null;
@@ -4253,7 +4281,7 @@ function doorPhoto(input){ const file=input.files&&input.files[0]; if(!file) ret
 function doorSignup(){
   if(!doorName()){ doorBox('drName').focus(); return; } const deal=doorBox('drDeal').value.trim();
   goScreen('screenGate'); showStep('stepSignup'); doorCalm(); const reg=doorBox('rsRegion'); if(reg.value!==region){ reg.value=region; onSignupRegionChange(); }
-  doorBox('rsName').value=doorName(); if(door.town) doorBox('rsTown').value=door.town;
+  doorBox('rsName').value=doorName(); if(door.town) doorBox('rsTown').value=door.town; doorBox('stepSignup').classList.toggle('short',!!door.town);
   const card=doorBox('rsCard'); card.hidden=false; card.innerHTML=`<canvas aria-hidden="true"></canvas><div><b>${esc(doorName())}</b><small>${esc([deal,door.town].filter(Boolean).join(' · '))}</small></div><button type="button" onclick="goBack()" data-i18n="drEdit">${esc(t('drEdit'))}</button>`; // their house comes along, lights on
   door.draw=()=>{ const c=card.querySelector('canvas'); if(window.isleLot&&c?.offsetParent) isleLot(c,1,door.kind,roadTown(door.town),doorNear(),card.querySelector('div').offsetHeight); }; door.draw(); if(window.ResizeObserver&&!door.eye) (door.eye=new ResizeObserver(()=>door.draw())).observe(card);
 }
@@ -4268,13 +4296,12 @@ async function submitRestaurantSignup(){
   const phone = document.getElementById('rsPhone').value.trim();
   const email = document.getElementById('rsEmail').value.trim();
   const password = document.getElementById('rsPassword').value;
-  const password2 = document.getElementById('rsPassword2').value;
   const st = document.getElementById('restaurantSignupStatus');
   if(!name || !rsRegion || !REGIONS[rsRegion] || !town || !email || !email.includes('@') || !password){ st.textContent=t('fillAll'); st.className='status-msg err'; return; }
   if(password.length<6){ st.textContent=t('passwordTooShort'); st.className='status-msg err'; return; }
-  if(password!==password2){ st.textContent=t('passwordMismatch'); st.className='status-msg err'; return; }
   if(!sbReady()){ st.textContent=t('loadError'); st.className='status-msg err'; return; }
-  st.textContent=t('checking'); st.className='status-msg';
+  st.textContent=t('checking'); st.className='status-msg'; joining=true;
+  try{
   const {data:signUpData, error:signUpError} = await sb.auth.signUp({email, password, options:{data:{name, town, region:rsRegion}}});
   if(signUpError){ console.error(signUpError); st.textContent=t(knownAddress(signUpError)?'emailInUse':'loadError'); st.className='status-msg err'; return; }
   // Same silent-"success"-on-existing-email behavior as diner signup — without this check, a
@@ -4285,10 +4312,13 @@ async function submitRestaurantSignup(){
   }
   const {error:insertError} = await sb.from('restaurants').insert({region:rsRegion, name, town, phone: phone||null, email, status:'pending'});
   if(insertError){ console.error(insertError); st.textContent=t('dhNot'); st.className='status-msg err'; return; }
-  await endLogin('stay');
   st.textContent='';
-  showStep('stepRestaurantWelcome');
+  if(signUpData.session){ authRouted=false; routedUid=null; await handleSession(signUpData.session); return; } // signed in already: straight to the house, nothing asked twice
+  await endLogin('stay'); showStep('stepRestaurantWelcome');
+  }finally{ joining=false; }
 }
+let joining=false; // while the account is being made, a login without a restaurant isn't a guest's
+
 
 /* ══════════ ADMIN (select any restaurant, post on its behalf; also creates unclaimed listings) ══════════ */
 // The admin's page: two files of its own, loaded only for an admin. If one doesn't come, the page before it is still there.
@@ -4585,7 +4615,7 @@ async function handleSession(session){
   if(ownerRestaurants.length) trackEvent('auth_session',{meta:{role:'owner'}});
   if(ownerRestaurants.length){
     const approved = ownerRestaurants.filter(r=>r.status==='approved');
-    if(!approved.length){ if(reading){ refreshNavLogin(); if(from==='screenFavorites') loadFavoritesScreen(); } else if(from!=='screenGate') goScreen('screenGate'); showStep('stepPending'); return; }
+    if(!approved.length){ if(reading){ refreshNavLogin(); if(from==='screenFavorites') loadFavoritesScreen(); } else if(from!=='screenGate') goScreen('screenGate'); showStep('stepPending'); hqWaits(); return; }
     if(reading){ refreshNavLogin(); if(from==='screenFavorites') loadFavoritesScreen(); return; }
     // Several restaurants on one login (and more than one usable): let them pick.
     if(ownerRestaurants.length>1 && approved.length>1){ renderOwnerPicker(); goScreen('screenPicker'); return; }
@@ -4759,12 +4789,12 @@ async function loadDashboard(){
   try{ const av=document.getElementById('dashAv'); const w=String(currentRestaurant.name||'').replace(/^the\s+/i,'').split(/\s+/).filter(Boolean); av.textContent=((w[0]||'?')[0]+((w[1]||'')[0]||'')).toUpperCase(); }catch(e){}
   renderDashSwitcher();
   dhNum=null; dhRep=null; dhGone=null; dhWait={}; dhBad={}; tn={}; specialsCache=[]; specialsOld=[]; recurringDealsCache=[]; auto=null; dhTab='home'; dhY=0; dhDraft=null; dhLost={}; wk={}; draftOn=false; ['tnText','wkText'].forEach(i=>{ document.getElementById(i).value=''; }); ['dhLive','dhAgain','dhWeek','dhPage','tnMore','restStats'].forEach(i=>{ document.getElementById(i).innerHTML=''; }); dhNumsDraw(); dhSay(''); dhHead();
-  ['dashTabStats','dashTabProfile','dashTabMenu','dashTabPost','dashTabRecurring','dhTop'].forEach(i=>{ document.getElementById(i).hidden=true; }); ['dashHome','dashSwitchWrap'].forEach(i=>{ document.getElementById(i).hidden=false; }); document.querySelector('#screenDashboard .dash-header').hidden=false; loadProfileForm(); loadMenuForm();
+  ['dashTabToday','dashTabWeek','dashTabPage','dashTabStats','dashTabProfile','dashTabMenu','dashTabPost','dashTabRecurring','dhTop'].forEach(i=>{ document.getElementById(i).hidden=true; }); hqAt=null; hqSeen=null; hqMails=[]; ['hqNext','hqDoors'].forEach(i=>{ document.getElementById(i).innerHTML=''; }); ['dashHome','dashSwitchWrap'].forEach(i=>{ document.getElementById(i).hidden=false; }); document.querySelector('#screenDashboard .dash-header').hidden=false; loadProfileForm(); loadMenuForm();
   document.getElementById('pvName').textContent=currentRestaurant.name;
   const rest=currentRestaurant, here=()=>currentRestaurant&&currentRestaurant.id===rest.id; updatePreview(); const [row]=await Promise.all([restaurantNow(rest.id,'hours,hours_json,phone,address,photos,menu'),loadPosted(),loadRecurringList()]);
   if(row) Object.assign(rest,row); if(!here()) return; if(row){ Object.assign(currentRestaurant,row); loadProfileForm(); loadMenuForm(); } // a place is opened with what stands there now, not with what the list knew
   renderRdPhotoThumb();
-  tnStart(); draftBack(); showDashTab('home'); dhNums(); 
+  tnStart(); draftBack(); showDashTab('home'); dhNums(); hqMailLoad(); 
   try{ renderConfirmCard(); renderPushCards(); }catch(e){}
   try{ if(new URLSearchParams(location.search).get('confirm')){ history.replaceState(null,'','/'); openConfirmSheet(); } }catch(e){}
 }
@@ -4979,7 +5009,7 @@ function dhHead(){
   if(r.off_season) o=t('dhSeason'); else if(Array.isArray(h)&&h.length===7){ const x=hoursStatus(h,(n.getDay()+6)%7,n.getHours()*60+n.getMinutes()); if(x) o=(x.a+', '+x.b).replace(/, (.)/,(m,c)=>', '+c.toLowerCase()); }
   document.getElementById('dashTown').textContent=[r.town||'',o].filter(Boolean).join('. ');
 }
-function renderDashHome(){ if(!currentRestaurant||!document.getElementById('dashHome')) return; dhHead(); dhLiveDraw(); dhWeekDraw(); dhPageDraw(); tnDraw(); dhStack(document.getElementById('dhToday')); }
+function renderDashHome(){ if(!currentRestaurant||!document.getElementById('dashHome')) return; dhHead(); dhLiveDraw(); dhWeekDraw(); dhPageDraw(); tnDraw(); }
 /* ---- today ---- */
 function tnStart(){ draftSoon();
   const n=new LIDate(), m=n.getHours()*60+n.getMinutes(), d=todayHoursOf(currentRestaurant), old=[...specialsCache,...specialsOld].filter(p=>daysSince(p.created_at)<45);
@@ -4990,11 +5020,19 @@ function tnStart(){ draftSoon();
 function tnDraw(focus){
   const ta=document.getElementById('tnText'); if(!ta||!tn.slots) return;
   const more=document.getElementById('tnMore'), h=new LIDate().getHours(), eg=t('dhEg');
-  ta.placeholder=t(specialsCache.length?'dhAskMore':h>=14||h<5?'dhAskNight':'dhAskDay')+(specialsCache.length?'':'\n'+eg); ta.setAttribute('aria-label',t(specialsCache.length?'dhAskMore':'dhAskNight'));
+  ta.placeholder=eg; ta.setAttribute('aria-label',t(specialsCache.length?'dhAskMore':'dhAskNight'));
   dhTall(ta);
-  if((focus||ta.value.trim())&&!tn.open){ tn.open=true; tnMore(); }
-  more.hidden=!tn.open;
+  if(!tn.open){ tn.open=true; tnMore(); } more.hidden=false; tnLikes();
 }
+// Two letters are enough for what they have posted before; and a line that ends in a bare number is offered as a price, since "," and "$" lie on the keyboard's second page.
+function tnLikes(){
+  const el=document.getElementById('tnLike'), v=document.getElementById('tnText').value, low=liveNorm(v), out=[]; if(!tn.edit&&v.trim().length>1&&!v.includes('\n')){
+    const m=/^(.*[^\s,\d$–-])[\s,]+(\d{1,3}(?:\.\d\d)?)$/.exec(v.trim()); if(m&&+m[2]>2&&!/[$€]/.test(v)&&!/(^|\s)(until|till|til|to|at|from|for|after|before|by|get|buy|of|no|top|hasta|bis|ab|um)$/i.test(m[1])) out.push(m[1]+', $'+m[2]);
+    const seen=new Set([low]); for(const x of [...specialsOld.map(dhJoin),...recurringDealsCache.map(dhJoin)]){ const k=liveNorm(x); if(seen.has(k)||!(k.startsWith(low)||k.includes(' '+low))) continue; seen.add(k); out.push(x); if(out.length>2) break; }
+  }
+  patchHTML(el,out.map(x=>`<button type="button" data-say="${esc(x)}" onclick="tnTake(this.dataset.say)">${hqRed(x.split('\n')[0])}</button>`).join(''));
+}
+function tnTake(x){ const ta=document.getElementById('tnText'), p=specialsOld.find(q=>dhJoin(q)===x); ta.value=x; if(p&&p.photo_url&&!pendingPhoto){ pendingPhoto=p.photo_url; tn.keep=p.photo_url; tnMore(); } tnDraw(); draftSoon(); }
 // An iPhone's time wheel stays open only while its box stays the same box, so a turn of it changes everything around the box, never the box itself.
 function dhAround(el,html,at){
   if(!at){ el.innerHTML=html; return; } const n=document.createElement('div'); n.innerHTML=html; const twin=n.querySelector('#'+at.id), old=[...el.children], now=[...n.children];
@@ -5003,14 +5041,12 @@ function dhAround(el,html,at){
     const a=[...x.children], b=[...now[i].children]; a.forEach((f,k)=>{ if(!f.contains(at)) f.replaceWith(b[k]); else { while(at.nextSibling) at.nextSibling.remove(); while(twin.nextSibling) at.after(twin.parentNode.lastChild); } }); });
 }
 function tnMore(at){
-  const el=document.getElementById('tnMore'); if(!tn.slots) return; const names=t('slots');
-  const says=tn.from?dhT('dhFromUntil',{a:dhHm(tn.from),t:tn.until?dhHm(tn.until):'…'}):!tn.until?dhT('dhNoEnd'):dhT(tn.close?'dhUntilClose':'dhUntil',{t:'\u0001'}).replace('\u0001',dhAt(tn.until));
-  dhAround(el,`<div class="f-seg">${SLOT_KEYS.map((k,i)=>`<button type="button" class="${tn.slots.has(k)?'on':''}" aria-pressed="${tn.slots.has(k)}" onclick="tnSlot('${k}')">${esc(names[i])}</button>`).join('')}</div>
-    <button type="button" class="btn btn-sunset" style="margin-top:10px;" onclick="tnPost()" ${tn.busy?'disabled':''}>${dhT(tn.busy?tn.edit?'dhSaving':'dhPosting':tn.edit?'dhSaveIt':'dhPost')}</button>
-    <div class="dh-line" style="margin-top:8px;"><span>${says}</span><button type="button" class="dh-a" onclick="tn.time=!tn.time;tnMore()" aria-expanded="${tn.time}">${dhT('dhTime')}</button></div>
-    ${tn.time?`<div class="dh-times"><div class="field"><label for="tnFrom">${dhT('dhFrom')}</label>${tn.from||tn.set?`<input type="time" id="tnFrom" value="${esc(tn.from)}" onchange="tn.from=this.value;tnMore(this)">`:`<div class="dh-auto">${dhT('dhNow')}</div>`}<button type="button" class="dh-a" onclick="${tn.from||tn.set?"tn.from='';tn.set=false":'tn.set=true;tn.from=tnNext()'};tnMore()">${dhT(tn.from||tn.set?'dhNow':'wkSetTime')}</button></div><div class="field"><label for="tnUntil">${dhT('dhTo')}</label><input type="time" id="tnUntil" value="${esc(tn.until||'')}" onchange="tn.until=this.value;tn.close=false;tnMore(this)">${!tn.close&&todayHoursOf(currentRestaurant)?`<button type="button" class="dh-a" onclick="tn.until=hLast(todayHoursOf(currentRestaurant));tn.close=true;tnMore()">${dhT('wkCloses')}</button>`:''}</div></div>`:''}
-    <div class="dh-ph">${pendingPhoto?`<img src="${esc(pendingPhoto)}" alt="">`:''}<button type="button" class="dh-a" onclick="${pendingPhoto?'clearPhoto()':"document.getElementById('pPhoto').click()"}">${dhT(pendingPhoto?'dhPhotoNo':'dhPhoto')}</button><button type="button" class="dh-a" onclick="tnSee()">${dhT('dhSee')}</button></div>
-    ${tn.edit?`<button type="button" class="dh-a" onclick="tnDrop()">${dhT('dhNever')}</button>`:`<p class="dh-p" style="margin-top:4px;">${dhT('dhHint')}</p>`}`,at);
+  const el=document.getElementById('tnMore'); if(!tn.slots) return; const names=t('slots'), S=SLOT_KEYS.filter(k=>tn.slots.has(k)).map(k=>names[SLOT_KEYS.indexOf(k)]).join(', ')||dhT('hqMeal');
+  const says=tn.from?dhT('hqFrom',{a:dhHm(tn.from),t:tn.until?dhHm(tn.until):'…'}):!tn.until?dhT('hqNoEnd'):dhT(tn.close?'hqTillClose':'hqTill',{t:dhHm(tn.until)});
+  dhAround(el,`<div class="hq-put"><button type="button" class="hq-cam" aria-label="${dhT(pendingPhoto?'dhPhotoNo':'dhPhoto')}" ${pendingPhoto?`style="background-image:url('${esc(pendingPhoto)}')"`:''} onclick="${pendingPhoto?'clearPhoto()':"document.getElementById('pPhoto').click()"}">${pendingPhoto?'':hqCam}</button><button type="button" class="btn btn-sunset" onclick="tnPost()" ${tn.busy?'disabled':''}>${dhT(tn.busy?tn.edit?'dhSaving':'dhPosting':tn.edit?'dhSaveIt':'dhPost')}</button></div>
+    <div class="dh-line" style="margin-top:8px;justify-content:space-between;"><span>${esc(S)}, ${says}</span><button type="button" class="dh-a" onclick="tn.time=!tn.time;tnMore()" aria-expanded="${tn.time}">${dhT(tn.time?'hqDone':'dhTime')}</button></div>
+    ${tn.time?`<div class="f-seg">${SLOT_KEYS.map((k,i)=>`<button type="button" class="${tn.slots.has(k)?'on':''}" aria-pressed="${tn.slots.has(k)}" onclick="tnSlot('${k}')">${esc(names[i])}</button>`).join('')}</div>`:'<i hidden></i>'}
+    ${tn.time?`<div class="dh-times"><div class="field"><label for="tnFrom">${dhT('dhFrom')}</label>${tn.from||tn.set?`<input type="time" id="tnFrom" value="${esc(tn.from)}" onchange="tn.from=this.value;tnMore(this)">`:`<div class="dh-auto">${dhT('dhNow')}</div>`}<button type="button" class="dh-a" onclick="${tn.from||tn.set?"tn.from='';tn.set=false":'tn.set=true;tn.from=tnNext()'};tnMore()">${dhT(tn.from||tn.set?'dhNow':'wkSetTime')}</button></div><div class="field"><label for="tnUntil">${dhT('dhTo')}</label><input type="time" id="tnUntil" value="${esc(tn.until||'')}" onchange="tn.until=this.value;tn.close=false;tnMore(this)">${!tn.close&&todayHoursOf(currentRestaurant)?`<button type="button" class="dh-a" onclick="tn.until=hLast(todayHoursOf(currentRestaurant));tn.close=true;tnMore()">${dhT('wkCloses')}</button>`:''}</div></div><button type="button" class="dh-a" onclick="tnSee()">${dhT('dhSee')}</button>`:'<i hidden></i>'}`,at);
   dhStack(el);
 }
 function dhTall(ta){ const empty=!ta.value; if(empty) ta.value=ta.placeholder; ta.style.height='auto'; ta.style.height=Math.max(76,ta.scrollHeight+3)+'px'; if(empty) ta.value=''; } // an empty field is as tall as its example
@@ -5023,9 +5059,9 @@ let dealHad=null; const sameSet=(a,b)=>[...a].sort().join()===[...b].sort().join
 function dhEdit(id){
   const p=specialsCache.find(x=>String(x.id)===String(id)), ta=document.getElementById('tnText'); if(!p||tn.busy) return; if(!tn.edit&&ta.value.trim()) dhDraft={txt:ta.value,tn,photo:pendingPhoto,file:pendingPhotoFile};
   tn={slots:new Set(slotKeysOf(p)||['dinner']),from:upcomingSpecialInfo(p,null)?p.start_time:'',until:p.until_time||'',close:false,time:false,open:true,busy:false,edit:p.id,was:p}; Object.assign(tn,{had:{slots:[...tn.slots],from:tn.from,until:tn.until}});
-  pendingPhoto=p.photo_url||null; pendingPhotoFile=null; dhGone=null; dhSay(''); ta.value=dhJoin(p); tn.had.text=ta.value.trim(); dhLiveDraw(); tnMore(); tnDraw(); ta.focus();
+  pendingPhoto=p.photo_url||null; pendingPhotoFile=null; dhGone=null; dhSay(''); ta.value=dhJoin(p); tn.had.text=ta.value.trim(); hqAt=null; showDashTab('today'); tnMore(); tnDraw(); ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length,ta.value.length);
 }
-function tnDrop(){ clearPhoto(); document.getElementById('tnText').value=''; dhSay(''); tnStart(); tnBack(); renderDashHome(); }
+function tnDrop(stay){ clearPhoto(); document.getElementById('tnText').value=''; dhSay(''); tnStart(); tnBack(); renderDashHome(); }
 let dhDraft=null, dhLost={}; // a new one begun before "Change" was tapped comes back afterwards
 function tnBack(){ if(!dhDraft) return; const d=dhDraft; dhDraft=null; tn=d.tn; document.getElementById('tnText').value=d.txt; pendingPhoto=d.photo; pendingPhotoFile=d.file; renderPhotoThumb(); tnMore(); }
 function tnUp(){ const ta=document.getElementById('tnText'), nav=document.querySelector('.nav').offsetHeight; setTimeout(()=>{ if(document.activeElement===ta) window.scrollTo({top:ta.getBoundingClientRect().top+scrollY-nav-12,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}); },260); } // with the keyboard up, the button stays in sight
@@ -5047,19 +5083,80 @@ async function tnPost(){
   if(!currentRestaurant||currentRestaurant.id!==forId) return;
   tn.busy=false; const st=f('postStatus');
   if(st.classList.contains('err')){ dhSay(st.textContent===t('loadError')?t('dhNot'):st.textContent,true); tnMore(); return; }
-  const more=ta.value.trim()!==txt&&ta.value; ta.value=more||''; if(!more) ta.blur(); dhGone=null; tnStart(); if(!more) tnBack(); renderDashHome(); }
-function dhLiveDraw(){
-  const el=document.getElementById('dhLive'), live=specialsCache.filter(p=>String(p.id)!==String(tn.edit)).map(p=>{
-    const later=upcomingSpecialInfo(p,null), rest=String(p.text||'').trim().split('\n').slice(p.title?0:1).join(', ');
-    if(!later) return `<div class="dh-row dh-seen"><div class="dh-m">${dhT('dhLiveNow')}${p.until_time?', '+dhT('dhTillX',{t:dhHm(p.until_time)}):''}</div><div inert>${dealCardHTML(currentRestaurant.id,[{...p,rid:currentRestaurant.id,restaurant:currentRestaurant.name,town:currentRestaurant.town,rphotos:currentRestaurant.photos||[],photo:p.photo_url,until:p.until_time?formatTime12(p.until_time):''}])}</div>${dhBad[p.id]?`<div class="dh-m no" role="status">${dhT('dhNot')}</div>`:''}<div class="dh-acts"><button type="button" class="dh-a" onclick="dhEdit('${p.id}')">${dhT('dhChange')}</button><button type="button" class="dh-a" ${dhWait[p.id]?'disabled':''} onclick="dhDown('${p.id}')">${dhT(dhWait[p.id]?'dhSaving':'dhDown')}</button></div></div>`;
-    return `<div class="dh-row"><div class="dh-m">${later?dhT('dhUpAt',{t:dhHm(p.start_time)}):dhT('dhLiveNow')}${p.until_time?', '+dhT('dhTillX',{t:dhHm(p.until_time)}):''}</div><div class="dh-n">${esc(dealHeadline(p))}</div>${rest?`<div class="dh-m">${esc(rest)}</div>`:''}${dhBad[p.id]?`<div class="dh-m no" role="status">${dhT('dhNot')}</div>`:''}<div class="dh-acts"><button type="button" class="dh-a" onclick="dhEdit('${p.id}')">${dhT('dhChange')}</button><button type="button" class="dh-a" ${dhWait[p.id]?'disabled':''} onclick="dhDown('${p.id}')">${dhT(dhWait[p.id]?'dhSaving':'dhDown')}</button></div></div>`; });
-  if(dhGone) live.push(`<div class="dh-row" role="status"><div class="dh-m">${dhT('dhDowned',{d:dealHeadline(dhGone)})}</div><button type="button" class="dh-a" ${dhWait.gone?'disabled':''} onclick="dhPut(dhGone,'gone')">${dhT(dhWait.gone?'dhSaving':'dhBackUp')}</button>${dhBad.gone?`<div class="dh-m no">${dhT('dhNot')}</div>`:''}</div>`);
-  if(dhLost.today) live.unshift(`<div class="dh-row" role="status"><div class="dh-m no">${dhT('loadError')}</div><button type="button" class="dh-a" onclick="loadPosted()">${dhT('acctAgain')}</button></div>`);
-  el.innerHTML=live.join('');
-  const seen=new Set([...specialsCache,...(dhGone?[dhGone]:[])].map(p=>liveNorm(dhJoin(p)))), old=[];
-  for(const p of specialsOld){ const k=liveNorm(dhJoin(p)); if(!k||seen.has(k)||daysSince(p.created_at)>60) continue; seen.add(k); old.push(p); if(old.length===2) break; }
-  document.getElementById('dhAgain').innerHTML=old.map(p=>{ const d=daysSince(p.created_at), day=d<6.5?dhDay(p.created_at):new Date(p.created_at).toLocaleDateString(lang,{month:'short',day:'numeric'}); return `<div class="dh-row"><div class="dh-line" style="justify-content:space-between;"><span style="flex:1 1 60%;">${esc(dealHeadline(p))}<span class="dh-m" style="display:block;">${esc(day)}</span></span><button type="button" class="dh-a" ${dhWait[p.id]?'disabled':''} onclick="dhPut(specialsOld.find(x=>String(x.id)==='${p.id}'),'${p.id}')">${dhT(dhWait[p.id]?'dhPosting':'dhAgain')}</button></div>${dhBad[p.id]?`<div class="dh-m no" role="status">${dhT('dhNot')}</div>`:''}</div>`; }).join('');
+  const more=ta.value.trim()!==txt&&ta.value; ta.value=more||''; if(!more) ta.blur(); dhGone=null; tnStart(); if(!more) tnBack(); if(dhTab==='today') dhHome(); renderDashHome(); }
+// The first price in the headline, the only one a thumb can turn; a line with two of them is changed in words.
+const HQ_PRICE=/\$\s?(\d+(?:\.\d\d)?)(?![\d.,]*\d)/, hqCam='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>';
+let hqAt=null, hqSeen=null; // hqAt: the row that is open, and its price as it is being turned
+const hqMoney=n=>'$'+(n%1?n.toFixed(2):n), hqRed=x=>esc(x).replace(/\$\s?\d+(?:\.\d\d)?/g,'<i>$&</i>');
+function hqPrice(p){ const m=HQ_PRICE.exec(dealHeadline(p)); return m&&(dealHeadline(p).match(/\$\s?\d/g)||[]).length===1?+m[1]:null; }
+function hqOpen(id){ const p=specialsCache.find(x=>String(x.id)===String(id)); hqAt=hqAt&&hqAt.id===String(id)||!p?null:{id:String(id),was:hqPrice(p),now:hqPrice(p)}; dhLiveDraw(); }
+function hqTurn(d){ const s=hqAt.was%1?.5:1; hqAt.now=Math.max(s,hqAt.now+d*s); dhLiveDraw(); }
+async function hqSave(){ // only the price goes out, and only onto the words that stood here
+  const at=hqAt, p=at&&specialsCache.find(x=>String(x.id)===at.id); if(!p||dhWait[at.id]||!sbReady()) return; const forId=currentRestaurant.id, k=p.title&&p.title.trim()?'title':'text', old=p[k], neu=old.replace(HQ_PRICE,()=>hqMoney(at.now)); dhWait[at.id]=1; delete dhBad[at.id]; dhLiveDraw();
+  const {data,error}=await sb.from('specials').update({[k]:neu}).eq('id',p.id).eq(k,old).select('id').then(r=>r,error=>({error})); if(!currentRestaurant||currentRestaurant.id!==forId) return; delete dhWait[at.id];
+  if(error){ console.error(error); dhBad[at.id]=1; dhLiveDraw(); return; } if(hqAt===at) hqAt=null; if(!data||!data.length){ await loadPosted(); return; } p[k]=neu; touchActivity(); dhLiveDraw();
 }
+function dhLiveDraw(){
+  const el=document.getElementById('dhLive'), live=specialsCache.map(p=>{ const id=String(p.id), later=upcomingSpecialInfo(p,null), open=hqAt&&hqAt.id===id, turned=open&&hqAt.now!==hqAt.was, head=open&&hqAt.was!==null?dealHeadline(p).replace(HQ_PRICE,()=>hqMoney(hqAt.now)):dealHeadline(p);
+    const when=[later?dhT('dhUpAt',{t:dhHm(p.start_time)}):'',p.until_time?dhT('hqTill',{t:dhHm(p.until_time)}):later?'':dhT('hqNoEnd')].filter(Boolean).join(', '), fresh=hqSeen&&!hqSeen.has(id);
+    return `<div class="hq-row${fresh?' hq-in':''}"><div class="hq-line"><button type="button" class="hq-t" aria-expanded="${!!open}" onclick="hqOpen('${id}')"><b>${hqRed(head)}</b><span>${when}</span></button><button type="button" class="hq-x" ${dhWait[id]?'disabled':''} onclick="dhDown('${id}')">${dhT(dhWait[id]&&!open?'dhSaving':'hqOut')}</button></div>${dhBad[id]?`<div class="dh-m no" role="status">${dhT('dhNot')}</div>`:''}${open?`<div class="hq-d">${hqAt.was!==null?`<div class="hq-step"><button type="button" aria-label="${dhT('hqLess')}" onclick="hqTurn(-1)">−</button><output aria-live="polite">${hqMoney(hqAt.now)}</output><button type="button" aria-label="${dhT('hqMore')}" onclick="hqTurn(1)">+</button></div>`:''}${turned?`<button type="button" class="btn btn-sunset" ${dhWait[id]?'disabled':''} onclick="hqSave()">${dhT(dhWait[id]?'dhSaving':'hqSave',{p:hqMoney(hqAt.now)})}</button>`:`<button type="button" class="dh-a" onclick="dhEdit('${id}')">${dhT('hqWords')}</button>`}</div>`:''}</div>`; });
+  if(tn.slots) recurringDealsCache.filter(hqTonight).forEach(x=>live.push(`<div class="hq-row"><button type="button" class="hq-t" style="width:100%;" onclick="showDashTab('week');showDashTab('recurring');editRecurringDeal('${x.id}')"><b>${hqRed(rdLabel(x))}</b><span>${esc(dhWhen(x))}</span></button></div>`));
+  if(dhGone) live.push(`<div class="hq-row" role="status"><div class="hq-line"><span class="hq-t" style="min-height:0;"><span>${dhT('hqOff',{d:dealHeadline(dhGone)})}</span></span><button type="button" class="hq-x" ${dhWait.gone?'disabled':''} onclick="dhPut(dhGone,'gone')">${dhT(dhWait.gone?'dhSaving':'hqBack')}</button></div>${dhBad.gone?`<div class="dh-m no">${dhT('dhNot')}</div>`:''}</div>`);
+  if(dhLost.today) live.unshift(`<div class="hq-row" role="status"><div class="dh-m no">${dhT('loadError')}</div><button type="button" class="dh-a" onclick="loadPosted()">${dhT('acctAgain')}</button></div>`);
+  el.innerHTML=live.join(''); if(tn.slots) hqSeen=new Set(specialsCache.map(p=>String(p.id)));
+  const seen=new Set([...specialsCache,...(dhGone?[dhGone]:[])].map(p=>liveNorm(dhJoin(p)))), old=[];
+  for(const p of specialsOld){ const k=liveNorm(dhJoin(p)); if(!k||seen.has(k)||daysSince(p.created_at)>60) continue; seen.add(k); old.push(p); if(old.length===6) break; }
+  const bad=old.some(p=>dhBad[p.id]); patchHTML(document.getElementById('dhAgain'),old.length?`<div class="hq-again"><p>${dhT('hqAgain')}</p><div class="hq-chips">${old.map(p=>`<button type="button" ${dhWait[p.id]?'disabled':''} onclick="dhPut(specialsOld.find(x=>String(x.id)==='${p.id}'),'${p.id}')">${esc(dhWait[p.id]?t('dhPosting'):dealHeadline(p))}</button>`).join('')}</div>${bad?`<div class="dh-m no" role="status">${dhT('dhNot')}</div>`:''}</div>`:'');
+  hqDraw();
+}
+/* ---- the house, the one thing to do next, and the two doors ---- */
+let hqStage=null, hqFor='', hqFile=null;
+const hqHouses=()=>window.dtHouses?Promise.resolve(dtHouses):hqFile||(hqFile=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='/houses.js'; s.onload=()=>ok(window.dtHouses); s.onerror=()=>{ hqFile=null; s.remove(); no(new Error('houses.js')); }; document.head.append(s); }));
+let hqPorch=null, hqWaitT=0;
+function hqWaits(){ // looks again every quarter of a minute while the page is in sight, and at once when it comes back
+  const r=ownerRestaurants[0], cv=document.getElementById('hqPorch'), kept=doorKept(), deal=kept&&r&&doorPlain(kept.name)===doorPlain(r.name)&&kept.deal; if(!r) return;
+  document.getElementById('hqPName').textContent=dhT('hqLine',{n:r.name}).replace(/&amp;/g,'&').replace(/&#39;/g,"'"); document.getElementById('hqPDeal').innerHTML=deal?`<span>${dhT('hqThen')}</span><b>${hqRed(deal)}</b>`:'';
+  hqPorch?.stop(); hqHouses().then(H=>{ hqPorch=H.stage(cv,{name:r.name,town:r.town,id:r.id,B:hqBare,time:'dusk',foot:16,over:16,sun:-4,lit:0}); }).catch(()=>{}); clearInterval(hqWaitT); hqWaitT=setInterval(hqAsk,15000);
+}
+async function hqAsk(){
+  if(!document.getElementById('stepPending').classList.contains('active')||!ownerRestaurants.length){ clearInterval(hqWaitT); return; } if(document.hidden||!sbReady()) return;
+  const run=routeRun, {data}=await Promise.resolve(myRestaurants(ownerEmail)).then(r=>r||{},()=>({})); if(run!==routeRun||!data||!data.some(r=>r.status==='approved')||!hqWaitT) return; clearInterval(hqWaitT); hqWaitT=0;
+  document.getElementById('hqPName').textContent=t('hqIn'); hqPorch?.light(true); const s=(await sb.auth.getSession()).data.session; setTimeout(()=>{ if(run!==routeRun) return; authRouted=false; routedUid=null; handleSession(s); hqPorch?.stop(); hqPorch=null; },matchMedia('(prefers-reduced-motion:reduce)').matches?600:1900);
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&hqWaitT) hqAsk(); });
+const hqBare={words:'',cloth:[31,58,95],mark:'',logo:null};
+function hqLight(){ // on as soon as something is on; a restaurant closed for the season keeps them off
+  const r=currentRestaurant, cv=document.getElementById('hqHouse'), n=specialsCache.filter(p=>!upcomingSpecialInfo(p,null)).length+hqWeekNow(); if(!r||!cv||!tn.slots) return;
+  hqHouses().then(H=>{ if(currentRestaurant!==r) return; const on=!r.off_season&&n>0; if(!hqStage||hqFor!==String(r.id)){ hqStage?.stop(); hqFor=String(r.id); hqStage=H.stage(cv,{name:r.name,town:r.town,id:r.id,B:hqBare,time:'dusk',foot:12,over:10,sun:Math.min(3,H.sunAt(new Date())),lit:on?1:0}); } else hqStage.light(on); }).catch(()=>{});
+}
+const hqClock=x=>x?+String(x).slice(0,2)*60+ +String(x).slice(3,5):null;
+function hqSpan(x){ const o=todayHoursOf(currentRestaurant); return [x.all_day||x.start_open?hqClock(o&&o.open):hqClock(x.start_time),x.all_day||x.end_close?hqClock(o&&hLast(o)):hqClock(x.end_time)]; }
+function hqTonight(x){ // a weekly deal of today that isn't over yet
+  const n=new LIDate(), m=n.getHours()*60+n.getMinutes(), [a,b]=hqSpan(x); return x.enabled!==false&&(!('confirmed_at' in x)||rdState(x)!=='paused')&&(!x.days||!x.days.length||x.days.includes((n.getDay()+6)%7))&&(b===null||a!==null&&b<=a||m<b); }
+function hqWeekNow(){ const n=new LIDate(), m=n.getHours()*60+n.getMinutes(); return recurringDealsCache.filter(x=>hqTonight(x)&&(a=>a===null||m>=a)(hqSpan(x)[0])).length; }
+function hqDraw(){
+  if(!currentRestaurant||!tn.slots) return; const r=currentRestaurant, all=recurringDealsCache, st=x=>'confirmed_at' in x||x.enabled===false?rdState(x):'fresh', P=all.filter(x=>st(x)==='paused'), D=all.filter(x=>st(x)==='due'), txt=document.getElementById('tnText').value.trim(), has=Array.isArray(r.hours_json)&&r.hours_json.length===7;
+  let h='', strong=false; const say=(a,b,go)=>`<p class="hq-say">${a}${b?`<small>${b}</small>`:''}</p><div class="hq-go">${go}</div>`, btn=(k,on,x='btn-sunset')=>`<button type="button" class="btn ${x}" onclick="${on}">${dhT(k)}</button>`, a=(k,on)=>`<button type="button" class="dh-a" onclick="${on}">${dhT(k)}</button>`, busy=dhWait.week;
+  const mail=hqMails[0];
+  if(mail){ strong=true; h=say(hqRed(mail.title)+(mail.until_time?', '+dhT('hqTill',{t:dhHm(mail.until_time)}):''),dhT('hqWrote',{t:dhHm(hhmmOf(new LIDate(mail.created_at)))}),btn(mail.busy?'dhPosting':'hqPutOn','hqMailOn()')+a('hqNot','hqMailOff()')); }
+  else if(txt&&!tn.edit){ strong=true; h=say(hqRed(dhSplit(txt)[0]||dhSplit(txt)[1].split('\n')[0]),dhT('hqReady'),btn(tn.busy?'dhPosting':'dhPost','tnPost()')+a('dhChange','hqWrite()')); }
+  else if(P.length) h=say(dhT(P.length===1?'hqSleep1':'hqSleep',{n:P.length,d:rdLabel(P[0])}),'',btn(busy?'dhSaving':P.length===1?'hqStill1':'hqStill','dhYes()')+a('hqLook',"showDashTab('week')"));
+  else if(!has) h=say(dhT('hqHours'),dhT('hqHours2'),btn('hqHoursGo',"showDashTab('page');showDashTab('profile','hours')",specialsCache.length?'btn-sunset':'btn-ghost'));
+  if(dhBad.week&&P.length) h+=`<div class="dh-m no" role="status">${dhT('dhNot')}</div>`;
+  patchHTML(document.getElementById('hqNext'),h);
+  const add=document.getElementById('hqAdd'), late=new LIDate().getHours(); add.textContent=t(specialsCache.length?'dhAskMore':late>=14||late<5?'dhAskNight':'dhAskDay'); add.classList.toggle('ghost',strong||!!P.length||specialsCache.length>0&&!!h); add.hidden=strong&&!mail;
+  const on=all.filter(x=>['fresh','due'].includes(st(x))).length, ms=normalizeMenus(r.menu).some(m=>Object.keys(m.items||{}).length), gaps=[ms,has,r.phone,(r.photos||[]).length].filter(x=>!x).length, row=(k,v,go,no)=>`<button type="button" class="dh-go" onclick="${go}"><b>${dhT(k)}</b><span${no?' class="no"':''}>${v}</span></button>`;
+  patchHTML(document.getElementById('hqDoors'),row('dhWeek',P.length?dhT('hqAsleep',{n:P.length}):on?dhT('hqOn',{n:on}):dhT('hqNone'),"showDashTab('week')",P.length)+row('dhPage',r.off_season?dhT('dhSeason'):gaps?dhT(gaps===1?'hqGap':'hqGaps',{n:gaps}):dhT('hqPage'),"showDashTab('page')"));
+  hqLight();
+}
+function hqWrite(){ if(tn.edit) tnDrop(true); showDashTab('today'); const ta=document.getElementById('tnText'); ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length,ta.value.length); }
+// What the restaurant wrote by email and nobody has put on yet. Where the list isn't in the database, there is none.
+let hqMails=[];
+async function hqMailLoad(){ const id=currentRestaurant.id, {data}=await sb.from('mailed_specials').select('id,title,body,until_time,slots,photo_url,created_at').eq('restaurant_id',id).eq('kind','special').eq('status','new').order('created_at',{ascending:false}).then(r=>r,()=>({})); if(!currentRestaurant||currentRestaurant.id!==id) return; hqMails=(data||[]).filter(m=>daysSince(m.created_at)<1); hqDraw(); }
+async function hqMailOn(){ const m=hqMails[0]; if(!m||m.busy) return; m.busy=true; hqDraw(); const id=currentRestaurant.id, d=todayHoursOf(currentRestaurant), until=m.until_time?m.until_time.slice(0,5):d?hLast(d):'', S=m.slots&&m.slots.length?m.slots:['dinner'];
+  const {error}=await sb.from('specials').insert({restaurant_id:id,slot:SLOT_LEGACY_NUM[S[0]],slots:S,text:m.body||m.title,title:m.body?m.title:null,photo_url:m.photo_url||null,until:until?formatTime12(until):'',until_time:until||null,start_time:null}).then(r=>r,error=>({error})); m.busy=false; if(error){ console.error(error); hqDraw(); return; }
+  await sb.from('mailed_specials').update({status:'on'}).eq('id',m.id).then(r=>r,()=>{}); if(!currentRestaurant||currentRestaurant.id!==id) return; hqMails=hqMails.filter(x=>x!==m); touchActivity(); await loadPosted(); }
+async function hqMailOff(){ const m=hqMails.shift(); hqDraw(); if(m) await sb.from('mailed_specials').update({status:'no'}).eq('id',m.id).then(r=>r,()=>{}); }
 async function dhDown(id){
   const p=specialsCache.find(x=>String(x.id)===String(id)); if(!p||dhWait[id]) return; dhWait[id]=1; delete dhBad[id]; dhSay(''); dhLiveDraw(); const forId=currentRestaurant.id;
   const {data,error}=await sb.from('specials').delete().eq('id',id).select('id').then(r=>r,error=>({error})); if(!currentRestaurant||currentRestaurant.id!==forId) return; delete dhWait[id];
@@ -5101,7 +5198,7 @@ function dhWeekDraw(){
   else if(ask.length) h+=`<div class="dh-m${P.length?' no':''}" style="margin:0 0 10px;">${P.length?dhT(P.length===1?'dhOneOff':'dhSomeOff',{n:P.length}):dhT('dhDue',{day:day(D,CONFIRM_PAUSE_DAYS)})}</div><button type="button" class="btn btn-sunset" ${busy?'disabled':''} onclick="dhYes()">${dhT(busy?'dhSaving':'dhYesAll')}</button>${dhBad.week?`<div class="dh-m no" role="status" style="margin-top:8px;">${dhT('dhNot')}</div>`:''}`;
   else if(F.some(x=>x.confirmed_at)) h+=`<div class="dh-m">${dhT(auto?'autoAsk':'dhAllGood',{day:day(F.filter(x=>x.confirmed_at),CONFIRM_DUE_DAYS)})}</div>`;
   h+=[...P,...D,...F,...by('off')].map(x=>{ const s=st(x), w=dhWait[x.id]||busy&&ask.includes(x.id); return `<div class="dh-row${s==='off'||s==='paused'?' dh-off':''}${dhDone===String(x.id)?' dh-done':''}"><div class="dh-line" style="justify-content:space-between;"><span style="flex:1 1 60%;"><button type="button" class="dh-a dh-n" onclick="showDashTab('recurring');editRecurringDeal('${x.id}')">${esc(rdLabel(x))}</button><span class="dh-m" style="display:block;margin:0;">${esc(dhWhen(x))}${s==='paused'?auto?'':'. '+dhT('dhPaused'):s==='off'?rests(x)?'':'. '+dhT('dhSwOff'):s==='due'?'. '+dhT('dhPausesOn',{day:day([x],CONFIRM_PAUSE_DAYS)}):''}</span>${auto?runs(x,s):''}</span>${s==='fresh'||rests(x)&&auto.over?'':`<button type="button" class="dh-a" ${w?'disabled':''} onclick="${rests(x)?'autoKeep':'dhYes'}('${x.id}')">${dhT(w?'dhSaving':rests(x)?'autoKeep':s==='off'?'cfTurnOn':'dhYes')}</button>`}</div>${dhBad[x.id]?`<div class="dh-m no" role="status">${dhT('dhNot')}</div>`:dhDone===String(x.id)&&!rests(x)?`<div class="dh-m dh-yes" role="status">${esc(t('profileSaved'))}</div>`:''}</div>`; }).join('');
-  el.innerHTML=h+(auto&&(auto.over||auto.kept)?'':`<button type="button" class="dh-a" style="margin-top:6px;" onclick="showDashTab('recurring')">${dhT('dhWkAdd')}</button>`);
+  if(tn.slots) dhLiveDraw(); el.innerHTML=h+(auto&&(auto.over||auto.kept)?'':`<button type="button" class="dh-a" style="margin-top:6px;" onclick="showDashTab('recurring')">${dhT('dhWkAdd')}</button>`);
 }
 async function dhYes(id){ // "still on", for one or for all that wait
   const key=id||'week', rows=recurringDealsCache.filter(x=>id?String(x.id)===String(id):['due','paused'].includes(rdState(x))); if(!rows.length||dhWait[key]||!sbReady()) return;
@@ -5208,22 +5305,23 @@ function draftBack(){
 function draftsGone(){ clearTimeout(draftT); draftOn=false; try{ Object.keys(localStorage).filter(k=>k.startsWith('dt_draft:')).forEach(k=>localStorage.removeItem(k)); }catch(e){} }
 ['input','change','click'].forEach(w=>document.getElementById('screenDashboard').addEventListener(w,draftSoon)); window.addEventListener('pagehide',()=>{ if(draftT) draftKeep(); });
 /* ---- opening one thing, and back ---- */
-function dhHome(){ if(!dhFrom&&window.history.state?.dash) window.history.back(); else showDashTab('home'); } // the same way back as the Back button, so none is left over
+const HQ_UP={recurring:'week',menu:'page',profile:'page',stats:'page'}, hqDeep=x=>x==='home'?0:HQ_UP[x]?2:1;
+function dhHome(){ if(!dhFrom&&window.history.state?.dash) window.history.back(); else showDashTab(dhFrom?'home':HQ_UP[dhTab]||'home'); } // the same way back as the Back button, so none is left over
 let dhFrom=false; // a weekly deal opened from the admin's list: one step back is the list
 function showDashTab(tab,part){
   try{ syncAllDayForms(); }catch(e){} try{ updateDeleteCards(); }catch(e){}
-  draftSoon(); const was=dhTab, home=tab==='home'; if(was==='home'&&!home) dhY=scrollY; dhTab=tab; dhPart=tab==='profile'?part||'hours':''; if(!home) dhDone=null; if(tab==='profile') document.getElementById('profileStatus').textContent='';
+  draftSoon(); const was=dhTab, home=tab==='home'; if(was==='home'&&!home) dhY=scrollY; dhTab=tab; dhPart=tab==='profile'?part||'hours':''; if(!home&&tab!=='week') dhDone=null; if(was==='today'&&!home) return; if(!home&&hqAt){ hqAt=null; dhLiveDraw(); } if(tab==='profile') document.getElementById('profileStatus').textContent='';
   if(home&&dhFrom){ dhFrom=false; window.history.replaceState({navDepth:navStack.length},'',location.href); }
-  if(home&&was!=='home'){ if(editingRecurringId){ resetRecurringForm(); document.getElementById('wkText').value=''; } if(editingSpecialId) resetSpecialForm(); }
+  if(was!=='home'&&tab!==was){ if(editingRecurringId){ resetRecurringForm(); document.getElementById('wkText').value=''; } if(editingSpecialId) resetSpecialForm(); if(was==='today'&&tn.edit&&!tn.busy) tnDrop(); }
   if(tab==='recurring'){ if(editingRecurringId) resetRecurringForm(); if(!wk.days||wk.id||wk.busy||!document.getElementById('wkText').value.trim()) wkStart(null); else wkMore(); }
   if(tab==='post'||tab==='stats'&&!weekOpen(currentRestaurant)) return showDashTab('home');
   document.getElementById('dashSwitchWrap').hidden=!home; document.getElementById('dashHome').hidden=!home; document.getElementById('dhTop').hidden=home; document.querySelector('#screenDashboard .dash-header').hidden=!home;
-  for(const [id,k] of [['dashTabStats','stats'],['dashTabProfile','profile'],['dashTabMenu','menu'],['dashTabPost','post'],['dashTabRecurring','recurring']]) document.getElementById(id).hidden=tab!==k;
+  for(const [id,k] of [['dashTabToday','today'],['dashTabWeek','week'],['dashTabPage','page'],['dashTabStats','stats'],['dashTabProfile','profile'],['dashTabMenu','menu'],['dashTabPost','post'],['dashTabRecurring','recurring']]) document.getElementById(id).hidden=tab!==k;
   document.getElementById('dashTabProfile').dataset.show=dhPart; if(tab==='recurring'){ wkSize(); dhStack(document.getElementById('wkMore')); }
   if(tab==='stats') renderRestStats();
-  if(home){ renderDashHome(); if(was!=='home'){ window.scrollTo(0,dhY); const d=document.querySelector('#dhWeek .dh-done'); if(d) d.scrollIntoView({block:'nearest'}); } return; }
-  dhTitle(); window.scrollTo(0,0);
-  if(was==='home') window.history[dhFrom?'replaceState':'pushState']({navDepth:navStack.length,dash:tab},'',location.href);
+  if(home){ renderDashHome(); if(was!=='home') window.scrollTo(0,was==='today'?0:dhY); return; } if(tab==='today'){ tnMore(); tnDraw(); } if(tab==='week') dhWeekDraw(); if(tab==='page') dhPageDraw();
+  dhTitle(); window.scrollTo(0,0); { const d=tab==='week'&&document.querySelector('#dhWeek .dh-done'); if(d) d.scrollIntoView({block:'nearest'}); }
+  if(hqDeep(tab)>hqDeep(was)) window.history[dhFrom?'replaceState':'pushState']({navDepth:navStack.length,dash:tab},'',location.href);
 }
 // Another language: the page speaks it at once, and what somebody has typed stays.
 // The forms again in another language, with everything in them as it stands, a half-filled day too.
@@ -5235,11 +5333,11 @@ function dhRefill(){
 function dhLang(){
   if(!tn.slots){ loadProfileForm(); loadMenuForm(); tnDraw(); return; } // still loading
   renderDashSwitcher(); renderPushCards(); renderConfirmCard(); updatePreview();
-  dhNumsDraw(); dhRefill(); if(dhTab==='home'){ renderDashHome(); if(tn.open) tnMore(); return; }
+  dhNumsDraw(); dhRefill(); renderDashHome(); if(dhTab==='home') return; if(dhTab==='today') tnMore();
   dhTitle();
   if(dhTab==='recurring'){ wkSize(); wkMore(); } if(dhTab==='stats') renderRestStats();
 }
-function dhTitle(){ rdActsDraw(); document.getElementById('dhTitle').textContent=t({post:'dhEditSp',recurring:editingRecurringId?'dhEditWk':'dhNewWk',menu:'dhMenu',stats:'ywTitle',profile:{hours:'dhHours',reach:webOpen(currentRestaurant)?'dhReachWeb':'dhReach',photos:'dhPhotos',season:'dhSeason',account:'dhAcct'}[dhPart]}[dhTab]||'dhPage'); }
+function dhTitle(){ rdActsDraw(); document.getElementById('dhTitle').textContent=t({today:tn.edit?'hqChange':new LIDate().getHours()>=14||new LIDate().getHours()<5?'dhAskNight':'dhAskDay',week:'dhWeek',page:'dhPage',post:'dhEditSp',recurring:editingRecurringId?'dhEditWk':'dhNewWk',menu:'dhMenu',stats:'ywTitle',profile:{hours:'dhHours',reach:webOpen(currentRestaurant)?'dhReachWeb':'dhReach',photos:'dhPhotos',season:'dhSeason',account:'dhAcct'}[dhPart]}[dhTab]||'dhPage'); }
 /* ══════════ COMING UP ══════════ */
 let tmSrc={sp:[],rd:[]}, tmUpcomingCache=[];
 function tmUnlocked(){ return !!(currentDiner||isAdmin||currentRestaurant||knows); }
@@ -5989,7 +6087,7 @@ async function postSpecial(){
   if(!picks.length){st.textContent=t('selectSlot');st.className='status-msg err';return;}
   if(!sbReady()){st.textContent=t('loadError');st.className='status-msg err';return;}
   st.textContent=t('posting'); st.className='status-msg';
-  let photoUrl=null; const forId=currentRestaurant.id, editId=editingSpecialId, ttl=document.getElementById('pTitle').value.trim(), hadFile=!!pendingPhotoFile, noPhoto=!pendingPhoto, keep=editId&&dealHad&&String(dealHad.id)===String(editId)?dealHad:null, had=keep?keep.row:specialsCache.find(x=>String(x.id)===String(editId))||{};
+  let photoUrl=!editingSpecialId&&!pendingPhotoFile&&tn.keep&&pendingPhoto===tn.keep?tn.keep:null; const forId=currentRestaurant.id, editId=editingSpecialId, ttl=document.getElementById('pTitle').value.trim(), hadFile=!!pendingPhotoFile, noPhoto=!pendingPhoto, keep=editId&&dealHad&&String(dealHad.id)===String(editId)?dealHad:null, had=keep?keep.row:specialsCache.find(x=>String(x.id)===String(editId))||{};
   if(pendingPhotoFile){ photoUrl=await uploadPendingPhoto(); if(!photoUrl){ st.textContent=t('photoFailed'); st.className='status-msg err'; return; } }
   const payload = { slot:SLOT_LEGACY_NUM[picks[0]], slots:picks, text:txt, until, until_time: untilTime||null, start_time: startTime||null };
   // title is only sent when used, so posting keeps working even before the column exists
@@ -6711,7 +6809,7 @@ async function endLogin(how){
 // However a login ended (the button, another tab, an expired login): nothing of it stays, and Back leads to nothing of it.
 function signedOutHere(){
   const had=!!(knows||currentDiner||isAdmin||currentRestaurant||ownerRestaurants.length), how=leaving; leaving=''; knows=false; document.documentElement.classList.remove('knows'); try{ localStorage.removeItem('dt_home'); }catch(e){}
-  if(had||how) ['dPassword','lPassword','dsPassword','dsPassword2','rsPassword','rsPassword2','npPassword','npPassword2','dpNewPassword','dpNewPassword2'].forEach(id=>{ document.getElementById(id).value=''; });
+  if(had||how) ['dPassword','lPassword','dsPassword','dsPassword2','rsPassword','npPassword','npPassword2','dpNewPassword','dpNewPassword2'].forEach(id=>{ document.getElementById(id).value=''; });
   if(how) ['lEmail','dEmail','fpEmail','dsName','dsEmail','rsName','rsEmail','rsPhone'].forEach(id=>{ document.getElementById(id).value=''; });
   if(had||how) draftsGone(); forgetPerson(); showFavoritesOnly=false; dinerPreviewActive=false; navStack=navStack.filter(mayOpen); if(!navStack.length) navStack=['screenIntro'];
   document.getElementById('dinerPreviewBanner').style.display='none';
@@ -6863,7 +6961,7 @@ if(sbReady()){
   // quietly happens. Only react to an actual sign-in; the page's initial load
   // (a few lines up) already handles routing an already-logged-in visitor in.
   sb.auth.onAuthStateChange((event, session)=>{
-    if(event==='SIGNED_IN' && session && !isPasswordRecoveryLink) handleSession(session);
+    if(event==='SIGNED_IN' && session && !isPasswordRecoveryLink && !joining) handleSession(session);
     // The login came back after the page couldn't load the account (a phone waking up): now it can.
     if(event==='TOKEN_REFRESHED' && session && !authRouted && !isPasswordRecoveryLink) handleSession(session);
     if(event==='SIGNED_OUT') signedOutHere();
@@ -7298,7 +7396,7 @@ function weekDraw(el,d,r){
   ${told?`<h2>${dhT('ywWhen')}</h2><p class="dh-p" style="margin:0;">${dhT('ywPeak',{a:at(pk),b:at(pk+2)})}</p><div class="yw-h" aria-hidden="true">${hrs.map((v,h)=>`<i${h===pk||h===(pk+1)%24?' class="on"':''} style="height:${Math.round(v/top*100)}%"></i>`).join('')}</div><div class="yw-x" aria-hidden="true">${[0,6,12,18].map(h=>`<span>${esc(at(h))}</span>`).join('')}<span></span></div>`:''}
   ${deals.length?`<h2>${dhT('ywDeal')}</h2>${deals.map((x,i)=>`<div class="yw-r"${i?'':' style="border-top:0"'}><span>${esc(x.text)}</span><b>${+x.taps||0}</b></div>`).join('')}`:''}</div>`;
 }
-function weekPost(){ dhHome(); setTimeout(()=>{ window.scrollTo(0,0); document.getElementById('tnText').focus(); },250); }
+function weekPost(){ window.history.go(-2); setTimeout(hqWrite,250); }
 async function loadAnalyticsRestaurant(id){
   anRest=id; anChips();
   const st=document.getElementById('anStatus'), body=document.getElementById('anBody');
