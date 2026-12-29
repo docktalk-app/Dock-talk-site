@@ -1232,7 +1232,7 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
 .on-map:not(.list-up) .nav{background:none!important;border-color:transparent!important;}.on-map:not(.list-up) .nav #navBack{display:none;}.on-map:not(.list-up) .nav .wordmark{margin:0 auto 0 0;}
 .on-map:not(.list-up).isle-dark .nav .wordmark{color:#fff;}.on-map:not(.list-up).isle-dark .nav .wordmark em{color:#FF6A5C;}
 html[data-theme].on-map:not(.list-up).isle-dark .nav :is(select.lang-select,button.nav-login){-webkit-appearance:none;appearance:none;background:rgba(18,27,42,.72)!important;color:#fff!important;border-color:rgba(255,255,255,.28)!important;}.on-map .nav .lang-select option{color:#141414;}
-.list-part .isle-top{opacity:0!important;visibility:hidden;}#tonightList>:not(.tn-tab){transition:opacity .2s;}.list-shut #tonightList>:not(.tn-tab){opacity:0;pointer-events:none;}
+.list-hold{overflow-anchor:none;}.list-hold #screenDiner.active{display:flow-root;overflow:hidden;overflow:clip;max-height:var(--hold);}.list-part .isle-top{opacity:0!important;visibility:hidden;}#tonightList>:not(.tn-tab){transition:opacity .2s;}.list-shut #tonightList>:not(.tn-tab){opacity:0;pointer-events:none;}
 .tn-tab{position:absolute;left:14px;top:-45px;display:flex;align-items:center;gap:8px;height:46px;max-width:calc(100vw - 156px);padding:0 15px 0 17px;border:0;border-radius:15px 15px 0 0;background:var(--sand-light);color:var(--ink);font:600 16px/1.1 'Libre Franklin',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .tn-tab span{overflow:hidden;text-overflow:ellipsis;}.tn-tab svg{flex:none;width:15px;height:15px;transition:transform .3s;}.list-part .tn-tab svg{transform:rotate(180deg);}.tn-tab:focus-visible{outline:3px solid var(--accent);outline-offset:-4px;}.isle-letters .tn-tab{font-size:10px;}
 .isle>.map-fork{position:absolute;left:0;top:calc(30% - 7.5vw);width:100%;height:auto;}
@@ -1514,7 +1514,7 @@ html[data-theme] .intro-mos button>b{font:600 19px/1.08 'Newsreader',serif!impor
       <canvas id="drScene" aria-hidden="true"></canvas>
       <div class="dr-card">
         <label class="dr-photo" id="drPic"><input type="file" accept="image/*" id="drPhoto" onchange="doorPhoto(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></label>
-        <div><textarea id="drName" rows="1" maxlength="60" autocomplete="organization" autocapitalize="words" enterkeyhint="next" spellcheck="false"></textarea><textarea id="drDeal" rows="1" maxlength="80" enterkeyhint="done"></textarea></div>
+        <div><textarea id="drName" rows="1" maxlength="80" autocomplete="organization" autocapitalize="words" enterkeyhint="next" spellcheck="false"></textarea><textarea id="drDeal" rows="1" maxlength="80" enterkeyhint="done"></textarea></div>
       </div>
       <span class="dr-sign" id="drSign" aria-hidden="true"></span>
       <div class="dr-road" id="drRoad" aria-hidden="true"></div>
@@ -2817,8 +2817,9 @@ const nextUp=(a,b)=>a.sortKey-b.sortKey||(nearBy?(nearBy[roadTown(a.town)]??1e6)
 function nearSet(by){ nearBy=by; kindDone(); }
 const nearSaid=()=>!document.getElementById('nearSay').hidden; // it has answered below, without a town to sort by: the button shows that much
 function nearTell(x){ const e=document.getElementById('nearSay'); e.textContent=x; e.hidden=!x; document.querySelectorAll('.tn-near-me').forEach(b=>b.classList.toggle('said',!!x&&!nearBy)); }
-function kindNear(){ nearTell(''); if(nearBy) return nearSet(null); mapAsk(); Promise.resolve(mapAsked).then(()=>{ const go=n=>window.isle?.houses?.length?isleNearMe(true):n>0?setTimeout(()=>go(n-1),150):nearTell(t('nearLost')); go(40); },()=>nearTell(t('nearLost'))); }
-function kindAll(){ window.isleNearOff?.(); nearBy=null; nearTell(''); selSlots.clear(); showFavoritesOnly=false; kindDone(); }
+let nearWait=0; // while the map is still on its way: "All", a second tap or another page calls the question off, and the phone is never asked
+function kindNear(){ const mine=++nearWait, still=()=>mine===nearWait&&document.getElementById('screenDiner').classList.contains('active'); nearTell(''); if(nearBy) return nearSet(null); mapAsk(); const lost=()=>{ if(still()) nearTell(t('nearLost')); }; Promise.resolve(mapAsked).then(()=>{ const go=n=>!still()?0:window.isle?.houses?.length?isleNearMe(true):n>0?setTimeout(()=>go(n-1),150):lost(); go(40); },lost); }
+function kindAll(){ nearWait++; window.isleNearOff?.(); nearBy=null; nearTell(''); selSlots.clear(); showFavoritesOnly=false; kindDone(); }
 function kindSlot(i){ selSlots.has(i)?selSlots.delete(i):selSlots.add(i); kindDone(); }
 function kindFav(){ showFavoritesOnly=!showFavoritesOnly; trackEvent('filter_tap',{meta:{l:'\u2665 '+t('myFavorites'),on:showFavoritesOnly?1:0}}); kindDone(); }
 function kindDone(){ buildFilters(); if(feedRows) drawFeed(); }
@@ -6631,7 +6632,7 @@ function signedOutHere(){
 }
 
 /* ══════════ THE LIST, A TAB AT THE FOOT OF THE MAP ══════════
-   The page scrolls as any page: at its top the map fills the phone, a push up or a tap on the tab brings the list over it. A page
+   The page scrolls as any page: at its top the map fills the phone, and the tab, tapped or pulled up, brings the list over it. A page
    left half way goes on to the one or the other by itself. The open list is one entry in the phone's history, so Back closes it.
    None of it needs the map. On a computer the list stands beside the map, and all of this rests. */
 let listUp=false, listSkip=false, listFinger=false, listIdle=0, listSeen=0;
@@ -6643,15 +6644,26 @@ function barSize(){ // the two bars, as tall as they are with this language and 
 addEventListener('resize',barSize);
 function listTo(on,back){
   if(listBeside()) return;
-  if(on!==listUp){ listUp=on; listEntry(on,back); }
+  if(on!==listUp){ listUp=on; listEntry(on,back); tapOnce(); }
   const y=on?Math.max(listTop(),back?scrollY:0):0, still=matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.classList.contains('at-once'); upUntil=performance.now()+(still?60:900); window.scrollTo({top:y,behavior:still?'instant':'smooth'}); listLook();
 }
+let tapAt=[-99,-99]; addEventListener('pointerdown',e=>{ if(performance.now()>tapTill) tapAt=[e.clientX,e.clientY]; },{capture:true,passive:true}); let tapTill=0;
+function tapOnce(){ // two quick taps on one spot are one: the second would land on whatever has just moved under the finger. A tap anywhere else answers at once
+  const on=['mousedown','click'], [x,y]=tapAt, stop=e=>{ if(e.isTrusted&&e.detail&&performance.now()<tapTill&&Math.hypot(e.clientX-x,e.clientY-y)<30){ e.preventDefault(); e.stopPropagation(); } }; tapTill=performance.now()+650; on.forEach(n=>addEventListener(n,stop,true)); setTimeout(()=>on.forEach(n=>removeEventListener(n,stop,true)),670);
+}
+// The tab pulled up stops where the list stands whole, however long the pull: until the finger is off and the page rests, the page ends there.
+function listHold(on){
+  const R=document.documentElement; if(!on){ if(!R.classList.contains('list-hold')) return; const y=scrollY; R.classList.remove('list-hold'); if(Math.abs(scrollY-y)>1) window.scrollTo({top:y,behavior:'instant'}); return; } R.style.setProperty('--hold','none'); R.classList.add('list-hold');
+  const more=R.scrollHeight-innerHeight-listTop()-listTall(); if(more>0) R.style.setProperty('--hold',document.getElementById('screenDiner').offsetHeight-more+'px'); else R.classList.remove('list-hold');
+}
+function listTall(){ const p=document.createElement('i'); p.style.cssText='position:fixed;top:0;height:100lvh;visibility:hidden'; document.body.append(p); const d=Math.max(0,p.offsetHeight-innerHeight); p.remove(); return d; } // what the phone's own bars will still give back
+document.getElementById('listTab').addEventListener('touchstart',()=>{ if(document.documentElement.classList.contains('list-shut')) listHold(true); },{passive:true});
 function listEntry(on,back){ if(on&&window.isleShut) isleShut(true); const has=!!window.history.state?.list; if(on){ if(!has) window.history.pushState({list:1},'',location.href); } else if(has&&!back){ listSkip=true; backBy(1); } }
 function listBack(){ // the phone's Back
   if(listSkip){ listSkip=false; return true; } if(!listHere()||!listUp) return false; listTo(false,true); return true;
 }
 function listRest(){ // the page has come to rest and no finger is on it
-  if(!listHere()||listFinger||listBeside()||document.body.classList.contains('pv-lock')||performance.now()<upUntil) return; const y=scrollY, Y=listTop();
+  if(!listFinger) listHold(false); if(!listHere()||listFinger||listBeside()||document.body.classList.contains('pv-lock')||performance.now()<upUntil) return; const y=scrollY, Y=listTop();
   if(y>=Y-1){ if(!listUp){ listUp=true; listEntry(true); } } else if(y<=1){ if(listUp){ listUp=false; listEntry(false); } } else return listTo(listUp?y>Y-60:y>60); listLook();
 }
 function listWait(){ clearTimeout(listIdle); listIdle=setTimeout(listRest,140); }
@@ -6992,7 +7004,7 @@ function trackContext(){
     const a=e.target.closest&&e.target.closest('a[data-track]');
     if(a){ trackEvent(a.dataset.track,{restaurant_id:detailR&&detailR.id}); return; }
     const f=e.target.closest&&e.target.closest('.filter-btn');
-    if(f){ trackEvent('filter_tap',{meta:{l:(f.textContent||'').trim().slice(0,30),on:f.classList.contains('active')?0:1}}); }
+    if(f){ trackEvent(f.closest('#screenDoor')?'door_town':'filter_tap',{meta:{l:(f.textContent||'').trim().slice(0,30),on:f.classList.contains('active')?0:1}}); }
   },true);
   // ── the whole card opens the restaurant (buttons, links and the heart keep their own actions) ──
   document.addEventListener('click',e=>{
