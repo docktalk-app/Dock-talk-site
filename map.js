@@ -572,7 +572,7 @@ function isleStretch(s,C,p,pull,ahead){ // one piece of a stretch, about as wide
   isleBunting(g,s,C,y0); isle.houses.filter(h=>h.town===s.name).forEach(o=>{ const W=78*k*o.big, real=isleRealName(o.label,s.name);
     o.high=real?isleReal(g,real,o.x,F,W,C,o.lit,d,isleShade(C)):isleHouse(g,o.x,F,W,o.kind,o.lit,C,true,o); if(!real) o.high=isleSign(g,o,F,W,C)||o.high;
     if(real&&o.banner) isleBanner(g,ISLE_REAL[real],o.x,F,W,o.banner,C,0,1,0,d);
-    if(o.door) o.door.style.setProperty('--up',Math.round(o.high+9)+'px'); }); isleDrifts(g,s,C); if(isle.dress==='frost'&&s.name==='Sag Harbor'){ isleIce(g,s.mid-(s.n/2*112+22)*k,F+1.5*k,50*k,C,'tail'); isleIce(g,s.mid+(s.n/2*112+(C.snow>.45?44:22))*k,F+1.5*k,50*k,C,'boat'); } if(C.snow&&s.scene) isleSnowman(g,s.mid+(s.n/2*112+7)*k,F+2*k,35*k,C);
+    if(o.door) o.door.style.setProperty('--up',Math.round(o.high+9)+'px'); }); isleDrifts(g,s,C); if(isle.dress==='frost'&&s.name==='Sag Harbor'){ const x=s.mid+s.n/2*112*k; isleIce(g,x+(C.snow>.45?44:22)*k,F+1.5*k,52*k,C,'tail'); isleIce(g,x+150*k,F+1.5*k,50*k,C,'boat'); } if(C.snow&&s.scene) isleSnowman(g,s.mid+(s.n/2*112+7)*k,F+2*k,35*k,C);
   if(over){ const X=Math.round(p.w*d); g.setTransform(1,0,0,1,0,0); g.drawImage(cv,X-2,0,1,H,X-1,0,W-X+1,H); }
 }
 const isleShade=C=>C.day?[C.D.key+Math.round(C.day*5),C.D.light,Math.round(C.day*5)/5]:null; // the day's light on a house drawn after its real front
