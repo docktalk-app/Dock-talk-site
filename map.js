@@ -1283,23 +1283,25 @@ function isleHintSay(H){
   H.el.querySelector('.skip').onclick=()=>isleHintEnd();
   H.el.querySelector('.next').onclick=()=>{ if(k==='pull'){ isle.t.touched=true; return islePull(isle.t.from+3*36e5); } if(k==='far') return isleWhole(); const h=isleHintHouse(); if(h) isleOpen(h.rid); else H.did.house=true; };
 }
+const isleHintTowns=on=>[...document.querySelectorAll(`#isleTowns .isle-town${on?':not(:disabled)':''}`)].map(b=>b.getBoundingClientRect()).filter(q=>q.width);
 function isleHintThing(k){ // where it stands on the page right now
   const box=isle.el.getBoundingClientRect(), whole=isleWhole1()&&!isle.mid;
   if(k==='house'){ const h=isleHintHouse(), p=h&&isleWhole1()&&isleSee(isleHome(),...h.at); if(p){ const x=box.left+p[0], y=box.top+p[1]; return {left:x-12,right:x+12,top:y-12,bottom:y+12}; } return h&&h.door&&h.door.getBoundingClientRect(); }
-  if(k==='pull') return document.getElementById('isleGrip').getBoundingClientRect(); if(!whole) return document.getElementById('isleWholeOne').getBoundingClientRect(); const L=[...document.querySelectorAll('#isleTowns .isle-town:not(:disabled)')].map(b=>b.getBoundingClientRect()); return L.sort((a,b)=>b.top-a.top)[0]; // the lowest one, so that the note stands under all of them
+  if(k==='pull') return document.getElementById('isleGrip').getBoundingClientRect(); if(!whole) return document.getElementById('isleWholeOne').getBoundingClientRect(); return isleHintTowns(true)[0];
 }
-function isleHintAt(H){ // the note above its thing, else under it; the tail in the middle of the thing
+function isleHintAt(H){ // the note beside its thing, on the side where it covers least; any town will do
   const k=H.steps[H.n], e=H.el, r=isleHintThing(k); if(!r) return; const at=[r.left,r.top,r.right,r.bottom].map(Math.round).join()+innerWidth; if(at===H.at) return; H.at=at;
-  const w=e.offsetWidth, h=e.offsetHeight, x=(r.left+r.right)/2, top=document.getElementById('nav').getBoundingClientRect().bottom+4, foot=document.getElementById('tabbar').getBoundingClientRect(), end=(foot.height?foot.top:innerHeight)-6;
-  let side=k==='far'||r.top-h-12<top&&r.bottom+h+12<=end?'under':'over'; if(side==='under'&&r.bottom+h+12>end) side='over'; const X=isleClamp(x-w/2,12,innerWidth-12-w), Y=side==='under'?r.bottom+12:Math.max(top,r.top-h-12);
-  e.dataset.side=side; e.style.left=X.toFixed(1)+'px'; e.style.top=Y.toFixed(1)+'px'; e.style.setProperty('--tail',isleClamp(x-X,20,w-20).toFixed(1)+'px');
+  const w=e.offsetWidth, h=e.offsetHeight, by=q=>document.getElementById(q).getBoundingClientRect(), nav=by('nav'), town=k==='far'&&isleWhole1()&&!isle.mid, things=town?isleHintTowns(true):[r], foot=by('tabbar'), end=(foot.height&&foot.top>innerHeight/2?foot.top:innerHeight)-6, not=[...(town?isleHintTowns():[r]),by('isleGrip'),by('listTab'),by('isleTitle')];
+  let best=null; for(const q of things) for(const side of ['over','under','left','right']){ const x=(q.left+q.right)/2, y=(q.top+q.bottom)/2, X=side==='left'?q.left-w-12:side==='right'?q.right+12:isleClamp(x-w/2,12,innerWidth-12-w), Y=side==='over'?q.top-h-12:side==='under'?q.bottom+12:isleClamp(y-h/2,nav.bottom+4,end-h);
+    const out=Math.max(0,8-X)+Math.max(0,X+w-innerWidth+8)+Math.max(0,nav.bottom+2-Y)+Math.max(0,Y+h-end), over=not.reduce((n,c)=>n+Math.max(0,Math.min(X+w,c.right)-Math.max(X,c.left))*Math.max(0,Math.min(Y+h,c.bottom)-Math.max(Y,c.top)),0), cost=out*500+over+(side==='over'?0:side==='under'?1:2); if(!best||cost<best.cost) best={cost,side,X,Y,tail:side==='left'||side==='right'?isleClamp(y-Y,18,h-18):isleClamp(x-X,20,w-20)}; }
+  e.dataset.side=best.side; e.style.left=best.X.toFixed(1)+'px'; e.style.top=best.Y.toFixed(1)+'px'; e.style.setProperty('--tail',best.tail.toFixed(1)+'px');
 }
 function isleHintHouse(){ // the lit house nearest to the middle of what one sees, else any
   const mid=innerWidth/2, box=isle.el.getBoundingClientRect(), at=h=>{ if(isleWhole1()){ const p=isleSee(isleHome(),...h.at); return p?box.left+p[0]:1e6; } if(!h.door) return 1e6; const b=h.door.getBoundingClientRect(); return b.left+b.width/2; }; let best=null, d=1e5; for(const h of isle.houses){ const x=Math.abs(at(h)-mid)+(h.want?0:3e3); if(x<d){ d=x; best=h; } } return best;
 }
 function isleHintOn(H){
   const k=H.steps[H.n], e=H.el=document.createElement('div'); H.on=true; isleHintKeep([...new Set([...Object.keys(H.did).filter(x=>H.did[x]),k])].join()); e.className='isle-hint'; e.setAttribute('role','status'); isleHintSay(H); document.body.append(e); isle.el.classList.add('unlock'); isleHintAt(H);
-  if(!isleCalm()){ const by=e.dataset.side==='under'?'0 -8px':'0 8px'; e.animate([{opacity:0,translate:by},{opacity:1,translate:'0 0'}],{duration:320,easing:'ease-out'}); if(k==='pull'){ isle.t.touched=false; isle.t.nudge=performance.now(); isle.t.busy=true; isleRun(); } } // the handle itself moves a little and comes back
+  if(!isleCalm()){ const by={under:'0 -8px',left:'-8px 0',right:'8px 0',over:'0 8px'}[e.dataset.side]; e.animate([{opacity:0,translate:by},{opacity:1,translate:'0 0'}],{duration:320,easing:'ease-out'}); if(k==='pull'){ isle.t.touched=false; isle.t.nudge=performance.now(); isle.t.busy=true; isleRun(); } } // the handle itself moves a little and comes back
 }
 function isleHintPull(){ if(isle.hint) isle.hint.did.pull=true; }
 function isleHintOff(){ const H=isle.hint, e=H&&H.el; if(!e) return; H.el=null; isle.el.classList.remove('unlock'); if(isleCalm()) return e.remove(); e.style.pointerEvents='none'; e.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).onfinish=()=>e.remove(); setTimeout(()=>e.remove(),400); }
@@ -1667,11 +1669,11 @@ html[data-theme] body .isle-grown b{display:block;font:500 19px/1.15 'Newsreader
 /* ---- the notes for the first time ---- */
 .isle-hint{position:fixed;z-index:60;box-sizing:border-box;width:max-content;max-width:min(236px,calc(100vw - 88px));padding:10px 4px 0 14px;border-radius:14px;background:#fff;color:#141414;box-shadow:0 4px 18px rgba(6,12,24,.3);}
 .isle-hint:after{content:"";position:absolute;width:13px;height:13px;background:inherit;transform:rotate(45deg);border-radius:2px;left:var(--tail,50%);margin-left:-6.5px;bottom:-5px;}
-.isle-hint[data-side=under]:after{bottom:auto;top:-5px;}
+.isle-hint[data-side=under]:after{bottom:auto;top:-5px;}:is(.isle-hint[data-side=left],.isle-hint[data-side=right]):after{left:auto;right:-5px;bottom:auto;top:var(--tail,50%);margin:-6.5px 0 0;}.isle-hint[data-side=right]:after{right:auto;left:-5px;}
 .isle-hint p{margin:0 10px 0 0;font:600 15px/1.32 'Libre Franklin',sans-serif;}
 .isle-hint div{display:flex;align-items:center;}
-.isle-hint small{margin-right:auto;padding-right:14px;font:500 13px/1.3 'Libre Franklin',sans-serif;color:#5b6470;}
-.isle-hint button{min-height:44px;padding:0 10px;border:0;background:none;color:#5b6470;font:600 14.5px/1.2 'Libre Franklin',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.isle-hint :is(small,button){white-space:nowrap;}.isle-hint small{margin-right:auto;padding-right:10px;font:500 13px/1.3 'Libre Franklin',sans-serif;color:#5b6470;}
+.isle-hint button{min-height:44px;padding:0 9px;border:0;background:none;color:#5b6470;font:600 14.5px/1.2 'Libre Franklin',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .isle-hint .next{color:#B8281E;}
 .isle-hint button:focus-visible{outline:3px solid #C8372D;outline-offset:-4px;border-radius:10px;}
 .isle.unlock .isle-lock{display:none;} /* one note at a time */
