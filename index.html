@@ -4131,7 +4131,10 @@ const doorBox=k=>document.getElementById(k), doorName=()=>doorBox('drName').valu
 function doorKept(){ try{ const d=JSON.parse(localStorage.getItem(doorKey)||'null'); if(d&&Date.now()-d.at<14*864e5) return d; localStorage.removeItem(doorKey); }catch(e){} return null; } // for two weeks, then it's thrown away
 function openDoor(){
   if(!doorName()){ const d=doorKept(); if(d){ doorBox('drName').value=d.name||''; doorBox('drDeal').value=d.deal||''; door.town=d.town||''; } }
-  goScreen('screenDoor'); drawDoor(); doorHint(); doorPlaces(); mapAsk(); Promise.resolve(mapAsked).then(()=>doorLight(true)).catch(()=>{});
+  goScreen('screenDoor'); doorCalm(); drawDoor(); doorHint(); doorPlaces(); mapAsk(); Promise.resolve(mapAsked).then(()=>doorLight(true)).catch(()=>{});
+}
+function doorCalm(){ // two quick taps are one: the second would land on whatever has just moved under the finger, another town or a field of the form
+  const till=performance.now()+380, on=['mousedown','click'], stop=e=>{ if(e.isTrusted&&e.detail&&performance.now()<till){ e.preventDefault(); e.stopPropagation(); } }; on.forEach(n=>addEventListener(n,stop,true)); setTimeout(()=>on.forEach(n=>removeEventListener(n,stop,true)),400);
 }
 async function doorPlaces(){ // names already on docktalk, so nobody signs up twice; and who the neighbours are
   if(door.list||!sbReady()) return; const {data}=await sb.from('restaurants').select('id,name,town').eq('status','approved').eq('region',region).then(r=>r,()=>({})); if(data){ door.list=data; drawDoor(); }
@@ -4154,7 +4157,7 @@ function drawDoor(){
   const say=like?`<span>${esc(t(known?'drKnown':'drMaybe').replace('{name}',like.name))}</span> <button type="button" onclick="goScreen('screenGate');showStep('stepLogin')">${esc(t('introLogin'))}</button> <a href="/support.html">${esc(t('drNoLogin'))}</a>`:''; if(door.said!==say){ door.said=say; k.innerHTML=say; } k.hidden=!like; doorBox('drGo').hidden=document.querySelector('.dr-login').hidden=document.querySelector('.dr-note').hidden=!!known&&(!door.town||roadTown(known.town)===roadTown(door.town)); // the same name in another town is a second place
   doorLight();
 }
-function doorTown(x){ door.town=door.town===x?'':x; doorKeep(); drawDoor(); const row=doorBox('drTowns'), b=row.querySelector('.active'); if(b) row.scrollTo({left:b.offsetLeft-row.offsetLeft-(row.clientWidth-b.offsetWidth)/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}); }
+function doorTown(x){ doorCalm(); door.town=door.town===x?'':x; doorKeep(); drawDoor(); const row=doorBox('drTowns'), b=row.querySelector('.active'); if(b) row.scrollTo({left:b.offsetLeft-row.offsetLeft-(row.clientWidth-b.offsetWidth)/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}); }
 function doorKeep(){ try{ const d={at:Date.now(),name:doorName(),deal:doorBox('drDeal').value.trim(),town:door.town}; if(d.name||d.deal||d.town) localStorage.setItem(doorKey,JSON.stringify(d)); else localStorage.removeItem(doorKey); }catch(e){} }
 const doorNear=()=>door.town?(door.list||[]).filter(r=>roadTown(r.town)===roadTown(door.town)&&doorPlain(r.name)!==doorPlain(doorName())).map(r=>r.name).slice(0,2):[];
 function doorLight(now){ // the windows warm up in half a second; nothing runs once they are on
@@ -4171,7 +4174,7 @@ function doorHint(){ // until somebody types, the card shows by itself that one 
 function doorPhoto(input){ const file=input.files&&input.files[0]; if(!file) return; if(door.photo) URL.revokeObjectURL(door.photo); door.photo=URL.createObjectURL(file); drawDoor(); }
 function doorSignup(){
   if(!doorName()){ doorBox('drName').focus(); return; } const deal=doorBox('drDeal').value.trim();
-  goScreen('screenGate'); showStep('stepSignup'); const reg=doorBox('rsRegion'); if(reg.value!==region){ reg.value=region; onSignupRegionChange(); }
+  goScreen('screenGate'); showStep('stepSignup'); doorCalm(); const reg=doorBox('rsRegion'); if(reg.value!==region){ reg.value=region; onSignupRegionChange(); }
   doorBox('rsName').value=doorName(); if(door.town) doorBox('rsTown').value=door.town;
   const card=doorBox('rsCard'); card.hidden=false; card.innerHTML=`<canvas aria-hidden="true"></canvas><div><b>${esc(doorName())}</b><small>${esc([deal,door.town].filter(Boolean).join(' · '))}</small></div><button type="button" onclick="goBack()" data-i18n="drEdit">${esc(t('drEdit'))}</button>`; // their house comes along, lights on
   door.draw=()=>{ const c=card.querySelector('canvas'); if(window.isleLot&&c?.offsetParent) isleLot(c,1,door.kind,roadTown(door.town),doorNear(),card.querySelector('div').offsetHeight); }; door.draw(); if(window.ResizeObserver&&!door.eye) (door.eye=new ResizeObserver(()=>door.draw())).observe(card);
