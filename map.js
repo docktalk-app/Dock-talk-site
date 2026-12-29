@@ -1880,5 +1880,17 @@ function isleHousePic(name,town,kind,big){
   const W=big?124:82, x=w*(big?.66:.70), real=isleRealName(name,town), o={x,kind,lit:C.n>.3?1:0,label:name}; if(real) isleReal(g,real,x,F,W,C,o.lit,d); else { isleHouse(g,x,F,W,o.kind,o.lit,C,true,o); isleSign(g,o,F,W,C); }
   return cv.toDataURL('image/webp',.92);
 }
-Object.assign(window,{isle,isleHintEnd,isleHintSees,isleHintHouse,isleHints,isleDay,isleJoin,isleVeiled,isleZoomAt,isleZoomGo,isleSeen,isleComesUp,isleFalls,isleGo,isleHousePic,isleMarkTap,isleNextDeal,isleOnward,isleOpen,islePull,isleRead,isleRedo,isleShut,isleStart,isleSync,isleWhole,isleX});
+// The free house of the front door (openDoor in index.html): a street at dusk with one dark house in the middle. on: 0 dark, 1 the lights are on.
+// near: up to two names of the chosen town, as they stand on the map, one on each side.
+function isleLot(cv,on,kind,town,near=[],S=52){
+  const d=Math.min(2,devicePixelRatio||1), w=cv.clientWidth, h=cv.clientHeight; if(!w||!h) return; if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){ cv.width=Math.round(w*d); cv.height=Math.round(h*d); } const g=cv.getContext('2d'); g.setTransform(d,0,0,d,0,0);
+  const C=isleColours(-5), F=h-S, x=w/2, W=112, sky=g.createLinearGradient(0,0,0,F); [0,.62,1].forEach((q,i)=>sky.addColorStop(q,isleRgb(C.sky[i]))); g.fillStyle=sky; g.fillRect(0,0,w,h);
+  g.fillStyle=isleRgb(C.land); g.beginPath(); g.moveTo(0,F-30); g.quadraticCurveTo(w*.3,F-52,w*.6,F-34); g.quadraticCurveTo(w*.85,F-20,w,F-38); g.lineTo(w,F); g.lineTo(0,F); g.fill();
+  [[x-92,44,1],[x+90,38,0],[x-w*.44,34,0],[x+w*.45,46,1]].forEach(([a,z,k])=>ISLE_DRAW.tree(g,a,F,z,C,0,{kind:k}));
+  near.slice(0,2).forEach((name,i)=>{ const a=x+(i?1:-1)*Math.max(146,w*.4), real=isleRealName(name,town); if(real) isleReal(g,real,a,F,104,C,.25,d); else isleHouse(g,a,F,104,(name.length+i)%4,.25,C,true); });
+  if(on){ const q=g.createRadialGradient(x,F-30,6,x,F-30,120); q.addColorStop(0,`rgba(255,190,105,${.5*on})`); q.addColorStop(1,'rgba(255,170,84,0)'); g.fillStyle=q; g.fillRect(x-120,F-150,240,150); }
+  isleHouse(g,x,F,W,kind,on,C,true);
+  g.fillStyle='#2A313C'; g.fillRect(0,F,w,S); g.fillStyle=isleRgb(isleBlend([232,230,220],[74,82,94],C.n)); g.fillRect(0,F-1.5,w,3);
+}
+Object.assign(window,{isleLot,isle,isleHintEnd,isleHintSees,isleHintHouse,isleHints,isleDay,isleJoin,isleVeiled,isleZoomAt,isleZoomGo,isleSeen,isleComesUp,isleFalls,isleGo,isleHousePic,isleMarkTap,isleNextDeal,isleOnward,isleOpen,islePull,isleRead,isleRedo,isleShut,isleStart,isleSync,isleWhole,isleX});
 })();
