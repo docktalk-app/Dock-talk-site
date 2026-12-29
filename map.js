@@ -1,4 +1,4 @@
-/* docktalk. the map of the South Fork, all of tonight's page behind the list. Asked for once tonight's deals stand (mapAsk in index.html).
+/* docktalk. the map of the South Fork, all of tonight's page behind the list. Asked for together with tonight's deals (mapAsk in index.html).
    It brings its own styles and words, shares the page's filters and list, and tells the list its hour and its town (tonightFrom). */
 (()=>{
 const ISLE_WORDS={en:{isleLocked:"Looking ahead is free with an account.",isleOn:"On now",isleBack:"Back to now",isleToday:"Today",isleTonight:"Tonight",isleTomorrow:"Tomorrow",isleFromTo:"{a} to {b}",isleTill:"until {b}",isleFrom:"from {a}",isleNextOne:"Next deal",isleOutOne:"Back to the whole South Fork",isleWhole:"South Fork",isleMany:"{n} deals on",isleOne:"1 deal on",isleNone:"Nothing on",isleNow:"Now",isleNext:"Next at {t}",isleQuack:"quack.|quack quack.|built in 1931. still just quack.",isleMill:"around since 1644. still going in circles.|yes, the town is named after me.",isleTowels:"forgot the towels.|forgot the sunscreen.",isleArt:"untitled (duck).|please don't touch the duck.",isleFull:"See the full page",isleShutIt:"Close"},
@@ -360,7 +360,7 @@ function isleWords(){ // the hour, and how many deals are on
   if(isle.spoke!==lang){ isle.spoke=lang; const say=(e,key)=>e.setAttribute('aria-label',t(key)), id=x=>document.getElementById(x); say(isle.ride,'isleWhole'); } // read aloud in the language of the page
 }
 function isleLabels(){
-  const ul=document.getElementById('isleTowns'), sub=document.getElementById('isleProbe'); isle.big=sub.offsetHeight>21; isle.el.classList.toggle('big',isle.big); document.documentElement.classList.toggle('isle-letters',isle.big); // somebody reads with large letters
+  const ul=document.getElementById('isleTowns'), sub=document.getElementById('isleProbe'); isle.big=sub.offsetHeight>21; isle.el.classList.toggle('big',isle.big); document.documentElement.classList.toggle('isle-letters',isle.big); document.documentElement.classList.toggle('letters-twice',sub.offsetHeight>25); // somebody reads with large letters
   patchHTML(ul,TOWNS.filter(x=>ISLE_TOWNS[x]).map(x=>`<li data-key="${esc(x)}"><button type="button" class="isle-town" ${isle.row[x]||isleFurther(x)?`onclick="isleGo('${esc(x)}')"`:'disabled'}>${esc(x)}<b aria-hidden="true">0</b></button></li>`).join(''));
   isle.labels={}; [...ul.children].forEach(li=>{ const but=li.firstChild; isle.labels[li.dataset.key]={li,but,num:but.lastChild,w:li.offsetWidth,h:li.offsetHeight,n:-1}; }); isle.laid='';
 }
@@ -591,7 +591,7 @@ function islePuller(){
   // A finger pulls the hour once it goes sideways, or with a tap. One that goes up or down scrolls the page, and the hour stays.
     let wait=null; const take=(id,x)=>{ wait=null; { const t=performance.now(); let i=0; isle.secs.forEach(s=>s.tiles.forEach(p=>{ if(p.own&&!p.next) p.next=t+90+70*(i++%4); })); } T.down=true; T.was=T.goal; T.touched=true; sdSeen(); T.off=el===orb||Math.abs(x-isleX())<34?x-isleX():0; try{ el.setPointerCapture(id); }catch(e){} if(Math.abs(x-T.off-isleX())>12) T.trip=performance.now(); T.far=ISLE_WINDOW; pull(x-T.off); };
     el.addEventListener('pointerdown',e=>{ e.stopPropagation(); if(e.button||!T.open||e.pointerType==='touch'&&e.clientX<20) return; /* from the very edge it's the way back */ if(e.pointerType==='touch') wait=[e.clientX,e.clientY]; else take(e.pointerId,e.clientX); });
-    el.addEventListener('pointermove',e=>{ if(wait){ const dx=Math.abs(e.clientX-wait[0]); if(dx>5&&dx>Math.abs(e.clientY-wait[1])) take(e.pointerId,wait[0]); } if(T.down){ e.stopPropagation(); pull(e.clientX-T.off); } });
+    el.addEventListener('pointermove',e=>{ if(wait){ const dx=Math.abs(e.clientX-wait[0]); if(dx>5&&dx>Math.abs(e.clientY-wait[1])) take(e.pointerId,wait[0]); } if(T.down){ e.stopPropagation(); if(e.clientX<T.x0+ISLE_EDGE||e.clientX>T.x0+T.w-ISLE_EDGE) T.off=0; /* the finger is at an end: from here on the grip is right under it */ pull(e.clientX-T.off); } });
     el.addEventListener('pointerup',e=>{ if(wait&&Math.hypot(e.clientX-wait[0],e.clientY-wait[1])<10) take(e.pointerId,wait[0]); wait=null; });
     el.addEventListener('pointercancel',()=>{ wait=null; });
     const end=()=>{ if(!T.down) return; T.down=false; T.push=0; islePull(T.goal); try{ const m=Math.round((T.goal-T.from)/1800000); trackEvent('tm_slide',{meta:{a:m,b:m}}); }catch(e){} }; el.addEventListener('pointerup',end); el.addEventListener('pointercancel',()=>{ if(T.down){ T.push=0; islePull(T.was); } T.down=false; }); // taken over by the browser: the clock is where it was
@@ -746,23 +746,23 @@ function isleGrow(h){
   isleHush(); isle.t.touched=true; const s=isle.at?isle.secs.find(q=>q.name===h.town):null, el=document.createElement('div'), k=isle.card={h,s,el}; el.className='isle-grown'; el.setAttribute('role','group'); el.setAttribute('aria-label',h.label); isleCardFill(k); (s?s.el:isle.map).append(el); isle.el.classList.add('reading'); layerOn(isleShut); detailAsk(h.rid); if(s&&h.door) h.door.classList.add('told');
   const W=isle.W, w=el.offsetWidth, H=el.offsetHeight; let x,y,left0;
   if(s){ x=h.x; y=isle.f-(h.high||70)-7; left0=isle.ride.scrollLeft-s.x; } else { const p=isleSee(isleHome(),...h.at); q=isleLamp(h,p); x=q[0]; y=q[1]-17; left0=0; }
-  const top=66+(isle.inset||0)-(s?isle.down:0); let down=false, over=false, y0=y-H-9; if(y0<top){ if(s){ y0=Math.max((isle.inset||0)+8-isle.down,y0); isle.el.classList.add('tight'); } else {
+  const top=66+(isle.inset||0)-(s?isle.down:0); let down=false, over=false, y0=y-H-9; if(y0<top){ if(s){ y0=Math.max(Math.max(0,isle.inset||0)+8-isle.down,y0); isle.el.classList.add('tight'); } else {
     // The whole island: under the house where it fits above the hour's handle and the bar at the bottom, else above it in the place of the clock, else wherever all of it is in sight.
     const box=isle.map.getBoundingClientRect(), grip=document.getElementById('isleGrip').getBoundingClientRect(), end=Math.min(isle.map.clientHeight,grip.height?grip.top-box.top:1e4)-8, high=8+(isle.inset||0);
     if(y+32+H<=end){ down=true; y0=y+32; } else if(y0>=high) isle.el.classList.add('tight'); else { over=true; y0=Math.min(top,end-H); if(y0<top){ y0=Math.max(high,y0); isle.el.classList.add('tight'); } } } }
-  const far=s&&(x<left0+30||x>left0+W-30), L0=far?isleClamp(x-W/2,W-s.x,isle.ride.scrollWidth-W-s.x):left0, /* a house at the edge comes to the middle first, and the card stands where it will be */ left=isleClamp(x-w/2,L0+10,L0+W-10-w), tip=isleClamp(x-left,20,w-20); el.style.left=left.toFixed(1)+'px'; el.style.top=y0.toFixed(1)+'px'; el.style.setProperty('--tip',tip.toFixed(1)+'px'); el.classList.toggle('down',down); el.classList.toggle('over',over); el.style.transformOrigin=`${tip}px ${down?'-9px':'calc(100% + 9px)'}`;
-  if(far){ k.comes=performance.now(); isle.ride.scrollTo({left:isleMidAt(isle.ride.scrollLeft+x-left0),behavior:isleCalm()?'auto':'smooth'}); }
+  const b=isle.brings, riding=b&&performance.now()-b[0]<1500&&Math.abs(b[1]-isle.ride.scrollLeft)>4, far=s&&(riding||x<left0+30||x>left0+W-30), /* or the road is still on its way to the house before */ L0=far?isleClamp(x-W/2,W-s.x,isle.ride.scrollWidth-W-s.x):left0, /* a house at the edge comes to the middle first, and the card stands where it will be */ left=isleClamp(x-w/2,L0+10,L0+W-10-w), tip=isleClamp(x-left,20,w-20); el.style.left=left.toFixed(1)+'px'; el.style.top=y0.toFixed(1)+'px'; el.style.setProperty('--tip',tip.toFixed(1)+'px'); el.classList.toggle('down',down); el.classList.toggle('over',over); if(s){ const q=document.getElementById('isleSub').getBoundingClientRect(), t=isle.el.getBoundingClientRect().top+isle.down+y0, a=isle.el.getBoundingClientRect().left+left-L0; isle.el.classList.toggle('over-count',q.bottom>t-2&&q.right>a&&q.left<a+w); } el.style.transformOrigin=`${tip}px ${down?'-9px':'calc(100% + 9px)'}`;
+  if(far){ k.comes=performance.now(); const to=isleMidAt(isle.ride.scrollLeft+x-left0); isle.brings=[k.comes,to]; isle.ride.scrollTo({left:to,behavior:isleCalm()?'auto':'smooth'}); }
   if(isleCalm()) el.animate([{opacity:0},{opacity:1}],{duration:200});
   else { const o={duration:720,easing:'cubic-bezier(.45,.05,.2,1)'}; el.animate([{transform:'scale(.08)'},{transform:'none'}],o); el.animate([{opacity:0},{opacity:1}],{duration:160}); [...el.children].forEach(c=>c.animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],{duration:720,easing:'ease-out'})); }
   let y1=null, dy=0; el.addEventListener('pointerdown',e=>{ y1=e.clientY; dy=0; }); el.addEventListener('pointermove',e=>{ if(y1===null) return; dy=Math.max(0,e.clientY-y1); if(dy>4) el.style.translate=`0 ${dy}px`; });
   const up=()=>{ if(y1===null) return; y1=null; if(dy>10) k.pulled=performance.now(); if(dy>34) isleShut(); else if(el.style.translate){ el.style.translate=''; if(dy>4&&!isleCalm()) el.animate([{translate:`0 ${dy}px`},{translate:'0 0'}],{duration:220,easing:'ease-out'}); } }; el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up);
 }
 function isleShut(now){
-  const l=layers.indexOf(isleShut), k=isle.card; if(l>=0) layers.splice(l,1); if(!k) return; isle.card=null; if(k.h.door) k.h.door.classList.remove('told'); isle.el.classList.remove('reading','tight'); const e=k.el; e.style.pointerEvents='none'; if(now||isleCalm()||!e.isConnected||isleRoot.classList.contains('at-once')) return e.remove();
+  const l=layers.indexOf(isleShut), k=isle.card; if(l>=0) layers.splice(l,1); if(!k) return; isle.card=null; if(k.h.door) k.h.door.classList.remove('told'); isle.el.classList.remove('reading','tight','over-count'); const e=k.el; e.style.pointerEvents='none'; if(now||isleCalm()||!e.isConnected||isleRoot.classList.contains('at-once')) return e.remove();
   const go=e.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.35)'}],{duration:260,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'}); go.onfinish=()=>e.remove(); setTimeout(()=>e.remove(),500);
 }
 function isleBeside(e){ if(e.target.closest('#isleNextOne')) return; // a tap anywhere on the map while a card is open
-  if(!isle.card||e.target.closest('.isle-grown')) return; const door=e.target.closest('.isle-door'); if(door&&!e.detail) return; /* by VoiceOver or a key: that house */ if(!door&&e.target.closest('button,.isle-pop')) return isleShut(); const b=isle.el.getBoundingClientRect(), at=[e.clientX-b.left,e.clientY-b.top], h=!isle.at&&isleHouseAt(...at); if(h&&h!==isle.card.h) return; isleShut(); e.stopPropagation(); e.preventDefault();
+  if(!isle.card||e.target.closest('.isle-grown')) return; const door=e.target.closest('.isle-door'); if(door&&(!e.detail||door!==isle.card.h.door)) return; /* another house: its card comes at once. By VoiceOver or a key also the same one */ if(!door&&e.target.closest('button,.isle-pop')) return isleShut(); const b=isle.el.getBoundingClientRect(), at=[e.clientX-b.left,e.clientY-b.top], h=!isle.at&&isleHouseAt(...at); if(h&&h!==isle.card.h) return; isleShut(); e.stopPropagation(); e.preventDefault();
 }
 
 /* ---- the sea and the sky, now and then ----
@@ -1058,7 +1058,7 @@ function isleLevel(g,s,C,part){ // the railroad and the Sunrise Highway: level a
 function isleClump(g,x,y,z,col){ if(isle.back) return isleNote('clump',x,y,z*.72,z*.76,z*1.04,(g,x)=>isleLeaves(g,x,y,z,col)); }
 function isleCanal(g,s,C,part){
   if(part==='road') return isleRailing(g,s,C);
-  const L=isleLie(C), k=L.k, X=s.tw+214*k, x=u=>X-12*k*(1-u), most=s.w-X-26*k, u0=Math.max(.02,isleShoreAt(s.x+X-11*k)-.008), uS=(isle.f+isle.street-isle.hy)/L.D, uE=Math.max(uS+.1,(isle.H-isle.hy)/L.D), hw=u=>Math.max(2*k,Math.min(60*k*u,most))+(u<.3?17*k*Math.exp(-(u-u0)/.02):0)+(u>uS?64*k*Math.pow((u-uS)/(uE-uS),1.7):0), S=isle.street, n=C.n, water=isleBlend(C.w0,C.w1,.5), wood=isleNight([128,112,92],C,.72), pale=isleNight([214,214,206],C,.76);
+  const L=isleLie(C), k=L.k, X=s.tw+214*k, V=u=>u>1?1+(u-1)*Math.min(1,L.D/(150*k)):u, /* this side of the road it widens no faster on a low phone, where the horizon is near */ x=u=>X-12*k*(1-V(u)), most=s.w-X-26*k, u0=Math.max(.02,isleShoreAt(s.x+X-11*k)-.008), uS=(isle.f+isle.street-isle.hy)/L.D, uE=Math.max(uS+.1,(isle.H-isle.hy)/L.D), hw=u=>Math.max(2*k,Math.min(60*k*V(u),most))+(u<.3?17*k*Math.exp(-(u-u0)/.02):0)+(u>uS?64*k*Math.pow((u-uS)/(uE-uS),1.7):0), S=isle.street, n=C.n, water=isleBlend(C.w0,C.w1,.5), wood=isleNight([128,112,92],C,.72), pale=isleNight([214,214,206],C,.76);
   const reach=(a,b)=>{ const q=g.createLinearGradient(0,L.y(a),0,L.y(b)); q.addColorStop(0,isleRgb(a<.5?C.day?isleBlend(C.w0,C.w1,.5-.36*C.day):water:isleBlend(water,C.sky[2],.06))); q.addColorStop(.6,isleRgb(isleBlend(water,C.sky[1],.1))); q.addColorStop(1,isleRgb(isleBlend(water,[8,20,40],.16))); g.fillStyle=q; const U=i=>a+(b-a)*(a<.5?i*i/576:i/24); g.beginPath(); for(let i=0;i<=24;i++) g.lineTo(x(U(i))-hw(U(i)),L.y(U(i))); for(let i=24;i>=0;i--) g.lineTo(x(U(i))+hw(U(i)),L.y(U(i))); g.fill();
     [-1,1].forEach(d=>{ g.fillStyle=isleRgb(wood); g.beginPath(); const t=u=>5*k*Math.min(u,1.4)*isleClamp((u-u0)/.08); for(let i=0;i<=24;i++) g.lineTo(x(U(i))+d*(hw(U(i))-.4*k),L.y(U(i))); for(let i=24;i>=0;i--) g.lineTo(x(U(i))+d*(hw(U(i))+t(U(i))),L.y(U(i))-t(U(i))); g.fill(); }); };
   const motor=(u,at,z,d)=>{ const y=L.y(u), X=x(u)+at*hw(u); g.save(); g.translate(X,y); g.scale(d*z*k/30,z*k/30); g.fillStyle=isleRgb(isleNight([248,248,244],C,.55)); g.beginPath(); g.moveTo(-15,-7); g.lineTo(17,-8.5); g.quadraticCurveTo(12,0,7,0); g.lineTo(-13,0); g.fill(); g.fillRect(-7,-13,11,6.5); g.fillStyle=isleRgb(isleNight([52,70,88],C,.6)); g.fillRect(-5,-12,8,3.4); g.fillRect(-14.6,-4.6,28,1.4); g.restore(); };
@@ -1563,7 +1563,7 @@ function isleBanner(g,house,x,y,w,B,C,near=0,drop=1,t=0,dpr=2,gust=0){
 
 /* ---- to the page and away from it ---- */
 function isleScreen(id){ // the bars come back on every other page
-  isleRoot.classList.toggle('isle-on',id==='screenDiner'); if(id==='screenDiner'){ if(!isle.open) isleStart(); setTimeout(isleRun,0); }
+  const here=id==='screenDiner'; if(here&&!isle.open) isleStart(); isleRoot.classList.toggle('isle-on',here&&!!isle.open); if(here) setTimeout(isleRun,0);
 }
 
 /* ---- into the page ---- */
@@ -1770,7 +1770,7 @@ html[data-theme] body .isle-grown b{padding-right:24px;}
 .isle:not(.light) .isle-grown{background:#1A2333;color:#fff;}.isle:not(.light) .isle-grown span{color:#FFC361;}.isle:not(.light) .isle-grown small{color:rgba(255,255,255,.76);}.isle:not(.light) .isle-full{border-color:rgba(255,255,255,.18);}
 .isle.big .isle-grown{max-width:min(calc(100vw - 20px),330px);}html[data-theme] body .isle.big .isle-grown b{font-size:11.5px!important;}.isle.big .isle-grown span{font-size:9.5px;}.isle.big .isle-grown small{font-size:8.5px;}.isle.big .isle-full{font-size:9px;}.isle.big .isle-grown-in>i{display:none;}.isle.big .isle-grown-in{padding-left:14px;}
 @media (max-width:359px){.isle-grown-in>i{display:none;}.isle-grown-in{padding:8px 14px;}}
-.isle.tight .isle-top{opacity:0;visibility:hidden;}.isle-top{transition:opacity .3s,visibility .3s;}
+.isle.tight .isle-top,.isle.over-count #isleSub{opacity:0;visibility:hidden;}.isle-top{transition:opacity .3s,visibility .3s;}
 /* the sea and the sky, now and then */
 .isle-sea{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;}
 .isle-beast{position:absolute;width:0;height:0;}.isle-beast.big .back path:first-child,.isle-beast.big .tail path:first-child{stroke:var(--b2);stroke-width:.75;}.isle-beast.big .spout{stroke-width:2;}
@@ -1854,6 +1854,7 @@ html[data-theme].isle-on body .isle:not(.big) .ahead .isle-title{font-size:24px;
 .isle-sub b{color:#FFC361;font-weight:700;}.isle.light .isle-sub b{color:#A3251C;}
 .isle #isleNextOne{background:none;color:#fff;right:14px;padding:0 4px;gap:4px;}.isle.light #isleNextOne{color:#141414;}.isle.light:not(.mid) #isleNextOne{color:#fff;text-shadow:0 1px 3px rgba(20,40,24,.55);}
 html[data-theme].on-map:not(.list-up) .nav#nav :is(select.lang-select,button.nav-login:not(.nav-avatar)){background:none!important;border-color:transparent!important;}
+html:not(.isle-on) .isle>:not(.map-fork){visibility:hidden;} /* map.js is here before the deals: the small picture stands alone until the road does */
 .isle-orb{position:absolute;left:-32px;top:-32px;width:64px;height:64px;border-radius:50%;z-index:2;touch-action:pan-y;cursor:grab;}.isle-orb:active{cursor:grabbing;}.isle.reading .isle-orb{pointer-events:none;}
 .isle-zoom{display:none;}@media (min-width:900px) and (min-height:560px){.isle-zoom{position:absolute;right:24px;top:78px;z-index:7;box-sizing:border-box;width:44px;height:176px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 0;color:#fff;touch-action:none;cursor:grab;transition:opacity .25s;}.isle-zoom:active{cursor:grabbing;}}
 .isle.light .isle-zoom{color:#141414;}.isle.reading .isle-zoom{opacity:0;pointer-events:none;}.isle-zoom:focus-visible{outline:3px solid currentColor;outline-offset:2px;border-radius:12px;}.isle-zoom b{height:14px;font:600 13px/14px 'Libre Franklin',sans-serif;opacity:.9;}.isle.big .isle-zoom b{font-size:7.8px;}.isle-zoom svg{width:20px;height:16px;flex:none;opacity:.9;}
@@ -1896,5 +1897,18 @@ function isleHousePic(name,town,kind,big){
   const W=big?124:82, x=w*(big?.66:.70), real=isleRealName(name,town), o={x,kind,lit:C.n>.3?1:0,label:name}; if(real) isleReal(g,real,x,F,W,C,o.lit,d); else { isleHouse(g,x,F,W,o.kind,o.lit,C,true,o); isleSign(g,o,F,W,C); }
   return cv.toDataURL('image/webp',.92);
 }
-Object.assign(window,{isle,isleHintEnd,isleHintSees,isleHintHouse,isleHints,isleDay,isleJoin,isleVeiled,isleZoomAt,isleZoomGo,isleSeen,isleComesUp,isleFalls,isleGo,isleHousePic,isleMarkTap,isleNextDeal,isleOnward,isleOpen,islePull,isleRead,isleRedo,isleShut,isleStart,isleSync,isleWhole,isleX});
+// The free house of the front door (openDoor in index.html): a street at dusk with one dark house in the middle. on: 0 dark, 1 the lights are on.
+// near: up to two names of the chosen town, as they stand on the map, one on each side.
+function isleLot(cv,on,kind,town,near=[],S=52){
+  const d=Math.min(2,devicePixelRatio||1), w=cv.clientWidth, h=cv.clientHeight; if(!w||!h) return; if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){ cv.width=Math.round(w*d); cv.height=Math.round(h*d); } const g=cv.getContext('2d'); g.setTransform(d,0,0,d,0,0);
+  const C=isleColours(-5), F=h-S, x=w/2, W=112, sky=g.createLinearGradient(0,0,0,F); [0,.62,1].forEach((q,i)=>sky.addColorStop(q,isleRgb(C.sky[i]))); g.fillStyle=sky; g.fillRect(0,0,w,h);
+  g.fillStyle=isleRgb(C.land); g.beginPath(); g.moveTo(0,F-30); g.quadraticCurveTo(w*.3,F-52,w*.6,F-34); g.quadraticCurveTo(w*.85,F-20,w,F-38); g.lineTo(w,F); g.lineTo(0,F); g.fill();
+  [[x-92,44,1],[x+90,38,0],[x-w*.44,34,0],[x+w*.45,46,1]].forEach(([a,z,k])=>ISLE_DRAW.tree(g,a,F,z,C,0,{kind:k}));
+  near.slice(0,2).forEach((name,i)=>{ const a=x+(i?1:-1)*Math.max(146,w*.4), real=isleRealName(name,town); if(real) isleReal(g,real,a,F,104,C,.25,d); else isleHouse(g,a,F,104,(name.length+i)%4,.25,C,true); });
+  if(!near.length&&town==='Montauk') ISLE_DRAW.light(g,x+Math.max(120,w*.36),F,58,C); // nobody there yet, but the lighthouse is
+  if(on){ const q=g.createRadialGradient(x,F-30,6,x,F-30,120); q.addColorStop(0,`rgba(255,190,105,${.5*on})`); q.addColorStop(1,'rgba(255,170,84,0)'); g.fillStyle=q; g.fillRect(x-120,F-150,240,150); }
+  isleHouse(g,x,F,W,kind,on,C,true);
+  g.fillStyle='#2A313C'; g.fillRect(0,F,w,S); g.fillStyle=isleRgb(isleBlend([232,230,220],[74,82,94],C.n)); g.fillRect(0,F-1.5,w,3);
+}
+Object.assign(window,{isleLot,isle,isleHintEnd,isleHintSees,isleHintHouse,isleHints,isleDay,isleJoin,isleVeiled,isleZoomAt,isleZoomGo,isleSeen,isleComesUp,isleFalls,isleGo,isleHousePic,isleMarkTap,isleNextDeal,isleOnward,isleOpen,islePull,isleRead,isleRedo,isleShut,isleStart,isleSync,isleWhole,isleX});
 })();
