@@ -1260,6 +1260,11 @@ html[data-theme] body #hoursDaysEditor input[type=time]{padding:0 6px;text-align
 .isle-ctl span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
 .isle-ctl button:focus-visible{outline:3px solid #fff;outline-offset:-3px;}
 .isle.light .isle-ctl button,html:not(.map-late) .isle>.map-fork~.isle-ctl button{background:#fff;color:#141414;}
+/* The admin's page (admin.js, admin.css) stands in front of the one before it, which shows only if those files don't come */
+#screenAdmin>.inner{display:none}
+#screenAdmin.plain>.inner{display:block}
+#screenAdmin.plain>#desk{display:none}
+body:has(#screenAdmin.active:not(.plain)) .nav .lang-select,body:has(#screenAdmin.active:not(.plain) #desk:not([data-view=place])) #navBack{display:none!important} /* Back only where there is a step back: from one place to the list */
 </style>
 <style>.wordmark,html[data-theme] .wordmark,.r-wordmark,html[data-theme] body .r-wordmark{text-transform:none !important}.acct-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:650;width:min(420px,calc(100% - 32px));box-sizing:border-box;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--onink,#fff);border-radius:4px;padding:10px 10px 10px 16px;font-size:14px;line-height:1.35;}
 .acct-bar[hidden]{display:none;}
@@ -1975,6 +1980,7 @@ html[data-theme] .intro-mos button>b{font:600 19px/1.08 'Newsreader',serif!impor
 
 <!-- ADMIN: pick any restaurant and post specials/recurring deals on its behalf -->
 <div class="screen" id="screenAdmin">
+  <div id="desk"><p style="margin:0;padding:24px 18px;">…</p></div>
   <div class="inner">
     <div class="dash-header">
       <div>
@@ -2664,6 +2670,7 @@ function goScreen(id,push=true){
   try{ while(layers.length&&layers[layers.length-1]!==window.isleShut) layers[layers.length-1](); layers.length=0; closePreview(); }catch(e){} // the open card of the map stays, for whoever comes back
   const leaving=document.querySelector('.screen.active'); if(leaving) screenY[leaving.id]=window.scrollY;
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active','still'));
+  { const l=id==='screenAdmin'?'en':document.getElementById('langSelect').value; if(l!==lang) setLang(l); } // the admin page is in English only; everywhere else it's the language somebody picked
   document.getElementById(id).classList.add('active');
   if(push){
     const formDone=id!=='screenGate' && navStack[navStack.length-1]==='screenGate' && (isAdmin||currentRestaurant||currentDiner||ownerRestaurants.length>0); // signed in: Back doesn't show the form again
@@ -2689,6 +2696,7 @@ function goScreen(id,push=true){
   if(id==='screenDetail') detailLater();
   if(id==='screenExplore'){loadExplore();}
   if(id==='screenFavorites'){loadFavoritesScreen();}
+  if(id==='screenAdmin'&&window.deskShow) deskShow();
   updateDeleteCards(); mapScreen(id);
 }
 function goHome(){
@@ -2757,7 +2765,8 @@ function glide(box,back,change){
 document.addEventListener('pointerdown',()=>{ if(gliding) gliding.skipTransition(); },true); // nobody waits for it
 function goBack(){
   if(mapBack()) return;
-  if(dhTab!=='home'&&document.querySelector('.screen.active')?.id==='screenDashboard'){ showDashTab('home'); return; } // back to the restaurant's page first
+  if(window.deskBack&&deskBack()) return; // from one restaurant back to the list
+  if(dhTab!=='home'&&!dhFrom&&document.querySelector('.screen.active')?.id==='screenDashboard'){ showDashTab('home'); return; } // back to the restaurant's page first
   // The sign-in/sign-up screen holds several steps (diner and restaurant, login and
   // signup) that don't each get their own history entry, so popping the generic
   // history stack from here can land on a stale, unrelated step. Simplest fix:
@@ -4067,14 +4076,24 @@ async function submitRestaurantSignup(){
 }
 
 /* ══════════ ADMIN (select any restaurant, post on its behalf; also creates unclaimed listings) ══════════ */
+// The admin's page: two files of its own, loaded only for an admin. If one doesn't come, the page before it is still there.
+let deskGot=null;
+function deskReady(){
+  const get=(tag,at)=>new Promise((ok,no)=>{ const e=Object.assign(document.createElement(tag),at); e.onload=ok; e.onerror=()=>{ e.remove(); no(new Error(tag)); }; document.head.append(e); }), plain=on=>document.getElementById('screenAdmin').classList.toggle('plain',on), here=()=>!!window.deskShow; // not window.desk: until admin.js is there, that is the empty box with this name
+  if(!deskGot){ let late=false; const come=get('link',{rel:'stylesheet',href:'/admin.css'}).then(()=>get('script',{src:'/admin.js'})).then(()=>{ plain(!here()); if(late) loadAdminPicker(); },e=>{ console.warn('admin',e); deskGot=null; plain(true); });
+    deskGot=Promise.race([come,new Promise(ok=>setTimeout(ok,12000)).then(()=>{ if(!here()){ late=true; plain(true); } })]); } // on a very slow line, too, the page before it stands in
+  return deskGot;
+}
 async function loadAdminPicker(){
   if(!isAdmin) return;
+  { const run=routeRun; await deskReady(); if(run!==routeRun||!isAdmin) return; }
   try{ renderAdminPushCard(); }catch(e){}
   adminStays().catch(e=>console.error(e));
   const say=h=>{ if(!adminRestaurants.length) ['adminRestaurantList','adminLiveBody'].forEach(id=>{ document.getElementById(id).innerHTML=`<div class="hint" style="padding:14px 0;">${h}</div>`; }); };
   say('…');
   const run=routeRun, got=await askSure(stop=>allRestaurants(stop));
   if(run!==routeRun||!isAdmin) return;
+  if((!got||!got.data.length)&&window.deskFail) return deskFail();
   if(!got||!got.data.length){ if(adminRestaurants.length){ renderAdminList(); const st=document.getElementById('adminListStatus'); st.textContent=t('loadError'); st.className='status-msg err'; } say(esc(t('loadError'))+` <button type="button" class="btn-ghost btn-sm btn" style="width:auto;margin-top:10px;display:block;" onclick="loadAdminPicker()">${esc(t('acctAgain'))}</button>`); return; }
   adminRestaurants=got.data||[]; { const st=document.getElementById('adminListStatus'); st.textContent=''; st.className='status-msg'; }
   const rSel=document.getElementById('admNewRegion');
@@ -4167,6 +4186,7 @@ async function adminDeleteRestaurant(id, btn){
   await loadAdminPicker();
 }
 function adminBackToPicker(){
+  if(window.deskShow){ window.history.back(); return; }
   adminMode=false; currentRestaurant=null;
   goScreen('screenAdmin'); loadAdminPicker();
 }
@@ -4379,6 +4399,7 @@ async function handleSession(session){
 function forgetPerson(){
   ['favPushCard','dashPushCard','adminPushCard'].forEach(id=>{ document.getElementById(id).innerHTML=''; });
   routeRun++; asking.forEach(stop=>stop.abort()); closeConfirmSheet();
+  if(window.deskEnd) deskEnd();
   currentRestaurant=null; currentDiner=null; favoritesSet=new Set(); isAdmin=false; adminMode=false; dinerPreviewActive=false; authRouted=false; routedUid=null; ownerRestaurants=[]; ownerEmail='';
   adminRestaurants=[]; liveItems=[]; adminDealsByRest={}; adminCfSel=new Set(); ['adminRestaurantList','adminLiveBody','anBody','gwAdminBody','adminStays'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=''; });
 }
@@ -4506,6 +4527,7 @@ function exitDinerPreview(){
 
 /* ══════════ DASHBOARD ══════════ */
 async function loadDashboard(){
+  dhFrom=false;
   // Whatever was half-typed or being edited for the previous restaurant must not carry over to this one.
   try{ resetRecurringForm(); }catch(e){}
   try{ if(typeof resetSpecialForm==='function') resetSpecialForm(); }catch(e){}
@@ -4955,10 +4977,12 @@ function draftBack(){
 function draftsGone(){ clearTimeout(draftT); draftOn=false; try{ Object.keys(localStorage).filter(k=>k.startsWith('dt_draft:')).forEach(k=>localStorage.removeItem(k)); }catch(e){} }
 ['input','change','click'].forEach(w=>document.getElementById('screenDashboard').addEventListener(w,draftSoon)); window.addEventListener('pagehide',()=>{ if(draftT) draftKeep(); });
 /* ---- opening one thing, and back ---- */
-function dhHome(){ if(window.history.state?.dash) window.history.back(); else showDashTab('home'); } // the same way back as the Back button, so none is left over
+function dhHome(){ if(!dhFrom&&window.history.state?.dash) window.history.back(); else showDashTab('home'); } // the same way back as the Back button, so none is left over
+let dhFrom=false; // a weekly deal opened from the admin's list: one step back is the list
 function showDashTab(tab,part){
   try{ syncAllDayForms(); }catch(e){} try{ updateDeleteCards(); }catch(e){}
   draftSoon(); const was=dhTab, home=tab==='home'; if(was==='home'&&!home) dhY=scrollY; dhTab=tab; dhPart=tab==='profile'?part||'hours':''; if(!home) dhDone=null; if(tab==='profile') document.getElementById('profileStatus').textContent='';
+  if(home&&dhFrom){ dhFrom=false; window.history.replaceState({navDepth:navStack.length},'',location.href); }
   if(home&&was!=='home'){ if(editingRecurringId){ resetRecurringForm(); document.getElementById('wkText').value=''; } if(editingSpecialId) resetSpecialForm(); }
   if(tab==='recurring'){ if(editingRecurringId) resetRecurringForm(); if(!wk.days||wk.id||wk.busy||!document.getElementById('wkText').value.trim()) wkStart(null); else wkMore(); }
   if(tab==='post') return showDashTab('home');
@@ -4968,7 +4992,7 @@ function showDashTab(tab,part){
   if(tab==='stats') renderRestStats();
   if(home){ renderDashHome(); if(was!=='home'){ window.scrollTo(0,dhY); const d=document.querySelector('#dhWeek .dh-done'); if(d) d.scrollIntoView({block:'nearest'}); } return; }
   dhTitle(); window.scrollTo(0,0);
-  if(was==='home') window.history.pushState({navDepth:navStack.length,dash:tab},'',location.href);
+  if(was==='home') window.history[dhFrom?'replaceState':'pushState']({navDepth:navStack.length,dash:tab},'',location.href);
 }
 // Another language: the page speaks it at once, and what somebody has typed stays.
 // The forms again in another language, with everything in them as it stands, a half-filled day too.
@@ -5942,8 +5966,9 @@ function cfOpen(o){
   cf=Object.assign({ticks:{},via:'text',busy:false},o);
   (o.deals||[]).forEach(d=>{ cf.ticks[d.id]=true; });
   cfRender();
-  document.getElementById('cfSheet').classList.add('on'); document.getElementById('cfScrim').classList.add('on'); layerOn(closeConfirmSheet);
+  cfShow();
 }
+function cfShow(){ document.getElementById('cfSheet').classList.add('on'); document.getElementById('cfScrim').classList.add('on'); layerOn(closeConfirmSheet); }
 function closeConfirmSheet(){ layerOff(closeConfirmSheet); document.getElementById('cfSheet').classList.remove('on'); document.getElementById('cfScrim').classList.remove('on'); cf=null; }
 function cfTick(id){ if(!cf) return; cf.ticks[id]=!cf.ticks[id]; cfRender(); }
 function cfVia(v){ if(!cf) return; const n=document.getElementById('cfNote'); cf.note=n?n.value:''; cf.via=v; cfRender(); }
@@ -5968,9 +5993,9 @@ function cfRender(){
 }
 async function cfDo(){
   if(!cf||cf.busy||!sbReady()) return;
-  const st=document.getElementById('cfStatus'); cf.busy=true; document.getElementById('cfGo').disabled=true;
+  const st=document.getElementById('cfStatus'), sheet=cf, run=routeRun; cf.busy=true; document.getElementById('cfGo').disabled=true;
   const now=new Date().toISOString(), by=cf.admin?'admin':'owner';
-  const via=cf.admin?cf.via:null, noteEl=document.getElementById('cfNote'), note=cf.admin&&noteEl?(noteEl.value.trim()||null):null;
+  const via=cf.admin?cf.via:null, noteEl=document.getElementById('cfNote'), note=cf.admin&&noteEl?(noteEl.value.trim()||null):null; cf.note=note||''; // kept, should the sheet have to open again
   const rids=cf.bulk?cf.bulk.map(x=>x.id):[cf.rid];
   let err=null;
   if(cf.bulk){
@@ -5981,10 +6006,10 @@ async function cfDo(){
     if(drop.length){ const r=await sb.from('recurring_deals').update({enabled:false}).in('id',drop).select('id'); err=err||r.error; }
   }
   const r2=await sb.from('restaurants').update({confirmed_at:now,confirmed_by:by,confirm_via:via,confirm_note:note}).in('id',rids).select('id'); err=err||r2.error;
-  if(err){ console.error(err); cf.busy=false; st.textContent=t('loadError')+' ('+(err.message||'error')+')'; st.className='status-msg err'; document.getElementById('cfGo').disabled=false; return; }
-  const fromDash=cf.fromDash, wasBulk=!!cf.bulk;
+  if(err){ console.error(err); sheet.busy=false; if(run!==routeRun) return; if(cf!==sheet){ if(cf){ const o=document.getElementById('cfStatus'); o.textContent=(sheet.name?sheet.name+': ':'')+t('loadError'); o.className='status-msg err'; return; } cf=sheet; cfRender(); cfShow(); document.getElementById('cfStatus').textContent=t('loadError'); document.getElementById('cfStatus').className='status-msg err'; return; } st.textContent=t('loadError')+' ('+(err.message||'error')+')'; st.className='status-msg err'; document.getElementById('cfGo').disabled=false; return; }
+  const fromDash=sheet.fromDash;
   if(currentRestaurant && rids.includes(currentRestaurant.id)){ Object.assign(currentRestaurant,{confirmed_at:now,confirmed_by:by,confirm_via:via,confirm_note:note}); }
-  closeConfirmSheet();
+  if(cf===sheet) closeConfirmSheet(); // Back may have shut it while this was saving; not saved, it opens again and says so
   if(fromDash||currentRestaurant){ try{ await loadRecurringList(); }catch(e){} }
   if(!fromDash){ adminCfSel=new Set(); try{ await loadAdminPicker(); }catch(e){} }
 }
@@ -6160,7 +6185,7 @@ async function adminLiveConfirmFresh(){
 }
 async function adminLiveEdit(rid,kind,id){
   await adminSelectRestaurant(rid); if(!currentRestaurant||String(currentRestaurant.id)!==String(rid)) return;
-  if(kind==='rd'){ showDashTab('recurring'); editRecurringDeal(id); } else dhEdit(id);
+  if(kind==='rd'){ dhFrom=true; showDashTab('recurring'); editRecurringDeal(id); } else dhEdit(id);
 }
 /* ---- push ---- */
 function pushSupported(){ return ('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window); }
