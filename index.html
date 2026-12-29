@@ -6477,7 +6477,7 @@ function listLook(){ // the tab's words, and the bar on top once the list has co
 function tonightTab(){ // what is on, or when it starts again; nothing before the deals are here
   if(!feedRows) return '';
   if(selSlots.size||showFavoritesOnly) return [...(showFavoritesOnly?['\u2665\uFE0E']:[]),...[...selSlots].map(i=>t('slots')[i])].join(', ')+' \u00b7 '+(tonight.at?tonight.on:feedCache).length; // a filter is on: the tab says so, short
-  if(tonight.at){ const n=tonight.on, more=isleVeiled(); return more&&!n?isleDay(tonight.at)+', '+tnShort(formatTime12(hhmmOf(new LIDate(tonight.at)))):t(n===1&&!more?'isleDeal':'isleDeals').replace('{n}',n+(more?'+':'')); } // the hour stands on the map already
+  if(tonight.at){ const n=tonight.on.length, more=isleVeiled(); return more&&!n?isleDay(tonight.at)+', '+tnShort(formatTime12(hhmmOf(new LIDate(tonight.at)))):t(n===1&&!more?'isleDeal':'isleDeals').replace('{n}',n+(more?'+':'')); } // the hour stands on the map already
   const next=!feedCache.length&&tmUpcomingCache[0]; return next?t('tnNext').replace('{t}',tnShort(formatTime12(hhmmOf(new LIDate(next.startMs))))):tonightSays();
 }
 addEventListener('scroll',()=>{ if(!listHere()) return; if(!listSeen) listSeen=requestAnimationFrame(()=>{ listSeen=0; listLook(); }); listWait(); },{passive:true});
