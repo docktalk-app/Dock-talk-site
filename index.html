@@ -2737,13 +2737,12 @@ function goBack(){
   if(listBack()) return;
   if(window.deskBack&&deskBack()) return; // from one restaurant back to the list
   if(dhTab!=='home'&&!dhFrom&&document.querySelector('.screen.active')?.id==='screenDashboard'){ showDashTab('home'); return; } // back to the restaurant's page first
-  // The sign-in/sign-up screen holds several steps (diner and restaurant, login and
-  // signup) that don't each get their own history entry, so popping the generic
-  // history stack from here can land on a stale, unrelated step. Simplest fix:
-  // leaving that screen always goes back to the "what's on tonight" landing page.
+  // The sign-in screen holds several steps that have no entry of their own (gateTrail walks them), so leaving it goes
+  // to where somebody came from: the list after a tap on a heart, the opening page after its own Log in.
   if(document.querySelector('.screen.active')?.id==='screenGate'){
-    navStack=['screenIntro'];
-    goScreen('screenIntro',false);
+    while(navStack.length>1&&navStack[navStack.length-1]==='screenGate') navStack.pop();
+    let to=navStack[navStack.length-1]; if(to==='screenGate') navStack=[to='screenIntro'];
+    goScreen(to,false); window.scrollTo(0,screenY[to]||0);
     if(isPasswordRecoveryLink){ isPasswordRecoveryLink=false; sb.auth.getSession().then(({data})=>handleSession(data.session)); } // the reset link has signed them in
     return;
   }
