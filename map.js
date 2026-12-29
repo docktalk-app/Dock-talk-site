@@ -557,7 +557,7 @@ function islePullStep(n){
 // Once the finger rests: the words for VoiceOver and the keyboard.
 function isleRest(){ const T=isle.t; isleTell(); clearTimeout(isle.ahead); isle.ahead=setTimeout(isleAhead,300); isle.range.value=Math.round((T.cur-T.from)/60000); isle.range.setAttribute('aria-valuetext',tmClock(T.shown)+', '+isleSays(T.said)); }
 // Once, the sun moves twenty minutes on and back, so one sees that it can be pulled.
-function isleNudge(){ const T=isle.t; if(T.touched||T.busy||!T.open||isleCalm()||tmAt!==null||isle.card||scrollY>40||!document.getElementById('screenDiner').classList.contains('active')) return; T.nudge=performance.now(); T.busy=true; const e=document.querySelector('.isle-later').style; e.opacity=0; setTimeout(()=>e.opacity='',2500); isleRun(); }
+function isleNudge(){ const T=isle.t; if(T.touched||T.busy||!T.open||isleCalm()||tmAt!==null||isle.card||scrollY>40||!document.getElementById('screenDiner').classList.contains('active')) return; T.nudge=performance.now(); T.busy=true; isleRun(); }
 // The grip goes where the hour is. The sun and the moon stand over it, as a picture: only the grip is pulled.
 function isleThread(){
   const T=isle.t, x=isleX(), key=x.toFixed(1); if(!T.open) return;
@@ -698,7 +698,7 @@ function isleShut(now){
   const go=e.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.35)'}],{duration:260,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'}); go.onfinish=()=>e.remove(); setTimeout(()=>e.remove(),500);
 }
 function isleBeside(e){ if(e.target.closest('#isleNextOne')) return; // a tap anywhere on the map while a card is open
-  if(!isle.card||e.target.closest('.isle-grown')) return; if(e.target.closest('button,.isle-pop')) return e.target.closest('.isle-door')||isleShut(); const b=isle.el.getBoundingClientRect(), at=[e.clientX-b.left,e.clientY-b.top], h=!isle.at&&isleHouseAt(...at); if(h&&h!==isle.card.h) return; isleShut(); e.stopPropagation(); e.preventDefault();
+  if(!isle.card||e.target.closest('.isle-grown')) return; const door=e.target.closest('.isle-door'); if(door&&!e.detail) return; /* by VoiceOver or a key: that house */ if(!door&&e.target.closest('button,.isle-pop')) return isleShut(); const b=isle.el.getBoundingClientRect(), at=[e.clientX-b.left,e.clientY-b.top], h=!isle.at&&isleHouseAt(...at); if(h&&h!==isle.card.h) return; isleShut(); e.stopPropagation(); e.preventDefault();
 }
 
 /* ---- the sea and the sky, now and then ----
@@ -1455,7 +1455,7 @@ html[data-theme] body .isle-title{font:500 29px/1.05 'Newsreader',serif!importan
 .isle-on .isle-rail{display:block;position:absolute;left:0;right:0;bottom:100%;height:56px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;}
 .isle-rail:active{cursor:grabbing;}
 .isle-rail:before{content:"";position:absolute;left:8px;right:8px;top:-1px;bottom:0;border-radius:13px;background:rgba(18,27,42,.66);}.isle.light~.isle-low .isle-rail:before{background:rgba(255,255,255,.76);}
-.isle-grip{position:absolute;left:-46px;bottom:20px;width:92px;height:32px;border-radius:9px;background:#C8372D;color:#fff;font-style:normal;pointer-events:none;will-change:transform;display:flex;align-items:center;justify-content:center;}.isle-grip b{font:700 13.5px/1 'Libre Franklin',sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.isle-grip{z-index:1;position:absolute;left:-46px;bottom:20px;width:92px;height:32px;border-radius:9px;background:#C8372D;color:#fff;font-style:normal;pointer-events:none;will-change:transform;display:flex;align-items:center;justify-content:center;}.isle-grip b{font:700 13.5px/1 'Libre Franklin',sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums;}
 .isle-grip:before,.isle-grip:after{content:"";position:absolute;top:10px;left:7px;width:1.5px;height:12px;border:solid rgba(255,255,255,.62);border-width:0 1.5px;}
 .isle-grip:after{left:auto;right:7px;}.isle-on .big~.isle-low .isle-grip b{font-size:8.5px;}
 .isle-range:focus-visible~.isle-grip{outline:3px solid #fff;outline-offset:2px;}
