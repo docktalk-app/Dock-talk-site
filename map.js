@@ -405,7 +405,7 @@ function isleTrees(){
 }
 function isleBank(x){ return isle.f-74*isle.k+Math.sin(x/93)*5*isle.k+Math.sin(x/37)*2.4*isle.k; } // where the land ends at the bay
 function isleStretch(s,C,p,pull){ // one piece of a stretch, about as wide as the screen: only what is near is painted and kept
-  const k=isle.k, y0=Math.floor(s.way?Math.max(0,isle.hy-104*k):s.scene||s.front==='harbor'?isle.hy-12*k:isle.f-128*k), low=Math.ceil(isle.f+isle.street+30*k+2), h=(s.way&&s.way.deep&&s.way.deep.some(([a,b])=>p.x<s.tw+b*k&&p.x+p.w>s.tw+a*k)?Math.ceil(isle.H):Math.min(Math.ceil(isle.H),low))-y0, d=isle.dpr, cv=p.cv, F=isle.f, w=s.w, pw=p.w+(p.x+p.w<w?1:s.i===isle.secs.length-1?2:0), n=C.n, S=isle.street; p.dirty=false; isle.only=[p.x,p.x+pw];
+  const k=isle.k, y0=Math.floor(s.way?Math.max(0,isle.hy-104*k):s.scene||s.front==='harbor'?isle.hy-12*k:isle.f-128*k), low=Math.ceil(isle.f+isle.street+30*k+2), h=(s.way&&s.way.deep&&s.way.deep.some(([a,b])=>p.x<s.tw+b*k&&p.x+p.w>s.tw+a*k)?Math.ceil(isle.H):Math.min(Math.ceil(isle.H),low))-y0, d=isle.dpr, cv=p.cv, F=isle.f, w=s.w, over=p.x+p.w>=w&&s.i<isle.secs.length-1, pw=p.w+(p.x+p.w<w?1:over?3:2), n=C.n, S=isle.street; p.dirty=false; isle.only=[p.x,p.x+pw];
   const W=Math.round(pw*d), H=Math.round(h*d), fit=c=>{ if(c.width===W&&c.height===H) return false; c.width=W; c.height=H; return true; }, open=c=>{ const g=c.getContext('2d'); g.setTransform(d,0,0,d,-p.x*d,-y0*d); g.clearRect(p.x,y0,pw,h); return g; };
   if(fit(cv)||!cv.style.top) cv.style.cssText=`left:${p.x}px;width:${pw}px;height:${h}px;top:${y0}px`;
   // where a lamp fades or the hour is pulled, the land is kept beside it and follows a few times a second; else all is painted in one go
@@ -417,6 +417,7 @@ function isleStretch(s,C,p,pull){ // one piece of a stretch, about as wide as th
     o.high=real?isleReal(g,real,o.x,F,W,C,o.lit,d,isleShade(C)):isleHouse(g,o.x,F,W,o.kind,o.lit,C,true,o); if(!real) o.high=isleSign(g,o,F,W,C)||o.high;
     if(real&&o.banner) isleBanner(g,ISLE_REAL[real],o.x,F,W,o.banner,C,0,1,0,d);
     if(o.door) o.door.style.setProperty('--up',Math.round(o.high+9)+'px'); });
+  if(over){ const X=Math.round(p.w*d); g.setTransform(1,0,0,1,0,0); g.drawImage(cv,X-2,0,1,H,X-1,0,W-X+1,H); }
 }
 const isleShade=C=>C.day?[C.D.key+Math.round(C.day*5),C.D.light,Math.round(C.day*5)/5]:null; // the day's light on a house drawn after its real front
 function isleGrounds(g,s,C){ C=isleFresh(C);
