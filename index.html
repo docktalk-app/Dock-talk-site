@@ -5215,12 +5215,14 @@ function editRecurringDeal(id){
 let auto=null; const AUTO_DAYS=14;
 async function autoAsk(id){
   if(currentRestaurant.plan!=='free') return null; const {data:s,error}=await sb.from('pro_sale').select('is_on').maybeSingle(); if(error||!s||!s.is_on) return null;
-  const [{data:x},{data:z}]=await Promise.all([sb.from('auto_tries').select('since,kept').eq('restaurant_id',id).maybeSingle(),sb.from('auto_resting').select('deal_id')]), end=x?new Date(x.since).getTime()+AUTO_DAYS*864e5:0;
+  const [{data:x,error:e1},{data:z,error:e2}]=await Promise.all([sb.from('auto_tries').select('since,kept').eq('restaurant_id',id).maybeSingle(),sb.from('auto_resting').select('deal_id')]); if(e1||e2) return null; const end=x?new Date(x.since).getTime()+AUTO_DAYS*864e5:0;
   return {end,over:!!x&&end<=Date.now(),kept:x&&x.kept,rest:new Set((z||[]).map(y=>String(y.deal_id)))};
 }
 async function autoKeep(id){
   if(dhWait[id]) return; dhWait[id]=1; delete dhBad[id]; dhWeekDraw(); const forId=currentRestaurant.id, {data,error}=await sb.from('auto_tries').update({kept:id}).eq('restaurant_id',forId).select('kept').then(r=>r,error=>({error})); delete dhWait[id];
-  if(!currentRestaurant||currentRestaurant.id!==forId) return; if(error||!data.length){ console.error(error); dhBad[id]=1; dhWeekDraw(); return; } dhDone=String(id); await loadRecurringList();
+  if(!currentRestaurant||currentRestaurant.id!==forId) return; if(error||!data.length){ console.error(error); dhBad[id]=1; dhWeekDraw(); return; } await loadRecurringList(); if(!currentRestaurant||currentRestaurant.id!==forId) return;
+  const x=recurringDealsCache.find(x=>String(x.id)===String(id)); if(x&&['off','paused'].includes(rdState(x))) await dhYes(id); // chosen now means it runs now, also one that was off or not confirmed for ten days
+  if(currentRestaurant&&currentRestaurant.id===forId&&!dhBad[id]){ dhDone=String(id); dhWeekDraw(); }
 }
 async function loadRecurringList(){
   const el=document.getElementById('recurringDealsList');
