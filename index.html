@@ -3146,7 +3146,7 @@ document.addEventListener('DOMContentLoaded', updateOfflineBar);
 // The last answer from the database. The list is drawn from it at once (a filter tap, a
 // new minute, coming back to the feed) and drawn again only if a fresh answer differs,
 // so the feed is never emptied while a request is on its way.
-let feedRows=null, feedAsk=0, feedAskedAt=0, feedShown='', feedDrawnAt=0;
+let feedRows=null, feedAsk=0, feedGot=0, feedAskedAt=0, feedShown='', feedDrawnAt=0;
 function feedLook(){ return JSON.stringify([lang,region,[...selSlots],showFavoritesOnly,[...favoritesSet],tmUnlocked()]); }
 let feedMissed=false; // the last look at the list got no answer
 async function loadFeed(arriving){
@@ -3159,9 +3159,14 @@ async function loadFeed(arriving){
   feedAskedAt=Date.now();
   const ask=++feedAsk, forRegion=region;
   const from=(table,fields)=>sb.from(table).select(`${fields},restaurants!inner(${R_CARD})`).eq('restaurants.status','approved').eq('restaurants.region',forRegion);
-  const [sp,rd] = await Promise.all([from('specials',SPECIAL).order('created_at',{ascending:false}), from('recurring_deals',DEAL).order('id')]);
-  if(ask!==feedAsk) return; // a newer request is already on its way
-  if(sp.error){ feedMissed=true; console.error(sp.error); if(!feedRows) el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
+  const sure=async question=>{ for(let i=1;;i++){ // up to three times, with a limit each: one lost answer would leave the list empty until the next minute
+    const stop=new AbortController(), late=setTimeout(()=>stop.abort(),8000*i), r=await question().abortSignal(stop.signal).then(r=>r,error=>({error})); clearTimeout(late);
+    if(!r.error||i===3||navigator.onLine===false||ask!==feedAsk) return r;
+    await new Promise(ok=>setTimeout(ok,1000*i)); if(ask!==feedAsk) return r;
+  } };
+  const [sp,rd] = await Promise.all([sure(()=>from('specials',SPECIAL).order('created_at',{ascending:false})), sure(()=>from('recurring_deals',DEAL).order('id'))]);
+  if(ask<feedGot||forRegion!==region) return; // a newer answer stands already; an earlier one still counts until then, however often somebody taps
+  if(sp.error||(rd.error&&!feedRows)){ if(ask!==feedAsk) return; feedMissed=true; console.error(sp.error||rd.error); if(!feedRows) el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
   if(rd.error) console.error(rd.error);
   if(feedMissed||photoLost.size){ feedMissed=false; photosAgain(); }
   if(navigator.onLine){ try{ localStorage.setItem('dt_feed_ts', String(Date.now())); }catch(e){} }
@@ -3169,8 +3174,8 @@ async function loadFeed(arriving){
   const text=JSON.stringify([sp.data,rd.data]);
   if(feedRows && (rd.error || feedRows.text===text)) return;
   if(feedRows) await whenStill();
-  if(ask!==feedAsk) return;
-  feedRows={region:forRegion, text, sp:sp.data||[], rd:rd.data||[]};
+  if(ask<feedGot||forRegion!==region) return;
+  feedGot=ask; feedRows={region:forRegion, text, sp:sp.data||[], rd:rd.data||[]};
   drawFeed();
 }
 function detailDraw(){ keepPlace(detailR.draw,'#rdBadges,#iconGrid,#rdUpcoming,#detailPanels,#rdPhotos',innerHeight*.4); }
@@ -3970,7 +3975,7 @@ async function submitDinerLogin(){
   isPasswordRecoveryLink=false; // they chose to log in after all
   const {error} = await sb.auth.signInWithPassword({email, password});
   if(error){ console.error(error); st.textContent=t('badLogin'); st.className='status-msg err'; return; }
-  st.textContent=''; document.getElementById('dPassword').value=document.getElementById('lPassword').value='';
+  document.getElementById('dPassword').value=document.getElementById('lPassword').value=''; // "Checking" stays until their page stands
 }
 
 function togglePasswordVisibility(id,btn){
@@ -4188,6 +4193,7 @@ async function adminCreateRestaurant(){
 }
 /* ══════════ AUTH (Supabase, email+password for both diners and restaurants — magic link reserved for future use) ══════════ */
 function showStep(id){
+  signSaid();
   const was=document.querySelector('.r-card.step.active')?.id;
   if(gateTrail){ if(!GATE_FORMS.includes(id)) gateTrail=[]; else if(was!==id && GATE_FORMS.includes(was)) gateTrail.push(was); }
   document.querySelectorAll('.r-card.step').forEach(s=>s.classList.remove('active'));
@@ -4197,6 +4203,7 @@ function showStep(id){
   document.getElementById('gateTagline').innerHTML=gateIntent==='diner'?taglineHTML('forDiners'):taglineHTML('forRestaurants');
 }
 
+function signSaid(){ ['dinerStatus','loginStatus'].forEach(id=>{ document.getElementById(id).textContent=''; }); }
 async function submitLogin(){
   const email=document.getElementById('lEmail').value.trim();
   const password=document.getElementById('lPassword').value;
@@ -4208,7 +4215,7 @@ async function submitLogin(){
   isPasswordRecoveryLink=false; // they chose to log in after all
   const {error} = await sb.auth.signInWithPassword({email, password});
   if(error){ console.error(error); st.textContent=t('badLogin'); st.className='status-msg err'; return; }
-  st.textContent=''; document.getElementById('dPassword').value=document.getElementById('lPassword').value='';
+  document.getElementById('dPassword').value=document.getElementById('lPassword').value=''; // "Checking" stays until their page stands
 }
 
 /* ══════════ PASSWORD RESET (forgot password + change password) ══════════ */
@@ -4382,7 +4389,7 @@ function forgetPerson(){
 // One line with one button: the login is there but the account didn't load, or the login has ended by itself.
 function accountMissing(on,ended){
   const b=document.getElementById('acctBar'); b.hidden=!on; b.children[1].dataset.ended=on&&ended?'1':''; if(!on) return;
-  b.children[0].textContent=t(ended?'acctEnded':'acctMissing'); b.children[1].textContent=t(ended?'introLogin':'acctAgain'); b.children[1].onclick=ended?()=>{ accountMissing(false); goScreen('screenGate'); showStep('stepLogin'); }:accountAgain;
+  signSaid(); b.children[0].textContent=t(ended?'acctEnded':'acctMissing'); b.children[1].textContent=t(ended?'introLogin':'acctAgain'); b.children[1].onclick=ended?()=>{ accountMissing(false); goScreen('screenGate'); showStep('stepLogin'); }:accountAgain;
 }
 async function accountAgain(){
   const b=document.getElementById('acctAgain'); b.disabled=true;
