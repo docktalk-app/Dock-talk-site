@@ -3105,7 +3105,7 @@ function dealFrom(d){ // what it costs, short: the one price, or the lowest of s
 }
 function tonightTown(on){ // where the list and the road begin
   if(tonight.town!==undefined) return tonight.town; let was=''; try{ was=localStorage.getItem('dt_town')||''; }catch(e){}
-  const n=x=>on.filter(d=>d.town===x).length; return was&&n(was)?was:TN_TOWNS.reduce((a,b)=>n(b)>n(a)?b:a);
+  const n=x=>on.filter(d=>roadTown(d.town)===x).length; return was&&n(was)?was:TN_TOWNS.reduce((a,b)=>n(b)>n(a)?b:a);
 }
 function tonightRow(d,later,near){
   const fav=favoritesSet.has(d.rid), p=dealFrom(d), what=dealHeadline(d).replace(/\s*:$/,''), ends=d.endLabel||d.until||'', starts=later?formatTime12(hhmmOf(new LIDate(d.startMs))):'', soon=!later&&(d.to||dealEndsAtMs(d))-(tonight.at||Date.now())<=36e5, when=later?starts:ends?t('tmUntil').replace('{t}',ends):'';
@@ -3113,8 +3113,8 @@ function tonightRow(d,later,near){
   return `<div class="feed-card tn-row" data-key="${esc(d.id)}" data-rid="${esc(d.rid)}" data-did="${esc(d.id)}"><button type="button" class="tn-open" aria-label="${esc([d.restaurant,what,p,d.town,when].filter(Boolean).join(', '))}"></button><i ${picSmall('',d,true)}></i><span class="tn-w" aria-hidden="true"><b>${esc(d.restaurant)}</b><span>${esc(what)}</span><small${soon?' class="soon"':''}>${near?esc(d.town)+' · ':''}${esc(tnShort(when))}</small></span><span class="tn-side">${cost?`<strong aria-hidden="true">${cost}</strong>`:''}<button type="button" class="fav-btn${fav?' active':''}" onclick="toggleFavorite('${esc(d.rid)}',event)" aria-pressed="${fav}" aria-label="${esc(t(fav?'favoriteRemove':'favoriteAdd')+': '+d.restaurant)}">${fav?'♥':'♡'}</button></span></div>`;
 }
 function tonightRows(on){
-  const here=tonightTown(on), towns=[...new Set([here,...TN_TOWNS,...on.map(d=>d.town)])].filter(Boolean), end=d=>d.to||dealEndsAtMs(d);
-  return towns.map(x=>{ const D=on.filter(d=>d.town===x).sort((a,b)=>end(a)-end(b)); return !D.length?'':(x===here?'':`<div class="tn-town" data-key="t${esc(x)}"><h3>${esc(x)}</h3>${TN_TOWNS.includes(x)?`<button type="button" onclick="mapTown('${esc(x)}')">${esc(t('tnThere'))}<i aria-hidden="true">›</i></button>`:''}</div>`)+D.map(d=>tonightRow(d,false,x===here)).join(''); }).join('');
+  const here=tonightTown(on), towns=[...new Set([here,...TN_TOWNS,...on.map(d=>roadTown(d.town))])].filter(Boolean), end=d=>d.to||dealEndsAtMs(d);
+  return towns.map(x=>{ const D=on.filter(d=>roadTown(d.town)===x).sort((a,b)=>end(a)-end(b)); return !D.length?'':(x===here?'':`<div class="tn-town" data-key="t${esc(x)}"><h3>${esc(x)}</h3>${TN_TOWNS.includes(x)?`<button type="button" onclick="mapTown('${esc(x)}')">${esc(t('tnThere'))}<i aria-hidden="true">›</i></button>`:''}</div>`)+D.map(d=>tonightRow(d,false,x===here||d.town!==x)).join(''); }).join('');
 }
 // What comes after the hour one looks at, as far as the red handle reaches. Without an account only the very next deal; the rest is a shape.
 function laterRows(){
@@ -3281,7 +3281,11 @@ const hasWebsite=r=>!!r&&r.plan!=='free'; // who may have the button
 const DEAL='id,restaurant_id,title,text,days,start_time,end_time,all_day,start_open,end_close,slots,photo_url,enabled,confirmed_at,created_at'; // a recurring deal
 const SPECIAL='id,restaurant_id,title,text,slot,slots,start_time,until,until_time,photo_url,created_at'; // a special
 let exploreData=[], exploreDealSet=new Set(), exploreTown='', exploreDeal=false, exploreOpen=false;
-function townRank(town,reg){ const i=((REGIONS[reg||region]||{}).towns||[]).indexOf(town); return i<0?999:i; }
+// The town on the map a place belongs to. The page goes on showing the town as its owner wrote it; only sorting, choosing
+// and the map ask here, so "Westhampton Beach" stands with Westhampton and "hampton bays" with Hampton Bays.
+const NEAR_TOWN={quogue:'Westhampton',remsenburg:'Westhampton',speonk:'Westhampton','east quogue':'Hampton Bays',flanders:'Riverhead','water mill':'Southampton',bridgehampton:'Sag Harbor',sagaponack:'Sag Harbor',noyack:'Sag Harbor',noyac:'Sag Harbor',wainscott:'East Hampton',springs:'East Hampton',napeague:'Amagansett'};
+function roadTown(town,list=TOWNS){ if(list.includes(town)) return town; const k=String(town||'').toLowerCase().replace(/\s+/g,' ').trim(), short=k.replace(/ (beach|village)$/,''); return list.find(x=>{ const y=x.toLowerCase(); return y===k||y===short; })||list.find(x=>x===(NEAR_TOWN[k]||NEAR_TOWN[short]))||town; }
+function townRank(town,reg){ const L=(REGIONS[reg||region]||{}).towns||[], i=L.indexOf(roadTown(town,L)); return i<0?999:i; }
 
 
 function dashMenuToggle(e){ if(e) e.stopPropagation(); const m=document.getElementById('dashMenu'); if(m) m.hidden=!m.hidden; }
@@ -3383,10 +3387,10 @@ function renderExplore(){
     sel.onchange=()=>{exploreTown=sel.value;renderExplore();};
   }
   let list=exploreData.slice();
-  if(exploreTown) list=list.filter(r=>r.town===exploreTown);
+  if(exploreTown) list=list.filter(r=>roadTown(r.town)===exploreTown);
   if(exploreDeal) list=list.filter(r=>exploreDealSet.has(r.id));
   if(exploreOpen) list=list.filter(isOpenNowR);
-  list.sort((a,b)=>townRank(a.town)-townRank(b.town) || (a.name||'').localeCompare(b.name||''));
+  list.sort((a,b)=>townRank(a.town)-townRank(b.town) || (a.town||'').localeCompare(b.town||'') || (a.name||'').localeCompare(b.name||''));
   document.getElementById('exploreCount').textContent=list.length+(lang==='zh'?'':' ')+(list.length===1?t('introRest').replace(/s$/,''):t('introRest'));
   if(!list.length){
     el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t(exploreData.length?'fNone':'emptyTitle')}</div></div>`;
