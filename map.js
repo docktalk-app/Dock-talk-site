@@ -233,9 +233,10 @@ function isleJump(name){ isle.ride.scrollTo({left:isleSpot(name),behavior:'insta
 // The phone's Back leads from a street, or from halfway up, to the whole South Fork: the street lies over it like a layer, below an open card.
 function isleTrail(on=!!isle.at.trim()||!!isle.mid){
   const i=layers.indexOf(isleOut); if(!on){ if(i>=0) layers.splice(i,1); return; } if(i>=0||!document.getElementById('screenDiner').classList.contains('active')) return;
-  layers.unshift(isleOut); if(layerAt()<layers.length) window.history.pushState({...window.history.state,layer:layerAt()+1},'',location.href);
+  layers.unshift(isleOut); if(!listSkip) isleStep(); // the list's own entry goes first (listSkip): the street's comes after it, in isleOut
 }
-function isleOut(){ if(listBack()) return; isleTrail(false); isleZoomGo(1); setTimeout(isleSaying,60); } // the list, if it stands, goes down first
+function isleStep(){ if(layerAt()<layers.length) window.history.pushState({...window.history.state,layer:layerAt()+1},'',location.href); }
+function isleOut(){ const late=listSkip; if(listBack()){ if(late) isleStep(); return; } isleTrail(false); isleZoomGo(1); setTimeout(isleSaying,60); } // the list, if it stands, goes down first
 function isleHere(){ if(isle.v===undefined) isleTrail(); if(isle.at!==isle.stood){ isle.stood=isle.at; clearTimeout(isle.whaling); if(isle.at==='Sag Harbor') isleWhaling(1800); } isle.el.classList.toggle('town',!!isle.at); if(!isle.mid&&isle.v===undefined) isleSky(isle.at?isle.down:0); isleReach(); isle.secs.forEach((s,i)=>{ s.el.classList.toggle('here',s.name===isle.at); s.el.classList.toggle('west',i+1<isle.secs.length&&isle.secs[i+1].name===isle.at); }); } // the signs: on the right what comes next, on the left where one came from
 // The map and the street lie side by side in one long ride: only the one in sight can be reached by VoiceOver or the keyboard, or a step to the other would carry the page over there.
 function isleReach(){

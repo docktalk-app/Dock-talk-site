@@ -6771,7 +6771,7 @@ function tonightTab(){ // what is on, or when it starts again; nothing before th
 }
 addEventListener('scroll',()=>{ if(!listHere()) return; if(!listSeen) listSeen=requestAnimationFrame(()=>{ listSeen=0; listLook(); }); listWait(); },{passive:true});
 addEventListener('touchstart',()=>{ listFinger=true; upUntil=0; },{passive:true}); ['touchend','touchcancel'].forEach(n=>addEventListener(n,e=>{ listFinger=e.touches.length>0; if(listHere()) listWait(); },{passive:true}));
-addEventListener('keydown',e=>{ if(e.key==='Escape'&&listUp&&listHere()&&!layers.length) listTo(false); });
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&listUp&&listHere()&&layers.every(l=>l===window.isleOut)) listTo(false); });
 
 /* ══════════ THE MAP BEHIND THE LIST ══════════
    The map's place and a small picture are in the page; map.js (the drawing, its styles and words) is asked for together with
