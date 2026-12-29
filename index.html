@@ -2693,7 +2693,7 @@ function mayOpen(id){ return id==='screenAdmin'?isAdmin : id==='screenDashboard'
 function goScreen(id,push=true){
   if(document.getElementById('acctAgain').dataset.ended) accountMissing(false);
   if(!mayOpen(id)){ id=isAdmin?'screenAdmin':'screenIntro'; navStack=isAdmin?['screenIntro',id]:[id]; push=false; }
-  try{ while(layers.length&&layers[layers.length-1]!==window.isleShut) layers[layers.length-1](); layers.length=0; closePreview(); }catch(e){} // the open card of the map stays, for whoever comes back
+  try{ while(layers.length&&![window.isleShut,window.isleOut].includes(layers[layers.length-1])) layers[layers.length-1](); layers.length=0; closePreview(); }catch(e){} // the map's street and its open card stay, for whoever comes back
   const leaving=document.querySelector('.screen.active'); if(leaving) screenY[leaving.id]=window.scrollY;
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active','still'));
   { const l=id==='screenAdmin'?'en':document.getElementById('langSelect').value; if(l!==lang) setLang(l); } // the admin page is in English only; everywhere else it's the language somebody picked
@@ -2776,7 +2776,7 @@ function atOnce(){ const c=document.documentElement.classList; c.add('at-once');
 // Back on the map: what lay open there when somebody went to the full page is open again, and closes with the next Back.
 function backHome(at){
   if(document.querySelector('.screen.active')?.id!=='screenDiner') return;
-  if(at.layer&&window.isle&&isle.card&&!layers.includes(isleShut)) layers.unshift(isleShut);
+  if(at.layer&&window.isle&&isle.card&&!layers.includes(isleShut)) layers.push(isleShut);
   if(pvAgain&&pvAgain.at===at.at){ const x=pvAgain; pvAgain=null; openPreview(x.d,x.ctx); }
 }
 let glideFrom=null, pvAgain=null, gliding=null, glideDue=null, backTapped=0;
