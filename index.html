@@ -4332,7 +4332,8 @@ async function submitRestaurantSignup(){
   const {error:insertError} = await sb.from('restaurants').insert({region:rsRegion, name, town, phone: phone||null, email, status:'pending'});
   if(insertError){ console.error(insertError); if(known) await endLogin('stay'); st.textContent=t('dhNot'); st.className='status-msg err'; return; }
   st.textContent='';
-  await endLogin('stay'); showStep('stepRestaurantWelcome');
+  const s=(await sb.auth.getSession()).data.session; if(!s||savedLogin()!==s.user.id){ await endLogin('stay'); showStep('stepRestaurantWelcome'); return; }
+  if(window.trackEvent) trackEvent('signup_done',{meta:{r:'restaurant'}}); document.getElementById('rsPassword').value=''; authRouted=false; routedUid=null; await handleSession(s); // signed in already: straight to the house, nothing asked twice
   }finally{ joining=false; }
 }
 let joining=false; // while the account is being made, a login without a restaurant isn't a guest's
