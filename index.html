@@ -3121,7 +3121,7 @@ function laterRows(){
 // The map moved: another hour or another town.
 let listDue=0; // the shut list is written once the hour rests
 function tonightFrom(at,on,town,now){
-  tonight={at,on,town}; clearTimeout(listDue); listDue=0; if(!now&&!listBeside()&&document.documentElement.classList.contains('list-shut')){ listLook(); listDue=setTimeout(()=>tonightFrom(at,on,town,true),260); return; }
+  tonight={at,on,town}; clearTimeout(listDue); listDue=0; if(!now&&!listBeside()&&document.documentElement.classList.contains('list-shut')){ const e=document.getElementById('listTab').firstElementChild, w=tonightTab(), rest=()=>{ const i=window.isle; if(i&&(i.held||i.t.busy||i.v!==undefined||scrollY>0)) return void(listDue=setTimeout(rest,300)); tonightFrom(at,on,town,true); }; if(e.textContent!==w) e.textContent=w; listDue=setTimeout(rest,900); return; } // only the tab's words while the map moves
   keepPlace(()=>{
     if(at){ previewDeals={}; on.forEach(d=>{ previewDeals[String(d.id)]=d; }); const none=!on.length&&!tmUpcomingCache.some(d=>!laterOpen(d.id)); patchHTML(document.getElementById('feed'),tonightRows(on)||(none?`<p class="tn-none">${esc(t('tmNone'))}</p>`:'')); }
     else renderFeedCardsInto('feed','feedCount',feedCache);

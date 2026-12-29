@@ -232,16 +232,18 @@ function isleSwap(go){ const e=isle.ride, a=e.animate([{opacity:1},{opacity:0}],
 const ISLE_OUT=.42; // the size of the street in the middle
 // On the street the picture stands lower than on the whole map, down where the thumb is: isle.down. The street itself always lies that much lower; sky and sea go along.
 function isleSky(y,still){ isle.skyY=y; [isle.air,isle.far,isle.el.querySelector('.isle-heaven')].forEach(e=>{ e.style.transition=still||isleStill()?'none':''; e.style.transform=y?`translate3d(0,${y.toFixed(2)}px,0)`:''; }); }
-const isleSeen=()=>isle.mid?{x:isle.ride.scrollLeft+isle.W,w:isle.W/ISLE_OUT}:{x:isle.ride.scrollLeft,w:isle.W}; // what part of the road is in sight, counted as on the street
+// How far the ride has gone. Asked in the middle of a frame the phone would lay the whole page out again, so each frame asks once; on the way between two distances it stands still.
+const isleGone=()=>isle.mid&&isle.v!==undefined&&isle.wideX!==undefined?isle.wideX:isle.sx!==undefined?isle.sx:isle.ride.scrollLeft;
+const isleSeen=()=>isle.mid?{x:isleGone()+isle.W,w:isle.W/ISLE_OUT}:{x:isleGone(),w:isle.W}; // what part of the road is in sight, counted as on the street
 const isleDrop=()=>isle.tall<480?0:Math.round(isleClamp((isle.full-isle.hy)*.13,10,70)); // the sky grows a little, too
 function isleWiden(on,c){ // c: the point of the road in the middle
   const r=isle.ride, W=isle.W, w=W/ISLE_OUT; if(c===undefined){ const v=isleSeen(); c=v.x+v.w/2; } if(on===!!isle.mid) return c; isle.mid=on; isle.map.style.display=on?'none':''; r.style.scrollSnapType=on?'none':'';
-  if(on){ isleBeach(); r.style.left=(W-w)/2+'px'; r.style.right='auto'; r.style.width=w+'px'; r.style.height=((isle.H-isle.hy-isle.down-isleDrop())/ISLE_OUT+isle.hy+isle.down)+'px'; r.style.transformOrigin=`50% ${isle.hy+isle.down}px`; r.scrollLeft=c-W-w/2; }
+  if(on){ isleBeach(); r.style.left=(W-w)/2+'px'; r.style.right='auto'; r.style.width=w+'px'; r.style.height=((isle.H-isle.hy-isle.down-isleDrop())/ISLE_OUT+isle.hy+isle.down)+'px'; r.style.transformOrigin=`50% ${isle.hy+isle.down}px`; r.scrollLeft=c-W-w/2; isle.wideX=r.scrollLeft; }
   else { ['left','right','width','height','transformOrigin','transform'].forEach(k=>r.style[k]=''); r.scrollLeft=Math.max(W,c-W/2); isle.stay=r.scrollLeft; isleSky(isle.down,true); }
   return c;
 }
 function isleZoomAt(v){ // the picture at this distance
-  v=isleClamp(v); const Z=isle.zoom||(isle.zoom={c:0}), W=isle.W, m=ISLE_OUT, r=isle.ride; isle.v=v;
+  v=isleClamp(v); const Z=isle.zoom||(isle.zoom={c:0}), W=isle.W, m=ISLE_OUT, r=isle.ride; if(isle.v===undefined&&isle.mid) isle.wideX=r.scrollLeft; isle.v=v;
   if(!isle.mid){ if(isle.closing) isle.closing(); isleHush(); isleShut(true); const whole=!isle.at.trim(); if(whole){ isle.at=isle.last||tonightTown(isle.live); isle.close=isle.at; } Z.c=isleWiden(true,whole?isleSpot(isle.at)+W/2:undefined); }
   const z=v<.5?Math.pow(m,v*2):m, k=(1-z)/(1-m), out=v>.5?(v-.5)*2:0, seen=isleSeen(), at=seen.x+seen.w/2, off=-(Z.c-at)*z*(1-k), down=isleDrop()*k;
   if(out&&!Z.map) isleZoomMap(); if(!out&&Z.map){ Z.map.remove(); Z.map=null; }
@@ -507,9 +509,9 @@ function isleSize(){
   isle.dpr=Math.min(W>900?1.5:2,devicePixelRatio||1); isle.H=Math.max(isle.full+30,isle.tall); isle.hy=Math.round(isleHome().hy); isle.big=document.getElementById('isleProbe').offsetHeight>21;
   // where the street runs, and how big a house is: f its feet, k its size, street how broad the road is
   const rail=isle.low-78, low=isle.full; isle.k=isleClamp(isle.full/620,1,1.25); isle.street=isle.big?66:50; isle.f=Math.round(Math.min(rail-(low<480?104:low<600?132:150)-(isle.big?16:0),isle.full*.7));
-  const X=80, d=isle.dpr; isle.cv.width=Math.round((W+X)*d); isle.cv.height=Math.round(isle.H*d); isle.cv.style.cssText=`left:${-X}px;width:${W+X}px;height:${isle.H}px`; isle.air.width=W; isle.air.height=isle.H; isle.looks=[]; isle.sky=''; isle.laid=''; isle.drawn=null;
+  const X=80, d=isle.dpr; isle.cv.width=Math.round((W+X)*d); isle.cv.height=Math.round(isle.H*d); isle.cv.style.cssText=`left:${-X}px;width:${W+X}px;height:${isle.H}px`;  isle.looks=[]; isle.sky=''; isle.laid=''; isle.drawn=null;
   const st=isle.starsEl; st.width=W*d; st.height=isle.hy*d; const g=st.getContext('2d'); g.scale(d,d); isle.starsAt=isle.starsAt||Array.from({length:26},()=>[isleRand(),isleRand(),isleRand()]); isle.starsAt.forEach(s=>{ g.fillStyle='rgba(255,255,255,.62)'; g.beginPath(); g.arc(s[0]*W,s[1]*isle.hy*.8,.8,0,7); g.fill(); });
-  { const rail=document.getElementById('isleRail').getBoundingClientRect().top-isle.el.getBoundingClientRect().top; isle.down=Math.round(isleClamp(rail-isle.f-isle.street+6,0,isle.tall*.2)); isle.el.style.setProperty('--down',isle.down+'px'); }
+  { const rail=document.getElementById('isleRail').getBoundingClientRect().top-isle.el.getBoundingClientRect().top; isle.down=Math.round(isleClamp(rail-isle.f-isle.street+6,0,isle.tall*.2)); isle.el.style.setProperty('--down',isle.down+'px'); const a=isle.air; a.width=4; a.height=isle.H+isle.down; a.style.width=W+'px'; a.style.height=a.height+'px'; a.style.top=-isle.down+'px'; }
   isle.map.style.width=W+'px'; isle.el.style.setProperty('--isle-h',(isle.close?isle.low:isle.full)+'px');
 }
 function isleResize(){ if(isle.mid){ cancelAnimationFrame(isle.zoom.run); if(isle.zoom.map){ isle.zoom.map.remove(); isle.zoom.map=null; } isle.zoom.busy=false; isle.v=undefined; isle.ride.style.opacity=''; isleWiden(false); isle.el.classList.remove('mid'); } isleShut(true); isle.el.querySelectorAll('.isle-beast').forEach(e=>e.remove()); isleSize(); isle.laidRoad=''; isleLabels(); isleRoad(); isleHours(); isle.t.key=''; isle.t.shown=null; isleMoment(); isleRun(); if(isle.began) isle.ahead=setTimeout(isleAhead,900); }
@@ -555,7 +557,7 @@ function islePullStep(n){
   { const to=T.push||0, was=T.pushed||0; T.pushed=T.down||was?was+(to-was)*(1-Math.exp(-dt/130)):0; if(Math.abs(T.pushed)<.01&&!to) T.pushed=0; // the line slides on: softly off, up to six hours a second, softly to its end
     if(T.down&&T.pushed&&to){ T.goal=isleClamp(T.cur+T.pushed*Math.abs(T.pushed)**.5*6*3600*52,T.from,T.to); if(T.goal<=T.from+60000) T.goal=T.from; tmAt=T.goal===T.from?null:T.goal; } else if(!T.down) T.pushed=0; }
   let by=(T.goal-T.cur)*(isleCalm()?1:1-Math.exp(-dt/45)); const all=T.far||ISLE_WINDOW; if(T.trip&&!isleCalm()){ const most=all*dt/1900*Math.min(1,(n-T.trip)/300); if(Math.abs(by)>most) by=Math.sign(by)*most; if(Math.abs(T.goal-T.cur)<all*.015) T.trip=0; }
-  T.pace=.7*(T.pace||0)+.3*Math.abs(by)/Math.max(1,dt)/3600; T.cur+=by; if(Math.abs(T.goal-T.cur)<20000){ T.cur=T.goal; T.trip=0; } if(!T.down&&T.cur===T.goal){ T.busy=false; T.pace=0; } isleMoment(); if(!T.busy) isleRest(); return true;
+  T.pace=.7*(T.pace||0)+.3*Math.abs(by)/Math.max(1,dt)/3600; T.cur+=by; if(Math.abs(T.goal-T.cur)<20000){ T.cur=T.goal; T.trip=0; } if(!T.down&&T.cur===T.goal){ T.busy=false; T.pace=0; } isleMoment(); if(!T.busy){ isle.sky=''; isleRest(); } return true;
 }
 // Once the finger rests: the words for VoiceOver and the keyboard.
 function isleRest(){ const T=isle.t; isleTell(); clearTimeout(isle.ahead); isle.ahead=setTimeout(isleAhead,300); isle.range.value=Math.round((T.cur-T.from)/60000); isle.range.setAttribute('aria-valuetext',tmClock(T.shown)+', '+isleSays(T.said)); }
@@ -576,9 +578,9 @@ function isleRun(){ if(isle.on||!isle.secs.length||!isleActive()) return; isle.o
 function isleStale(town){ const s=isle.secs.find(s=>s.name===town); if(s) s.dirty=true; isle.drawn=null; }
 function isleTick(n){
   isle.on=false; if(document.hidden||!isle.seen||!isleActive()||!document.getElementById('screenDiner').classList.contains('active')) return;
-  const step=isle.step=Math.min(50,n-(isle.last0||n)); isle.last0=n; let again=islePullStep(n);
+  isle.sx=isle.ride.scrollLeft; const step=isle.step=Math.min(50,n-(isle.last0||n)); isle.last0=n; let again=islePullStep(n);
   isle.houses.forEach(h=>{ if(h.want===h.lit) return; again=true; if(n<(h.go||0)) return; h.lit=h.want>h.lit?Math.min(1,h.lit+step/650):Math.max(0,h.lit-step/500); isleStale(h.town); });
-  isleDraw(); if(again) isleRun(); else isle.last0=0;
+  isleDraw(); isle.sx=undefined; if(again) isleRun(); else isle.last0=0;
 }
 function isleColours(a=isle.t.sun.high(isle.t.cur)){
   const S=ISLE_SKY; let i=0; while(i<S.length-2&&a<S[i+1][0]) i++; const k=isleClamp((S[i][0]-a)/(S[i][0]-S[i+1][0])), c=[1,2,3,4,5].map(j=>isleBlend(isleHex(S[i][j]),isleHex(S[i+1][j]),k)), n=isleClamp((2-a)/11);
@@ -590,10 +592,11 @@ function isleLook(i){ const C=isleColours(ISLE_SKY[i][0]), key=C.D?C.D.key:'', o
 const n0=()=>performance.now();
 function isleDraw(){
   const T=isle.t, C=isleSkyOf(isleColours()), light=C.n<.12, now=T.cur+'/'+isle.W+isle.full+(isle.at?1:0); if(light!==isle.wasLight){ isle.wasLight=light; isle.el.classList.toggle('light',light); isleRoot.classList.toggle('isle-dark',!light); }
-  if(isle.sky!==now){ isle.sky=now; isleAir(C); isle.farStale=true; const tone=[C.a,...C.sky,C.land].join(); if(isle.lit0!==tone){ isle.lit0=tone; isle.secs.forEach(s=>s.dirty=true); isle.drawn=null; isleMarksTint(C); } }
-  if(!isle.mid&&isle.ride.scrollLeft<isle.W&&isle.drawn!==now){ isle.drawn=now; isleMapNow(C); }
+  if(isle.sky!==now){ isle.sky=now; isleAir(C); isle.farStale=true; const tone=[C.a,...C.sky,C.land].join(); if(isle.lit0!==tone){ isle.lit0=tone; isle.secs.forEach(s=>s.dirty=true); isle.drawn=null; isle.tintLate=true; } }
+  if(isle.tintLate&&(!T.busy||n0()>(isle.tintAt||0))){ isle.tintLate=false; isle.tintAt=n0()+220; isleMarksTint(C); }
+  if(!isle.mid&&isleGone()<isle.W&&isle.drawn!==now){ isle.drawn=now; isleMapNow(C); }
   // while the hour is pulled, only what is on the screen is repainted, and the street and the sky take turns: nobody sees a frame between them
-  const x=isle.ride.scrollLeft, pull=T.busy, turn=!pull||(isle.turn=!isle.turn); if(turn&&isle.farStale&&(x>0||isle.mid)) isleFar(C); if(isle.mid&&turn&&!(pull&&n0()<isle.beached)){ isleBeach(); isle.beached=n0()+260; } if(turn) isleNext(C,pull); isleThread();
+  const x=isleGone(), pull=T.busy, turn=!pull||(isle.turn=!isle.turn); if(turn&&isle.farStale&&(x>0||isle.mid)) isleFar(C); if(isle.mid&&turn&&!(pull&&n0()<isle.beached)){ isleBeach(); isle.beached=n0()+260; } if(turn) isleNext(C,pull); isleThread();
 }
 // What is on the screen is painted at once, what comes next in the frames after it. Pulled, the scenery follows as fast as the phone can paint it.
 function isleNext(C,pull){ const {x,w:W}=isleSeen(), t0=performance.now(), rest=t0<(isle.wait||0); let next=null, far=isle.W*1.1, did=false, left=false; if(!isle.mid&&x<W*.3&&!isle.at&&!isle.close) return;
@@ -608,7 +611,7 @@ function isleLamps(g,c,C){ // the places on the map: a lamp where a deal is on
   const q=isleSee(c,...ISLE_END); if(q) ISLE_DRAW.light(g,q[0],q[1],17,C,false);
 }
 function isleAir(C){ // sky and sea; soft all over, so it needs no more than one point a dot
-  const g=isle.air.getContext('2d'), W=isle.W, hy=isle.hy, H=isle.H, T=isle.t; let q=g.createLinearGradient(0,Math.min(0,hy-160),0,hy); q.addColorStop(0,isleRgb(C.sky[0])); q.addColorStop(.55,isleRgb(C.sky[1])); q.addColorStop(1,isleRgb(C.sky[2])); g.fillStyle=q; g.fillRect(0,0,W,hy+1); isle.el.style.backgroundColor=isleRgb(C.sky[0]); isle.starsEl.style.opacity=isleClamp((C.n-.3)*1.4)*(C.stars===undefined?1:C.stars);
+  const g=isle.air.getContext('2d'), W=isle.W, hy=isle.hy, H=isle.H, T=isle.t; g.setTransform(1,0,0,1,0,isle.down); let q=g.createLinearGradient(0,Math.min(0,hy-160),0,hy); q.addColorStop(0,isleRgb(C.sky[0])); q.addColorStop(.55,isleRgb(C.sky[1])); q.addColorStop(1,isleRgb(C.sky[2])); g.fillStyle=q; g.fillRect(0,-isle.down,4,isle.down+hy+1); if(!T.busy||T.nudge) isle.el.style.backgroundColor=isleRgb(C.sky[0]); isle.starsEl.style.opacity=isleClamp((C.n-.3)*1.4)*(C.stars===undefined?1:C.stars);
   // the sun, and the moon that comes up as it goes down: both stand over the red grip below, so there is always one to pull
   const mr=W>700?19:13, top=isle.inset||0, mx=isleX(), wide=W>700, words=wide?330:238, arc=isle.tall<480?74:top+isleMix(wide?150:110,wide?70:52,tmEase(words,words+60,mx)*(1-tmEase(W-165,W-115,mx))), set=T.sun.set, k=isleClamp((T.cur-set-300000)/144e5), up=T.cur<set-432e5?1:1-Math.pow(1-Math.min(1,k/.24),2), a=C.a;
   const sy=a>-.8?hy-Math.pow(isleClamp((a+.8)/(T.sun.top+.8)),.42)*Math.max(20,hy-arc):hy-(a+.8)*22, my=hy+mr+6-up*(hy+mr+6-arc), put=(e,y,on)=>{ e.style.opacity=on?C.dim||1:0; if(on) e.style.transform=`translate3d(${(mx-mr).toFixed(1)}px,${(y-mr).toFixed(1)}px,0)`; };
@@ -616,7 +619,7 @@ function isleAir(C){ // sky and sea; soft all over, so it needs no more than one
   const dawn=a>-3&&(T.cur<set-432e5||T.cur>set+216e5); put(isle.moonEl,my,up>0&&!dawn); // the moon goes before the sun comes
   isle.orbAt=[mx,Math.min(a>-1.2||dawn?sy:my,hy)];
   
-  g.fillStyle=isleRgb(isleBlend(C.w0,C.w1,.5)); g.fillRect(0,hy,W,H-hy);
+  g.fillStyle=isleRgb(isleBlend(C.w0,C.w1,.5)); g.fillRect(0,hy,4,H-hy);
 }
 function islePoly(g,c,r,lift){ // one outline, cut off behind the viewer
   const near=c.D*.07, n=r.length; let px=0,py=0,pd=0,first=true; const at=i=>{ const dx=r[i]-c.x, dy=r[i+1]-c.y; return [(dx*c.cy-dy*c.sy)*c.fat,dx*c.sy+dy*c.cy]; }, put=(a,b,d)=>{ const k=c.f/d, X=c.ax+a*k, Y=c.ay-b*c.sp*k+lift; first?g.moveTo(X,Y):g.lineTo(X,Y); first=false; };
