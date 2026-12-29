@@ -457,7 +457,7 @@ function isleStart(){ // map.js is here and the deals stand: the road takes the 
   isleSize(); isle.laidRoad=''; isle.t.key=''; isle.t.shown=null; isle.quiet=true; isleSync(); isle.began=true; isleWild();
   const town=mapGoal||tonightTown(isle.live), mine=isleLit().filter(q=>q.h.town===town); if(mapGoal) listTo(false); mapGoal=''; isle.close=isle.secs.some(s=>s.name===town)?town:''; isleJump(isle.close);
   if(mine.length){ const a=mine[0].X, b=mine[mine.length-1].X; isle.ride.scrollTo({left:b-a<isle.W-60?(a+b-isle.W)/2:a-isle.W*.32,behavior:'instant'}); } isle.stay=isle.ride.scrollLeft; isle.quiet=false; isleTell(); isleDraw(); setTimeout(isleAhead,500); isleRun();
-  if(!isleCalm()) isle.el.animate([{opacity:.2},{opacity:1}],{duration:500,easing:'ease-out'}); if(!isleHintSeen()) setTimeout(isleHints,900); else setTimeout(isleNudge,2600);
+  if(!isleCalm()) isle.el.animate([{opacity:.2},{opacity:1}],{duration:500,easing:'ease-out'}); if(!isleHintSeen()) isleHints(); setTimeout(isleNudge,2600);
 }
 const isleLit=()=>isle.houses.filter(h=>h.want&&h.x!==undefined).map(h=>({h,X:isle.secs.find(s=>s.name===h.town).x+h.x})).sort((a,b)=>a.X-b.X); // every house with something on, from west to east
 // The list follows the hour and the town. While the hour is pulled, four times a second is enough. The moon's little start by itself is only a hint: the list stays at now.
@@ -1249,53 +1249,61 @@ function isleSign(g,o,F,W,C){ // returns how high the house stands with its sign
    note. They come once on a phone; "How it works" in the profile brings them back. Nothing of it is counted. */
 const ISLE_HINTS={"en": "Pull for the next {n} hours", "es": "Tira: próximas {n} horas", "fr": "Tirez : {n} heures à venir", "de": "Zieh: nächste {n} Stunden", "zh": "拖动看未来{n}小时"};
 const isleHint=()=>(ISLE_HINTS[lang]||ISLE_HINTS.en).replace('{n}',TM_REACH_HOURS);
-// Whoever is here for the first time does it once, on the map itself, in the order of an evening: a house, the card that comes
-// up, a later hour, all towns and into one, the list. Each note stays until it is done; "Next" does it for them, "Skip" ends it,
-// and what somebody has done by hand already isn't asked. It looks five times a second whether the map stands still.
+// Whoever is new gets three small notes, each with its tail at the thing it speaks of: a house with its lights on, the red
+// handle, and the way out to the whole island and back into a town. They come once somebody has looked for ten seconds without touching anything, or
+// from "How it works". Doing it brings the next one, "Next" does it for them, "Skip" ends it. Each comes once per phone (dt_walk
+// keeps which have been there), and what somebody has done by hand isn't asked.
 const ISLE_WALK={
-en:{house:'Lights on: a deal is on right now. Tap a house.',card:'What’s on, and until when. The button opens the deal, the cross closes it.',pull:'The red handle is the time: pull it to see later.',free:' Free with an account.',far:'Near and far: the slider at the right, or “South Fork”, shows all towns.',town:'All towns at once. Tap one to go there.',list:'The same deals as a list: tap the tab at the bottom.'},
-es:{house:'Luces encendidas: hay una oferta ahora mismo. Toca una casa.',card:'Qué hay y hasta cuándo. El botón abre la oferta, la cruz la cierra.',pull:'El control rojo es la hora: muévelo para ver más tarde.',free:' Gratis con una cuenta.',far:'Cerca y lejos: el control de la derecha, o «South Fork», muestra todos los pueblos.',town:'Todos los pueblos a la vez. Toca uno para ir.',list:'Las mismas ofertas en una lista: toca la pestaña de abajo.'},
-fr:{house:'Lumières allumées : une offre est en cours. Touchez une maison.',card:'Ce qu’il y a, et jusqu’à quand. Le bouton ouvre l’offre, la croix la ferme.',pull:'La poignée rouge, c’est l’heure : tirez-la pour voir plus tard.',free:' Gratuit avec un compte.',far:'De près ou de loin : le curseur à droite, ou « South Fork », montre toutes les villes.',town:'Toutes les villes d’un coup. Touchez-en une pour y aller.',list:'Les mêmes offres en liste : touchez l’onglet en bas.'},
-de:{house:'Licht an heißt: Hier läuft gerade ein Angebot. Tippe auf ein Haus.',card:'Was läuft und bis wann. Der Knopf öffnet das Angebot, das Kreuz schließt es.',pull:'Der rote Griff ist die Uhrzeit: Zieh ihn und sieh, was später ist.',free:' Mit Konto kostenlos.',far:'Nah und fern: Der Regler rechts oder „South Fork“ zeigt alle Orte.',town:'Alle Orte auf einmal. Tippe auf einen, um hinzugehen.',list:'Dieselben Angebote als Liste: Tippe unten auf den Reiter.'},
-zh:{house:'亮着灯的房子正在做优惠。点一个房子看看。',card:'这里写着有什么优惠、到几点。按钮打开优惠，叉号关闭。',pull:'红色滑块就是时间：拖动它，看看稍后。',free:'注册账户即可免费使用。',far:'远近切换：右侧的滑块或“南叉”可以看到所有小镇。',town:'所有小镇一目了然。点一个就过去。',list:'同样的优惠，也有列表：点下方的标签。'}};
+en:{house:'Lights on: a deal is on now. Tap a house.',pull:'This is the time. Pull it to see later.',free:' Free with an account.',far:'Back out to the whole South Fork.',town:'Tap a town to go there.'},
+es:{house:'Luces encendidas: hay una oferta ahora. Toca una casa.',pull:'Esta es la hora. Muévela para ver más tarde.',free:' Gratis con una cuenta.',far:'Aquí vuelves a todo el South Fork.',town:'Toca un pueblo para ir.'},
+fr:{house:'Lumières allumées : une offre est en cours. Touchez une maison.',pull:'C’est l’heure. Tirez pour voir plus tard.',free:' Gratuit avec un compte.',far:'Ici, retour à tout le South Fork.',town:'Touchez une ville pour y aller.'},
+de:{house:'Licht an: Hier läuft gerade ein Angebot. Tippe auf ein Haus.',pull:'Das ist die Uhrzeit. Zieh sie und sieh, was später ist.',free:' Mit Konto kostenlos.',far:'Hier geht’s zurück zum ganzen South Fork.',town:'Tippe auf einen Ort, um hinzugehen.'},
+zh:{house:'亮着灯的房子正在做优惠。点一个看看。',pull:'这是时间。拖动它，看看稍后。',free:'注册账户即可免费使用。',far:'点这里回到整个南叉。',town:'点一个小镇就过去。'}};
 const isleWhole1=()=>!(isle.at||'').trim();
 function isleHintSeen(){ try{ return localStorage.getItem('dt_walk')==='1'||localStorage.getItem('dt_admin')==='1'; }catch(e){ return true; } }
-function isleHints(){ if(isle.hint||isleHintSeen()) return; try{ localStorage.setItem('dt_walk','1'); }catch(e){} isle.hint={n:0,calm:0,did:{},steps:['house','card',...(isle.t.open?['pull']:[]),'far',...(listBeside()?[]:['list'])]}; isleWalk(); }
-function isleWalk(){
-  const H=isle.hint; if(!H) return; H.run=setTimeout(isleWalk,200); const k=H.steps[H.n], D=H.did, whole=isleWhole1()&&!isle.mid, here=document.getElementById('screenDiner').classList.contains('active'), sheet=!!document.querySelector('#pvSheet.on,#tourOv.show');
-  if(isle.card) D.house=H.met=true; else if(H.met) D.card=true; if(sheet&&H.met) D.card=true; if(listUp) D.list=true;
-  if(H.was!==whole||isle.v!==undefined||isle.closing){ H.was=whole; H.for=0; } if(++H.for>2){ if(!whole){ if(H.out) D.far=true; H.in=true; } else if(H.in||k==='far') H.out=true; } // out to all towns, and into one again
-  if(D[k]&&!(k==='pull'&&(isle.t.busy||isle.t.down))){ isleHintOff(); H.calm=0; while(D[H.steps[H.n]]) H.n++; if(H.n>=H.steps.length) isleHintEnd(); return; }
-  const free=here&&!sheet&&!listUp&&!isle.held&&!isle.closing&&isle.v===undefined&&!(isle.zoom&&isle.zoom.busy)&&(k==='card'||!isle.card)&&(!isle.t.busy||isle.t.nudge);
-  if(!free){ H.calm=0; if(H.el) isleHintOff(); return; } if(!H.el&&++H.calm>(k==='far'&&isleVeiled()?20:3)) isleHintOn(H); // a guest reads first why the houses stay as they are
-  if(H.el&&H.says!==lang+(k==='far'&&whole)) isleHintSay(H);
+const isleHintKeep=x=>{ try{ localStorage.setItem('dt_walk',x); }catch(e){} };
+function isleHints(asked){
+  if(isle.hint||isleHintSeen()) return; let had=''; try{ had=localStorage.getItem('dt_walk')||''; }catch(e){} const did={}; had.split(',').forEach(k=>{ if(k) did[k]=true; });
+  const H=isle.hint={n:0,calm:0,did,had:did.house,quiet:performance.now()-(asked?1e4:0),steps:['house',...(isle.t.open?['pull']:[]),'far']}; H.hand=()=>{ H.quiet=performance.now(); }; ['pointerdown','keydown','wheel'].forEach(n=>addEventListener(n,H.hand,{passive:true,capture:true})); isleWalk();
+}
+function isleWalk(){ // five times a second: does the map stand still, and what has been done
+  const H=isle.hint; if(!H) return; H.run=setTimeout(isleWalk,200); const D=H.did, whole=isleWhole1()&&!isle.mid, here=document.getElementById('screenDiner').classList.contains('active'), sheet=!!document.querySelector('#pvSheet.on,#tourOv.show');
+  if(isle.card||!isleLit().length) D.house=true; // no lights on: nothing to say about them
+  if(H.was!==whole||isle.v!==undefined||isle.closing){ H.was=whole; H.for=0; } if(++H.for>2){ if(!whole){ if(H.out) D.far=true; H.in=true; } else if(H.in||H.steps[H.n]==='far') H.out=true; } // out to all towns, and into one again
+  if(D[H.steps[H.n]]&&(isle.t.busy||isle.t.down)&&!isle.t.nudge) return void(H.el&&isleHintOff()); // the hand is still at it
+  if(D[H.steps[H.n]]){ isleHintOff(); H.calm=0; while(D[H.steps[H.n]]) H.n++; if(H.n>=H.steps.length){ isleHintEnd(); return; } }
+  const k=H.steps[H.n], free=here&&!sheet&&!listUp&&!isle.held&&!isle.closing&&isle.v===undefined&&!(isle.zoom&&isle.zoom.busy)&&!isle.card&&(!isle.t.busy||isle.t.nudge);
+  if(!free){ H.calm=0; if(H.el) isleHintOff(); return; }
+  if(!H.el){ if((H.on||performance.now()-H.quiet>=1e4)&&++H.calm>(k==='far'&&isleVeiled()?20:3)) isleHintOn(H); return; } // a guest reads first why the houses stay as they are
+  if(H.says!==lang+(k==='far'&&whole)) isleHintSay(H); isleHintAt(H);
 }
 function isleHintSay(H){
-  const k=H.steps[H.n], X=ISLE_WALK[lang]||ISLE_WALK.en, whole=isleWhole1()&&!isle.mid, last=H.n===H.steps.length-1, town=k==='far'&&whole; H.says=lang+town; isle.el.classList.add('unlock');
-  H.el.innerHTML=`<p><small>${H.n+1} / ${H.steps.length}</small>${esc(X[town?'town':k]+(k==='pull'&&isle.t.shut?X.free:''))}</p><div><button type="button" class="skip">${esc(t('tourSkip'))}</button><button type="button" class="next">${esc(t(last?'tourGo':'tourNext'))}</button></div>`;
-  H.el.querySelector('.skip').onclick=isleHintEnd;
-  H.el.querySelector('.next').onclick=()=>{ if(k==='card') return isleShut(); if(k==='pull'){ isle.t.touched=true; return islePull(isle.t.from+3*36e5); } if(k==='far') return isleWhole(); if(k==='list') return isleHintEnd(); const h=isleHintHouse(); if(h) isleOpen(h.rid); else H.did.house=H.did.card=true; };
+  const k=H.steps[H.n], X=ISLE_WALK[lang]||ISLE_WALK.en, town=k==='far'&&isleWhole1()&&!isle.mid, last=H.n===H.steps.length-1; H.says=lang+town; H.at='';
+  H.el.innerHTML=`<p>${esc(X[town?'town':k]+(k==='pull'&&isle.t.shut?X.free:''))}</p><div><small>${H.n+1} / ${H.steps.length}</small><button type="button" class="skip">${esc(t('tourSkip'))}</button><button type="button" class="next">${esc(t(last?'tourGo':'tourNext'))}</button></div>`;
+  H.el.querySelector('.skip').onclick=()=>isleHintEnd();
+  H.el.querySelector('.next').onclick=()=>{ if(k==='pull'){ isle.t.touched=true; return islePull(isle.t.from+3*36e5); } if(k==='far') return isleWhole(); const h=isleHintHouse(); if(h) isleOpen(h.rid); else H.did.house=true; };
+}
+function isleHintThing(k){ // where it stands on the page right now
+  const box=isle.el.getBoundingClientRect(), whole=isleWhole1()&&!isle.mid;
+  if(k==='house'){ const h=isleHintHouse(), p=h&&isleWhole1()&&isleSee(isleHome(),...h.at); if(p){ const x=box.left+p[0], y=box.top+p[1]; return {left:x-12,right:x+12,top:y-12,bottom:y+12}; } return h&&h.door&&h.door.getBoundingClientRect(); }
+  if(k==='pull') return document.getElementById('isleGrip').getBoundingClientRect(); if(!whole) return document.getElementById('isleWholeOne').getBoundingClientRect(); const L=[...document.querySelectorAll('#isleTowns .isle-town:not(:disabled)')].map(b=>b.getBoundingClientRect()); return L.sort((a,b)=>b.top-a.top)[0]; // the lowest one, so that the note stands under all of them
+}
+function isleHintAt(H){ // the note above its thing, else under it; the tail in the middle of the thing
+  const k=H.steps[H.n], e=H.el, r=isleHintThing(k); if(!r) return; const at=[r.left,r.top,r.right,r.bottom].map(Math.round).join()+innerWidth; if(at===H.at) return; H.at=at;
+  const w=e.offsetWidth, h=e.offsetHeight, x=(r.left+r.right)/2, top=document.getElementById('nav').getBoundingClientRect().bottom+4, foot=document.getElementById('tabbar').getBoundingClientRect(), end=(foot.height?foot.top:innerHeight)-6;
+  let side=k==='far'||r.top-h-12<top&&r.bottom+h+12<=end?'under':'over'; if(side==='under'&&r.bottom+h+12>end) side='over'; const X=isleClamp(x-w/2,12,innerWidth-12-w), Y=side==='under'?r.bottom+12:Math.max(top,r.top-h-12);
+  e.dataset.side=side; e.style.left=X.toFixed(1)+'px'; e.style.top=Y.toFixed(1)+'px'; e.style.setProperty('--tail',isleClamp(x-X,20,w-20).toFixed(1)+'px');
 }
 function isleHintHouse(){ // the lit house nearest to the middle of what one sees, else any
   const mid=innerWidth/2, box=isle.el.getBoundingClientRect(), at=h=>{ if(isleWhole1()){ const p=isleSee(isleHome(),...h.at); return p?box.left+p[0]:1e6; } if(!h.door) return 1e6; const b=h.door.getBoundingClientRect(); return b.left+b.width/2; }; let best=null, d=1e5; for(const h of isle.houses){ const x=Math.abs(at(h)-mid)+(h.want?0:3e3); if(x<d){ d=x; best=h; } } return best;
 }
 function isleHintOn(H){
-  const k=H.steps[H.n], low=isle.el.nextElementSibling, e=H.el=document.createElement('div'), box=isle.el.getBoundingClientRect(), whole=isleWhole1()&&!isle.mid; e.className='isle-hint'; e.setAttribute('role','status'); isleHintSay(H); document.getElementById('isleRail').after(e); low.classList.add('hinting');
-  if(k==='house') e.classList.add('up'); else if(k==='card'||whole){ // wherever it covers least of the card, or of the towns
-    const C=(k==='card'?[isle.card.el]:[...document.querySelectorAll('#isleTowns .isle-town')]).map(x=>x.getBoundingClientRect()); let least=1e9, best=''; for(const x of ['','up','up end']){ e.className='isle-hint '+x; const q=e.getBoundingClientRect(), o=C.reduce((n,c)=>n+Math.max(0,Math.min(q.right,c.right)-Math.max(q.left,c.left))*Math.max(0,Math.min(q.bottom,c.bottom)-Math.max(q.top,c.top)),0); if(o<least-1){ least=o; best=x; } } e.className='isle-hint '+best; }
-  if(!isleCalm()) e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
-  if(k==='pull'){ if(!isleCalm()){ isle.t.touched=false; isle.t.nudge=performance.now(); isle.t.busy=true; isleRun(); } return; } // the handle itself moves a little and comes back
-  if(k==='card') return;
-  // where the finger goes
-  let q; if(k==='house'){ const h=isleHintHouse(), p=h&&isleWhole1()&&isleSee(isleHome(),...h.at); q=p?{left:box.left+p[0],top:box.top+p[1],width:0,height:0}:h&&h.door&&h.door.getBoundingClientRect(); }
-  else if(k==='list') q=document.getElementById('listTab').getBoundingClientRect(); else if(!whole) q=isle.knob&&isle.knob.querySelector('.k').getBoundingClientRect();
-  else q=[...document.querySelectorAll('#isleTowns button:not(:disabled)')].map(b=>b.getBoundingClientRect()).sort((a,b)=>Math.abs(a.left+a.width/2-innerWidth/2)-Math.abs(b.left+b.width/2-innerWidth/2))[0];
-  if(!q||q.left+q.width/2<8||q.left+q.width/2>innerWidth-8) return; const f=H.dot=document.createElement('i'); f.className='isle-dot'; f.setAttribute('aria-hidden','true'); f.style.cssText=`left:${(q.left+q.width/2).toFixed(1)}px;top:${(q.top+q.height/2).toFixed(1)}px`; document.body.append(f); if(isleCalm()) return void f.classList.add('calm');
-  f.animate([{opacity:0,transform:'scale(1.7)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:1,transform:'scale(.72)',offset:.42},{opacity:.9,transform:'scale(1)',offset:.54},{opacity:0,transform:'scale(1.5)',offset:.8},{opacity:0,transform:'scale(1.5)'}],{duration:1900,iterations:4,easing:'ease-in-out'}).onfinish=()=>f.remove();
+  const k=H.steps[H.n], e=H.el=document.createElement('div'); H.on=true; isleHintKeep([...new Set([...Object.keys(H.did).filter(x=>H.did[x]),k])].join()); e.className='isle-hint'; e.setAttribute('role','status'); isleHintSay(H); document.body.append(e); isle.el.classList.add('unlock'); isleHintAt(H);
+  if(!isleCalm()){ const by=e.dataset.side==='under'?'0 -8px':'0 8px'; e.animate([{opacity:0,translate:by},{opacity:1,translate:'0 0'}],{duration:320,easing:'ease-out'}); if(k==='pull'){ isle.t.touched=false; isle.t.nudge=performance.now(); isle.t.busy=true; isleRun(); } } // the handle itself moves a little and comes back
 }
 function isleHintPull(){ if(isle.hint) isle.hint.did.pull=true; }
-function isleHintOff(){ const H=isle.hint; if(!H) return; if(H.dot) H.dot.remove(); const e=H.el; H.el=H.dot=null; if(!e) return; isle.el.nextElementSibling.classList.remove('hinting'); isle.el.classList.remove('unlock'); if(isleCalm()) return e.remove(); e.style.pointerEvents='none'; e.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).onfinish=()=>e.remove(); setTimeout(()=>e.remove(),400); }
-function isleHintEnd(){ isleHintOff(); if(isle.hint) clearTimeout(isle.hint.run); isle.hint=null; }
+function isleHintOff(){ const H=isle.hint, e=H&&H.el; if(!e) return; H.el=null; isle.el.classList.remove('unlock'); if(isleCalm()) return e.remove(); e.style.pointerEvents='none'; e.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).onfinish=()=>e.remove(); setTimeout(()=>e.remove(),400); }
+function isleHintEnd(){ const H=isle.hint; if(!H) return; isleHintOff(); clearTimeout(H.run); ['pointerdown','keydown','wheel'].forEach(n=>removeEventListener(n,H.hand,{capture:true})); isleHintKeep('1'); isle.hint=null; }
 
 /* ---- the real places ----
    One house is one function (g, C, lit, w): 100 wide, standing on y = 0, centred on x = 0. w is its width on the screen in points:
@@ -1657,21 +1665,16 @@ html[data-theme] body .isle-grown b{display:block;font:500 19px/1.15 'Newsreader
 .isle.big .isle-credit{font-size:5.5px;}
 .isle-say.ahead .isle-where{pointer-events:auto;cursor:pointer;}
 /* ---- the notes for the first time ---- */
-.isle-hint{position:absolute;left:12px;right:12px;bottom:calc(100% + 60px);z-index:6;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:2px 12px;max-width:430px;margin:0 auto;padding:13px 10px 9px 16px;box-sizing:border-box;border-radius:20px;background:#fff;color:#141414;box-shadow:0 10px 30px rgba(0,0,0,.28);}
-.isle-hint:not(.up){right:70px;} /* beside the slider */
-.isle-hint.up{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);bottom:auto;}
+.isle-hint{position:fixed;z-index:60;box-sizing:border-box;width:max-content;max-width:min(236px,calc(100vw - 88px));padding:10px 4px 0 14px;border-radius:14px;background:#fff;color:#141414;box-shadow:0 4px 18px rgba(6,12,24,.3);}
+.isle-hint:after{content:"";position:absolute;width:13px;height:13px;background:inherit;transform:rotate(45deg);border-radius:2px;left:var(--tail,50%);margin-left:-6.5px;bottom:-5px;}
+.isle-hint[data-side=under]:after{bottom:auto;top:-5px;}
+.isle-hint p{margin:0 10px 0 0;font:600 15px/1.32 'Libre Franklin',sans-serif;}
+.isle-hint div{display:flex;align-items:center;}
+.isle-hint small{margin-right:auto;padding-right:14px;font:500 13px/1.3 'Libre Franklin',sans-serif;color:#5b6470;}
+.isle-hint button{min-height:44px;padding:0 10px;border:0;background:none;color:#5b6470;font:600 14.5px/1.2 'Libre Franklin',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.isle-hint .next{color:#B8281E;}
+.isle-hint button:focus-visible{outline:3px solid #C8372D;outline-offset:-4px;border-radius:10px;}
 .isle.unlock .isle-lock{display:none;} /* one note at a time */
-@media (min-width:900px) and (min-height:560px){.isle-hint.up{right:442px;}}
-@media (max-height:480px) and (min-width:600px){.isle-hint.up{right:auto;margin:0;width:290px;}.isle-hint.up.end{right:12px;left:auto;}}
-.isle-hint p{flex:1 1 100%;margin:0;padding-right:6px;font:600 17px/1.32 'Libre Franklin',sans-serif;}
-.isle-hint small{display:block;margin-bottom:2px;font:600 13px/1.3 'Libre Franklin',sans-serif;color:#5b6470;}
-.isle-hint div{display:flex;align-items:center;gap:4px;}
-.isle-hint button{min-height:44px;padding:0 14px;border:0;border-radius:22px;background:none;color:#5b6470;font:600 16px/1.2 'Libre Franklin',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-.isle-hint .next{padding:0 22px;background:#141414;color:#fff;}
-.isle-hint button:focus-visible{outline:3px solid #C8372D;outline-offset:2px;}
-.hinting .isle-later{opacity:0!important;}
-.isle-dot{position:fixed;z-index:60;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 2px #fff,0 0 0 3.5px rgba(20,20,20,.35);pointer-events:none;opacity:0;}
-.isle-dot.calm{opacity:1;background:none;}
 /* two quick taps or two fingers on the map never enlarge the page; on the list below they work as anywhere. Once the page is enlarged, two fingers bring it back everywhere */
 :where(.isle-on:not(.isle-zoomed) .isle,.isle-on:not(.isle-zoomed) .isle *){touch-action:pan-x pan-y;}
 /* without an account: what comes later is a shape, with the way to a free account on it */

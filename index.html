@@ -2574,7 +2574,7 @@ function tourMarkSeen(){ try{ localStorage.setItem(tourKey(tourKind),'1'); }catc
 function maybeTour(kind){ kind=kind==='rest'?'rest':'diner'; if(isAdmin||adminMode||tourSeen(kind)) return; if(kind==='diner' && (deepLinkEntry||region==='us')) return; openTour(kind); } // on the South Fork the map itself shows how it goes (isleHints)
 function openTour(kind){
   tourKind = kind==='rest' ? 'rest' : 'diner'; 
-  if(kind===true&&region==='us'){ try{ localStorage.removeItem('dt_walk'); }catch(e){} if(window.isleHintEnd) isleHintEnd(); goScreen('screenDiner'); listTo(false); if(window.isleHints&&isle.open) isleHints(); return; } // asked for: once more, on the map
+  if(kind===true&&region==='us'){ try{ localStorage.removeItem('dt_walk'); }catch(e){} if(window.isleHintEnd) isleHintEnd(); goScreen('screenDiner'); listTo(false); if(window.isleHints&&isle.open) isleHints(true); return; } // asked for: once more, on the map
   tourSteps=tourKind==='rest'?[1,2,5]:kind==='home'?[4]:[1,2,3]; if(tourKind!=='rest' && kind!=='home' && !tourInstalled()) tourSteps.push(4);
   tourI=0; tourRender();
   document.getElementById('tourOv').classList.add('show');
