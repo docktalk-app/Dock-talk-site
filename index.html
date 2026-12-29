@@ -4521,7 +4521,7 @@ async function handleSession(session){
   // Safari tells this tab about a login in another one a moment before it hands it over. Asked in between, the answers would be the last person's.
   for(let i=0;i<20&&savedLogin()!==uid;i++){ await new Promise(ok=>setTimeout(ok,100)); if(run!==routeRun) return; }
   if(savedLogin()&&savedLogin()!==uid){ authRouted=false; routedUid=null; accountMissing(true); return; }
-  setTimeout(()=>{ if(run===routeRun&&!currentDiner&&!isAdmin&&!ownerRestaurants.length) accountMissing(true); },9000);
+  setTimeout(()=>{ if(run===routeRun&&!currentDiner&&!isAdmin&&!ownerRestaurants.length) accountMissing(true); },acctLate());
   const [owned,admin]=await Promise.all([askSure(stop=>myRestaurants(email,stop)), askSure(stop=>sb.from('admins').select('email').eq('email',email).abortSignal(stop).maybeSingle())]);
   const still=(await sb.auth.getSession()).data.session; // without a valid login the database answers "nothing here"
   if(run!==routeRun) return;
@@ -4582,6 +4582,7 @@ async function accountAgain(){
   if(r&&r.data.session) await handleSession(r.data.session); else location.reload(); // the library remembers a lost answer for a minute, a fresh page doesn't
   b.disabled=false;
 }
+function acctLate(){ try{ return localStorage.getItem('dt_home')==='diner'?25000:9000; }catch(e){ return 9000; } } // when to say that the account isn't there: a diner has the map meanwhile, a restaurant waits for its page
 function savedPerson(){ try{ const u=JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k)))).user; return {name:u.user_metadata?.name||'',email:u.email||''}; }catch(e){ return {name:'',email:''}; } }
 window.addEventListener('storage',e=>{ if(/^sb-.*-auth-token$/.test(e.key||'')&&!e.newValue) signedOutHere(); }); // ended by hand in another tab
 function savedLogin(){ try{ const k=Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k)); return k?JSON.parse(localStorage.getItem(k))?.user?.id||'somebody':null; }catch(e){ return null; } } // whose login this phone remembers
@@ -6793,13 +6794,13 @@ if(sbReady()){
   // recovery link is being processed leaves stepSetNewPassword, shown above,
   // on screen until the password is actually changed — only submitNewPassword()
   // is allowed to route them in after that, once there's a real new password set.
-  // A saved login that hasn't led anywhere after nine seconds: say so instead of looking like a guest's page.
+  // A saved login that hasn't led anywhere after a while: say so.
   const saved=savedLogin();
   // A phone that holds a login opens on the map at once and stays there; the account comes along when it can. Restaurants and the admin have a page
   // of their own, and whoever's login doesn't say yet which it is: for them it waits up to three seconds, then the map stands, with the way to their page at the top.
   if(saved&&!isPasswordRecoveryLink){ knows=true; let home=''; try{ home=localStorage.getItem('dt_home')||''; }catch(e){}
     const open=()=>{ if(document.documentElement.classList.contains('knows')){ navStack=['screenIntro']; goScreen('screenDiner'); } }; if(home==='diner') open(); else setTimeout(open,3000); } else if(!/^\/d\//.test(location.pathname)) document.documentElement.classList.remove('knows');
-  if(saved&&!isPasswordRecoveryLink) setTimeout(()=>{ if(savedLogin()&&!currentDiner&&!isAdmin&&!ownerRestaurants.length) accountMissing(true); },9000);
+  if(saved&&!isPasswordRecoveryLink) setTimeout(()=>{ if(savedLogin()&&!currentDiner&&!isAdmin&&!ownerRestaurants.length) accountMissing(true); },acctLate());
   if(!isPasswordRecoveryLink) sb.auth.getSession().then(({data})=>{ if(data.session) handleSession(data.session); else if(saved){ if(!savedLogin()&&knows) signedOutHere(); accountMissing(true,!savedLogin()); } });
   // Supabase silently refreshes the login token in the background (and also
   // re-checks it whenever the tab regains focus) — that fires this same
