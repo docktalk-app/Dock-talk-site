@@ -1,11 +1,11 @@
 /* docktalk. the map of the South Fork, the block on top of tonight's page. Asked for once tonight's deals stand (mapAsk in index.html).
    It brings its own styles and words, shares the page's filters and list, and tells the list its hour and its town (tonightFrom). */
 (()=>{
-const ISLE_WORDS={en:{isleNextOne:"Next deal",isleSeeAll:"See all",isleMapOne:"Map",isleRoadOne:"Back to the road",isleWhole:"South Fork",isleMany:"{n} deals on",isleOne:"1 deal on",isleNone:"Nothing on",isleNow:"Now",isleNext:"Next at {t}",isleGrow:"Full screen",isleShrink:"Leave full screen",isleQuack:"quack.|quack quack.|built in 1931. still just quack.",isleMill:"around since 1644. still going in circles.|yes, the town is named after me.",isleTowels:"forgot the towels.|forgot the sunscreen.",isleArt:"untitled (duck).|please don't touch the duck.",isleFull:"See the full page",isleShutIt:"Close"},
-es:{isleNextOne:"Siguiente",isleSeeAll:"Ver todo",isleMapOne:"Mapa",isleRoadOne:"Volver a la carretera",isleWhole:"South Fork",isleMany:"{n} ofertas ahora",isleOne:"1 oferta ahora",isleNone:"Nada por ahora",isleNow:"Ahora",isleNext:"Lo próximo a las {t}",isleGrow:"Pantalla completa",isleShrink:"Salir de pantalla completa",isleQuack:"cuac.|cuac cuac.|de 1931. y sigue con el cuac.",isleMill:"acá desde 1644. y sigue dando vueltas.|sí, el pueblo se llama así por mí.",isleTowels:"nos olvidamos las toallas.|nos olvidamos el protector solar.",isleArt:"sin título (pato).|por favor, no tocar el pato.",isleFull:"Ver la página completa",isleShutIt:"Cerrar"},
-fr:{isleNextOne:"Suivante",isleSeeAll:"Tout voir",isleMapOne:"Carte",isleRoadOne:"Retour à la route",isleWhole:"South Fork",isleMany:"{n} offres en cours",isleOne:"1 offre en cours",isleNone:"Rien en cours",isleNow:"Là",isleNext:"Prochaine offre à {t}",isleGrow:"Plein écran",isleShrink:"Quitter le plein écran",isleQuack:"coin.|coin coin.|là depuis 1931. toujours coin.",isleMill:"là depuis 1644. tourne toujours en rond.|oui, la ville porte mon nom.",isleTowels:"on a oublié les serviettes.|on a oublié la crème solaire.",isleArt:"sans titre (canard).|merci de ne pas toucher le canard.",isleFull:"Voir la page complète",isleShutIt:"Fermer"},
-zh:{isleNextOne:"下一个",isleSeeAll:"查看全部",isleMapOne:"地图",isleRoadOne:"回到路上",isleWhole:"南叉",isleMany:"{n} 个优惠进行中",isleOne:"1 个优惠进行中",isleNone:"没有优惠",isleNow:"现在",isleNext:"下一个 {t}",isleGrow:"全屏",isleShrink:"退出全屏",isleQuack:"嘎。|嘎嘎。|1931年建成，还是只会嘎。",isleMill:"1644年就在这儿，还在原地打转。|对，小镇就是因我得名。",isleTowels:"忘带毛巾了。|忘带防晒霜了。",isleArt:"无题（鸭子）。|请勿触摸鸭子。",isleFull:"查看完整页面",isleShutIt:"关闭"},
-de:{isleNextOne:"Weiter",isleSeeAll:"Alle sehen",isleMapOne:"Karte",isleRoadOne:"Zurück zur Straße",isleWhole:"South Fork",isleMany:"{n} Angebote laufen",isleOne:"1 Angebot läuft",isleNone:"Nichts los",isleNow:"Jetzt",isleNext:"Das nächste um {t}",isleGrow:"Vollbild",isleShrink:"Vollbild verlassen",isleQuack:"quak.|quak quak.|von 1931. kann immer noch nur quak.",isleMill:"seit 1644 hier. dreht sich immer noch im kreis.|ja, der ort heißt nach mir.",isleTowels:"handtücher vergessen.|sonnencreme vergessen.",isleArt:"ohne titel (ente).|bitte die ente nicht anfassen.",isleFull:"Ganze Seite ansehen",isleShutIt:"Schließen"}};
+const ISLE_WORDS={en:{isleNextOne:"Next deal",isleSeeAll:"See all",isleMapOne:"Map",isleOutOne:"Back to the whole South Fork",isleWhole:"South Fork",isleMany:"{n} deals on",isleOne:"1 deal on",isleNone:"Nothing on",isleNow:"Now",isleNext:"Next at {t}",isleGrow:"Full screen",isleShrink:"Leave full screen",isleQuack:"quack.|quack quack.|built in 1931. still just quack.",isleMill:"around since 1644. still going in circles.|yes, the town is named after me.",isleTowels:"forgot the towels.|forgot the sunscreen.",isleArt:"untitled (duck).|please don't touch the duck.",isleFull:"See the full page",isleShutIt:"Close"},
+es:{isleNextOne:"Siguiente",isleSeeAll:"Ver todo",isleMapOne:"Mapa",isleOutOne:"Volver a todo el South Fork",isleWhole:"South Fork",isleMany:"{n} ofertas ahora",isleOne:"1 oferta ahora",isleNone:"Nada por ahora",isleNow:"Ahora",isleNext:"Lo próximo a las {t}",isleGrow:"Pantalla completa",isleShrink:"Salir de pantalla completa",isleQuack:"cuac.|cuac cuac.|de 1931. y sigue con el cuac.",isleMill:"acá desde 1644. y sigue dando vueltas.|sí, el pueblo se llama así por mí.",isleTowels:"nos olvidamos las toallas.|nos olvidamos el protector solar.",isleArt:"sin título (pato).|por favor, no tocar el pato.",isleFull:"Ver la página completa",isleShutIt:"Cerrar"},
+fr:{isleNextOne:"Suivante",isleSeeAll:"Tout voir",isleMapOne:"Carte",isleOutOne:"Retour à tout le South Fork",isleWhole:"South Fork",isleMany:"{n} offres en cours",isleOne:"1 offre en cours",isleNone:"Rien en cours",isleNow:"Là",isleNext:"Prochaine offre à {t}",isleGrow:"Plein écran",isleShrink:"Quitter le plein écran",isleQuack:"coin.|coin coin.|là depuis 1931. toujours coin.",isleMill:"là depuis 1644. tourne toujours en rond.|oui, la ville porte mon nom.",isleTowels:"on a oublié les serviettes.|on a oublié la crème solaire.",isleArt:"sans titre (canard).|merci de ne pas toucher le canard.",isleFull:"Voir la page complète",isleShutIt:"Fermer"},
+zh:{isleNextOne:"下一个",isleSeeAll:"查看全部",isleMapOne:"地图",isleOutOne:"回到整个南叉",isleWhole:"南叉",isleMany:"{n} 个优惠进行中",isleOne:"1 个优惠进行中",isleNone:"没有优惠",isleNow:"现在",isleNext:"下一个 {t}",isleGrow:"全屏",isleShrink:"退出全屏",isleQuack:"嘎。|嘎嘎。|1931年建成，还是只会嘎。",isleMill:"1644年就在这儿，还在原地打转。|对，小镇就是因我得名。",isleTowels:"忘带毛巾了。|忘带防晒霜了。",isleArt:"无题（鸭子）。|请勿触摸鸭子。",isleFull:"查看完整页面",isleShutIt:"关闭"},
+de:{isleNextOne:"Weiter",isleSeeAll:"Alle sehen",isleMapOne:"Karte",isleOutOne:"Zurück zum ganzen South Fork",isleWhole:"South Fork",isleMany:"{n} Angebote laufen",isleOne:"1 Angebot läuft",isleNone:"Nichts los",isleNow:"Jetzt",isleNext:"Das nächste um {t}",isleGrow:"Vollbild",isleShrink:"Vollbild verlassen",isleQuack:"quak.|quak quak.|von 1931. kann immer noch nur quak.",isleMill:"seit 1644 hier. dreht sich immer noch im kreis.|ja, der ort heißt nach mir.",isleTowels:"handtücher vergessen.|sonnencreme vergessen.",isleArt:"ohne titel (ente).|bitte die ente nicht anfassen.",isleFull:"Ganze Seite ansehen",isleShutIt:"Schließen"}};
 for(const l in ISLE_WORDS) Object.assign(I18N[l],ISLE_WORDS[l]);
 // ---- the coming hours, and the sun over Long Island
 let tmAt=null; // the moment being looked at (null: now)
@@ -203,7 +203,7 @@ function isleFit(pts,yaw,f,box,steep,most){
 }
 // The sea ends where the sky should begin, about a fifth of the way down.
 function isleHorizon(c){ isleReady(c); const K=c.ay-isleSkyline(), u=c.sp*c.f-K*c.cp; c.far=u>0?isleClamp(K*c.D/u,7,900):900; return isleReady(c); }
-function isleSkyline(){ return Math.max(isle.W>700?136:118,isle.full*(isle.wide?.21:.2))+(isle.inset||0); } // where sea and sky meet
+function isleSkyline(){ return Math.max(isle.W>700?146:128,isle.full*(isle.wide?.21:.2))+(isle.inset||0); } // where sea and sky meet
 const ISLE_END=[54.1,20.7]; // the lighthouse at Montauk Point
 function isleWholeCam(){
   const W=isle.W, H=isle.full, pts=[...Object.values(ISLE_TOWNS).map(T=>T.at),ISLE_END], tall=W<H*1.25;
@@ -250,7 +250,7 @@ function isleCount(n){ return n===1?t('isleOne'):n?t('isleMany').replace('{n}',n
 const ISLE_AHEAD={en:['To {n}',' there'],es:['A {n}',' allí'],fr:['Vers {n}',' là-bas'],de:['Nach {n}',' dort'],zh:['前往 {n}','']}; // out in the country: the town ahead
 function isleWords(){ // the hour, and how many deals are on
   const c=isle.at, n=c?isle.count[c]||0:isle.live.length, clock=tmClock(isle.t.shown), many=isleAtLeast(n);
-  const T=document.getElementById('isleTitle'), S=document.getElementById('isleSub'), ahead=c&&isle.road?ISLE_AHEAD[lang]||ISLE_AHEAD.en:null, title=ahead?ahead[0].replace('{n}',c):c&&isle.beyond?isle.beyond[0]==='='?isle.beyond.slice(1):(ISLE_AHEAD[lang]||ISLE_AHEAD.en)[0].replace('{n}',isle.beyond):c||clock, sub=!n&&isleVeiled()?(c?clock:''):c&&isle.beyond&&!ahead?clock:c?clock+' · '+many+(ahead?ahead[1]:''):many; T.parentElement.classList.toggle('ahead',!!ahead);
+  const T=document.getElementById('isleTitle'), S=document.getElementById('isleSub'), ahead=c&&isle.road?ISLE_AHEAD[lang]||ISLE_AHEAD.en:null, title=ahead?ahead[0].replace('{n}',c):c&&isle.beyond?isle.beyond[0]==='='?isle.beyond.slice(1):(ISLE_AHEAD[lang]||ISLE_AHEAD.en)[0].replace('{n}',isle.beyond):c||clock, sub=!n&&isleVeiled()?(c?clock:''):c&&isle.beyond&&!ahead?clock:c?clock+' · '+many+(ahead?ahead[1]:''):many; T.closest('.isle-say').classList.toggle('ahead',!!ahead);
   if(T.textContent!==title) T.textContent=title; if(S.textContent!==sub) S.textContent=sub;
   if(isle.spoke!==lang){ isle.spoke=lang; const say=(e,key)=>e.setAttribute('aria-label',t(key)), id=x=>document.getElementById(x); say(isle.ride,'isleWhole'); say(id('isleGrow'),'isleGrow'); say(id('isleShrink'),'isleShrink'); say(id('isleRange'),'tmTime'); } // read aloud in the language of the page
 }
@@ -402,7 +402,7 @@ function isleTell(now){
 function isleSaying(){ // the line on the sheet, and the buttons
   const b=isle.tn.querySelector('.tn-grab b'), v=isle.tn.querySelector('.tn-grab span'), put=(e,x)=>{ if(e.textContent!==x) e.textContent=x; }, id=x=>document.getElementById(x), says=tonightSays();
   put(b,says); put(v,t(isle.up?'isleMapOne':'isleSeeAll')); isle.tn.setAttribute('aria-label',says); put(document.querySelector('.isle-later'),(ISLE_HINTS[lang]||ISLE_HINTS.en)[2]);
-  put(id('isleNextOne').firstElementChild,t('isleNextOne')); id('isleNextOne').setAttribute('aria-label',t('isleNextOne')); id('isleNextOne').hidden=!isle.at||!isle.live.length; id('isleWholeOne').classList.toggle('on',!isle.at); id('isleWholeOne').setAttribute('aria-label',t(isle.at?'isleWhole':'isleRoadOne'));
+  put(id('isleNextOne').firstElementChild,t('isleNextOne')); id('isleNextOne').setAttribute('aria-label',t('isleNextOne')); id('isleNextOne').hidden=!isle.at||!isle.live.length; id('isleWholeOne').hidden=!isle.at; put(id('isleWholeOne').lastElementChild,t('isleWhole')); id('isleWholeOne').setAttribute('aria-label',t('isleOutOne'));
 }
 // The block, or the whole phone: the same road, the same spot on it, and an open card comes along. Full screen is one entry in the phone's history.
 function isleWide(on,back){
@@ -568,7 +568,7 @@ function isleLamps(g,c,C){ // the places on the map: a lamp where a deal is on
 function isleAir(C){ // sky and sea; soft all over, so it needs no more than one point a dot
   const g=isle.air.getContext('2d'), W=isle.W, hy=isle.hy, H=isle.H, T=isle.t; let q=g.createLinearGradient(0,Math.min(0,hy-160),0,hy); q.addColorStop(0,isleRgb(C.sky[0])); q.addColorStop(.55,isleRgb(C.sky[1])); q.addColorStop(1,isleRgb(C.sky[2])); g.fillStyle=q; g.fillRect(0,0,W,hy+1); isle.starsEl.style.opacity=isleClamp((C.n-.3)*1.4)*(C.stars===undefined?1:C.stars);
   // the sun, and the moon that comes up as it goes down: both stand over the red grip below, so there is always one to pull
-  const mr=W>700?19:13, top=isle.inset||0, mx=isleX(), wide=W>700, words=wide?330:238, arc=top+isleMix(wide?118:88,wide?70:52,tmEase(words,words+60,mx)*(1-tmEase(W-165,W-115,mx))), set=T.sun.set, k=isleClamp((T.cur-set-300000)/144e5), up=T.cur<set-432e5?1:1-Math.pow(1-Math.min(1,k/.24),2), a=C.a;
+  const mr=W>700?19:13, top=isle.inset||0, mx=isleX(), wide=W>700, words=wide?330:238, arc=top+isleMix(wide?126:102,wide?70:52,tmEase(words,words+60,mx)*(1-tmEase(W-165,W-115,mx))), set=T.sun.set, k=isleClamp((T.cur-set-300000)/144e5), up=T.cur<set-432e5?1:1-Math.pow(1-Math.min(1,k/.24),2), a=C.a;
   const sy=a>-.8?hy-Math.pow(isleClamp((a+.8)/(T.sun.top+.8)),.42)*Math.max(20,hy-arc):hy-(a+.8)*22, my=hy+mr+6-up*(hy+mr+6-arc), put=(e,y,on)=>{ e.style.opacity=on?C.dim||1:0; if(on) e.style.transform=`translate3d(${(mx-mr).toFixed(1)}px,${(y-mr).toFixed(1)}px,0)`; };
   if(a>-3){ const s=isleSunlit(isleBlend([222,66,48],[244,132,66],isleClamp(a/22)),C,'sun'); isle.sunEl.style.background=isleRgb(s); isle.sunEl.style.boxShadow=C.day?`0 0 ${mr*1.6}px ${mr*.5}px ${isleRgb(s,.5*C.day)}`:'none'; } put(isle.sunEl,sy,a>-3);
   const dawn=T.cur<set-432e5&&a>-3; put(isle.moonEl,my,up>0&&!dawn); // the moon goes before the sun comes
@@ -1401,7 +1401,7 @@ html[data-theme] body .isle-title{font:500 29px/1.05 'Newsreader',serif!importan
 .isle.light .isle-title,.isle.light .isle-sub,html[data-theme] body .isle.light .isle-title{color:#141414;}
 .isle-pill{display:inline-flex;align-items:center;gap:7px;min-height:44px;border:0;border-radius:10px;padding:0 16px;background:#1A2333;color:#fff;font:600 15px/1 'Libre Franklin',sans-serif;cursor:pointer;white-space:nowrap;}
 .isle-pill svg{width:16px;height:16px;flex:none;}
-.isle.light .isle-pill,.isle.light .isle-grow{background:#fff;color:#141414;}
+.isle.light .isle-pill,.isle.light .isle-out{background:#fff;color:#141414;}
 .isle-towns{position:absolute;inset:0;z-index:1;list-style:none;margin:0;padding:0;pointer-events:none;overflow:hidden;}
 .isle-towns li{position:absolute;left:0;top:0;}
 .isle-town{pointer-events:auto;display:flex;align-items:center;gap:6px;min-height:var(--gap,36px);padding:0 10px;border:0;background:none;color:#fff;font:600 16px/1.1 'Libre Franklin',sans-serif;white-space:nowrap;cursor:pointer;text-shadow:0 1px 0 rgba(10,16,28,.75),0 -1px 0 rgba(10,16,28,.75),1px 0 0 rgba(10,16,28,.75),-1px 0 0 rgba(10,16,28,.75);}
@@ -1450,9 +1450,6 @@ html[data-theme] body .isle.big .isle-title{font-size:21px!important;}
 .isle-on .big~.inner .isle-later{font-size:9px;}
 /* ---- the whole phone is the map ---- */
 #isleShrink{display:none;}
-.isle-grow{box-sizing:border-box;}
-.isle-grow{display:none;}
-.isle-on .isle-grow{display:flex;position:absolute;right:12px;bottom:134px;z-index:2;width:44px;height:44px;align-items:center;justify-content:center;border:0;border-radius:10px;background:#1A2333;color:#fff;cursor:pointer;}
 .isle-grow svg{width:18px;height:18px;}
 html.isle-on,html.isle-on body{overscroll-behavior-x:none;}/* a swipe at the end of the road never leaves the page */
 html.isle-wide.isle-on,html.isle-wide.isle-on body{overflow:hidden;height:100%;overscroll-behavior:none;}
@@ -1532,7 +1529,6 @@ html.isle-wide.isle-on,html.isle-wide.isle-on body{overflow:hidden;height:100%;o
 @media (min-width:700px){.isle-heaven i{width:38px;height:38px;}.isle-ride{cursor:grab;}}
 @media (prefers-reduced-motion:reduce){.isle-beam b{animation:none;}.isle-door i,.isle-door span,.isle-towns li,.isle-string{transition:none!important;}}
 /* in a town the round button steps up into the sky, away from the houses */
-.isle-grow{pointer-events:auto;}
 /* pictures of all towns lie at the bottom, then the doors, the signs, and on top the cards: also over the next town's picture */
 .isle-sec canvas{z-index:0;}.isle-door{z-index:1;}.isle-post{z-index:2;}
 .isle-over{position:absolute;left:0;top:0;right:0;height:var(--deep,460px);overflow:hidden;pointer-events:none;}
@@ -1573,7 +1569,7 @@ html[data-theme] body .isle-grown b{display:block;font:500 19px/1.15 'Newsreader
 .isle-full:focus-visible{outline:3px solid currentColor;outline-offset:-4px;border-radius:10px;}
 .isle:not(.light) .isle-grown{background:#1A2333;color:#fff;}.isle:not(.light) .isle-grown span{color:#FFC361;}.isle:not(.light) .isle-grown small{color:rgba(255,255,255,.76);}.isle:not(.light) .isle-full{border-color:rgba(255,255,255,.18);}
 .isle.big .isle-grown{max-width:min(calc(100vw - 20px),330px);}html[data-theme] body .isle.big .isle-grown b{font-size:11.5px!important;}.isle.big .isle-grown span{font-size:9.5px;}.isle.big .isle-grown small{font-size:8.5px;}.isle.big .isle-full{font-size:9px;}.isle.big .isle-grown-in>i{display:none;}.isle.big .isle-grown-in{padding-left:14px;}
-.isle-on .isle.reading .isle-grow{opacity:0;visibility:hidden;}.isle.reading .isle-orb{pointer-events:none;}.isle-grow{transition:opacity .35s,visibility .35s;}
+.isle.reading .isle-orb{pointer-events:none;}
 @media (max-width:359px){.isle-grown-in>i{display:none;}.isle-grown-in{padding:8px 14px;}}
 .isle.tight .isle-top{opacity:0;visibility:hidden;}.isle-top{transition:opacity .3s,visibility .3s;}
 /* the sea and the sky, now and then */
@@ -1612,7 +1608,7 @@ html[data-theme] body .isle-grown b{display:block;font:500 19px/1.15 'Newsreader
 .isle-credit{position:absolute;right:10px;bottom:4px;z-index:3;padding:4px 0;font:500 10px/1.2 'Libre Franklin',sans-serif;color:#fff;opacity:.72;text-decoration:none;}
 .isle.light .isle-credit{color:#141414;}.isle.town .isle-credit{display:none;}
 .isle.big .isle-credit{font-size:5.5px;}
-.isle-say.ahead{pointer-events:auto;cursor:pointer;}
+.isle-say.ahead .isle-where{pointer-events:auto;cursor:pointer;}
 /* ---- the notes for the first time ---- */
 .isle-hint{position:absolute;right:12px;bottom:calc(100% + 6px);z-index:4;display:flex;align-items:center;max-width:calc(100% - 92px);min-height:44px;padding-left:15px;border-radius:12px;background:#fff;color:#141414;font:600 15px/1.25 'Libre Franklin',sans-serif;}
 .isle-hint.sun{right:auto;left:72px;}
@@ -1629,9 +1625,11 @@ html[data-theme] body .isle-grown b{display:block;font:500 19px/1.15 'Newsreader
 /* one Back on every page: the one in the bar. Only the full screen, which has no bar, keeps its own */
 /* ---- the map as a card in tonight's list ---- */
 /* ---- tonight's page: the block on top, the list below; full screen keeps the bars and has the list as a sheet ---- */
-.isle-on .isle-top{align-items:center;gap:8px;}#isleWholeOne{order:1;}#isleShrink{order:2;}#isleNextOne{order:3;padding:0 11px 0 15px;}#isleNextOne[hidden]{display:none;}#isleWholeOne svg{width:20px;height:20px;}#isleWholeOne.on{background:#fff;color:#141414;}.isle.light #isleWholeOne.on{background:#141414;color:#fff;}
-.isle-on .isle .isle-grow{top:64px;right:14px;bottom:auto;}@media (min-width:700px){.isle-on .isle .isle-grow{top:82px;right:32px;}}
-.isle-on:not(.isle-wide) .isle.reading .isle-grow{opacity:1;visibility:visible;z-index:8;}.isle-on:not(.isle-wide) .isle-grown{max-width:min(calc(100vw - 76px),290px);}.isle-on:not(.isle-wide) .isle-grown.bare{max-width:min(calc(100vw - 76px),310px);}
+.isle-on .isle-top{gap:14px;}#isleNextOne{order:1;padding:0 11px 0 15px;}#isleNextOne[hidden],#isleWholeOne[hidden]{display:none;}.isle-grow,#isleShrink{order:2;}
+/* the way back out to the whole South Fork, right above the town one is in */
+.isle-out{position:relative;display:flex;align-items:center;gap:3px;height:27px;margin:-3px 0 4px -4px;padding:0 11px 0 6px;border:0;border-radius:8px;background:#1A2333;color:#fff;font:600 14px/1 'Libre Franklin',sans-serif;white-space:nowrap;cursor:pointer;}.isle-out:before{content:"";position:absolute;inset:-9px -10px -9px -14px;}.isle-out svg{width:14px;height:14px;flex:none;}.isle-out:focus-visible{outline:3px solid #fff;outline-offset:-3px;}
+html[data-theme].isle-on:not(.isle-wide) body .isle.town:not(.big) .isle-title{font-size:26px;}.isle-where{transition:opacity .3s;}.isle.town.reading .isle-where{opacity:0;}.isle.big .isle-out{font-size:10px;}@media (min-width:700px){.isle-on .isle-top{gap:18px;}.isle-out{height:30px;margin:-6px 0 6px -4px;font-size:15px;}html[data-theme].isle-on body .isle.town:not(.big) .isle-title{font-size:38px;}}
+.isle-on:not(.isle-wide) .isle-grown{max-width:min(calc(100vw - 20px),290px);}.isle-on:not(.isle-wide) .isle-grown.bare{max-width:min(calc(100vw - 20px),310px);}
 .isle-grown.bare .isle-grown-in>i{display:none;}.isle-grown.bare .isle-grown-in{padding-left:14px;}
 html[data-theme].isle-on:not(.isle-wide) body .isle:not(.big) .ahead .isle-title{font-size:21px;line-height:1.3;}
 @media (max-width:389px){.isle-on:not(.isle-wide) #isleNextOne{padding:0 9px 0 12px;font-size:14px;gap:4px;}html[data-theme].isle-on:not(.isle-wide) body .isle:not(.big) .isle-title{font-size:25px;}}@media (max-width:365px){.isle-on:not(.isle-wide) #isleNextOne{width:44px;padding:0;justify-content:center;}.isle-on:not(.isle-wide) #isleNextOne span{display:none;}}
@@ -1661,14 +1659,13 @@ const ISLE_HTML=`    <canvas id="isleAir" aria-hidden="true"></canvas>
     </div>
     <a class="isle-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
     <div class="isle-top">
-      <div class="isle-say" onclick="isleOnward()"><div class="isle-title" id="isleTitle"></div><div class="isle-sub" id="isleSub"></div></div>
-      <button type="button" class="isle-pill isle-round" id="isleWholeOne" onclick="isleWhole()"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.2 7.4 3l5.2 2.2L17.5 3v11.8L12.6 17l-5.2-2.2L2.5 17zM7.4 3v11.8M12.6 5.2V17"/></svg></button>
+      <div class="isle-say"><button type="button" class="isle-out" id="isleWholeOne" onclick="isleWhole()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span></span></button><div class="isle-where" onclick="isleOnward()"><div class="isle-title" id="isleTitle"></div><div class="isle-sub" id="isleSub"></div></div></div>
       <button type="button" class="isle-pill" id="isleNextOne" onclick="isleNextDeal()"><span data-i18n="isleNextOne"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+      <button type="button" class="isle-pill isle-round isle-grow" id="isleGrow" onclick="isleWide(true)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3H3v4.5M12.5 3H17v4.5M7.5 17H3v-4.5M12.5 17H17v-4.5"/></svg></button>
       <button type="button" class="isle-pill isle-round" id="isleShrink" onclick="isleWide(false)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
     </div>
     <i id="isleProbe" aria-hidden="true">M</i>
     <div class="isle-over" id="isleOver" aria-hidden="true"></div>
-    <button type="button" class="isle-grow" id="isleGrow" onclick="isleWide(true)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3H3v4.5M12.5 3H17v4.5M7.5 17H3v-4.5M12.5 17H17v-4.5"/></svg></button>
     <i class="isle-string" id="isleString" aria-hidden="true"></i>
     <i class="isle-orb" id="isleOrb" aria-hidden="true"></i>
   `, ISLE_LOW=`<div class="isle-rail" id="isleRail"><div class="isle-hours" id="isleHours" aria-hidden="true"></div><input class="isle-range" id="isleRange" type="range" min="0" step="15" aria-label="Time"><i class="isle-grip" id="isleGrip"></i><span class="isle-later" aria-hidden="true"></span></div>`, ISLE_SHEET=`<section class="tn" id="tn"><div class="tn-head"><button type="button" class="tn-grab" aria-expanded="false" aria-controls="tnBody"><i aria-hidden="true"></i><b></b><span></span></button></div><div class="tn-body" id="tnBody" inert><div class="tn-kinds"></div><div class="tn-list"></div></div></section>`; // full screen's own way to the list
