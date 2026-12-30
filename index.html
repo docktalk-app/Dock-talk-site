@@ -24,12 +24,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <style>/* An iPhone zooms the whole page in when somebody types into a field with letters under 16px, and stays zoomed. So on iPhones only, typed fields have 16. Menus and times don't zoom. Two quick taps on an arrow zoomed in as well; two fingers still do. An iPhone also adds a time field's edges to its width, so it stood out past its card. */
 @supports (-webkit-touch-callout:none){html{touch-action:manipulation;}html[data-theme] input:not([type=checkbox]):not([type=range]):not([type=file]):not([type=time]),html[data-theme] textarea{font-size:16px;}html[data-theme] .field input[type=time]{-webkit-appearance:none;appearance:none;min-height:51px;}}</style>
+<script>try{var __m=localStorage.getItem("dt_theme")||"light";document.documentElement.setAttribute("data-theme",__m);}catch(e){document.documentElement.setAttribute("data-theme","light");}try{if(/^\/d\//.test(location.pathname)||!/type=recovery|error=/.test(location.hash)&&Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)))document.documentElement.classList.add("knows");}catch(e){}</script>
+<script>
+const SUPABASE_URL = "https://zqosmuwittjelbeggqdy.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_1FAmfdbXyyYgJjBXoO1RIw_YDIvzGSb";
+// What visitors' lists and a restaurant's page ask for: the fields they draw, not whole rows.
+const R_CARD='id,name,town,region,status,photos,hours_json,off_season,off_season_note,off_season_back,scribble,recurring,address';
+const DEAL='id,restaurant_id,title,text,days,start_time,end_time,all_day,start_open,end_close,slots,photo_url,enabled,confirmed_at,created_at'; // a recurring deal
+const SPECIAL='id,restaurant_id,title,text,slot,slots,start_time,until,until_time,photo_url,created_at'; // a special
+// What the opening page shows is asked for here, all at once, while the rest of the page is still on its way; loadIntroSample and loadIntroHook take it from there.
+let introAsked=null;
+if(!document.documentElement.classList.contains('knows')){
+  introAsked=[['recurring_deals',`${DEAL},restaurants!inner(${R_CARD})`,'restaurants.','order','id.asc'],['restaurants','id,name,town,photos,off_season',''],['specials',`${SPECIAL},restaurants!inner(${R_CARD})`,'restaurants.','order','created_at.desc']]
+    .map(([from,select,of,...order])=>fetch(`${SUPABASE_URL}/rest/v1/${from}?${new URLSearchParams([['select',select],[of+'status','eq.approved'],[of+'region','eq.us'],...(order.length?[order]:[])])}`,{headers:{apikey:SUPABASE_ANON_KEY}}).then(async r=>r.ok?{data:await r.json()}:{error:r.status}).catch(error=>({error})));
+  document.head.append(Object.assign(document.createElement('link'),{rel:'preload',as:'font',type:'font/woff2',crossOrigin:'anonymous',href:'/fonts/newsreader-italic-latin.woff2'})); // the headline's red half: it stands in its own letters from the start
+}
+</script>
+<link rel="preload" href="/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/librefranklin-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link href="/fonts/fonts.css" rel="stylesheet">
 <script>/* whether it is dark out on Long Island: the map's place has the right light before the map is there */
 function mapLate(){ const p=new Date().toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit'}).split(':'), m=new Date().getMonth(), h=+p[0]+p[1]/60; return h<6.5||h>=[16.8,17.4,18.8,19.5,20,20.3,20.2,19.7,18.9,18,16.8,16.4][m]; }
 function isleScreenKey(){ return [innerWidth,screen.width,screen.height,matchMedia('(min-width:900px)').matches?innerHeight:0].join(); }
 document.documentElement.classList.toggle('map-late',mapLate());</script>
-<script>try{var __m=localStorage.getItem("dt_theme")||"light";document.documentElement.setAttribute("data-theme",__m);}catch(e){document.documentElement.setAttribute("data-theme","light");}try{if(/^\/d\//.test(location.pathname)||!/type=recovery|error=/.test(location.hash)&&Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)))document.documentElement.classList.add("knows");}catch(e){}</script>
 <style>
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -739,6 +756,7 @@ html body .feed-card.fc-ph.x-ph{min-height:124px;margin-bottom:10px;}
 .intro-mos:empty{display:none;}
 .intro-mos div{height:92px;border-radius:14px;background:var(--line) center/cover;} /* the places stand there from the start, so nothing below them moves when the photos come */
 .intro-mos div:nth-child(2),.intro-mos div:nth-child(5){transform:translateY(14px);}
+.intro-mos div:before,.intro-mos div:after{content:"\a0\a\a0\a\a0";display:block;white-space:pre;font:600 19px/1.08 'Newsreader',serif;} .intro-mos div:after{content:"\a0\a\a0\a\a0\a\a0";margin-top:5px;font:12.5px/1.35 'Libre Franklin',sans-serif;} .intro-mos div{padding:46px 12px 12px;} /* with very large letters as tall as a restaurant's */
 .intro-mos:after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:66px;background:linear-gradient(to top,var(--intro-bg,var(--sand-light)),rgba(0,0,0,0));pointer-events:none;}
 .intro-stats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px;}
 .intro-stats:empty{display:none;}
@@ -1524,7 +1542,7 @@ html[data-theme] .intro-mos button>b{font:600 19px/1.08 'Newsreader',serif!impor
     <div class="eyebrow" data-i18n="region"></div>
     <div class="intro-mos" id="introMos"><div></div><div></div><div></div><div></div><div></div><div></div></div>
     <div class="intro-headline" data-i18n="heroTitle"></div>
-    <div class="intro-stats" id="introStats"><span style="visibility:hidden">0</span></div>
+    <div class="intro-stats" id="introStats" data-wait="1"><span style="visibility:hidden">0</span></div>
     <div class="cta-block">
       <button class="btn-enter btn-enter-diner" onclick="goScreen('screenDiner')" data-i18n="browseCta"></button>
       <div class="intro-acct">
@@ -2179,7 +2197,6 @@ try{ const e=document.getElementById('isle'), v=JSON.parse(localStorage.getItem(
 </div>
 
 <div class="acct-bar" id="acctBar" role="status" hidden><span></span><button type="button" id="acctAgain" ></button></div>
-<script src="/vendor/supabase-2.121.0.js"></script>
 <script>
 /* ══════════ i18n ══════════ */
 const I18N = {
@@ -2366,16 +2383,6 @@ function t(key){ return I18N[lang][key] ?? I18N.en[key] ?? key; }
 // Renders a tagline i18n string, turning a *word* marked with asterisks into a highlighted span.
 function taglineHTML(key){ return t(key).replace(/\*(.+?)\*/g, '<span class="tagline-hl">$1</span>'); }
 
-/* ══════════ SUPABASE ══════════ */
-const SUPABASE_URL = "https://zqosmuwittjelbeggqdy.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_1FAmfdbXyyYgJjBXoO1RIw_YDIvzGSb";
-const sb = (window.supabase && SUPABASE_URL.startsWith('http'))
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-  : null;
-function sbReady(){
-  if(!sb){ console.error('Supabase is not configured — set SUPABASE_URL / SUPABASE_ANON_KEY at the top of the script.'); }
-  return !!sb;
-}
 
 /* ══════════ DATA ══════════ */
 function slotLabel(i){ return t('slots')[i]; }
@@ -2547,21 +2554,42 @@ document.addEventListener('visibilitychange',function(){
   document.querySelectorAll('[data-i18n="heroTitle"]').forEach(function(el){ el.innerHTML=HERO_OPENERS[i]; });
 });
 /* ══════════ i18n APPLY ══════════ */
+function putWords(l,inside=''){
+  document.querySelectorAll(inside+'[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n');
+    const v=k==='region'?REGIONS[region].sub[l]||REGIONS[region].sub.en:(k==='heroTitle'&&l==='en')?HERO_OPENERS[HERO_PICK]:t(k);
+    if(inside&&v===k) return; // a word that joins further down
+    if(k==='heroTitle'||el.hasAttribute('data-i18n-html')) el.innerHTML=v; else el.textContent=v;
+  });
+  const s=document.getElementById('introStats'); if(s.dataset.wait) s.innerHTML=[['10','introLive'],['14','introRest'],['8','introTowns']].map(([n,k])=>`<span style="visibility:hidden"><b>${n}</b> ${t(k)}</span>`).join(''); // the room the numbers will take
+}
+// The opening page reads right away: its words stand before the long rest of the program is even read.
+document.documentElement.lang=lang; putWords(lang,'#screenIntro ');
+// These buttons can be read before the program is there. A press that comes too early waits for it, instead of being lost.
+let early=null; function earlyPress(e){ const b=e.target.closest('#screenIntro button'); if(b){ e.preventDefault(); e.stopImmediatePropagation(); early=b; } }
+addEventListener('click',earlyPress,true);
+</script>
+<script src="/vendor/supabase-2.121.0.js"></script>
+<script>
+/* ══════════ SUPABASE ══════════ */
+const sb = (window.supabase && SUPABASE_URL.startsWith('http'))
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+function sbReady(){
+  if(!sb){ console.error('Supabase is not configured — set SUPABASE_URL / SUPABASE_ANON_KEY at the top of the script.'); }
+  return !!sb;
+}
+
 function setLang(l){
   lang=l;
   document.documentElement.lang=l;
   document.getElementById('langSelect').setAttribute('aria-label',{en:'Language',es:'Idioma',fr:'Langue',zh:'语言',de:'Sprache'}[l]||'Language');
   document.getElementById('regionSelect').setAttribute('aria-label',t('yourRegion')); document.getElementById('feedAgain').setAttribute('aria-label',t('refresh'));
   document.querySelectorAll('[data-i18n-label]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nLabel)));
-  document.querySelectorAll('[data-i18n]').forEach(el=>{
-    const k=el.getAttribute('data-i18n');
-    const v=(k==='heroTitle'&&l==='en')?HERO_OPENERS[HERO_PICK]:t(k);
-    if(k==='heroTitle'||el.hasAttribute('data-i18n-html')) el.innerHTML=v; else el.textContent=v;
-  });
+  putWords(l);
   document.querySelectorAll('#rdDays .day-pill').forEach(b=>{ b.textContent=hDayName(+b.dataset.day); });
   // region-specific overrides
   const R=REGIONS[region];
-  document.querySelectorAll('[data-i18n="region"]').forEach(el=>el.textContent=R.sub[l]||R.sub.en);
   document.querySelectorAll('[data-i18n="heroSub"]').forEach(el=>el.textContent=R.heroSub[l]||R.heroSub.en);
   document.querySelectorAll('[data-i18n="tonightEyebrow"]').forEach(el=>el.textContent=R.tonight[l]||R.tonight.en);
   refreshNavLogin(); { const b=document.getElementById('acctBar'); if(!b.hidden) accountMissing(true,!!b.children[1].dataset.ended); }
@@ -2647,14 +2675,16 @@ function buildSample(){
   startIntroSampleRotation([staticSampleAsDeal(region)]); // shown immediately while the real deals load
   loadIntroSample(region);
 }
+// One of the opening page's three questions: the answer asked for in the page's head, once; else, or if that one failed, asked now.
+async function introAnswer(i,ask){ const a=introAsked&&region==='us'&&introAsked[i]; if(a){ introAsked[i]=null; const r=await a; if(!r.error) return r; } return ask(); }
 async function loadIntroSample(forRegion){
-  if(!sbReady()){ ['introMos','introStats'].forEach(id=>{ document.getElementById(id).innerHTML=''; }); return; }
+  if(!sbReady()){ ['introMos','introStats'].forEach(id=>{ const e=document.getElementById(id); delete e.dataset.wait; e.innerHTML=''; }); return; }
   let rows=[], text='';
   try{
-    const {data,error} = await sb.from('recurring_deals')
+    const {data,error} = await introAnswer(0,()=>sb.from('recurring_deals')
       .select(`${DEAL},restaurants!inner(${R_CARD})`)
       .eq('restaurants.status','approved')
-      .eq('restaurants.region',forRegion).order('id'); // in the list's own order: of two that start together, both pick the same one as the very next
+      .eq('restaurants.region',forRegion).order('id')); // in the list's own order: of two that start together, both pick the same one as the very next
     if(!error && data){ text=JSON.stringify(data); data.forEach(x=>{ x._hours=x.restaurants&&x.restaurants.hours_json; }); rows=data; }
   }catch(e){ console.error(e); }
   if(forRegion!==region) return; // region changed while this was in flight — stale, ignore
@@ -2676,8 +2706,8 @@ async function loadIntroHook(forRegion, rows, text){
   const mos=document.getElementById('introMos'), stats=document.getElementById('introStats');
   if(!mos||!stats||!sbReady()) return;
   try{
-    const [{data},{data:sp,error:spLost}] = await Promise.all([sb.from('restaurants').select('id,name,town,photos,off_season').eq('status','approved').eq('region',forRegion),
-      sb.from('specials').select(`${SPECIAL},restaurants!inner(${R_CARD})`).eq('restaurants.status','approved').eq('restaurants.region',forRegion).order('created_at',{ascending:false})]);
+    const [{data},{data:sp,error:spLost}] = await Promise.all([introAnswer(1,()=>sb.from('restaurants').select('id,name,town,photos,off_season').eq('status','approved').eq('region',forRegion)),
+      introAnswer(2,()=>sb.from('specials').select(`${SPECIAL},restaurants!inner(${R_CARD})`).eq('restaurants.status','approved').eq('restaurants.region',forRegion).order('created_at',{ascending:false}))]);
     if(forRegion!==region) return;
     const rs=data||[];
     const pics=rs.filter(r=>r.photos&&r.photos.length).map(r=>r.photos[r.photos.length>=4?1:0]);
@@ -2697,7 +2727,7 @@ async function loadIntroHook(forRegion, rows, text){
     const words=x=>{ const n=dealName(x), L=dealLines(x,42), all=L.join('\n').match(/\$\s?\d[\d.,]*/g)||[], has=l=>/\$\s?\d/.test(l); if(has(n)||!L.length) return dealPrice(n); const sale=L.find(l=>WAS.test(l)&&has(l)); if(all.length>1&&!sale) return dealGist(x,42);
       const l=sale||L.find(has)||L[0]; if(all.length===1&&L.length===1&&(/^\$\s?\d[\d.,]*$/.test(l)||l.length>42&&/\b(for|only|just)\s+\$\s?\d|\$\s?\d[\d.,]*$/i.test(l))) return esc(n)+' '+dealPrice(all[0].replace(/[.,]+$/,''));
       return l.length>42&&!sale?dealPrice(n):`<span class="gl"><span>${dealPrice(n)}</span> <span>${dealPrice(l)}</span></span>`; };
-    introDraw=()=>{
+    introDraw=()=>{ delete stats.dataset.wait;
     mos.innerHTML = door.length>=3 ? door.map(({r,x})=>{ const p=r.photos[r.photos.length>=4?1:0]; picAsk(p,PHOTO_TILE); return `<button type="button" onclick="openDetail('${r.id}')" ${picFrame('',p,phBgStyle({rphotos:[p]},PHOTO_TILE))}>${x&&x.end?`<span class="on"><i></i>${esc(t('tmUntilWord'))} ${esc(formatTime12(x.end).replace(':00',''))}</span>`:''}<b>${esc(r.name)}</b><small>${x?words(x):esc(r.town||'')}</small></button>`; }).join('') : '';
     const live=on.size;
     const towns=new Set(rs.map(r=>r.town).filter(Boolean)).size;
@@ -2706,7 +2736,7 @@ async function loadIntroHook(forRegion, rows, text){
     // The map behind this page is drawn from these very deals: they stay, and its file comes while somebody still looks here. "Browse" then opens at once and asks for news as ever.
     if(!feedRows&&!feedAsk&&text&&sp&&!spLost) feedRows={region:forRegion,text:`[${JSON.stringify(sp)},${text}]`,sp,rd:rows};
     setTimeout(()=>{ if(document.getElementById('screenIntro').classList.contains('active')&&!navigator.connection?.saveData) mapAsk(); },700);
-  }catch(e){ console.error(e); introDraw=null; mos.innerHTML=stats.innerHTML=''; }
+  }catch(e){ console.error(e); introDraw=null; delete stats.dataset.wait; mos.innerHTML=stats.innerHTML=''; }
 }
 
 /* ══════════ NAV ══════════ */
@@ -3421,8 +3451,6 @@ function drawFeedNow(){
 // region — the Explore tab. Independent of the Tonight/Search feed above.
 let exploreText='', exploreRegion='', exploreAsk=0, exploreLook='', exploreDrawnAt=0;
 function exploreNow(){ return JSON.stringify([lang,exploreTown,exploreDeal,exploreOpen,[...favoritesSet]]); }
-// What visitors' lists and a restaurant's page ask for: the fields they draw, not whole rows.
-const R_CARD='id,name,town,region,status,photos,hours_json,off_season,off_season_note,off_season_back,scribble,recurring,address';
 const R_PAGE=R_CARD+',phone,hours,menu';
 // Newer columns: where the database doesn't know one yet, the page is asked for again without it.
 let rMore=['website','plan'];
@@ -3446,8 +3474,6 @@ function webOf(v){
 }
 const hasWebsite=r=>!!r&&r.plan!=='free', hasWeek=hasWebsite; // who may have the button, and hear how often their page was opened
 const weekOpen=r=>hasWeek(r)&&'plan' in r; // the whole week: only where the database has the label
-const DEAL='id,restaurant_id,title,text,days,start_time,end_time,all_day,start_open,end_close,slots,photo_url,enabled,confirmed_at,created_at'; // a recurring deal
-const SPECIAL='id,restaurant_id,title,text,slot,slots,start_time,until,until_time,photo_url,created_at'; // a special
 let exploreData=[], exploreDealSet=new Set(), exploreTown='', exploreDeal=false, exploreOpen=false;
 // The town on the map a place belongs to. The page goes on showing the town as its owner wrote it; only sorting, choosing
 // and the map ask here, so "Westhampton Beach" stands with Westhampton and "hampton bays" with Hampton Bays.
@@ -7582,6 +7608,7 @@ async function loadAnalyticsRestaurant(id){
   <div class="an-card"><div class="an-ct">Deals</div><div class="an-cs">Seen · tapped (single-deal cards)</div>${anRows((d.deals||[]).map(x=>[x.text.slice(0,60),x.taps,x.impr]),x=>x[1]+' taps · '+x[2]+' seen')}</div>
   <div class="an-card"><div class="an-ct">When people open this page</div><div class="an-cs">By hour of day (Eastern)</div>${anBars(hrs,(i,v)=>anHourLabel(i)+' · '+v,80)}<div class="an-axis"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>11p</span></div></div>`;
 }
+removeEventListener('click',earlyPress,true); if(early&&document.getElementById('screenIntro').classList.contains('active')) early.click(); early=null;
 </script>
 <script>
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('/service-worker.js').catch(e=>console.warn('SW',e)); }); }
