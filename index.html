@@ -5827,7 +5827,8 @@ function parseMenuText(text){
   // heading, every other line is an item (price optional). Nothing is ever
   // dropped: text that can't be placed under a heading goes under "Menu".
   const menu = {};
-  const kept = new Set(normalizeMenus(currentRestaurant&&currentRestaurant.menu).flatMap(m=>Object.values(m.items).flat()));
+  const was = normalizeMenus(currentRestaurant&&currentRestaurant.menu).map(m=>m.items), heads = new Set(was.flatMap(m=>Object.keys(m).map(k=>k.trim())));
+  const kept = new Set(was.flatMap(m=>Object.values(m).flat()).map(l=>l.trim()));
   const norm = l => {
     if(kept.has(l)) return l; // a line nobody touched stays as it stands
     const at = l.lastIndexOf(' — '); // the long dash stands before the price; "Fri – Sun only" is part of the name
@@ -5844,7 +5845,7 @@ function parseMenuText(text){
   const blocks = String(text||'').split(/\n\s*\n/).map(b=>b.split('\n').map(l=>l.trim()).filter(Boolean)).filter(b=>b.length);
   for(const lines of blocks){
     let rest = lines;
-    if(priced(lines[0])){
+    if(priced(lines[0]) && !(lines.length>1 && heads.has(lines[0]))){ // "Tequila — Blanco" is a heading if it was one
       // block starts with an item: keep adding to the current category
       if(!cur) cur = 'Menu';
     } else if(lines.length>1 || !cur){
