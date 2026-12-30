@@ -71,12 +71,29 @@ const NAMES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsq
 const sign = (n) => n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "";
 const plain = (s) => s.replace(/&#x([0-9a-f]+);/gi, (_, h) => sign(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => sign(+d)).replace(/&(\w+);/g, (m, n) => NAMES[n] ?? m);
 
+// Takes out what stands between two marks, in one go through the page: a page built to be slow, with thousands of tags that never close, costs no more than another.
+function without(html, open, close) {
+  let out = "", at = 0;
+  for (const m of html.matchAll(open)) {
+    if (m.index < at) continue;
+    close.lastIndex = m.index + m[0].length;
+    const end = close.exec(html);
+    out += html.slice(at, m.index) + " ";
+    if (!end) return out + html.slice(m.index + m[0].length);
+    at = close.lastIndex;
+  }
+  return out + html.slice(at);
+}
+const HIDDEN = ["script", "style", "svg", "noscript", "template"];
+
 // The words a guest sees, one line for each piece. Email addresses are taken out: nobody needs them here.
-export const words = (html) => plain(html
-  .replace(/<(script|style|svg|noscript|template)\b[\s\S]*?<\/\1>/gi, " ").replace(/<!--[\s\S]*?-->/g, " ")
-  .replace(/<(br|\/p|\/div|\/li|\/h\d|\/tr|\/td|\/span|\/section|\/a)\b[^>]*>/gi, "\n").replace(/<[^>]+>/g, " "))
-  .split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean).filter((l, i, all) => l !== all[i - 1]).join("\n")
-  .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "[email]");
+export function words(html) {
+  let rest = without(html, /<!--/g, /-->/g);
+  for (const tag of HIDDEN) rest = without(rest, new RegExp(`<${tag}\\b`, "gi"), new RegExp(`</${tag}\\s*>`, "gi"));
+  return plain(rest.replace(/<(br|\/p|\/div|\/li|\/h\d|\/tr|\/td|\/span|\/section|\/a)\b[^<>]*>/gi, "\n").replace(/<[^<>]+>/g, " "))
+    .split("\n").map((l) => l.slice(0, 4000).replace(/\s+/g, " ").trim().slice(0, 2000)).filter(Boolean).filter((l, i, all) => l !== all[i - 1]).join("\n").slice(0, 200000)
+    .replace(/[\w.+-]{1,64}@[\w-]{1,63}(\.[\w-]{1,63})+/g, "[email]");
+}
 
 export const isPicture = (url) => /\.(png|jpe?g|webp)(\?|$)/i.test(url);
 export const isPdf = (url) => /\.pdf(\?|$)/i.test(url);
@@ -84,18 +101,20 @@ const bare = (url) => new URL(url).hostname.replace(/^www\./, "");
 
 export function links(html, base) {
   const out = new Map();
-  for (const m of html.matchAll(/<a\b[^>]*?href\s*=\s*["']([^"'#]+)[^>]*>([\s\S]*?)<\/a>/gi)) {
+  for (const piece of html.split(/<a(?=\s)/i).slice(1, 3000)) {
+    const m = /^[^<>]*?\shref\s*=\s*["']([^"'#]+)[^<>]*>([\s\S]*)$/i.exec(piece.slice(0, 3000).split(/<\/a\s*>/i)[0]);
+    if (!m) continue;
     let url;
     try { url = new URL(plain(m[1]), base); } catch (_) { continue; }
     if (!/^https?:$/.test(url.protocol) || bare(url) !== bare(base) && !isPicture(url.href) && !isPdf(url.href)) continue;
-    const said = plain(m[2].replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 60);
+    const said = plain(m[2].replace(/<[^<>]+>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 60);
     if (!out.has(url.href) || said && !out.get(url.href)) out.set(url.href, said);
   }
   return [...out].map(([url, said]) => ({ url, said }));
 }
 export function pictures(html, base) {
   const out = new Set();
-  for (const [tag] of html.matchAll(/<img\b[^>]*>/gi)) {
+  for (const [tag] of html.matchAll(/<img\b[^<>]{0,3000}>/gi)) {
     const src = (/\ssrc\s*=\s*["']([^"']+)/i.exec(tag) || /\sdata-src\s*=\s*["']([^"']+)/i.exec(tag) || [])[1];
     const wide = +((/\swidth\s*=\s*["']?(\d+)/i.exec(tag) || [])[1] || 0);
     if (!src || src.startsWith("data:") || /\.svg|logo|icon/i.test(src) || wide && wide < 300) continue;

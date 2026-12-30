@@ -29,7 +29,7 @@ export default async (request) => {
     const proof = await prove();
     if (!proof.ok) {
       const seen = Object.values(proof.seen), why = !seen.some((m) => m.there) ? "the AI isn’t there" : !seen.some((m) => m.form) ? "the AI’s answers can’t be used" : "the AI doesn’t see pictures";
-      return answer(503, { say: `Reading websites isn’t switched on yet: ${why}.`, seen: proof.seen });
+      return answer(503, { say: `Reading websites isn’t switched on yet: ${why}.`, seen: seen.map(({ there, form, picture }) => ({ there: !!there, form: !!form, picture: !!picture })) }); // the AI's own words stay in the log
     }
     const day = new Date().toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "long", year: "numeric", month: "long", day: "numeric" });
     return answer(200, await readSite(url.href, day, until));

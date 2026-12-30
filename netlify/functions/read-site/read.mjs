@@ -138,7 +138,7 @@ export async function readSite(address, today, until) {
   const picked = await ask({ system: PICK, schema: pickForm, max: 3000, text: `Front page: ${front.url}\n\n${front.words.slice(0, 12000)}\n\nLinks\n${front.links.slice(0, 120).map((l) => `${l.said || "(no words)"} -> ${l.url}`).join("\n")}\n\nPictures on it\n${front.pictures.join("\n")}` }, Math.min(until, Date.now() + 15000));
   const { pages, files, lost } = await openAll(front, picked.open, Math.min(until, Date.now() + 18000)); // a slow website must not eat up the time for reading
 
-  const priced = (text, n) => (text.match(/\d+\.\d\d\b|\$\s?\d+/g) || []).length > n;
+  const priced = (text, n) => (text.match(/\d{1,4}\.\d\d\b|\$\s?\d{1,4}/g) || []).length > n;
   const sources = [...(priced(front.words, 15) ? [front] : []), ...[...pages.filter((p) => priced(p.words, 4)), ...files].sort((a, b) => a.at - b.at)].slice(0, 8); // as they were chosen, the food first
   const telling = pages.filter((p) => (p.words.match(/\$/g) || []).length < 15);
   const all = [front, ...pages].map((p) => p.words).join("\n");
