@@ -2,7 +2,7 @@
    const j=dockJoin(box,{name,town,deal,lang,onSigned(how),onIn()}); j.update({deal}) when something changes on the way; j.state: 'form', 'wait', 'in'.
    It draws a sheet into the box: email, password, "Sign up". The signing up itself is done by docktalk's own page (its dockUp), which is loaded unseen
    only once somebody turns to the fields: nothing heavy comes while a thumb scrolls, and every check stands in one place.
-   page: where that page lies, "/" unless said. */
+   page: where that page lies, "/" unless said; open(frame) fills the unseen frame in another way, for a try-out. */
 (()=>{
 const WORDS={
  en:{rsLast:"Last step: your login",rsHow:"Matthew looks at every new place by hand, usually within a few hours. Come back later, or keep this page open and it lets you in by itself.",yourTown:"Your town",selectTown:"Select your town.",email:"Email",password:"Password",showPw:"Show",hidePw:"Hide",rsGo:"Sign up",signAgree:"By signing up you say you're 18 or older and agree to our <a href=\"/terms.html\" target=\"_blank\">terms</a> and <a href=\"/privacy.html\" target=\"_blank\">privacy page</a>.",alreadyHaveAccount:"Already have an account?",introLogin:"Log in",fillAll:"Fill in all fields.",passwordTooShort:"Password must be at least 6 characters.",checking:"Checking...",hqLine:"{n} is signed up.",hqWait:"We look at every new place by hand, usually within a few hours. Come back later, or keep this page open and it lets you in by itself.",hqThen:"First up when you’re in:",hqIn:"You’re in!",joPage:"To my page",joLogin:"Your account is made. Log in once and you’ll see how it stands."},
@@ -25,7 +25,7 @@ window.dockJoin=(box,o)=>{
   const $=k=>form?.querySelector('[name='+k+']'), typed=()=>({email:$('email')?.value.trim()||'',password:$('password')?.value||''});
   const tell=x=>{ said=x; const e=box.querySelector('.dj-said'); if(e) e.innerHTML=x; };
   // docktalk's own page, unseen: it has the login, the names that are here already and every check
-  const ask=()=>coming||(coming=new Promise((ok,no)=>{ const f=document.createElement('iframe'); f.title=''; f.tabIndex=-1; f.setAttribute('aria-hidden','true'); f.style.cssText='position:absolute;left:-10000px;top:0;width:390px;height:664px;border:0;visibility:hidden;'; f.src=at('behind=1');
+  const ask=()=>coming||(coming=new Promise((ok,no)=>{ const f=document.createElement('iframe'); f.title=''; f.tabIndex=-1; f.setAttribute('aria-hidden','true'); f.style.cssText='position:absolute;left:-10000px;top:0;width:390px;height:664px;border:0;visibility:hidden;'; f.name='dt-behind'; if(o.open) o.open(f); else f.src=page;
     const t0=Date.now(), look=setInterval(()=>{ let up=null; try{ up=f.contentWindow.dockUp; }catch(e){} if(!up&&Date.now()-t0<25000) return; clearInterval(look); if(!up){ coming=null; f.remove(); no(new Error('page')); return; } up.onIn=()=>{ if(me.state==='wait'){ me.state='in'; draw(); o.onIn?.(); } }; ok(up); },120); document.body.append(f); }));
   const away=()=>{ try{ localStorage.setItem('dt_door',JSON.stringify({at:Date.now(),name:o.name,deal:o.deal||'',town:o.town||'',go:1})); }catch(e){} location.href=at('join=restaurant'); }; // if that page can't be reached unseen, the step opens as a page of its own
   function draw(){

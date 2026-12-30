@@ -2490,8 +2490,8 @@ function openRdChip(i){ const d=rdChipDeals[i]; if(!d) return; trackEvent('previ
 let currentRestaurant=null, detailR=null, activeIcons=new Set(), navStack=['screenIntro'], feedCache=[];
 let mdealWas={}; // mdealState as it was before the redraw under way
 let mdealState={}; // { [restaurantId]: {deals:[...], tags:[...], idx:0} } — feed cards with >1 active deal
-// Another page of docktalk can load this one unseen (?behind) to have somebody sign up without leaving it: see dockUp.
-const behind=(()=>{ try{ return window!==parent&&parent.location.origin===location.origin&&new URLSearchParams(location.search).has('behind'); }catch(e){ return false; } })();
+// Another page of docktalk can load this one unseen, in a frame of that name, to have somebody sign up without leaving it: see dockUp.
+const behind=(()=>{ try{ return window!==parent&&parent.origin===window.origin&&name==='dt-behind'; }catch(e){ return false; } })();
 let isAdmin=false, adminMode=false, adminRestaurants=[];
 let dinerPreviewActive=false;
 // Guards against re-running the sign-in routing logic (see handleSession below) more
