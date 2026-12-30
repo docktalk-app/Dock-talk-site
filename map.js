@@ -649,12 +649,13 @@ function isleTouch(){
 function isleNear(x,y){ let best='',d=44; Object.entries(ISLE_TOWNS).forEach(([n,T])=>{ const p=isleSee(isleHome(),...T.at); if(!p||!isle.row[n]&&!isleFurther(n)) return; const k=Math.hypot(p[0]-x,p[1]-y); if(k<d){ d=k; best=n; } }); return best; }
 const isleRoot=document.documentElement, isleStill=()=>isleCalm()||isleRoot.classList.contains('at-once'); // after Safari's own swipe back nothing of ours moves
 function isleStart(){ // map.js is here and the deals stand: the road takes the place of the small picture
-  if(isle.open||!feedRows||!document.getElementById('screenDiner').classList.contains('active')) return; isle.open=true; if(!isle.cv){ isleSetUp(); } isleRoot.classList.add('isle-on'); isle.el.querySelector('.map-fork')?.remove();
+  if(isle.open||!feedRows||!document.getElementById('screenDiner').classList.contains('active')) return; isle.open=true; if(!isle.cv){ isleSetUp(); } const sketch=isle.el.querySelector('.map-fork'), under=getComputedStyle(isle.el), ground=[under.backgroundColor,under.backgroundImage]; isleRoot.classList.add('isle-on');
   isleSize(); isle.laidRoad=''; isle.t.key=''; isle.t.shown=null; isle.quiet=true; isleSync(); isle.began=true; isleWild();
   isle.last=tonightMost(isle.live); const town=mapGoal||tonightTown(), mine=isleLit().filter(q=>q.h.town===town); if(mapGoal) listTo(false); mapGoal=''; isle.close=isle.secs.some(s=>s.name===town)?town:''; isleJump(isle.close);
   if(mine.length){ const a=mine[0].X, b=mine[mine.length-1].X; isle.ride.scrollTo({left:b-a<isle.W-60?(a+b-isle.W)/2:a-isle.W*.32,behavior:'instant'}); } isle.stay=isle.ride.scrollLeft; isle.quiet=false; isleTell(); isleDraw(); setTimeout(isleAhead,500); isleRun();
   if(isle.el.dataset.was){ if(!isleCalm()) [...isle.el.children].forEach(e=>e.animate([{opacity:0},{}],{duration:500,easing:'ease-out'})); setTimeout(()=>{ ['Image','Size','Repeat'].forEach(k=>isle.el.style['background'+k]=''); delete isle.el.dataset.was; },900); } // the same view lies there already
-  else if(!isleCalm()) isle.el.animate([{opacity:.2},{opacity:1}],{duration:500,easing:'ease-out'});
+  else if(!isleCalm()&&sketch){ [isle.el.style.backgroundColor,isle.el.style.backgroundImage]=ground; [...isle.el.children].forEach(e=>e!==sketch&&e.animate([{opacity:0},{}],{duration:500,easing:'ease-out'})); setTimeout(()=>{ sketch.remove(); isle.el.style.backgroundColor=isle.el.style.backgroundImage=''; },520); } // the map comes up over the little picture, so nothing turns pale in between
+  else sketch?.remove();
   setTimeout(isleView,3500,5); if(!isleHintSeen()) isleHints(); setTimeout(isleNudge,2600);
 }
 // The next start shows the whole South Fork at once, before this file and the deals are there: the land and the sea as they stand now, without a name or a deal.
@@ -2223,7 +2224,7 @@ const ISLE_HTML=`    <canvas id="isleAir" aria-hidden="true"></canvas>
 { const css=document.createElement('style'), el=document.getElementById('isle'); css.textContent=ISLE_CSS; document.head.append(css); el.insertAdjacentHTML('beforeend',ISLE_HTML); el.insertAdjacentHTML('afterend',ISLE_LOW);
   [el,el.nextElementSibling].forEach(b=>b.querySelectorAll('[data-i18n^="isle"]').forEach(e=>e.textContent=t(e.dataset.i18n)));
 }
-mapScreen=isleScreen; mapDrawn=()=>{ if(isle.open) isleSync(); else if(feedRows&&document.getElementById('screenDiner').classList.contains('active')) requestAnimationFrame(isleStart); };
+mapScreen=isleScreen; mapDrawn=()=>{ if(isle.open) isleSync(); else if(feedRows&&document.getElementById('screenDiner').classList.contains('active')) requestAnimationFrame(()=>setTimeout(isleStart)); }; // the tab says its number first
 // One place as a picture of its own, for a card or a page without a photo.
 function isleHousePic(name,town,kind,big){
   const cv=document.createElement('canvas'), d=2, w=big?390:350, h=big?290:127, g=cv.getContext('2d'); cv.width=w*d; cv.height=h*d; g.setTransform(d,0,0,d,0,0);

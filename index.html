@@ -6903,10 +6903,10 @@ function listRest(){ // the page has come to rest and no finger is on it
 function listWait(){ clearTimeout(listIdle); listIdle=setTimeout(listRest,140); }
 function listLook(){ // the tab's words, and the bar on top once the list has come up to it
   const R=document.documentElement, on=listHere(), y=on?scrollY:0, Y=on?listTop():1, part=on&&!listBeside()&&(listUp||y>Y*.5), tab=document.getElementById('listTab'), w=part?t('tnMap'):tonightTab(); R.classList.toggle('list-part',part); R.classList.toggle('list-up',on&&y>Y+18); R.classList.toggle('list-shut',on&&!listBeside()&&!listUp&&y<6); if(listDue&&!R.classList.contains('list-shut')) tonightFrom(tonight.at,tonight.on,tonight.town,true);
-  if(tab.firstElementChild.textContent!==w) tab.firstElementChild.textContent=w; tab.setAttribute('aria-expanded',part); tab.setAttribute('aria-label',part?w:!feedRows?(feedLost?t('loadError')+' '+w:t('checking')):tonight.at||selSlots.size||showFavoritesOnly?tonightSays():w);
+  if(tab.firstElementChild.textContent!==w) tab.firstElementChild.textContent=w; tab.setAttribute('aria-expanded',part); tab.setAttribute('aria-label',part?w:!feedRows||!feedShown?(feedLost?t('loadError')+' '+w:t('checking')):tonight.at||selSlots.size||showFavoritesOnly?tonightSays():w);
 }
 function tonightTab(){ // what is on, or when it starts again; nothing before the deals are here
-  if(!feedRows) return feedLost?t('acctAgain'):feedSlow?t('tnSlow'):'…';
+  if(!feedRows||!feedShown) return feedLost?t('acctAgain'):feedSlow?t('tnSlow'):'…';
   if(selSlots.size||showFavoritesOnly) return [...(showFavoritesOnly?['\u2665\uFE0E']:[]),...[...selSlots].map(i=>t('slots')[i])].join(', ')+' \u00b7 '+(tonight.at?tonight.on:feedCache).length; // a filter is on: the tab says so, short
   const n=(tonight.at?tonight.on:feedCache).length; if((n||tonight.at)&&!(tonight.at&&isleVeiled())) return t(n?n===1?'tnTab1':'tnTab':'tnTab0').replace('{n}',n); // of every town, whichever one the map stands at
   const next=!tonight.at&&tmUpcomingCache[0]; return next?t('tnNext').replace('{t}',tnShort(formatTime12(hhmmOf(new LIDate(next.startMs))))):tonightSays();
