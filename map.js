@@ -41,20 +41,20 @@ function tmEvening(){
 
    Good to know before changing something:
    · Places are in kilometres, [east, north], counted from the Shinnecock Canal.
-   · ISLE_TOWNS: where a town lies, and on which side of its lamps the name stands on the map.
+   · ISLE_TOWNS: where a town lies. islePlace() finds the spot for its name on the map, right beside it.
    · ISLE_SKY: the colours, from noon to midnight. It follows the real sun over Long Island.
    · Nothing is painted while a finger moves. isleRoad() lays out the ride, isleStretch() paints one town of it, isleLook()
      the map; the phone moves the finished pictures. islePull() moves the hour. isleMoment() says what is on then. */
 const ISLE_TOWNS={ // where the streets with the restaurants are
-  'Riverhead':    {at:[-13.62,3.56],  side:-1},
-  'Westhampton':  {at:[-11.95,-8.25], side:1},
-  'Hampton Bays': {at:[-1.85,-.73],   side:-1},
-  'Southampton':  {at:[9.2,-.1],      side:1},
-  'Water Mill':   {at:[11.51,2.31],   side:1, by:[-9,-2]},
-  'Sag Harbor':   {at:[17.2,12.85],   side:-1},
-  'East Hampton': {at:[26.35,8.75],   side:1},
-  'Amagansett':   {at:[29.96,9.85],   side:-1, by:[-14,-9]}, // clear of East Hampton's houses
-  'Montauk':      {at:[46.72,16.6],  side:1}};
+  'Riverhead':    {at:[-13.62,3.56]},
+  'Westhampton':  {at:[-11.95,-8.25]},
+  'Hampton Bays': {at:[-1.85,-.73]},
+  'Southampton':  {at:[9.2,-.1]},
+  'Water Mill':   {at:[11.51,2.31]},
+  'Sag Harbor':   {at:[17.2,12.85]},
+  'East Hampton': {at:[26.35,8.75]},
+  'Amagansett':   {at:[29.96,9.85]},
+  'Montauk':      {at:[46.72,16.6]}};
 // Where a place really stands, by its address, kilometres east and north of the same point. A place that isn't in here stands in the middle of its town.
 const ISLE_SPOTS={
   'Funchos|Riverhead':[-15.81,3.39], // 1156 West Main Street
@@ -524,17 +524,25 @@ function isleLabels(){
   patchHTML(ul,TOWNS.filter(x=>ISLE_TOWNS[x]).map(x=>`<li data-key="${esc(x)}"><button type="button" class="isle-town" ${isle.row[x]||isleFurther(x)?`onclick="isleGo('${esc(x)}')"`:'disabled'}>${esc(x)}<b aria-hidden="true">0</b></button></li>`).join(''));
   isle.labels={}; [...ul.children].forEach(li=>{ const but=li.firstChild; isle.labels[li.dataset.key]={li,but,num:but.lastChild,w:li.offsetWidth,h:li.offsetHeight,n:-1}; }); isle.laid='';
 }
-// Beside its lamps when the fork runs up the screen, above them when it lies across; never on top of each other.
+// A name lies right beside its own town, so that somebody from there reads the map as they know it: under it, over it or next to it, whichever
+// is closest and free of the houses, the landmarks and the other names. On this map ten pixels up can be the next village.
 function islePlace(c=isleHome()){
   const key=isle.W+'/'+isle.full+Object.values(isle.labels).map(l=>l.w).join(); if(isle.laid===key) return; isle.laid=key;
-  const tall=isle.W<isle.full*1.25, put=[]; const L=Object.entries(isle.labels).map(([x,l])=>({x,l,p:isleSee(c,...ISLE_TOWNS[x].at),T:ISLE_TOWNS[x]})).filter(o=>o.p&&(isle.full>300||isle.row[o.x])); // where it's low, only towns with a place have their name
+  const L=Object.entries(isle.labels).map(([x,l])=>({x,l,p:isleSee(c,...ISLE_TOWNS[x].at),own:[]})).filter(o=>o.p&&(isle.full>300&&isle.W>=350||isle.row[o.x]||isle.full>300&&o.x==='Montauk')); // where it's low or very narrow, only towns with a place have their name, and Montauk at the end
   { const on=new Set(L.map(o=>o.l)); Object.values(isle.labels).forEach(l=>l.li.style.display=on.has(l)?'':'none'); }
-  const gap=tall&&isle.full<480?24.5:36;
-  L.sort((a,b)=>b.p[1]-a.p[1]).forEach(o=>{ const {l,p,T}=o; let side=T.side, dx, y=p[1];
-    if(tall){ const roomL=p[0]-20, roomR=isle.W-p[0]-20; if(side<0&&l.w>roomL&&roomR>roomL||side>0&&l.w>roomR&&roomL>roomR) side=-side; const many=isle.row[o.x]||1, deep=isle.row[o.x]?(isleCols(many)-1)*13+16:4; dx=side<0?Math.max(6-p[0],-l.w-deep):Math.min(isle.W-6-l.w-p[0],10); } else { dx=isleClamp(-l.w/2,8-p[0],isle.W-8-l.w-p[0]); y-=34+l.h/2; }
-    if(T.by){ dx+=T.by[0]; y+=T.by[1]; }
-    for(let i=0;i<40;i++){ const hit=put.find(q=>p[0]+dx<q.x+q.w&&p[0]+dx+l.w>q.x&&Math.abs(y-q.y)<gap-.1); if(!hit) break; y=hit.y-gap; }
-    l.li.style.transform=`translate(${(p[0]+dx).toFixed(1)}px,${(y-l.h/2).toFixed(1)}px)`; put.push({x:p[0]+dx,y,w:l.w}); }); isle.named=put; isle.drawn=null;
+  const tall=isle.W<isle.full*1.25, high=isle.big?Math.round(document.getElementById('isleProbe').offsetHeight*.78):isle.W>=700?19:isle.W<350?16:18, over=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1])); // boxes: left, top, right, bottom
+  const fixed=isle.dots.map(({box:[x,y,w,h]})=>[x,y,x+w,y+h]); // the landmarks
+  L.forEach(o=>{ const [x,y]=o.p; o.own.push([x-9,y-6,x+9,y+4]); isle.houses.forEach(h=>{ const q=h.town===o.x&&isleSee(c,...h.at); if(q){ const [a,b]=isleLamp(h,q); o.own.push([a-8,b-14,a+8,b+1]); } }); fixed.push(...o.own);
+    const near=o.own.filter(q=>Math.abs((q[0]+q[2])/2-x)<40), l=Math.min(...near.map(q=>q[0])), t=Math.min(...near.map(q=>q[1])), r=Math.max(...near.map(q=>q[2])), b=Math.max(...near.map(q=>q[3])), w=o.l.w-20, m=(l+r)/2, u=high/2+1; o.w=w;
+    o.at=[]; [0,-1,1,-2,2,-3,3,-4,4,-5,5,-6,6].forEach(k=>[0,7,15,24].forEach(e=>o.at.push([m+k*.1*w,b+u+e],[m+k*.1*w,t-u-e]))); [0,-6,6,-12,12].forEach(k=>[0,14].forEach(e=>o.at.push([r+4+e+w/2,(t+b)/2+k],[l-4-e-w/2,(t+b)/2+k])));
+    o.at=o.at.map(([X,Y])=>{ X=isleClamp(X,w/2+8,Math.max(w/2+8,isle.W-w/2-8)); return {X,Y,box:[X-w/2,Y-high/2,X+w/2,Y+high/2]}; }); });
+  const far=(q,p)=>{ const x=q.X-p[0], y=q.Y-p[1]; return Math.abs(y)*(tall?1:y<0?1.5:1.2)+x*x/(tall?150:200); }, wide=q=>[q.box[0]-5,q.box[1],q.box[2]+5,q.box[3]], sum=(on,i)=>on[i].cost+on.reduce((n,z,j)=>j===i?n:n+over(on[i].box,wide(z)),0);
+  L.forEach(o=>o.at.forEach(q=>{ const d=far(q,o.p); q.cost=d+fixed.reduce((n,f)=>n+over(q.box,f),0)+(L.some(n=>n!==o&&far(q,n.p)<d)?20:0); }));
+  let best=null, least=1e9; [(a,b)=>L[a].p[1]-L[b].p[1],(a,b)=>L[b].p[1]-L[a].p[1],(a,b)=>L[b].w-L[a].w,(a,b)=>L[b].p[0]-L[a].p[0]].forEach(by=>{ // each name takes its best spot in turn, from four sides, and the calmest picture of the four stays
+    const on=[], turn=L.map((o,i)=>i).sort(by); for(let r=0;r<7;r++) turn.forEach(i=>{ let k=1e9; L[i].at.forEach(q=>{ const n=q.cost+on.reduce((n,z,j)=>j===i?n:n+over(q.box,wide(z)),0); if(n<k-.01){ k=n; on[i]=q; } }); });
+    const all=on.reduce((n,z,i)=>n+sum(on,i),0); if(all<least-.01){ least=all; best=on; } });
+  L.forEach((o,i)=>{ o.on=best[i]; });
+  isle.named=L.map(o=>{ const {l,w,on}=o; l.li.style.transform=`translate(${(on.X-w/2-10).toFixed(1)}px,${(on.Y-l.h/2).toFixed(1)}px)`; return {x:on.X-w/2-10,y:on.Y,w:l.w,name:o.x}; }); isle.drawn=null;
 }
 /* ---- the ride along the South Fork ----
    One long street from west to east, as one drives out: every town with its restaurants, the ocean's beach in front,
@@ -551,7 +559,7 @@ function isleRoad(){
     return `<section class="isle-sec" data-key="${esc(s.name)}" style="width:${s.w}px" aria-label="${esc(s.name)}">${s.scene&&isle.mead[1]>13?`<i class="isle-mead" aria-hidden="true" style="background-image:${isleMeadow(i,isle.mead[1]).replace(/"/g,"'")};background-size:${(s.w/Math.max(1,Math.round(s.w/300))).toFixed(3)}px ${isle.mead[1]}px"></i>`:""}${'<canvas aria-hidden="true"></canvas>'.repeat(Math.max(1,Math.round(s.w/Math.min(W*.75,520))))}${list.map(h=>`<button type="button" class="isle-door" data-key="${esc(h.rid)}" style="left:${Math.round(h.x-pitch/2)}px;width:${pitch}px" onclick="isleOpen('${esc(h.rid)}')"><i></i><span${isleShort(h).length>28?' class="long"':''}>${esc(isleShort(h))}</span></button><i class="isle-stop mid" style="left:${Math.round(i?h.x:Math.max(h.x,W/2))}px"></i>`).join('')}${s.scene?isleBees(s)+isleLively(s)+(s.way&&s.way.end?isleBallThere(s):''):""}<div class="isle-pops" style="left:${mid}px"></div><i class="isle-stop mid" style="left:${i?isleMid(s):Math.max(isleMid(s),W/2)}px"></i>${s.tw>W+16?`<i class="isle-stop"></i><i class="isle-stop end" style="left:${s.tw-1}px"></i>`:''}${s.way?isleStops(s).map(x=>`<i class="isle-stop mid" style="left:${Math.round(x)}px"></i>`).join('')+s.way.names.filter(([x,a],i,A)=>!isle.big||!i||(x-A[i-1][0])*k>(a.length+A[i-1][1].length)*5.4).map(([x,a])=>`<span class="isle-by" style="left:${Math.round(Math.min(s.tw+x*k,s.w-6-Math.max(...a.split('\n').map(q=>q.length))*(isle.big?5.4:3.4)))}px">${esc(a)}</span>`).join(''):''}${s.marks.length&&!s.way?`<i class="isle-stop mid" style="left:${(s.marks[0].x+s.marks[s.marks.length-1].x)/2}px"></i>`:''}${s.marks.map(o=>`<button type="button" class="isle-mark ${o.m.id}" data-key="${o.m.id}" aria-label="${esc(o.m.name)}" style="left:${Math.round(o.x-o.w/2)}px;width:${Math.round(o.w)}px;height:${Math.round(o.h)}px;top:calc(var(--f) - ${Math.round((o.up||o.m.up)*k-(o.m.box[1]+o.m.box[3])*o.w/o.m.box[2]+o.h)}px)" onclick="isleMarkTap('${o.m.id}',this)">${isleMarkSVG(o.m)}</button>`).join('')}${i<names.length-1?(s.marks.length||s.way?sign(Math.round(s.tw+(s.way?(s.way.sign||10)*k:0)),' split',post(names[i+1],names[i+1]))+(s.way&&s.way.back===0?'':sign(Math.round(s.w-(s.way?12*k:0)),' split back',post(s.name,s.name,true))):sign(s.w,'',post(names[i+1],names[i+1])+post(s.name,s.name,true))):''}<div class="isle-mt" style="left:${mid}px" aria-hidden="true">${esc(s.name)}<b></b></div>${s.way?Object.entries(ISLE_ON_THE_WAY).filter(([n,v])=>!isle.row[n]&&v[0]===(s.way.of||s.name)).map(([n,v])=>[n,(n==='Montauk'?306:n==='Amagansett'?92:v[1])-(s.way.cut||0)]).filter(([n,x])=>x>0&&x<s.way.w).map(([n,x])=>`<div class="isle-mt${n==='Amagansett'?' low':''}" style="left:${Math.round(s.tw+x*k)}px" aria-hidden="true">${esc(n)}</div>`).join(''):''}</section>`; }).join(''));
   isle.secs.forEach((s,i)=>{ s.el=box.children[i]; { const c=[...s.el.querySelectorAll(':scope>canvas')], w=Math.ceil(s.w/c.length); s.tiles=c.map((cv,j)=>({cv,x:j*w,w:Math.min(w,s.w-j*w),dirty:true})); } s.near=s.el.isNear; s.el.classList.toggle('near',!!s.near); isle.eye.unobserve(s.el); isle.eye.observe(s.el); }); isle.houses.forEach(h=>{ h.door=box.querySelector(`.isle-door[data-key="${CSS.escape(h.rid)}"]`); });
   const st=isle.el.style; st.setProperty('--f',isle.f+'px'); st.setProperty('--low',Math.floor(isle.f+isle.street+30*k)+'px'); st.setProperty('--roof',Math.round(100*k)+'px'); st.setProperty('--street',Math.round(isle.street)+'px'); st.setProperty('--hy',isle.hy+'px'); st.setProperty('--deep',isle.H+'px');
-  isleNames(); islePlace(); isleTrees(); isleMarksOnMap(); isleShore(); isle.t.shown=null; isleJump(isle.close);
+  isleNames(); isleTrees(); isleMarksOnMap(); islePlace(); isleShore(); isle.t.shown=null; isleJump(isle.close);
 }
 function isleNames(){ // a name that needs three lines on a narrow street is set smaller, so that it stays on the road
   isle.houses.map(h=>h.door&&h.door.querySelector('span')).filter(e=>e&&e.scrollHeight>e.clientHeight+1).forEach(e=>e.classList.add('three'));
@@ -653,6 +661,7 @@ function isleTouch(){
   r.addEventListener('click',e=>{ if(far>6){ far=0; e.preventDefault(); e.stopPropagation(); return; } const on=!isle.at&&isle.dots.map(o=>{ const q=o.el.getBoundingClientRect(); return [o,e.clientX>q.left-1&&e.clientX<q.right+1&&e.clientY>q.top-1&&e.clientY<q.bottom+1,Math.hypot(e.clientX-q.left-q.width/2,e.clientY-q.top-q.height/2)]; }).filter(q=>q[1]).sort((a,b)=>a[2]-b[2])[0]?.[0]; if(on){ e.preventDefault(); e.stopPropagation(); return isleMarkTap(on.m.id,on.el); } // right on a landmark
     if(isle.mid&&!e.target.closest('button')) return isleZoomGo(0,isleSeen().x+isleSeen().w/2+(e.clientX-isle.el.getBoundingClientRect().left-isle.W/2)/ISLE_OUT);
     if(isle.at&&!isle.card&&!e.target.closest('button,.isle-pop')) return isleAnswers(e.clientX,e.clientY);
+    { const n=!isle.at&&e.detail&&e.target.closest('.isle-town'); if(n){ const b=isle.el.getBoundingClientRect(), x=e.clientX-b.left, y=e.clientY-b.top, to=(isle.named||[]).filter(q=>x>q.x&&x<q.x+q.w&&(isle.row[q.name]||isleFurther(q.name))).sort((a,b)=>Math.abs(a.y-y)-Math.abs(b.y-y))[0]; if(to&&to.name!==n.closest('li').dataset.key){ e.preventDefault(); e.stopPropagation(); return isleGo(to.name); } } } // the names lie close: the one under the finger, not the one on top
     if(e.target.closest('button,.isle-pop')||isle.at) return; const b=isle.el.getBoundingClientRect(), at=[e.clientX-b.left,e.clientY-b.top], mark=isleMarkAt(...at), near=!mark&&isleNear(...at); if(mark) return isleMarkTap(mark.m.id,mark.el); const h=near&&isleHouseAt(...at); if(h) isleOpen(h.rid); else if(near) isleGo(near); },true);
   isle.el.addEventListener('click',isleBeside,true); addEventListener('keydown',e=>{ if(e.key==='Escape') isleShut(); });
 }
@@ -1117,7 +1126,7 @@ function isleWeatherSetUp(){ // everything is drawn once and only moved by the p
 const ISLE_MARKS=[
   {id:'duck',   name:'The Big Duck, Flanders',         say:'isleQuack', at:[-10.3,2.46], w:96, up:3, small:27, box:[-52,-70,106,72]},
   {id:'bridge', name:'Ponquogue Bridge, Hampton Bays', say:'isleTowels',at:[.11,-4.96], from:[-.27,-4.16], w:264, small:36, box:[-122,-52,244,56], bay:true},
-  {id:'museum', name:'Parrish Art Museum, Water Mill', say:'isleArt',   at:[11.3,2.19], w:176, up:6, small:38, nudge:[-19,3], box:[-92,-38,186,40]},
+  {id:'museum', name:'Parrish Art Museum, Water Mill', say:'isleArt',   at:[11.3,2.19], w:176, up:6, small:0, box:[-92,-38,186,40]},
   {id:'mill',   name:'The water mill, Water Mill',     say:'isleMill',  at:[12.06,2.69], w:122, up:13, small:25, box:[-66,-64,122,76], tiny:[-34,-46,66,54]}];
 const isleDeck=(()=>{ const P=[[[-120,-8],[-94,-12],[-70,-25],[-30,-26]],[[-30,-26],[20,-27],[66,-15],[120,-8]]], o=[]; P.forEach(p=>{ for(let i=o.length?1:0;i<=20;i++){ const t=i/20, u=1-t, q=j=>u*u*u*p[0][j]+3*u*u*t*p[1][j]+3*u*t*t*p[2][j]+t*t*t*p[3][j]; o.push([q(0),q(1)]); } }); return o; })(); // the road over the bridge, as points
 const isleDeckY=x=>{ let i=1; while(i<isleDeck.length-1&&isleDeck[i][0]<x) i++; const a=isleDeck[i-1], b=isleDeck[i]; return isleMix(a[1],b[1],(x-a[0])/(b[0]-a[0])); };
@@ -1149,7 +1158,7 @@ function isleBridgeOnMap(m,z,e){
   const c=isleHome(), a=isleSee(c,...m.from), b=isleSee(c,...m.at), up=Math.max(4*z,Math.hypot(b[0]-a[0],b[1]-a[1])*.42)*isleClamp(Math.abs(b[0]-a[0])/(8*z),0,1), pad=5, X=Math.min(a[0],b[0])-pad, Y=Math.min(a[1],b[1])-up-pad, w=Math.abs(b[0]-a[0])+2*pad, h=Math.abs(b[1]-a[1])+up+2*pad, f=n=>n.toFixed(1), at=k=>[isleMix(a[0],b[0],k)-X,isleMix(a[1],b[1],k)-Y], hill=k=>up*(1-Math.pow(Math.abs(2*k-1),2.4)); let deck='', piers='';
   for(let i=0;i<=16;i++){ const q=at(i/16); deck+=(i?'L':'M')+f(q[0])+' '+f(q[1]-hill(i/16)); if(i%4===0&&i&&i<16&&up>2) piers+=`M${f(q[0])} ${f(q[1]-hill(i/16))}V${f(q[1])}`; }
   e.style.cssText=`left:${f(X)}px;top:${f(Y)}px;width:${f(w)}px;height:${f(h)}px`; e.innerHTML=`<svg viewBox="0 0 ${f(w)} ${f(h)}" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="var(--m1)" stroke-width="${f(.9*z)}" d="${piers}"/><path stroke="var(--m1)" stroke-width="${f(2*z)}" d="${deck}"/></g></svg>`;
-  return {m,el:e,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2-up/2,r:18};
+  return {m,el:e,box:[X+pad-1,Y+pad-1,w-2*pad+2,h-2*pad+2],x:(a[0]+b[0])/2,y:(a[1]+b[1])/2-up/2,r:18};
 }
 const isleMarkSVG=(m,small)=>`<svg viewBox="${(small&&m.tiny||m.box).join(' ')}" aria-hidden="true">${ISLE_ART[small&&m.tiny?'tiny'+m.id:m.id]()}</svg>`;
 // Which landmarks follow a town on the way east: the last town a landmark lies behind, never the end of the road.
@@ -1957,6 +1966,7 @@ html[data-theme] body .isle-title{font:500 29px/1.05 'Newsreader',serif!importan
 .isle-towns{position:absolute;inset:0;z-index:1;list-style:none;margin:0;padding:0;pointer-events:none;overflow:hidden;}
 .isle-towns li{position:absolute;left:0;top:0;}
 .isle-town{pointer-events:auto;display:flex;align-items:center;gap:6px;min-height:var(--gap,36px);padding:0 10px;border:0;background:none;color:#fff;font:600 16px/1.1 'Libre Franklin',sans-serif;white-space:nowrap;cursor:pointer;text-shadow:0 1px 0 rgba(10,16,28,.75),0 -1px 0 rgba(10,16,28,.75),1px 0 0 rgba(10,16,28,.75),-1px 0 0 rgba(10,16,28,.75);}
+@media (max-width:349px){.isle-town{font-size:14px;gap:5px;}}
 .isle-town b{color:var(--lamp);font-weight:700;font-variant-numeric:tabular-nums;transition:opacity .4s;}
 .isle-towns li{transition:opacity .4s,visibility .4s;}.isle-towns li:has(.none){opacity:.66;}.isle-town.none b{display:none;}.isle-town:disabled{cursor:default;pointer-events:none;}
 .isle.light .isle-town{color:#141414;text-shadow:0 1px 0 rgba(232,238,226,.85),0 -1px 0 rgba(232,238,226,.85),1px 0 0 rgba(232,238,226,.85),-1px 0 0 rgba(232,238,226,.85);}
