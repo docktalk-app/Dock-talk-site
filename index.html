@@ -4358,7 +4358,8 @@ if(behind) window.dockUp={ onIn:null, towns:()=>REGIONS[region]?.towns||[], asyn
   if(x.lang&&x.lang!==lang&&I18N[x.lang]) setLang(x.lang); const r=[region,...Object.keys(REGIONS)].find(k=>REGIONS[k]?.towns.includes(x.town)); if(!r) return {town:true};
   doorBox('drName').value=x.name; doorBox('drDeal').value=x.deal||''; door.town=x.town; door.last=true; doorKeep(); await doorPlaces(); const known=doorKnown(), like=known||doorLike(); if(like&&!(x.sure&&!known)) return {like:like.name,sure:!known,said:t(known?'drKnown':'drMaybe').replace('{name}',like.name)};
   doorSignup(); if(doorBox('rsRegion').value!==r){ doorBox('rsRegion').value=r; onSignupRegionChange(); doorBox('rsTown').value=x.town; } doorBox('rsEmail').value=x.email; doorBox('rsPassword').value=x.password; await submitRestaurantSignup();
-  const on=id=>doorBox(id).classList.contains('active'), said=doorBox('restaurantSignupStatus').textContent; return on('stepPending')?{ok:'wait'}:on('stepRestaurantWelcome')?{ok:'login'}:{said:said||t('dhNot')}; } };
+  const on=id=>doorBox(id).classList.contains('active'), said=doorBox('restaurantSignupStatus').textContent; return on('stepPending')?{ok:'wait'}:on('stepRestaurantWelcome')?{ok:'login'}:{said:said||t('dhNot')}; },
+  async post(){ for(let i=0;i<80&&!(currentRestaurant&&tn.slots);i++) await new Promise(ok=>setTimeout(ok,150)); if(!currentRestaurant||!tn.slots||!doorBox('tnText').value.trim()) return false; await tnPost(); return !doorBox('tnText').value.trim()&&specialsCache.length>0; } }; // their first special, once they are in
 let joining=false; // while the account is being made, a login without a restaurant isn't a guest's
 // A restaurant that was taken off docktalk still has its login. With the right password it may sign up again; a guest's login, or one that has a restaurant, stays what it is.
 async function cameAgain(email,password){
