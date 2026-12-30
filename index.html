@@ -4425,7 +4425,7 @@ async function cameAgain(email,password,name,town){
   const own=data.user?.user_metadata?.region?await Promise.resolve(myRestaurants(data.user.email)).then(r=>r,error=>({error})):null; if(own&&!own.error&&own.data&&!own.data.length) return true; if(waits(own,name,town)) return 'here';
   await outKeeping(); return false;
 }
-async function outKeeping(){ const typed=['rsName','rsPhone','rsEmail','rsPassword'].map(id=>[id,document.getElementById(id).value]); await endLogin('stay'); typed.forEach(([id,x])=>{ document.getElementById(id).value=x; }); } // signed out, and the form stays as it was typed
+async function outKeeping(){ const typed=['rsName','rsPhone','rsEmail','rsPassword'].map(id=>[id,document.getElementById(id).value]); await endLogin('stay'); typed.forEach(([id,x])=>{ document.getElementById(id).value=x; }); halfKeep('gate',HALF_GATE); } // signed out, and the form stays as it was typed, over a page loaded anew too
 const atJoin=()=>!joining&&document.querySelector('.screen.active')?.id==='screenGate'&&document.getElementById('stepSignup').classList.contains('active'); // somebody is filling in the last step: a login this phone already had, arriving now, leaves them there
 
 
