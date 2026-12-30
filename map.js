@@ -692,7 +692,7 @@ function isleTouch(){
     if(e.target.closest('button,.isle-pop')||isle.at) return; const b=isle.el.getBoundingClientRect(), at=[e.clientX-b.left,e.clientY-b.top], mark=isleMarkAt(...at), near=!mark&&isleNear(...at); if(mark) return isleMarkTap(mark.m.id,mark.el); const h=near&&isleHouseAt(...at); if(h) isleOpen(h.rid); else if(near) isleGo(near); },true);
   isle.el.addEventListener('click',isleBeside,true); addEventListener('keydown',e=>{ if(e.key==='Escape') isleShut(); });
 }
-const isleOnHouse=(x,y)=>isle.houses.find(h=>{ const p=isleSee(isleHome(),...h.at), q=p&&isleLamp(h,p); return q&&Math.abs(q[0]-x)<10&&y>q[1]-17&&y<q[1]+4; }); // right on a restaurant, lit or dark: it comes before the landmark or the town beside it
+const isleOnHouse=(x,y)=>isle.houses.map(h=>{ const p=isleSee(isleHome(),...h.at), q=p&&isleLamp(h,p); return q&&Math.abs(q[0]-x)<10&&y>q[1]-17&&y<q[1]+4?[h,Math.hypot(q[0]-x,q[1]-6-y)]:0; }).filter(Boolean).sort((a,b)=>a[1]-b[1])[0]?.[0]; // right on a restaurant, lit or dark: it comes before the landmark or the town beside it
 function isleNear(x,y){ const on=isleOnHouse(x,y); if(on) return on.town; let best='',d=44; Object.entries(ISLE_TOWNS).forEach(([n,T])=>{ const p=isleSee(isleHome(),...T.at); if(!p||!isle.row[n]&&!isleFurther(n)) return; const k=Math.hypot(p[0]-x,p[1]-y); if(k<d){ d=k; best=n; } }); return best; }
 const isleRoot=document.documentElement, isleStill=()=>isleCalm()||isleRoot.classList.contains('at-once'); // after Safari's own swipe back nothing of ours moves
 function isleStart(){ // map.js is here and the deals stand: the road takes the place of the small picture
