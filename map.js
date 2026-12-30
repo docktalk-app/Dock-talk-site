@@ -1163,7 +1163,7 @@ function isleWeatherSetUp(){ // everything is drawn once and only moved by the p
    Four things everybody out here knows. On the map they are small and stand where they really are; on the ride each has
    a stretch of its own between two towns. A tap makes it do one silly thing, without a sound. They are no places with a
    deal: no lamp, no red dot, no name on the street. at: kilometres east and north, like the towns. w: how wide on the
-   ride. small: how wide on the map (0: only on the ride). map: only on the map. tall: size and place on a phone. room: only on a wide screen, and from this height on. An empty list takes them all away. */
+   ride. small: how wide on the map (0: only on the ride). map: only on the map. tall: size and place on a phone. low: the same on a phone held sideways. room: only on a wide screen, and from this height on. An empty list takes them all away. */
 const ISLE_MARKS=[
   {id:'duck',   name:'The Big Duck, Flanders',         say:'isleQuack', at:[-10.3,2.46], w:96, up:3, small:44, step:[.85,.7], box:[-52,-70,106,72]},
   {id:'bridge', name:'Ponquogue Bridge, Hampton Bays', say:'isleTowels',at:[.11,-4.96], from:[-.27,-4.16], w:264, small:36, box:[-122,-52,244,56], bay:true},
@@ -1173,7 +1173,7 @@ const ISLE_MARKS=[
   {id:'talkhouse', of:'Amagansett', name:'Stephen Talkhouse, Amagansett', say:'isleSong', at:[29.96,9.85], map:true, w:82, up:1, small:22, nudge:[5,-4], tall:[17,8,-3], step:[.85,.7], box:[-30,-77,68,80]},
   {id:'beacon', name:'Montauk Point Lighthouse', say:'isleBeacon', at:ISLE_END, map:true, small:17, box:[-12,-50,24,52]},
   {id:'steel',  name:'The steel giants', say:'isleSteel', at:[13.9,8.3],   map:true, w:104, up:2, small:32, room:300, phone:350, step:[.8,.65], box:[-36,-64,80,66]},
-  {id:'swords', name:'Casa Basso Musketeers', say:'isleSwords', at:[-13.96,-6.7], map:true, small:30, nudge:[-6,-1], tall:[31,-5,1], step:[.88,.76], box:[-24,-74,106,80]}];
+  {id:'swords', name:'Casa Basso Musketeers', say:'isleSwords', at:[-13.96,-6.7], map:true, small:30, nudge:[-9,-2], tall:[31,-5,1], low:[23,-10,-1], step:[.88,.76], box:[-24,-74,106,80]}];
 const isleDeck=(()=>{ const P=[[[-120,-8],[-94,-12],[-70,-25],[-30,-26]],[[-30,-26],[20,-27],[66,-15],[120,-8]]], o=[]; P.forEach(p=>{ for(let i=o.length?1:0;i<=20;i++){ const t=i/20, u=1-t, q=j=>u*u*u*p[0][j]+3*u*u*t*p[1][j]+3*u*t*t*p[2][j]+t*t*t*p[3][j]; o.push([q(0),q(1)]); } }); return o; })(); // the road over the bridge, as points
 const isleDeckY=x=>{ let i=1; while(i<isleDeck.length-1&&isleDeck[i][0]<x) i++; const a=isleDeck[i-1], b=isleDeck[i]; return isleMix(a[1],b[1],(x-a[0])/(b[0]-a[0])); };
 const ISLE_ART={ // drawn after photographs from several sides
@@ -1227,7 +1227,7 @@ function isleMarksAfter(names,i){ return i<names.length-1?ISLE_MARKS.filter(m=>{
 function isleMarksOnMap(){ // small, where they really are
   let box=isle.map.querySelector('.isle-marks'); if(!box){ box=document.createElement('div'); box.className='isle-marks'; box.setAttribute('aria-hidden','true'); isle.map.insertBefore(box,document.getElementById('isleTowns')); box.innerHTML=ISLE_MARKS.filter(m=>m.small).map(m=>`<i class="isle-mark ${m.id}" data-key="${m.id}">${isleMarkSVG(m,true)}</i>`).join(''); }
   const c=isleHome(), phone=isle.W<700&&isle.W<isle.full*1.25; isle.dots=[]; ISLE_MARKS.filter(m=>m.small).forEach((m,i)=>{ const e=box.children[i], p=isleSee(c,...m.at), z=isle.W>700?1.5:isleClamp(isle.W/390,.82,1.1)*1.25; e.style.display=''; if(!p||m.map&&isle.big&&isle.W<700||m.room&&(phone?!(isle.W>=m.phone&&isle.full>isle.W*1.7):isle.W<700||isle.full<m.room||innerWidth<1000)){ e.style.display='none'; return; } if(m.bay){ isle.dots.push(isleBridgeOnMap(m,z,e)); return; }
-    const [size,dx,dy]=phone&&m.tall||[m.small,...(m.nudge||[0,0])], w=size*z, b=m.tiny||m.box, h=w*b[3]/b[2]; p[0]+=dx*z; p[1]+=dy*z; const x=p[0]-w/2, y=p[1]-h*(-b[1]/b[3]); e.style.cssText=`left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px`; isle.dots.push({m,el:e,box:[x,y,w,h],x:p[0],y:p[1]-h*.4,r:Math.max(18,w*.5)}); }); isleMarksTint(isleColours());
+    const [size,dx,dy]=phone&&m.tall||isle.tall<480&&m.low||[m.small,...(m.nudge||[0,0])], w=size*z, b=m.tiny||m.box, h=w*b[3]/b[2]; p[0]+=dx*z; p[1]+=dy*z; const x=p[0]-w/2, y=p[1]-h*(-b[1]/b[3]); e.style.cssText=`left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px`; isle.dots.push({m,el:e,box:[x,y,w,h],x:p[0],y:p[1]-h*.4,r:Math.max(18,w*.5)}); }); isleMarksTint(isleColours());
 }
 function isleTintSoon(){ clearTimeout(isle.tinting); isle.tinting=setTimeout(()=>{ if(isle.t.busy||isle.held||isle.v!==undefined) return isleTintSoon(); isleMarksTint(isleSkyOf(isleColours())); },900); }
 function isleMarksTint(C,near){ // the light of the hour. near: only on what is in the picture; the rule for all costs a stop, so it waits until nobody pulls
