@@ -7239,10 +7239,14 @@ if(sbReady()){
 /* ══════════ ANALYTICS: anonymous tracking (events table) ══════════ */
 const TRACK_SCREEN_NAMES={screenIntro:'Intro',screenDiner:'Feed (Tonight)',screenExplore:'Explore',screenDetail:'Restaurant page',screenGate:'Sign in / sign up',screenDoor:'Restaurant front door',screenFavorites:'Profile',screenDashboard:'Restaurant dashboard'};
 const trk={q:[],cur:null,start:null,anon:null,sess:null};
-function countOff(){ try{ return localStorage.getItem('dt_nocount')==='1'; }catch(e){ return false; } }
+// Only docktalk itself is counted: a preview of a new version isn't, nor a browser that a program drives.
+const countHere=(/(^|\.)docktalk\.chat$/.test(location.hostname)||!!window.Capacitor)&&!navigator.webdriver;
+function countOff(){ try{ return !countHere||localStorage.getItem('dt_nocount')==='1'; }catch(e){ return !countHere; } }
 (function(){
   const rid=()=>(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());
   if(countOff()) return; // switched off on the privacy page
+  try{ trk.cloud=/^(Etc\/|UTC|GMT)/.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'); }catch(e){}
+  for(const k of ['pointerdown','touchstart','wheel','keydown']) addEventListener(k,e=>{ if(e.isTrusted) trk.hand=true; },{capture:true,passive:true});
   try{ trk.anon=localStorage.getItem('dt_anon'); if(!trk.anon){trk.anon=rid(); localStorage.setItem('dt_anon',trk.anon);} }catch(e){ trk.anon=rid(); }
   try{ trk.sess=sessionStorage.getItem('dt_sess'); if(!trk.sess){trk.sess=rid(); sessionStorage.setItem('dt_sess',trk.sess);} }catch(e){ trk.sess=rid(); }
 })();
@@ -7260,6 +7264,7 @@ function trackEvent(name,extra){
 function trackFlush(){
   if(!trk.q.length || isAdmin) { if(isAdmin) trk.q=[]; return; }
   if(countOff()){ trk.q=[]; trk.anon=null; return; } // switched off while this page lay open behind it
+  if(trk.cloud&&!trk.hand){ trk.q.length=Math.min(trk.q.length,40); return; } // a machine's clock, and nobody has touched anything
   const body=JSON.stringify(trk.q); trk.q=[];
   try{
     // The columns are named, because the database refuses a mix of events with different fields otherwise, and all of them were lost.
