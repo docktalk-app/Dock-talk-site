@@ -7010,6 +7010,7 @@ let isPasswordRecoveryLink = /type=recovery/.test(location.hash), resetReady=fal
 if(isPasswordRecoveryLink){
   goScreen('screenGate'); showStep('stepSetNewPassword');
 }
+try{ if(!isPasswordRecoveryLink && new URLSearchParams(location.search).get('join')==='login'){ history.replaceState(null,'','/'); if(!savedLogin()){ goScreen('screenGate'); showStep('stepLogin'); } } }catch(e){} // from the page they signed up on
 // Link from the About page ("Put my restaurant on"): open straight to restaurant sign-up.
 try{ if(!isPasswordRecoveryLink && new URLSearchParams(location.search).get('join')==='restaurant'){
   history.replaceState(null,'','/'); const d=doorKept(); openDoor();
