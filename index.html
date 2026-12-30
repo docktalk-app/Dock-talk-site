@@ -4321,6 +4321,7 @@ function doorDeal(){ // their first evening: the special they typed on the card 
   try{ const d=doorKept(); if(!d||!currentRestaurant||doorPlain(d.name)!==doorPlain(currentRestaurant.name)) return; localStorage.removeItem(doorKey); if(d.deal&&!specialsCache.length&&!specialsOld.length&&!doorBox('tnText').value.trim()) doorBox('tnText').value=d.deal; }catch(e){}
 }
 
+document.getElementById('stepSignup').addEventListener('input',()=>{ const st=document.getElementById('restaurantSignupStatus'); if(!joining&&st.classList.contains('err')) st.textContent=''; }); // what was wrong is being mended
 async function submitRestaurantSignup(){
   if(joining) return; // a second press while the first is under way
   const name = document.getElementById('rsName').value.trim();
@@ -4333,6 +4334,7 @@ async function submitRestaurantSignup(){
   if(!name || !rsRegion || !REGIONS[rsRegion] || !town || !email || !email.includes('@') || !password){ st.textContent=t('fillAll'); st.className='status-msg err'; return; }
   if(password.length<6){ st.textContent=t('passwordTooShort'); st.className='status-msg err'; return; }
   if(!sbReady()){ st.textContent=t('loadError'); st.className='status-msg err'; return; }
+  document.activeElement?.blur(); // the phone's own password offer goes with the field
   st.textContent=t('checking'); st.className='status-msg'; joining=true;
   try{
   const {data:signUpData, error:signUpError} = await sb.auth.signUp({email, password, options:{data:{name, town, region:rsRegion}}});
@@ -4513,7 +4515,7 @@ function showStep(id){
   if(id==='stepDiner' || id==='stepDinerSignup' || id==='stepDinerWelcome') gateIntent='diner';
   else if(id==='stepLogin' || id==='stepSignup' || id==='stepRestaurantWelcome') gateIntent='restaurant';
   document.getElementById('gateTagline').innerHTML=gateIntent==='diner'?taglineHTML('forDiners'):taglineHTML('forRestaurants');
-  document.querySelector('.r-signin').classList.toggle('dusk',id==='stepPending'||id==='stepSignup'&&!!door.last); if(id==='stepPending') hqWaits(); else if(id!=='stepSignup'){ hqPorch?.stop(); hqPorch=null; }
+  document.querySelector('.r-signin').classList.toggle('dusk',id==='stepPending'||id==='stepSignup'&&!!door.last); if(was!==id&&(id==='stepPending'||id==='stepRestaurantWelcome')) window.scrollTo(0,0); if(id==='stepPending') hqWaits(); else if(id!=='stepSignup'){ hqPorch?.stop(); hqPorch=null; }
   pwRoom();
 }
 
