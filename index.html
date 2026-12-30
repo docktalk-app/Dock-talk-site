@@ -2416,7 +2416,7 @@ us:{
     fr:"Les restaurants du South Fork publient ici leurs plats du jour. Suivez les adresses que vous aimez, soyez le premier informé.",
     zh:"南叉地区的餐厅在这里发布每日特色菜。关注你信任的店，第一时间收到消息。",
     de:"Restaurants im South Fork posten hier ihre Tagesangebote. Folge den Orten, denen du vertraust, und erfahre es zuerst."},
-  towns:["Riverhead","Westhampton","Hampton Bays","Southampton","Water Mill","Sag Harbor","East Hampton","Amagansett","Montauk"],
+  towns:["Riverhead","Westhampton","East Quogue","Hampton Bays","Southampton","Water Mill","Bridgehampton","Sag Harbor","East Hampton","Amagansett","Montauk"],
   sample:{restaurant:'Harbor House Fish Co.',town:'Sag Harbor',slot:1,
    text:{en:"Half off oysters til 7 — raw bar just shucked a fresh batch of littlenecks too.",es:"Ostras a mitad de precio hasta las 7 — el raw bar acaba de abrir almejas frescas.",fr:"Huîtres à moitié prix jusqu'à 19h — le bar à huîtres vient d'ouvrir des palourdes fraîches.",zh:"7点前生蚝半价 — 生蚝吧刚开了一批新鲜小蛤蜊。",de:"Austern bis 19 Uhr zum halben Preis — die Raw Bar hat gerade frische Venusmuscheln geöffnet."}}
 },
@@ -3236,7 +3236,7 @@ const TN_WORDS={
   de:{noneYet:'Hier gibt es noch keine Angebote.',tnTab0:'Keine Angebote',tnTab:'Alle {n} Angebote',tnTab1:'1 Angebot',tnAll:'Alles',tnNow:'{n} Angebote laufen',tnNow1:'1 Angebot läuft',tnNone:'Gerade nichts los',tnNoneAt:'Nichts los um {t}',tnAt:'{n} Angebote um {t}',tnAt1:'1 Angebot um {t}',tnFrom:'ab {p}',tnThere:'Auf der Karte',tnMap:'Karte',tnNext:'Das nächste um {t}'},
   zh:{noneYet:'这里还没有优惠。',tnTab0:'没有优惠',tnTab:'全部 {n} 个优惠',tnTab1:'1 个优惠',tnAll:'全部',tnNow:'现在有 {n} 个优惠',tnNow1:'现在有 1 个优惠',tnNone:'现在没有优惠',tnNoneAt:'{t} 没有优惠',tnAt:'{t} 有 {n} 个优惠',tnAt1:'{t} 有 1 个优惠',tnFrom:'{p} 起',tnThere:'在地图上看',tnMap:'地图',tnNext:'下一个 {t}'}};
 for(const l in TN_WORDS) Object.assign(I18N[l],TN_WORDS[l]);
-const TN_TOWNS=['Riverhead','Westhampton','Hampton Bays','Southampton','Water Mill','Sag Harbor','East Hampton','Amagansett','Montauk']; // from west to east, as on the road
+const TN_TOWNS=['Riverhead','Westhampton','East Quogue','Hampton Bays','Southampton','Water Mill','Bridgehampton','Sag Harbor','East Hampton','Amagansett','Montauk']; // from west to east, as on the road
 let tonight={at:0,on:null,town:undefined}; // at: the hour the map shows (0: now), on: what is on then, town: where one is on the road ('' on the whole map)
 const tnShort=x=>String(x||'').replace(':00','');
 function dealFrom(d){ // what it costs, short: the one price, or the lowest of several
@@ -3434,7 +3434,7 @@ const SPECIAL='id,restaurant_id,title,text,slot,slots,start_time,until,until_tim
 let exploreData=[], exploreDealSet=new Set(), exploreTown='', exploreDeal=false, exploreOpen=false;
 // The town on the map a place belongs to. The page goes on showing the town as its owner wrote it; only sorting, choosing
 // and the map ask here, so "Westhampton Beach" stands with Westhampton and "hampton bays" with Hampton Bays.
-const NEAR_TOWN={quogue:'Westhampton',remsenburg:'Westhampton',speonk:'Westhampton','east quogue':'Hampton Bays',flanders:'Riverhead','water mill':'Southampton',bridgehampton:'Sag Harbor',sagaponack:'Sag Harbor',noyack:'Sag Harbor',noyac:'Sag Harbor',wainscott:'East Hampton',springs:'East Hampton',napeague:'Amagansett'};
+const NEAR_TOWN={quogue:'Westhampton',remsenburg:'Westhampton',speonk:'Westhampton',flanders:'Riverhead','water mill':'Southampton',sagaponack:'Sag Harbor',noyack:'Sag Harbor',noyac:'Sag Harbor',wainscott:'East Hampton',springs:'East Hampton',napeague:'Amagansett'};
 function roadTown(town,list=TOWNS){ if(list.includes(town)) return town; const k=String(town||'').toLowerCase().replace(/\s+/g,' ').trim(), short=k.replace(/ (beach|village)$/,''); return list.find(x=>{ const y=x.toLowerCase(); return y===k||y===short; })||list.find(x=>x===(NEAR_TOWN[k]||NEAR_TOWN[short]))||town; }
 function townRank(town,reg){ const L=(REGIONS[reg||region]||{}).towns||[], i=L.indexOf(roadTown(town,L)); return i<0?999:i; }
 
