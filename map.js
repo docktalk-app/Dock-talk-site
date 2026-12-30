@@ -546,6 +546,8 @@ function islePlace(c=isleHome()){
   let best=null, least=1e9; [(a,b)=>L[a].p[1]-L[b].p[1],(a,b)=>L[b].p[1]-L[a].p[1],(a,b)=>L[b].w-L[a].w,(a,b)=>L[b].p[0]-L[a].p[0]].forEach(by=>{ // each name takes its best spot in turn, from four sides, and the calmest picture of the four stays
     const on=[], turn=L.map((o,i)=>i).sort(by); for(let r=0;r<7;r++) turn.forEach(i=>{ let k=1e9; L[i].at.forEach(q=>{ const n=q.cost+on.reduce((n,z,j)=>j===i?n:n+over(q.box,wide(z))+turned(i,q,j,z),0); if(n<k-.01){ k=n; on[i]=q; } }); });
     const all=on.reduce((n,z,i)=>n+sum(on,i),0); if(all<least-.01){ least=all; best=on; } });
+  const few=L.map(o=>[...o.at].sort((a,b)=>a.cost-b.cost).slice(0,30)), pull=(i,q,j,z)=>over(q.box,wide(z))+over(z.box,wide(q))+turned(i,q,j,z); // then two names at a time, where one alone finds nothing better
+  for(let r=0;r<2;r++) L.forEach((A,i)=>L.forEach((B,j)=>{ if(j<=i) return; const rest=(k,q)=>q.cost+best.reduce((n,z,m)=>m===i||m===j?n:n+pull(k,q,m,z),0), a=few[i].map(q=>[q,rest(i,q)]), b=few[j].map(q=>[q,rest(j,q)]); let k=rest(i,best[i])+rest(j,best[j])+pull(i,best[i],j,best[j])-.01; a.forEach(([q,m])=>m<k&&b.forEach(([z,n])=>{ if(m+n<k){ const d=m+n+pull(i,q,j,z); if(d<k){ k=d; best[i]=q; best[j]=z; } } })); }));
   L.forEach((o,i)=>{ o.on=best[i]; });
   isle.named=L.map(o=>{ const {l,w,on}=o; l.li.style.transform=`translate(${(on.X-w/2-10).toFixed(1)}px,${(on.Y-l.h/2).toFixed(1)}px)`; return {x:on.X-w/2-10,y:on.Y,w:l.w,name:o.x}; }); isle.drawn=null;
 }
