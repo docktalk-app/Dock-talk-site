@@ -36,7 +36,7 @@ function isPublicData(u){
   return false;
 }
 const isPhoto = u => (u.hostname === SUPA && u.pathname.startsWith('/storage/v1/object/public/'))
-  || (u.origin === location.origin && u.pathname === '/.netlify/images');
+  || (u.origin === location.origin && (u.pathname === '/.netlify/images' || u.pathname.startsWith('/photo/')));
 // Fonts and libraries never change under the same name, so the copy on the phone is used first.
 const isOwnFile = u => u.origin === location.origin && /^\/(fonts|vendor)\//.test(u.pathname);
 
