@@ -90,6 +90,15 @@ html[data-theme="light"] body #desk input:focus,html[data-theme="light"] body #d
 html[data-theme="dark"] body #desk input:focus,html[data-theme="dark"] body #desk select:focus{border-color:var(--ink)!important;background:#26231e!important;box-shadow:none}
 .dk-form{display:grid;gap:10px}
 .dk-form .dk-b{margin-top:0}
+[data-part=hello]>.dk-b{margin-top:18px}
+#dkHello{padding-bottom:6px;border-bottom:1px solid var(--line)}
+#dkHello .dk-p{margin:0}
+#dkHello .dk-quiet{margin:0 auto}
+#dkHi{display:grid;gap:12px}
+#dkHi[hidden],#dkHi [hidden]{display:none}
+#dkHi .dk-acts{margin:0}
+.dk-link{margin:0;padding:15px 18px;border-radius:18px;background:var(--dk-soft);font-size:17px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+.dk-link span{white-space:nowrap}
 .dk-chips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px}
 .dk-chips button{min-height:44px;padding:8px 13px;border:0;border-radius:999px;background:var(--dk-soft);color:var(--ink);font:600 15px/1.2 'Libre Franklin',sans-serif;cursor:pointer;white-space:nowrap}
 .dk-chips [aria-pressed=true]{background:var(--ink);color:var(--onink)}
