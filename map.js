@@ -196,7 +196,7 @@ async function isleAskWho(){
 }
 // What is on at the hour one looks at: lamps, numbers, words and cards.
 function isleMoment(){
-  const T=isle.t, five=T.cur<=T.from?T.from:Math.round(T.cur/300000)*300000; if(five===T.shown) return; T.shown=five;
+  const T=isle.t, five=T.nudge||T.cur<=T.from?T.from:Math.round(T.cur/300000)*300000; /* while the handle only shows that it moves, it is still now */ if(five===T.shown) return; T.shown=five;
   const live=isle.live=isleAllDay.filter(d=>d.from<=five&&d.to>five), shut=isleVeiled(), on=new Set((shut?isleAllDay.filter(d=>d.from<=T.from&&d.to>T.from):live).map(d=>String(d.rid))), calm=isleCalm(), n=performance.now(); let i=0;
   isle.houses.forEach(h=>{ const was=h.want; h.want=on.has(h.rid)?1:0; if(calm&&h.lit!==h.want){ h.lit=h.want; isleStale(h.town); } else if(was!==h.want) h.go=n+(isle.began?0:500)+(i++)*(isle.began?70:120);
     if(h.door){ h.door.classList.toggle('on',!!h.want); const d=h.want&&live.find(d=>String(d.rid)===h.rid); h.door.setAttribute('aria-label',h.label+(d?', '+dealHeadline(d):'')); } });
@@ -833,7 +833,7 @@ function islePullStep(n){
 // Once the finger rests: the words for VoiceOver and the keyboard.
 function isleRest(){ const T=isle.t; if(isle.lawnNear){ isle.lawnNear=false; isle.ride.style.setProperty('--lawn',isle.lawn); isle.secs.forEach(s=>s.el&&s.el.style.removeProperty('--lawn')); } /* the hour stands: the ground gets its colour along the whole street */ isleTell(); clearTimeout(isle.ahead); isle.ahead=setTimeout(isleAhead,300); isle.range.value=Math.round((T.cur-T.from)/60000); isle.range.setAttribute('aria-valuetext',tmClock(T.shown)+', '+isleSays(T.said)); }
 // Once, the sun moves twenty minutes on and back, so one sees that it can be pulled.
-function isleNudge(){ const T=isle.t; if(T.touched||T.busy||!T.open||isleCalm()||tmAt!==null||isle.card||scrollY>40||!document.getElementById('screenDiner').classList.contains('active')) return; T.nudge=performance.now(); T.busy=true; isleRun(); }
+function isleNudge(){ let known=false; try{ known=localStorage.getItem('dt_tm_seen')==='1'; }catch(e){} const T=isle.t; if(known||T.touched||T.busy||!T.open||isleCalm()||tmAt!==null||isle.card||scrollY>40||!document.getElementById('screenDiner').classList.contains('active')) return; T.nudge=performance.now(); T.busy=true; isleRun(); }
 // The grip and the sun's own handle go where the hour is; a thin thread ties them together while one pulls.
 function isleRoofs(){ // how high on the screen the houses' buttons begin on a street, measured once per size
   const key=[isle.W,isle.full,isle.big].join(); if(isle.roofKey!==key){ const d=document.querySelector('.isle-sec .isle-door'); if(!d) return 1e4; isle.roofKey=key; isle.roofY=Math.round(d.getBoundingClientRect().top-isle.el.getBoundingClientRect().top); } return isle.roofY;
