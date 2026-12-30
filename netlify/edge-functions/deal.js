@@ -30,7 +30,8 @@ export default async (request) => {
       const items = lines.slice(0, 3).map((l) => l.replace(/\s+[-–—]\s+(?=\$?\d|free)/i, " "));
       desc = (d.title && d.title.trim() && items.length ? items.join(" · ") : "See today's deal on docktalk") + " · docktalk";
       const photo = d.photo_url || (d.restaurants.photos && d.restaurants.photos[0]);
-      if (photo) image = photo;
+      const store = `${SUPABASE_URL}/storage/v1/object/public/specials-photos/`; // a phone-size copy, kept: see /photo/
+      if (photo) image = photo.startsWith(store) ? `https://www.docktalk.chat/.netlify/images?url=${encodeURIComponent("https://www.docktalk.chat/photo/" + photo.slice(store.length).split("?")[0])}&w=1200&q=80&fm=jpg` : photo;
     }
   } catch (_) { /* fall back to the generic preview */ }
 
