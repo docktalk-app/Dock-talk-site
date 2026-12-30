@@ -41,7 +41,7 @@ ${END}`;
 const menuForm = object({ menus: list(object({ name: string, sections: list(object({ name: string, note: string, items: list(object({ name: string, price: { type: "string", description: "one price as printed, like $16.00, or empty" } })) })) })), look: look(["menu"]) });
 
 // The AI gives stretches of days, and a stretch may run across the weekend ("Friday - Tuesday"). Here they become the seven days docktalk keeps.
-export function week(lines) {
+export function week(lines, say = []) {
   const days = DAYS.map(() => []);
   const time = (v) => { const m = /^\s*(\d{1,2}):(\d\d)/.exec(v || ""); return m && +m[1] < 25 && +m[2] < 60 ? `${String(m[1] % 24).padStart(2, "0")}:${m[2]}` : null; };
   for (const l of lines) {
@@ -54,8 +54,13 @@ export function week(lines) {
   }
   if (!days.some((s) => s.length)) return null;
   return days.map((all) => {
-    const s = all.sort((a, b) => (a[0] < b[0] ? -1 : 1));
-    const [a, b] = s.length > 2 ? [[s[0][0], s.at(-1)[1]]] : s;
+    const at = (t) => t.slice(0, 2) * 60 + +t.slice(3), s = []; // what overlaps or touches is one stretch, and a closing time after midnight belongs to the same evening
+    for (const x of all.map(([o, c]) => ({ o, c, from: at(o), to: at(c) + (at(c) <= at(o) ? 1440 : 0) })).sort((a, b) => a.from - b.from)) {
+      const l = s.at(-1);
+      if (!l || x.from > l.to) s.push(x); else if (x.to > l.to) { l.to = x.to; l.c = x.c; }
+    }
+    if (s.length > 2 && !say.length) say.push("They close between meals. Shown as one stretch, from the first opening to the last closing.");
+    const [a, b] = (s.length > 2 ? [{ o: s[0].o, c: s.at(-1).c }] : s).map((x) => [x.o, x.c]);
     return { closed: !a, open: a ? a[0] : null, close: a ? a[1] : null, open2: b ? b[0] : null, close2: b ? b[1] : null, bar: null, hb: false };
   });
 }
@@ -70,7 +75,7 @@ export function checkMenu(source, menus) {
   if (!all.length) return say;
   if (source.file) return [`This menu is a ${source.file.type === "application/pdf" ? "PDF" : "picture"}. Please look at the prices.`];
   const page = flat(source.words);
-  const odd = all.filter((i) => i.price && !figures(i.price).every((p) => page.includes(p)));
+  const odd = all.filter((i) => i.price && !figures(i.price).every((p) => page.includes(p) || page.includes(String(+p))));
   if (odd.length) say.push(`Not on their page like this: ${odd.slice(0, 2).map((i) => `${i.name} ${i.price}`).join(", ")}${odd.length > 2 ? ` and ${odd.length - 2} more` : ""}.`);
   const there = (source.words.match(/\$\s?\d+(\.\d+)?/g) || []).length, mine = all.reduce((n, i) => n + figures(i.price).length, 0);
   if (there > 20 && mine < there * 0.75) say.push(`Their page has ${there} prices, ${mine} were read. Dishes may be missing.`);
@@ -138,7 +143,7 @@ export async function readSite(address, today, until) {
   const picked = await ask({ system: PICK, schema: pickForm, max: 3000, text: `Front page: ${front.url}\n\n${front.words.slice(0, 12000)}\n\nLinks\n${front.links.slice(0, 120).map((l) => `${l.said || "(no words)"} -> ${l.url}`).join("\n")}\n\nPictures on it\n${front.pictures.join("\n")}` }, Math.min(until, Date.now() + 15000));
   const { pages, files, lost } = await openAll(front, picked.open, Math.min(until, Date.now() + 18000)); // a slow website must not eat up the time for reading
 
-  const priced = (text, n) => (text.match(/\d{1,4}\.\d\d\b|\$\s?\d{1,4}/g) || []).length > n;
+  const priced = (text, n) => (text.match(/\d{1,4}\.\d\d\b|\$\s?\d{1,4}|(?<=\s)\d{1,3}$/gm) || []).length > n;
   const sources = [...(priced(front.words, 15) ? [front] : []), ...[...pages.filter((p) => priced(p.words, 4)), ...files].sort((a, b) => a.at - b.at)].slice(0, 8); // as they were chosen, the food first
   const telling = pages.filter((p) => (p.words.match(/\$/g) || []).length < 15);
   const all = [front, ...pages].map((p) => p.words).join("\n");
@@ -149,12 +154,12 @@ export async function readSite(address, today, until) {
     ...sources.map((s) => ask({ system: MENU, schema: menuForm, max: 12000, file: s.file, text: s.file ? `A file from their website, called ${name(s)}.${s.why ? ` It was opened because: ${s.why}` : ""}` : `=== ${s.url}\n${s.words.slice(0, 45000)}` }, until)
       .then((m) => ({ menus: m.menus.filter((x) => dishes([x]).length), look: [...checkMenu(s, m.menus), ...m.look.map((l) => l.say)] }), (e) => { if (e.full) throw e; console.warn("read-site: a menu", e.message); return { menus: [], look: [], lost: true }; })),
   ]);
-  const hours = week(facts.hours), gone = lost + menus.filter((m) => m.lost).length;
+  const meals = [], hours = week(facts.hours, meals), gone = lost + menus.filter((m) => m.lost).length;
   return {
     url: front.url, name: facts.name, town: facts.town.split(",")[0].trim(), address: facts.address, phone: facts.phone, hours, menus: together(menus.flatMap((m) => m.menus)),
     look: [
       ...(gone ? [{ about: "menu", say: gone > 1 ? `${gone} of their menus or pages couldn’t be opened. They are missing here.` : "One of their menus or pages couldn’t be opened. It’s missing here." }] : []),
-      ...checkFacts(facts, hours, all), ...facts.look, ...[...new Set(menus.flatMap((m) => m.look))].map((say) => ({ about: "menu", say })),
+      ...meals.map((say) => ({ about: "hours", say })), ...checkFacts(facts, hours, all), ...facts.look, ...[...new Set(menus.flatMap((m) => m.look))].map((say) => ({ about: "menu", say })),
     ],
   };
 }
