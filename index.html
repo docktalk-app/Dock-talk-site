@@ -1290,6 +1290,10 @@ html[data-theme].on-map:not(.list-up).isle-dark .nav :is(select.lang-select,butt
 .isle>.map-fork{position:absolute;left:0;top:calc(30% - 7.5vw);width:100%;height:auto;}
 #screenDiner .inner{position:relative;z-index:3;margin-top:calc(var(--sv) - var(--bar));min-height:100vh;padding-top:12px;border-radius:20px 20px 0 0;background:var(--sand-light);display:flex;flex-direction:column;}
 #screenDiner .hd2{padding-top:0;min-height:36px;}html[data-theme] body #screenDiner .hd2 .page-title{font-size:25px!important;}
+/* A row that goes on past its edge, for a mouse: it fades there and carries an arrow (sideLook) */
+.side-go{position:absolute;z-index:4;width:36px;height:36px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:none;color:var(--ink);cursor:pointer;}.side-go[hidden]{display:none;}.side-go svg{width:20px;height:20px;}.side-go:hover{background:var(--line);}.rd-hero>.side-go,.intro>.side-go{background:#fff!important;color:#141414;box-shadow:0 2px 8px rgba(0,0,0,.2);}:is(.rd-hero,.intro)>.side-go:hover{transform:scale(1.08);}
+:is(.more-l,.more-r){scroll-padding:0 56px;}:is(.tn-kinds,.hq-chips,.dr-towns,.mn-utabs):is(.more-l,.more-r){--l:0px;--r:0px;-webkit-mask-image:linear-gradient(to right,transparent calc(var(--l)*.55),#000 var(--l),#000 calc(100% - var(--r)),transparent calc(100% - var(--r)*.55));mask-image:linear-gradient(to right,transparent calc(var(--l)*.55),#000 var(--l),#000 calc(100% - var(--r)),transparent calc(100% - var(--r)*.55));}html .more-l{--l:84px!important;}html .more-r{--r:84px!important;}
+.rd-strip:focus-visible{outline:3px solid #fff;outline-offset:-6px;}
 .tn-kinds{display:flex;flex:none;gap:8px;overflow-x:auto;margin:0 -24px;padding:0 24px 10px;scrollbar-width:none;}.tn-kinds::-webkit-scrollbar{display:none;}
 .tn-kinds button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;color:var(--ink);font:600 15px/1 'Libre Franklin',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;}.tn-kinds button.on{background:var(--ink);color:var(--onink,#fff);}html[data-theme="dark"] .tn-kinds button:not(.on){background:#211E18;}
 .tn-town{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;padding:6px 0 2px;}html[data-theme] body .tn-town h3{margin:0;font:500 21px/1.2 'Newsreader',serif!important;color:var(--ink);}
@@ -3853,13 +3857,14 @@ async function openDetail(rid,again,from){
   const photos=info.photos||[];
   const hero=document.getElementById('rdHero'), many=photos.length>0; hero.querySelectorAll('.rd-strip,.rd-dots').forEach(e=>e.remove()); hero.classList.toggle('many',many); hero.classList.remove('plain'); ph.innerHTML='';
   if(many){ // swipe through them at the top, tap one to see it whole
-    hero.insertAdjacentHTML('afterbegin',`<div class="rd-strip">${photos.map((p,i)=>`<img ${i?'':`src="${esc(photoAt(p,PHOTO_WIDE))}" `}alt="" data-full="${esc(p)}" onclick="openLightbox(this.dataset.full)">`).join('')}</div>`);
+    hero.insertAdjacentHTML('afterbegin',`<div class="rd-strip" tabindex="0" role="group" aria-label="${esc(t('dhPhotos'))}">${photos.map((p,i)=>`<img ${i?'':`src="${esc(photoAt(p,PHOTO_WIDE))}" `}alt="" data-full="${esc(p)}" onclick="openLightbox(this.dataset.full)">`).join('')}</div>`);
     if(photos.length>1) hero.insertAdjacentHTML('beforeend',`<div class="rd-dots" aria-hidden="true">${photos.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`);
     const strip=hero.querySelector('.rd-strip'), dots=[...hero.querySelectorAll('.rd-dots i')]; let now=0;
     const foot=()=>hero.classList.toggle('plain',strip.children[now].classList.contains('whole')), whole=(e,x)=>{ if(x&&x.r>1.7){ e.classList.add('whole'); e.style.background=x.g; foot(); } };
     [...strip.children].forEach(e=>{ whole(e,groundOf[e.dataset.full]); e.addEventListener('load',()=>whole(e,picGround(e,e.dataset.full))); }); foot();
     const load=n=>[...strip.children].slice(0,n+1).forEach(e=>{ if(!e.getAttribute('src')) e.src=photoAt(e.dataset.full,PHOTO_WIDE); }); // the others are fetched once somebody swipes, always one ahead
-    ['pointerdown','touchstart','pointerenter'].forEach(k=>strip.addEventListener(k,()=>load(1),{passive:true,once:true}));
+    strip.addEventListener('keydown',e=>{ if(e.key==='Enter') openLightbox(photos[now]); }); // the arrow keys move it by themselves
+    ['pointerdown','touchstart','pointerenter','focus'].forEach(k=>strip.addEventListener(k,()=>load(1),{passive:true,once:true}));
     strip.addEventListener('scroll',()=>{ const x=strip.scrollLeft/strip.clientWidth, at=Math.round(x); if(x>.02) load(Math.ceil(x)+1); dots.forEach((e,i)=>e.classList.toggle('on',i===at)); if(at!==now&&strip.children[at]){ now=at; foot(); } },{passive:true});
   }
   if(!from){ goScreen('screenDetail'); return iconsFit(); }
@@ -6896,6 +6901,21 @@ function listEntry(on,back){ if(on&&window.isleShut) isleShut(true); const has=!
 function listBack(){ // the phone's Back
   if(listSkip){ listSkip=false; return true; } if(!listHere()||!listUp) return false; listTo(false,true); return true;
 }
+// A finger swipes a row that goes on past its edge, and Tab brings what it reaches into view. A mouse has nothing to pull with, so the row gets an arrow on the side where there is more. Only a real mouse ever wakes this.
+const SIDE='#tonightKinds,#introMos,.rd-strip,.mn-utabs,.hq-chips,.dr-towns', sideOf=new Map(); let sideT=0;
+const sideSoon=()=>{ if(!sideT) sideT=setTimeout(sideLook,90); };
+function sideLook(){
+  sideT=0; for(const [row,b] of sideOf) if(!row.isConnected){ b.forEach(x=>x.remove()); sideOf.delete(row); }
+  document.querySelectorAll(SIDE).forEach(row=>{
+    const seen=row.getClientRects().length>0, more=seen?row.scrollWidth-row.clientWidth:0; let b=sideOf.get(row); if(!b&&more<4) return;
+    if(!b){ b=[-1,1].map(d=>{ const x=document.createElement('button'); x.type='button'; x.className='side-go'; x.hidden=true; x.tabIndex=-1; x.setAttribute('aria-hidden','true'); x.innerHTML=`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d<0?'M10 3 5 8l5 5':'m6 3 5 5-5 5'}"/></svg>`; x.onmousedown=e=>e.preventDefault(); x.onclick=e=>{ e.stopPropagation(); row.scrollBy({left:d*row.clientWidth*(row.classList.contains('rd-strip')?1:.7),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}); }; return x; }); sideOf.set(row,b); row.addEventListener('scroll',sideSoon,{passive:true}); }
+    if(!b[0].isConnected) ((row.closest('#dhAgain')||row).parentElement).append(...b);
+    const at=row.scrollLeft, on=[more>3&&at>3,more>3&&at<more-3]; row.classList.toggle('more-l',on[0]); row.classList.toggle('more-r',on[1]); b.forEach((x,i)=>{ if(x.hidden!==!on[i]) x.hidden=!on[i]; }); const x=b.find(x=>!x.hidden), from=x&&x.offsetParent; if(!from) return;
+    const o=from.getBoundingClientRect(), box=row.getBoundingClientRect(), k=(row.firstElementChild||row).getBoundingClientRect(), y=k.top+k.height/2-18-o.top-from.clientTop+'px'; b[0].style.left=Math.max(box.left,0)+8-o.left-from.clientLeft+'px'; b[1].style.left=Math.min(box.right,innerWidth)-44-o.left-from.clientLeft+'px'; b.forEach(x=>x.style.top=y);
+  });
+}
+['pointermove','pointerover'].forEach(k=>addEventListener(k,e=>{ if(e.pointerType==='mouse') sideSoon(); },{passive:true})); addEventListener('click',e=>{ if(e.pointerType==='mouse') [300,1200,3000].forEach(ms=>setTimeout(sideLook,ms)); },true); addEventListener('resize',()=>{ if(sideOf.size) sideSoon(); });
+document.addEventListener('focusin',e=>{ if(e.target.closest?.(SIDE)&&e.target.matches(':focus-visible')) e.target.scrollIntoView({block:'nearest',inline:'nearest'}); }); // half of a chip isn't in view
 function listRest(){ // the page has come to rest and no finger is on it
   if(!listFinger) listHold(false); if(!listHere()||listFinger||listBeside()||document.body.classList.contains('pv-lock')||performance.now()<upUntil) return; const y=scrollY, Y=listTop();
   if(y>=Y-1){ if(!listUp){ listUp=true; listEntry(true); } } else if(y<=1){ if(listUp){ listUp=false; listEntry(false); } } else return listTo(listUp?y>Y-60:y>60); listLook();
