@@ -6271,7 +6271,7 @@ async function saveInfo(){
   if(now.address!==was.address) put.address=now.address;
   if(web) put.website=webOf(now.website)||null;
   if(gone.length||added.length||days.includes(true)||!weekOf(rest.hours_json)){
-    answer=await restaurantPut(rest.id,r=>{ const all={...put}; if(gone.length||added.length) all.photos=[...(r.photos||[]).filter(u=>!gone.includes(u)),...added];
+    answer=await restaurantPut(rest.id,r=>{ const all={...put}; if(gone.length||added.length) all.photos=[...(r.photos||[]).filter(u=>!gone.includes(u)&&!added.includes(u)),...added];
       const week=weekOf(r.hours_json); if(week?days.includes(true):hoursDays.some(d=>d.closed||d.open||d.close)){ all.hours_json=week?week.map((d,i)=>dayWith(d,was.days[i],hoursDays[i])):hoursDays; all.hours=summarizeHours(all.hours_json); } return all; },cols);
   } else if(Object.keys(put).length) answer=await sb.from('restaurants').update(put).eq('id', rest.id).select(cols);
   if(answer&&!answer.none){
