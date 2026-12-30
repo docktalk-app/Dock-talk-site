@@ -6080,10 +6080,9 @@ async function saveMenu(){
     if(error){ console.error(error); st.textContent=t('dhNot'); st.className='status-msg err'; return; }
     if(!upd || !upd.length){ st.textContent=t('saveBlocked'); st.className='status-msg err'; return; }
   }
-  const same = menuBlocks!==blocks || sameJson(menuFromForm())===mine; // asked before the next line: the form is read against the menu it was filled from
   currentRestaurant.menu = keep?now.menu:menu;
   touchActivity();
-  if(same) loadMenuForm();
+  if(menuBlocks!==blocks || sameJson(menuFromForm())===mine) loadMenuForm();
   else if(!keep){ menuWas=menuMine=mine; document.getElementById('menuOther').hidden=true; } // typed on while this was saving: that stays, for the next save
   st.textContent=t('menuSaved'); st.className='status-msg';
   setTimeout(()=>{st.textContent='';},3000);
