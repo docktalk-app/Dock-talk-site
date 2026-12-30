@@ -2490,6 +2490,8 @@ function openRdChip(i){ const d=rdChipDeals[i]; if(!d) return; trackEvent('previ
 let currentRestaurant=null, detailR=null, activeIcons=new Set(), navStack=['screenIntro'], feedCache=[];
 let mdealWas={}; // mdealState as it was before the redraw under way
 let mdealState={}; // { [restaurantId]: {deals:[...], tags:[...], idx:0} } — feed cards with >1 active deal
+// Another page of docktalk can load this one unseen (?behind) to have somebody sign up without leaving it: see dockUp.
+const behind=(()=>{ try{ return window!==parent&&parent.location.origin===location.origin&&new URLSearchParams(location.search).has('behind'); }catch(e){ return false; } })();
 let isAdmin=false, adminMode=false, adminRestaurants=[];
 let dinerPreviewActive=false;
 // Guards against re-running the sign-in routing logic (see handleSession below) more
@@ -4351,6 +4353,12 @@ async function submitRestaurantSignup(){
   if(window.trackEvent) trackEvent('signup_done',{meta:{r:'restaurant'}}); document.getElementById('rsPassword').value=''; authRouted=false; routedUid=null; await handleSession(s); // signed in already: straight to the house, nothing asked twice
   }finally{ joining=false; }
 }
+// For join.js, which draws the last step into another page: it hands over what was typed, the form here does the rest with all its checks, and the answer goes back.
+if(behind) window.dockUp={ onIn:null, towns:()=>REGIONS[region]?.towns||[], async up(x){
+  if(x.lang&&x.lang!==lang&&I18N[x.lang]) setLang(x.lang); const r=[region,...Object.keys(REGIONS)].find(k=>REGIONS[k]?.towns.includes(x.town)); if(!r) return {town:true};
+  doorBox('drName').value=x.name; doorBox('drDeal').value=x.deal||''; door.town=x.town; door.last=true; doorKeep(); await doorPlaces(); const known=doorKnown(), like=known||doorLike(); if(like&&!(x.sure&&!known)) return {like:like.name,sure:!known,said:t(known?'drKnown':'drMaybe').replace('{name}',like.name)};
+  doorSignup(); if(doorBox('rsRegion').value!==r){ doorBox('rsRegion').value=r; onSignupRegionChange(); doorBox('rsTown').value=x.town; } doorBox('rsEmail').value=x.email; doorBox('rsPassword').value=x.password; await submitRestaurantSignup();
+  const on=id=>doorBox(id).classList.contains('active'), said=doorBox('restaurantSignupStatus').textContent; return on('stepPending')?{ok:'wait'}:on('stepRestaurantWelcome')?{ok:'login'}:{said:said||t('dhNot')}; } };
 let joining=false; // while the account is being made, a login without a restaurant isn't a guest's
 // A restaurant that was taken off docktalk still has its login. With the right password it may sign up again; a guest's login, or one that has a restaurant, stays what it is.
 async function cameAgain(email,password){
@@ -5177,7 +5185,7 @@ function hqWaits(){ // looks again every quarter of a minute, slower after a whi
 async function hqLetIn(){
   if(!document.getElementById('stepPending').classList.contains('active')||!ownerRestaurants.length){ clearTimeout(hqWaitT); hqWaitT=0; return; } if(document.hidden||!sbReady()) return hqLater(); hqAsked=Date.now();
   const run=routeRun, {data}=await Promise.resolve(myRestaurants(ownerEmail)).then(r=>r||{},()=>({})); if(run!==routeRun||!hqWaitT) return; if(!data||!data.some(r=>r.status==='approved')) return hqLater(); clearTimeout(hqWaitT); hqWaitT=0;
-  document.getElementById('hqPName').textContent=t('hqIn'); document.getElementById('stepPending').classList.add('in'); hqPorch?.light(false,4); const s=(await sb.auth.getSession()).data.session; setTimeout(()=>{ if(run!==routeRun) return; authRouted=false; routedUid=null; handleSession(s); hqPorch?.stop(); hqPorch=null; },matchMedia('(prefers-reduced-motion:reduce)').matches?600:1900);
+  document.getElementById('hqPName').textContent=t('hqIn'); document.getElementById('stepPending').classList.add('in'); window.dockUp?.onIn?.(); hqPorch?.light(false,4); const s=(await sb.auth.getSession()).data.session; setTimeout(()=>{ if(run!==routeRun) return; authRouted=false; routedUid=null; handleSession(s); hqPorch?.stop(); hqPorch=null; },matchMedia('(prefers-reduced-motion:reduce)').matches?600:1900);
 }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&hqWaitT&&Date.now()-hqAsked>5e3){ hqSince=Date.now(); hqLetIn(); } });
 const hqBare={words:'',cloth:[31,58,95],mark:'',logo:null};
@@ -7068,7 +7076,7 @@ function countOff(){ try{ return localStorage.getItem('dt_nocount')==='1'; }catc
   try{ trk.sess=sessionStorage.getItem('dt_sess'); if(!trk.sess){trk.sess=rid(); sessionStorage.setItem('dt_sess',trk.sess);} }catch(e){ trk.sess=rid(); }
 })();
 function trackEvent(name,extra){
-  if(isAdmin || !trk.anon) return;
+  if(isAdmin || !trk.anon || behind&&name!=='signup_done') return; // unseen behind another page only the sign-up itself counts
   if(/^(call|map|web|card)_tap$/.test(name)&&ownerRestaurants.some(x=>String(x.id)===String((extra||{}).restaurant_id))) return; // an owner trying their own page is no guest
   // The page fetches an open restaurant anew every minute, and in another language: that's still the same visit to it.
   if(name==='restaurant_open'){ if(trk.open===String(extra.restaurant_id)) return; trk.open=String(extra.restaurant_id); }
