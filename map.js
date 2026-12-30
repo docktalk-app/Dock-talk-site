@@ -65,6 +65,7 @@ const ISLE_SPOTS={
   "Uncle Joe's|Hampton Bays":[-1.84,-.72], // 42 East Montauk Highway
   'Hampton Bays Wine & Spirits|Hampton Bays':[-1.82,-.71], // 46 East Montauk Highway
   'Southampton Publick House|Southampton':[9.12,-.19], // 62 Jobs Lane
+  'La Hacienda Mexican Grill|Southampton':[9.16,.32], // 48 Jagger Lane
   'K Pasa|Sag Harbor':[17.16,12.95], // 2 Main Street
   'Cruust|Sag Harbor':[17.17,12.95], // 2 Main Street
   'sen|Sag Harbor':[17.19,12.94], // 23 Main Street
@@ -1861,6 +1862,23 @@ const ISLE_REAL={
     // the flag by the door, and the street lamp
     const flag=(x,y,h)=>{ g.save(); g.translate(x,y); g.rotate(.16); P.box(g,m([120,92,60],[48,44,46]),-.5,-1.6,1,h+4); for(let i=0;i<7;i++) P.box(g,i%2?m([250,248,242],[140,146,158]):m([196,52,50],[112,42,48]),.5+i*1.05,0,1.06,h-(i*.5)); P.box(g,m([44,60,112],[26,36,66]),.5,0,7.3,h*.36); g.restore(); };
     if(big){ flag(-22,-33,19); const post=m([54,58,62],[12,17,26]); g.save(); g.translate(4.6,0); P.box(g,post,43.2,-50,1.5,50); P.box(g,post,42.4,-3,3.1,3); P.box(g,post,38.6,-50.6,6,1); P.shape(g,m([214,170,78],[120,100,66],[250,206,110]),[35.6,-45.4,37.6,-48.6,40.4,-48.6,42.4,-45.4]); P.box(g,post,38.6,-50.4,.8,2); if(C.n>.15){ g.fillStyle=`rgba(255,240,190,${C.n})`; g.beginPath(); g.arc(39,-45,1.2,0,7); g.fill(); } g.restore(); } },{hang:[-19,-68.4,48,-68.4],tall:13,top:79,from:'publick.com and docktalk.chat'}),
+  // La Hacienda Mexican Grill, Jagger Lane, Southampton. Drawn after photos of the house itself, December 2026.
+  'La Hacienda Mexican Grill':Object.assign((g,C,lit,w=100)=>{ const P=ISLE_PART, m=(a,b,c)=>P.mix(C,a,b,lit,c), big=w>=27, brick=m([168,96,76],[58,45,54],[150,86,66]), joint=m([204,168,150],[74,62,70]), white=m([248,247,243],[84,96,118],[150,140,124]), shade=m([214,214,212],[62,73,94],[122,114,104]), wine=m([112,26,52],[62,24,42],[118,30,54]), deep=m([84,18,40],[42,16,30],[88,22,42]), pot=m([222,112,70],[118,64,52],[212,110,70]), wood=m([148,132,114],[58,56,62],[120,102,84]), hoop=m([92,66,52],[34,30,36]), leaf=m([84,116,70],[28,46,42]);
+    // the low roof, the white eave that stands out over the wall, and the gutter
+    P.shape(g,P.roof(C,[82,82,90],[14,20,31]),[-54,-50,-44,-60,44,-60,54,-50]); P.box(g,white,-55,-51.6,110,4.4); P.box(g,shade,-53,-47.4,106,1.9);
+    P.box(g,brick,-48,-45.6,96,45.6); if(w>60){ P.courses(g,joint,-48,-45.6,96,45.6,2.5,true); g.fillStyle=m([206,150,124],[76,60,66],[186,128,100]); [[-46,-18.2],[-45,-8.2],[24.6,-33.2],[43,-23.2],[41,-10.7],[-46.6,-30.7],[26,-5.7],[44,-38.2]].forEach(([x,y])=>g.fillRect(x,y,3.4,1.7)); }
+    P.box(g,white,-48,-45.6,96,2.6); P.wash(g,C,lit,-48,-44,96,30);
+    // two windows over white panels, and the orange box for the flowers
+    P.box(g,white,-42,-31,64,29); P.glass(g,C,lit,-40.4,-29.6,29,15); P.glass(g,C,lit,-9,-29.6,29,15); if(big){ P.heads(g,C,lit,[[-34,-17.6,1.6],[-22,-17.2,1.5],[-1,-17.6,1.6],[12,-17.4,1.5]]); g.strokeStyle=shade; g.lineWidth=.6; [-39,-8.4].forEach(x=>g.strokeRect(x,-11.6,27.6,7.4)); }
+    if(big&&(isleIn(1125,1231)||isleIn(101,106))){ const p=[]; [[-40.4,-11.4],[-9,20]].forEach(([a,b])=>{ for(let i=0;i<=9;i++) p.push([a+(b-a)*i/9,-28.6+2.4*Math.sin(i/9*Math.PI*2.5)**2]); }); p.forEach(([x,y])=>{ g.fillStyle=`rgba(255,244,206,${.55+.45*C.n})`; g.beginPath(); g.arc(x,y,.62,0,7); g.fill(); }); } // a string of small lights at Christmas
+    P.box(g,m([176,104,82],[60,46,54]),-43,-2.2,66,2.2); P.box(g,pot,-20.6,-15.2,21.4,3.6); if(big) (isleLeafless()?[[-16,-16.2,1.1],[-9,-16.4,1.3],[-3,-16,1]]:[[-18,-16.4,1.9],[-14,-17,2.1],[-9.6,-16.6,2.1],[-5,-17,2.1],[-1.4,-16.4,1.8]]).forEach(([x,y,q],i)=>{ g.fillStyle=leaf; g.beginPath(); g.arc(x,y,q,0,7); g.fill(); if(!isleLeafless()){ g.fillStyle=i%2?m([232,70,84],[126,48,62]):m([250,190,70],[140,110,60]); g.beginPath(); g.arc(x+.4,y-.8,.85,0,7); g.fill(); } });
+    // the white door with its nine small panes
+    P.box(g,white,27.6,-32,14.8,32); P.box(g,shade,28.6,-31,12.8,31); P.box(g,white,29.4,-30.2,11.2,30.2); P.glass(g,C,lit,31.2,-27.6,7.6,11.4); if(big){ P.lines(g,white,.6,[33.7,-27.6,33.7,-16.2,36.3,-27.6,36.3,-16.2,31.2,-23.8,38.8,-23.8,31.2,-20,38.8,-20]); g.fillStyle=m([150,140,110],[90,88,84]); g.fillRect(30.2,-14.4,1,1.4); }
+    // the wine-red awning, its name in white
+    P.shape(g,deep,[-44,-45,-47.4,-31.4,-47.4,-27.6,-43,-31]); P.shape(g,deep,[24,-45,27.4,-31.4,27.4,-27.6,23,-31]); P.shape(g,wine,[-43.6,-45.4,23.6,-45.4,27.4,-31.4,27.4,-29.2,-47.4,-29.2,-47.4,-31.4]); if(w>60) P.lines(g,deep,.45,[-22,-45.4,-23.2,-31.4,2,-45.4,3.2,-31.4,-47.4,-31.4,27.4,-31.4]);
+    if(big) P.words(g,w>60?'La Hacienda Mexican Grill':'La Hacienda',-10,-34.6,w>60?7:11,m([255,253,248],[176,170,172],[255,240,212]),'italic 700',68); else P.box(g,white,-32,-37,44,3.2);
+    // the downpipe at the corner, and the half barrel with its little evergreen
+    if(big){ P.box(g,white,-47.4,-47,2,45.4); P.shape(g,white,[-47.4,-3,-45.4,-3,-49.6,.2,-51.6,.2]); P.shape(g,leaf,[24.8,-17.6,27.6,-8.4,22,-8.4]); P.shape(g,wood,[18.8,-8.8,30.8,-8.8,29.4,0,20.2,0]); P.lines(g,hoop,1.1,[18.9,-7,30.6,-7,19.8,-2.6,29.8,-2.6]); } },{hang:[-47,-49.6,47,-49.6],tall:10,top:60,from:'photos of the house'}),
   // Cruust, Sag Harbor. Drawn after the picture on its page on docktalk.chat.
   'Cruust':Object.assign((g,C,lit,w=100)=>{ const P=ISLE_PART, m=(a,b,c)=>P.mix(C,a,b,lit,c), big=w>=27, brick=m([164,92,74],[56,44,52]), joint=m([198,150,130],[72,58,64]), roof=P.roof(C,[112,94,86],[24,26,34]), band=m([236,234,222],[66,76,94],[126,116,98]), frame=m([52,46,46],[14,18,28]), gold=m([232,206,138],[116,106,82],[250,216,136]), red=m([176,48,44],[96,40,44],[178,46,40]);
     P.shape(g,roof,[-51,-42,-46,-70,46,-70,51,-42]); if(w>60){ const p=[]; for(let i=1;i<9;i++){ const y=-42-i*3.1, k=51-i*.56; p.push(-k,y,k,y); } P.lines(g,m([134,114,104],[34,36,46]),.5,p); }
