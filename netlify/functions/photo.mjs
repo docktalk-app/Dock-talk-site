@@ -23,8 +23,12 @@ export default async (req) => {
   let path = "";
   try { path = decodeURIComponent(new URL(req.url).pathname.replace(/^\/photo\//, "")); } catch (_) { /* not an address */ }
   if (!PATH.test(path) || /\/\.+$/.test(path)) return none(404, DAY);
+  const from = STORE + path.split("/").map(encodeURIComponent).join("/");
+  // The storage has a kept copy of its own and hands a deleted photo out of it for up to a day. So first the question whether the photo is still there, past that copy (?n=); it costs no picture.
+  const there = await fetch(`${from}?n=${Date.now()}`, { method: "HEAD", signal: AbortSignal.timeout(4000) }).catch(() => null);
+  if (there && (there.status === 400 || there.status === 404)) return none(404, 300, path);
   let r;
-  try { r = await fetch(STORE + path.split("/").map(encodeURIComponent).join("/"), { signal: AbortSignal.timeout(9000) }); } catch (_) { return none(504, 0); }
+  try { r = await fetch(from, { signal: AbortSignal.timeout(9000) }); } catch (_) { return none(504, 0); }
   const type = (r.headers.get("content-type") || "").split(";")[0].trim();
   if (!r.ok || !PICTURE.test(type)) {
     if (r.body) r.body.cancel().catch(() => {});
