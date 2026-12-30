@@ -1280,7 +1280,7 @@ html[data-theme] body .yw-big{font:600 30px/1.2 'Newsreader',serif!important;let
 .map-fork circle{stroke:var(--lamp);stroke-width:var(--ring,0);}
 .isle{position:fixed;left:0;right:0;top:0;z-index:1;height:var(--sv);overflow:hidden;overflow:clip;background:linear-gradient(#D3E9F1 30%,#67A5CC 30%);}.map-late .isle{background:linear-gradient(#223458 30%,#2A4166 30%);}
 #screenDiner.active{animation:none;}
-.on-map:not(.list-up) .nav{pointer-events:none;}.on-map:not(.list-up) .nav>*{pointer-events:auto;}.on-map .nav{position:fixed;left:0;right:0;transition:background-color .25s;}.on-map .nav .wordmark{transition:color .25s;}
+.on-map:not(.list-up) .nav{pointer-events:none;}.on-map:not(.list-up) .nav>*{pointer-events:auto;}.on-map .nav{position:fixed;left:0;right:0;}.on-map.isle-on .nav{transition:background-color .25s;}.on-map.isle-on .nav .wordmark{transition:color .25s;}
 .on-map:not(.list-up) .nav{background:none!important;border-color:transparent!important;}.on-map:not(.list-up) .nav #navBack{display:none;}.on-map:not(.list-up) .nav .wordmark{margin:0 auto 0 0;}
 .on-map:not(.list-up).isle-dark .nav .wordmark{color:#fff;}.on-map:not(.list-up).isle-dark .nav .wordmark em{color:#FF6A5C;}
 html[data-theme].on-map:not(.list-up).isle-dark .nav :is(select.lang-select,button.nav-login){-webkit-appearance:none;appearance:none;background:rgba(18,27,42,.72)!important;color:#fff!important;border-color:rgba(255,255,255,.28)!important;}.on-map .nav .lang-select option{color:#141414;}
@@ -2628,13 +2628,13 @@ function buildSample(){
 }
 async function loadIntroSample(forRegion){
   if(!sbReady()){ ['introMos','introStats'].forEach(id=>{ document.getElementById(id).innerHTML=''; }); return; }
-  let rows=[];
+  let rows=[], text='';
   try{
     const {data,error} = await sb.from('recurring_deals')
-      .select(DEAL+',restaurants!inner(id,name,town,region,status,hours_json)')
+      .select(`${DEAL},restaurants!inner(${R_CARD})`)
       .eq('restaurants.status','approved')
       .eq('restaurants.region',forRegion).order('id'); // in the list's own order: of two that start together, both pick the same one as the very next
-    if(!error && data){ data.forEach(x=>{ x._hours=x.restaurants&&x.restaurants.hours_json; }); rows=data; }
+    if(!error && data){ text=JSON.stringify(data); data.forEach(x=>{ x._hours=x.restaurants&&x.restaurants.hours_json; }); rows=data; }
   }catch(e){ console.error(e); }
   if(forRegion!==region) return; // region changed while this was in flight — stale, ignore
 
@@ -2648,15 +2648,15 @@ async function loadIntroSample(forRegion){
   const finalPool = mapped.length ? mapped : [staticSampleAsDeal(forRegion)];
   introSampleCache[forRegion]=finalPool;
   startIntroSampleRotation(finalPool);
-  loadIntroHook(forRegion, rows);
+  loadIntroHook(forRegion, rows, text);
 }
 let introDraw=null; // the photos and the counts on the opening page, once more in another language
-async function loadIntroHook(forRegion, rows){
+async function loadIntroHook(forRegion, rows, text){
   const mos=document.getElementById('introMos'), stats=document.getElementById('introStats');
   if(!mos||!stats||!sbReady()) return;
   try{
-    const [{data},{data:sp}] = await Promise.all([sb.from('restaurants').select('id,name,town,photos,off_season').eq('status','approved').eq('region',forRegion),
-      sb.from('specials').select(SPECIAL+',restaurants!inner(status,region)').eq('restaurants.status','approved').eq('restaurants.region',forRegion).order('created_at',{ascending:false})]);
+    const [{data},{data:sp,error:spLost}] = await Promise.all([sb.from('restaurants').select('id,name,town,photos,off_season').eq('status','approved').eq('region',forRegion),
+      sb.from('specials').select(`${SPECIAL},restaurants!inner(${R_CARD})`).eq('restaurants.status','approved').eq('restaurants.region',forRegion).order('created_at',{ascending:false})]);
     if(forRegion!==region) return;
     const rs=data||[];
     const pics=rs.filter(r=>r.photos&&r.photos.length).map(r=>r.photos[r.photos.length>=4?1:0]);
@@ -2682,6 +2682,9 @@ async function loadIntroHook(forRegion, rows){
     const towns=new Set(rs.map(r=>r.town).filter(Boolean)).size;
     stats.innerHTML = rs.length ? [live?`<span><b>${live}</b> ${esc(t('introLive'))}</span>`:'', `<span><b>${rs.length}</b> ${esc(t('introRest'))}</span>`, towns>1?`<span><b>${towns}</b> ${esc(t('introTowns'))}</span>`:''].join('') : ''; };
     introDraw();
+    // The map behind this page is drawn from these very deals: they stay, and its file comes while somebody still looks here. "Browse" then opens at once and asks for news as ever.
+    if(!feedRows&&!feedAsk&&text&&sp&&!spLost) feedRows={region:forRegion,text:`[${JSON.stringify(sp)},${text}]`,sp,rd:rows};
+    setTimeout(()=>{ if(document.getElementById('screenIntro').classList.contains('active')&&!navigator.connection?.saveData) mapAsk(); },700);
   }catch(e){ console.error(e); introDraw=null; mos.innerHTML=stats.innerHTML=''; }
 }
 
@@ -3298,7 +3301,7 @@ async function loadFeed(arriving){
   const el=document.getElementById('feed');
   if(!sbReady()){ el.innerHTML=`<div class="empty-feed"><div class="ef-title">${t('loadError')}</div></div>`; return; }
   if(feedRows && feedRows.region!==region) feedRows=null;
-  if(!feedRows){ el.innerHTML=`<div class="empty-feed"><div class="ef-sub">…</div></div>`; feedLost=feedSlow=false; listLook(); updateOfflineBar(); }
+  if(!feedRows||!feedShown){ el.innerHTML=`<div class="empty-feed"><div class="ef-sub">…</div></div>`; feedLost=feedSlow=false; listLook(); updateOfflineBar(); if(feedRows) requestAnimationFrame(()=>setTimeout(()=>{ if(feedRows&&!feedShown) drawFeed(); })); } // the deals of the opening page: first the new page stands, then they do
   else if(arriving && feedShown===feedLook()){ if(Date.now()-feedDrawnAt>60000) setTimeout(()=>{ if(feedRows && el.closest('.active')) drawFeed(); },260); } // the page slides in first, then its minutes catch up
   else drawFeed();
   feedAskedAt=Date.now();
@@ -6900,10 +6903,10 @@ function listRest(){ // the page has come to rest and no finger is on it
 function listWait(){ clearTimeout(listIdle); listIdle=setTimeout(listRest,140); }
 function listLook(){ // the tab's words, and the bar on top once the list has come up to it
   const R=document.documentElement, on=listHere(), y=on?scrollY:0, Y=on?listTop():1, part=on&&!listBeside()&&(listUp||y>Y*.5), tab=document.getElementById('listTab'), w=part?t('tnMap'):tonightTab(); R.classList.toggle('list-part',part); R.classList.toggle('list-up',on&&y>Y+18); R.classList.toggle('list-shut',on&&!listBeside()&&!listUp&&y<6); if(listDue&&!R.classList.contains('list-shut')) tonightFrom(tonight.at,tonight.on,tonight.town,true);
-  if(tab.firstElementChild.textContent!==w) tab.firstElementChild.textContent=w; tab.setAttribute('aria-expanded',part); tab.setAttribute('aria-label',part?w:!feedRows?(feedLost?t('loadError')+' '+w:t('checking')):tonight.at||selSlots.size||showFavoritesOnly?tonightSays():w);
+  if(tab.firstElementChild.textContent!==w) tab.firstElementChild.textContent=w; tab.setAttribute('aria-expanded',part); tab.setAttribute('aria-label',part?w:!feedRows||!feedShown?(feedLost?t('loadError')+' '+w:t('checking')):tonight.at||selSlots.size||showFavoritesOnly?tonightSays():w);
 }
 function tonightTab(){ // what is on, or when it starts again; nothing before the deals are here
-  if(!feedRows) return feedLost?t('acctAgain'):feedSlow?t('tnSlow'):'…';
+  if(!feedRows||!feedShown) return feedLost?t('acctAgain'):feedSlow?t('tnSlow'):'…';
   if(selSlots.size||showFavoritesOnly) return [...(showFavoritesOnly?['\u2665\uFE0E']:[]),...[...selSlots].map(i=>t('slots')[i])].join(', ')+' \u00b7 '+(tonight.at?tonight.on:feedCache).length; // a filter is on: the tab says so, short
   const n=(tonight.at?tonight.on:feedCache).length; if((n||tonight.at)&&!(tonight.at&&isleVeiled())) return t(n?n===1?'tnTab1':'tnTab':'tnTab0').replace('{n}',n); // of every town, whichever one the map stands at
   const next=!tonight.at&&tmUpcomingCache[0]; return next?t('tnNext').replace('{t}',tnShort(formatTime12(hhmmOf(new LIDate(next.startMs))))):tonightSays();
@@ -6920,7 +6923,7 @@ let mapAsked=null, mapGoal='', mapDrawn=mapComes, mapScreen=mapComes;
 function mapComes(){ if(document.getElementById('screenDiner').classList.contains('active')) mapAsk(); } // the map is the page: it is on its way while the deals are asked for, and starts when both are here
 function mapAsk(){
   if(!mapAsked) mapAsked=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='/map.js'; s.onload=ok; s.onerror=no; document.head.append(s); });
-  mapAsked.then(()=>{ if(feedRows) window.isleStart(); },()=>{ mapAsked=null; }); // here before the list (a house was wanted): it starts once the deals stand
+  mapAsked.then(()=>{ if(feedRows&&feedShown) window.isleStart(); },()=>{ mapAsked=null; }); // here before the list (a house was wanted): it starts once the deals stand
 }
 document.getElementById('isle').classList.toggle('light',!mapLate()); document.documentElement.classList.toggle('isle-dark',mapLate());
 function mapAgain(){ if(!window.isleStart) mapAsk(); }
