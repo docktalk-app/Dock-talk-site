@@ -24,7 +24,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <style>/* An iPhone zooms the whole page in when somebody types into a field with letters under 16px, and stays zoomed. So on iPhones only, typed fields have 16. Menus and times don't zoom. Two quick taps on an arrow zoomed in as well; two fingers still do. An iPhone also adds a time field's edges to its width, so it stood out past its card. */
 @supports (-webkit-touch-callout:none){html{touch-action:manipulation;}html[data-theme] input:not([type=checkbox]):not([type=range]):not([type=file]):not([type=time]),html[data-theme] textarea{font-size:16px;}html[data-theme] .field input[type=time]{-webkit-appearance:none;appearance:none;min-height:51px;}}</style>
-<script>try{var __m=localStorage.getItem("dt_theme")||"light";document.documentElement.setAttribute("data-theme",__m);}catch(e){document.documentElement.setAttribute("data-theme","light");}try{if(/^\/d\//.test(location.pathname)||!/type=recovery|error=/.test(location.hash)&&Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)))document.documentElement.classList.add("knows");}catch(e){}</script>
+<script>try{var __m=localStorage.getItem("dt_theme")||"light";document.documentElement.setAttribute("data-theme",__m);}catch(e){document.documentElement.setAttribute("data-theme","light");}try{if(/^\/d\//.test(location.pathname)||!/type=recovery|error=/.test(location.hash)&&Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)))document.documentElement.classList.add("knows");var __p=JSON.parse(sessionStorage.getItem("dt_place")||localStorage.getItem("dt_place")||"null");if(__p&&Date.now()-__p.at<18e5&&/^\/?(index\.html)?$/.test(location.pathname)&&!/[?&](join|confirm)=/.test(location.search)&&location.hash.length<2)document.documentElement.classList.add("knows");}catch(e){}</script>
 <script>
 const SUPABASE_URL = "https://zqosmuwittjelbeggqdy.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_1FAmfdbXyyYgJjBXoO1RIw_YDIvzGSb";
@@ -1159,7 +1159,7 @@ html[data-theme] .deal-card .deal-meta{color:#B8BDC5}
 html[data-theme] .rd-chip{border-radius:999px!important}
 html[data-theme] .detail-panel{border-radius:20px!important}
 html[data-theme] .photo-row.view-only img{border-radius:16px!important}
-.knows #screenIntro{visibility:hidden;}.intro-acct{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+.knows #screenIntro{visibility:hidden;}.place-wait{display:none;}.knows .place-wait{display:block;position:fixed;left:24px;right:24px;top:38%;text-align:center;font-size:15px;color:var(--muted);}.intro-acct{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
 .intro-acct:has(#introMe:not([hidden])){grid-template-columns:1fr;} .intro-acct:has(#introMe:not([hidden])) button:not(#introMe){display:none;} .intro-acct button{min-height:46px;border-radius:100px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;}
 html[data-theme] .about-link{padding-top:18px}html[data-theme] .about-link a{color:var(--ink)!important;font-family:'Newsreader',serif!important;font-size:20px;font-weight:600;text-decoration:underline!important;text-decoration-color:var(--accent)!important;text-decoration-thickness:3px!important;text-underline-offset:6px!important}
 .intro-legal{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:18px;font-size:11.5px;color:var(--muted);opacity:.8;}
@@ -2845,7 +2845,39 @@ function goScreen(id,push=true){
   if(id==='screenExplore'){loadExplore();}
   if(id==='screenFavorites'){loadFavoritesScreen();}
   if(id==='screenAdmin'&&window.deskShow) deskShow();
-  if(id==='screenDiner'){ listUp=!push&&!!window.history.state?.list; barSize(); } listLook(); updateDeleteCards(); mapScreen(id);
+  if(id==='screenDiner'){ listUp=!push&&!!window.history.state?.list; barSize(); } listLook(); updateDeleteCards(); mapScreen(id); setTimeout(placeKeep,0);
+}
+/* ---- where somebody left off. Phones throw a page away while another app is in front and load it anew: it opens there again, within half an hour and on the same day (a day turns at six in the morning). A link that was opened wins, and Back leads to the front page. It stays on the phone ---- */
+let placeOn=false, placing=0; const placeDay=ms=>{ const n=new LIDate(ms); n.setHours(n.getHours()-6); return n.toLocaleDateString('en-CA'); }, screenNow=()=>document.querySelector('.screen.active')?.id;
+function placeKeep(){
+  if(!placeOn||placing||behind) return; const s=screenNow(), step=document.querySelector('.r-card.step.active')?.id, n=Date.now();
+  const more=s==='screenDiner'&&!dinerPreviewActive?{list:listUp,kind:[...selSlots],fav:showFavoritesOnly}:s==='screenExplore'?{ex:[exploreTown,exploreDeal,exploreOpen]}:s==='screenDetail'&&detailR?{rid:detailR.id}:s==='screenGate'&&GATE_FORMS.includes(step)?{step}:s==='screenDoor'||s==='screenFavorites'?{}:null;
+  try{ more?halfBox().setItem('dt_place',JSON.stringify({at:n,day:placeDay(n),who:savedLogin()||'',s,y:Math.round(scrollY),...more})):halfBox().removeItem('dt_place'); }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) placeKeep(); }); addEventListener('pagehide',placeKeep);
+function placeBack(lost){ // true: it opens there, or is about to; lost() if that comes to nothing
+  placeOn=true; let x=null; try{ x=JSON.parse(halfBox().getItem('dt_place')||'null'); }catch(e){}
+  const n=Date.now(), came=performance.getEntriesByType?.('navigation')[0]?.type, q=location.search;
+  if(!x||behind||n-x.at>18e5||x.day!==placeDay(n)||x.who!==(savedLogin()||'')||screenNow()!=='screenIntro'||!/^\/?(index\.html)?$/.test(location.pathname)||location.hash.length>1||/[?&](join|confirm)=/.test(q)||q&&came==='navigate') return false;
+  const go=s=>{ navStack=['screenIntro']; goScreen(s); };
+  if(x.s==='screenDiner'){ selSlots=new Set((x.kind||[]).filter(k=>SLOT_KEYS.includes(k))); showFavoritesOnly=!!x.fav&&!!x.who; go(x.s); if(x.list||listBeside()&&x.y) placeY(x.y,()=>feedRows&&feedShown,()=>{ if(!listBeside()&&!listUp){ listUp=true; listEntry(true); } }); }
+  else if(x.s==='screenExplore'){ [exploreTown,exploreDeal,exploreOpen]=x.ex||['',false,false]; go(x.s); placeY(x.y,()=>exploreData.length); }
+  else if(x.s==='screenGate'&&GATE_FORMS.includes(x.step)&&!x.who){ go(x.s); showStep(x.step); placeY(x.y,()=>true); }
+  else if(x.s==='screenDoor'){ navStack=['screenIntro']; openDoor(); }
+  else if(x.s==='screenFavorites'){ go(x.s); placeY(x.y,()=>true); }
+  else if(x.s==='screenDetail'&&x.rid){
+    const me=placing=n, say=document.createElement('p'), end=()=>{ if(placing!==me) return; placing=0; if(screenNow()==='screenIntro') lost(); }; setTimeout(end,9000);
+    say.className='place-wait'; say.setAttribute('role','status'); document.body.append(say); setTimeout(()=>{ if(placing===me) say.textContent=t('tnSlow'); },900); // seen only while the page is empty (.knows); the logo leads to the list meanwhile
+    detailAsk(x.rid).then(async([{data,error}])=>{ if(placing!==me) return; if(error||!data||data.status&&data.status!=='approved'||screenNow()!=='screenIntro') return end(); trk.open=String(x.rid); navStack=['screenIntro']; await openDetail(x.rid); placing=0; placeKeep(); placeY(x.y,()=>screenNow()==='screenDetail'); },end);
+  } else return false;
+  return true;
+}
+function placeY(y,ready,first){ // down to where they were, once that much of the page is there; a finger on the page calls it off
+  const s=screenNow(), t0=Date.now(), to=top=>{ upUntil=performance.now()+400; window.scrollTo({top,behavior:'instant'}); }; let off=false; const stop=()=>{ off=true; }; ['pointerdown','touchstart','wheel','keydown'].forEach(k=>addEventListener(k,stop,{once:true,passive:true}));
+  const look=()=>{ if(off||Date.now()-t0>8000||screenNow()!==s) return; if(!ready()) return setTimeout(look,90);
+    if(first){ first(); first=null; if(!listBeside()){ to(listTop()); listLook(); y=Math.max(y,listTop()); } } // the list up first: until then the page is only as long as the map
+    const most=document.documentElement.scrollHeight-innerHeight; if(y>most+4&&Date.now()-t0<4000) return setTimeout(look,90); to(Math.min(y,most)); if(s==='screenDiner') listLook(); };
+  look();
 }
 function goHome(){
   // Tapping the docktalk wordmark always lands on the live feed, from any screen.
@@ -4726,7 +4758,7 @@ async function handleSession(session){
   if(!owned || still?.user.id!==uid || (!admin && !owned.data.length)){ authRouted=false; routedUid=null; accountMissing(true); return; }
   accountMissing(false);
   // Somebody who has begun to read meanwhile stays there; the button at the top leads to their own page.
-  const from=document.querySelector('.screen.active')?.id, reading=cameBack||atJoin()||from!=='screenIntro'&&from!=='screenGate';
+  const from=document.querySelector('.screen.active')?.id, reading=!!placing||cameBack||atJoin()||from!=='screenIntro'&&from!=='screenGate';
   ownerRestaurants = owned.data; try{ localStorage.setItem('dt_home',ownerRestaurants.length?'owner':admin.data?'admin':'diner'); }catch(e){} // where the next start leads
   ownerEmail = email;
   if(ownerRestaurants.length) trackEvent('auth_session',{meta:{role:'owner'}});
@@ -4754,7 +4786,7 @@ async function handleSession(session){
   gwEnter();
   const active=document.querySelector('.screen.active')?.id;
   // Returning diner with a saved login: skip the intro and go straight to the feed.
-  if(!cameBack&&!atJoin()&&(active==='screenGate'||active==='screenIntro')){ navStack=['screenIntro']; goScreen('screenDiner'); }
+  if(!placing&&!cameBack&&!atJoin()&&(active==='screenGate'||active==='screenIntro')){ navStack=['screenIntro']; goScreen('screenDiner'); }
   else if(active==='screenDiner'){ buildFilters(); loadFeed(); }
   else if(active==='screenFavorites') loadFavoritesScreen();
   else if(active==='screenDetail'){ detailLater(); updateFavBtn(); } // opened before the login was known, from a shared link above all
@@ -7177,7 +7209,7 @@ if(sbReady()){
   // A phone that holds a login opens on the map at once and stays there; the account comes along when it can. Restaurants and the admin have a page
   // of their own, and whoever's login doesn't say yet which it is: for them it waits up to three seconds, then the map stands, with the way to their page at the top.
   if(saved&&!isPasswordRecoveryLink){ knows=true; refreshNavLogin(); let home=''; try{ home=localStorage.getItem('dt_home')||''; }catch(e){}
-    const open=()=>{ if(document.documentElement.classList.contains('knows')){ navStack=['screenIntro']; goScreen('screenDiner'); } }; if(home==='diner') open(); else setTimeout(open,3000); } else if(!/^\/d\//.test(location.pathname)) document.documentElement.classList.remove('knows');
+    const open=()=>{ if(document.documentElement.classList.contains('knows')){ navStack=['screenIntro']; goScreen('screenDiner'); } }, again=()=>{ if(home==='diner') return open(); setTimeout(open,3000); if(authRouted){ authRouted=false; routedUid=null; sb.auth.getSession().then(({data})=>handleSession(data.session)); } }; if(!placeBack(again)){ if(home==='diner') open(); else setTimeout(open,3000); } } else { const front=()=>document.documentElement.classList.remove('knows'); if(isPasswordRecoveryLink||!placeBack(front)){ placeOn=true; if(!/^\/d\//.test(location.pathname)) front(); } }
   if(saved&&!isPasswordRecoveryLink) setTimeout(()=>{ if(savedLogin()&&!currentDiner&&!isAdmin&&!ownerRestaurants.length) accountMissing(true); },acctLate());
   if(!isPasswordRecoveryLink) sb.auth.getSession().then(({data})=>{ if(data.session) handleSession(data.session); else if(saved){ if(!savedLogin()&&knows) signedOutHere(); accountMissing(true,!savedLogin()); } });
   // Supabase silently refreshes the login token in the background (and also
