@@ -15,7 +15,7 @@ export default async (request) => {
       .replace(/(<meta property="og:title" content=")[^"]*/, (_, a) => a + esc(`${name}, lights on.`))
       .replace(/<title>[^<]*/, () => `<title>docktalk. ${esc(name)}`);
   }
-  return new Response(html, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate", "x-robots-tag": "noindex, nofollow" } });
+  return new Response(html, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate", "x-robots-tag": "noindex, nofollow", "content-security-policy": "frame-ancestors 'self'" } });
 };
 
 export const config = { path: "/hello/*", onError: "bypass" };

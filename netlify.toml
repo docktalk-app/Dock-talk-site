@@ -1,3 +1,9 @@
 # Lets Netlify make phone-size copies of the restaurants' photos (see photoAt in index.html).
 [images]
   remote_images = ['https://zqosmuwittjelbeggqdy\.supabase\.co/storage/v1/object/public/.*']
+
+# docktalk shows inside its own pages only (the welcome page opens it unseen for signing up).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors 'self'"
