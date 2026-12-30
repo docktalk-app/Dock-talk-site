@@ -5827,7 +5827,11 @@ function parseMenuText(text){
   // heading, every other line is an item (price optional). Nothing is ever
   // dropped: text that can't be placed under a heading goes under "Menu".
   const menu = {};
+  const kept = new Set(normalizeMenus(currentRestaurant&&currentRestaurant.menu).flatMap(m=>Object.values(m.items).flat()));
   const norm = l => {
+    if(kept.has(l)) return l; // a line nobody touched stays as it stands
+    const at = l.lastIndexOf(' — '); // the long dash stands before the price; "Fri – Sun only" is part of the name
+    if(at>0) return l.slice(0,at).replace(/\s+—\s+/g,' – ')+l.slice(at);
     let line = l.replace(/\s+[-–—]\s+/g, ' — ');
     if(!line.includes(' — ')){
       const m = line.match(/^(.*?)\s+(\$?\d+(?:\.\d{1,2})?)$/);
