@@ -5799,12 +5799,25 @@ async function delRecurringDeal(id){
 function menuToText(menu){
   return Object.entries(menu||{}).map(([cat,items])=>[cat, ...(items||[])].join('\n')).join('\n\n');
 }
+const priced = l => l.includes(' — ') || /\s\$?\d+(?:\.\d{1,2})?$/.test(l);
+// What the scanner read, as the box wants it: an empty line before a heading, its items right below. A short line without a price counts as a heading when prices follow it and it stands apart or in capitals; "Served with fries" doesn't.
+const headLike = l => !priced(l) && l.length<=40 && l.split(/\s+/).length<=5 && /^[\p{Lu}\d]/u.test(l) && !/,|[.;]$|^(with|served|add|choice|choose|includes|all)\b/i.test(l);
+// Rows as they stand on the page: an empty line goes before one that looks like a heading and is set bigger or further down than the rest.
+function spaced(rows){
+  const mid=a=>a.sort((x,y)=>x-y)[a.length>>1]||0, size=mid(rows.map(r=>r.h)), step=mid(rows.slice(1).map((r,i)=>r.y-rows[i].y));
+  return rows.map((r,i)=>(i && headLike(r.l) && (r.h>size*1.15 || r.y-rows[i-1].y>step*1.3) ? '\n' : '')+r.l).filter(Boolean).join('\n');
+}
+const photoText = d => (d.lines&&d.lines.length&&d.lines[0].rowAttributes ? spaced(d.lines.map(l=>({y:l.baseline.y0,h:l.rowAttributes.row_height,l:l.text.trim()})).filter(r=>r.l)) : d.text||'').trim();
+function scanTidy(text){
+  const blocks=String(text||'').split(/\n\s*\n/).map(b=>b.split('\n').map(l=>l.trim()).filter(Boolean)).filter(b=>b.length)
+    .flatMap(b=>b.reduce((a,l,i)=>{ if(i && b[i+1] && priced(b[i-1]) && priced(b[i+1]) && headLike(l) && l===l.toUpperCase()) a.push([l]); else a[a.length-1].push(l); return a; },[[]]));
+  return blocks.reduce((a,b)=>{ const last=a[a.length-1]; if(last && last.length===1 && headLike(last[0]) && priced(b[0])) last.push(...b); else a.push([...b]); return a; },[]).map(b=>b.join('\n')).join('\n\n');
+}
 function parseMenuText(text){
   // Blocks are separated by blank lines. A block's first line is the category
   // heading, every other line is an item (price optional). Nothing is ever
   // dropped: text that can't be placed under a heading goes under "Menu".
   const menu = {};
-  const priced = l => l.includes(' — ') || /\s\$?\d+(?:\.\d{1,2})?$/.test(l);
   const norm = l => {
     let line = l.replace(/\s+[-–—]\s+/g, ' — ');
     if(!line.includes(' — ')){
@@ -5963,18 +5976,18 @@ async function pdfToText(file,st){
       if(!it.str||!it.str.trim()) return;
       const y=Math.round(it.transform[5]), x=it.transform[4];
       let row=rows.find(r=>Math.abs(r.y-y)<=3);
-      if(!row){ row={y,parts:[]}; rows.push(row); }
-      row.parts.push({x,s:it.str});
+      if(!row){ row={y,h:0,parts:[]}; rows.push(row); }
+      row.parts.push({x,s:it.str}); row.h=Math.max(row.h,it.height||0);
     });
     rows.sort((a,b)=>b.y-a.y);
-    const text=rows.map(r=>r.parts.sort((a,b)=>a.x-b.x).map(q=>q.s).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean).join('\n');
+    const text=spaced(rows.map(r=>({y:-r.y,h:r.h,l:r.parts.sort((a,b)=>a.x-b.x).map(q=>q.s).join(' ').replace(/\s+/g,' ').trim()})));
     if(text.replace(/\s/g,'').length>=20){ out.push(text); continue; }
     await ensureTesseract();
     const vp=page.getViewport({scale:2});
     const cv=document.createElement('canvas'); cv.width=vp.width; cv.height=vp.height;
     await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
     const {data}=await Tesseract.recognize(cv,'eng');
-    out.push((data.text||'').trim());
+    out.push(photoText(data));
   }
   return out.filter(Boolean).join('\n\n');
 }
@@ -6010,10 +6023,10 @@ async function handleMenuScan(e){
         chunks.push(await pdfToText(files[i],st));
       } else {
         const {data} = await Tesseract.recognize(files[i], 'eng');
-        chunks.push((data.text||'').trim());
+        chunks.push(photoText(data));
       }
     }
-    const combined = chunks.filter(Boolean).join('\n\n');
+    const combined = scanTidy(chunks.filter(Boolean).join('\n\n'));
     const mb = menuBlocks[menuScanTarget] || menuBlocks[0];
     mb.text = (mb.text||'').trim() ? mb.text.trim()+'\n\n'+combined : combined;
     renderMenuBlocks(); draftSoon();
