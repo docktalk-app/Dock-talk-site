@@ -4679,7 +4679,7 @@ function forgetPerson(){
   routeRun++; asking.forEach(stop=>stop.abort()); closeConfirmSheet();
   if(window.deskEnd) deskEnd();
   currentRestaurant=null; currentDiner=null; favoritesSet=new Set(); isAdmin=false; adminMode=false; dinerPreviewActive=false; authRouted=false; routedUid=null; ownerRestaurants=[]; ownerEmail='';
-  mlRows=[]; adminRestaurants=[]; liveItems=[]; adminDealsByRest={}; adminCfSel=new Set(); ['adminRestaurantList','adminLiveBody','anBody','gwAdminBody','adminStays'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=''; });
+  adminRestaurants=[]; liveItems=[]; adminDealsByRest={}; adminCfSel=new Set(); ['adminRestaurantList','adminLiveBody','anBody','gwAdminBody','adminStays'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=''; });
 }
 // One line with one button: the login is there but the account didn't load, or the login has ended by itself.
 let acctOff=0;
