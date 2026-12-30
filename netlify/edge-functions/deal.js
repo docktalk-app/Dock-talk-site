@@ -12,7 +12,7 @@ export default async (request) => {
   // The app itself (served for every /d/ link)
   const pageRes = await fetch(new URL("/index.html", url));
   let html = await pageRes.text();
-  const headers = new Headers({ "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" });
+  const headers = new Headers({ "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate", "content-security-policy": "frame-ancestors 'self'" });
   if (!m) return new Response(html, { status: 200, headers });
 
   let title = "docktalk", desc = "Today's restaurant specials, close to you.";
