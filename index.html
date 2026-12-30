@@ -1529,6 +1529,7 @@ html[data-theme] .intro-mos button>b{font:600 19px/1.08 'Newsreader',serif!impor
 <div class="pv" id="cfSheet" role="dialog" aria-modal="true">
   <div class="pv-grab"></div>
   <div class="pv-scroll" id="cfBody" style="margin-top:2px;"></div>
+  <button type="button" class="rp-open" onclick="closeConfirmSheet()" data-i18n="rpClose"></button>
 </div>
 <div class="pv-scrim" id="pushScrim" onclick="pushAskNo()"></div>
 <div class="pv" id="pushSheet" role="dialog" aria-modal="true">
@@ -4570,6 +4571,7 @@ async function adminCreateRestaurant(){
 }
 /* ══════════ AUTH (Supabase, email+password for both diners and restaurants — magic link reserved for future use) ══════════ */
 function showStep(id){
+  if(/Pending|Welcome/.test(id)) halfGone('gate'); else halfGate();
   signSaid();
   const was=document.querySelector('.r-card.step.active')?.id;
   if(gateTrail){ if(!GATE_FORMS.includes(id)) gateTrail=[]; else if(was!==id && GATE_FORMS.includes(was)) gateTrail.push(was); }
@@ -4836,12 +4838,21 @@ function switchRestaurant(id){
   if(typeof cancelEditSpecial==='function') try{cancelEditSpecial();}catch(e){}
   loadDashboard();
 }
+/* ---- typed into a small form and not sent: this tab knows it for an hour, over Back and a page loaded anew. Never a password. In the app it also outlives the phone closing the app ---- */
+const halfBox=()=>window.Capacitor?.isNativePlatform?.()?localStorage:sessionStorage;
+const halfRead=k=>{ try{ const h=JSON.parse(halfBox().getItem('dt_half_'+k)||'null'); if(h&&Date.now()-h.at<36e5) return h; halfBox().removeItem('dt_half_'+k); }catch(e){} return null; };
+const halfGone=k=>{ try{ halfBox().removeItem('dt_half_'+k); }catch(e){} };
+function halfKeep(k,ids,who){ const v={}; ids.forEach(i=>{ const e=document.getElementById(i); if(e&&e.value.trim()) v[i]=e.value; }); try{ halfBox().setItem('dt_half_'+k,JSON.stringify({at:Date.now(),who:who||'',v})); }catch(e){} }
+const HALF_ADD=['arName','arRegion','arTown','arPhone'], HALF_GATE=['dsName','dsTown','dsEmail','dEmail','lEmail','fpEmail','rsName','rsRegion','rsTown','rsEmail','rsPhone'], addWho=()=>[adminMode?'admin':'',ownerEmail||'',adminMode&&currentRestaurant?currentRestaurant.id:''].join();
+['input','change'].forEach(w=>{ document.getElementById('screenAddRest').addEventListener(w,()=>halfKeep('add',HALF_ADD,addWho())); document.getElementById('screenGate').addEventListener(w,e=>{ if(HALF_GATE.includes(e.target.id)) halfKeep('gate',HALF_GATE); }); });
+function halfGate(){ const h=halfRead('gate'); if(!h) return; const r=h.v.rsRegion, set=i=>{ const e=document.getElementById(i); if(e&&!e.value&&h.v[i]) e.value=h.v[i]; }; if(r&&document.getElementById('rsRegion').value!==r){ document.getElementById('rsRegion').value=r; onSignupRegionChange(); } HALF_GATE.forEach(set); }
 function openAddRestaurant(){
   const rSel=document.getElementById('arRegion');
   rSel.innerHTML=ACTIVE_REGIONS.map(k=>`<option value="${k}">${REGIONS[k].flag} ${REGIONS[k].label.en}</option>`).join('');
   rSel.value=(currentRestaurant&&currentRestaurant.region&&REGIONS[currentRestaurant.region])?currentRestaurant.region:ACTIVE_REGIONS[0];
   onAddRestRegionChange();
   ['arName','arPhone'].forEach(i=>document.getElementById(i).value='');
+  { const h=halfRead('add'), v=h&&h.who===addWho()&&h.v; if(v){ if(v.arRegion&&v.arRegion!==rSel.value){ rSel.value=v.arRegion; onAddRestRegionChange(); } ['arName','arTown','arPhone'].forEach(i=>{ if(v[i]) document.getElementById(i).value=v[i]; }); } }
   const st=document.getElementById('arStatus'); st.textContent=''; st.className='status-msg';
   goScreen('screenAddRest');
 }
@@ -4862,9 +4873,11 @@ async function submitAddRestaurant(){
   if(!sbReady()||!forEmail){ st.textContent=t('loadError'); st.className='status-msg err'; return; }
   st.textContent=t('checking'); st.className='status-msg';
   const asAdmin=adminMode, who=ownerEmail, left=()=>asAdmin!==adminMode || who!==ownerEmail; // signed out meanwhile
-  const {data,error}=await sb.from('restaurants').insert({region:rRegion,name,town,phone:phone||null,email:forEmail,status:adminMode?'approved':'pending'}).select('id');
-  if(error||!data||!data.length){ console.error(error); st.textContent=t('saveBlocked'); st.className='status-msg err'; return; }
-  if(left()) return;
+  const one=['add',forEmail,rRegion,name,town].join();
+  const {data,error}=await sb.from('restaurants').insert({id:oneId(one),region:rRegion,name,town,phone:phone||null,email:forEmail,status:adminMode?'approved':'pending'}).select('id').then(r=>r.error&&r.error.code==='23505'?{data:[{}]}:r);
+  if(!error) delete oneIds[one];
+  if(error||!data||!data.length){ console.error(error); st.textContent=t(error&&!error.code?'dhNot':'saveBlocked'); st.className='status-msg err'; return; }
+  halfGone('add'); if(left()) return;
   const {data:now}=await (asAdmin?allRestaurants():myRestaurants(who));
   if(left()) return;
   if(now){
@@ -5355,7 +5368,7 @@ function dhWeekDraw(){
   else if(!all.length) h+=auto&&auto.over?'':`<p class="dh-p" style="margin-top:0;">${dhT('dhWkNone')}</p>`;
   else if(ask.length) h+=`<div class="dh-m${P.length?' no':''}" style="margin:0 0 10px;">${P.length?dhT(P.length===1?'dhOneOff':'dhSomeOff',{n:P.length}):dhT('dhDue',{day:day(D,CONFIRM_PAUSE_DAYS)})}</div><button type="button" class="btn btn-sunset" ${busy?'disabled':''} onclick="dhYes()">${dhT(busy?'dhSaving':'dhYesAll')}</button>${dhBad.week?`<div class="dh-m no" role="status" style="margin-top:8px;">${dhT('dhNot')}</div>`:''}`;
   else if(F.some(x=>x.confirmed_at)) h+=`<div class="dh-m">${dhT(auto?'autoAsk':'dhAllGood',{day:day(F.filter(x=>x.confirmed_at),CONFIRM_DUE_DAYS)})}</div>`;
-  h+=[...P,...D,...F,...by('off')].map(x=>{ const s=st(x), w=dhWait[x.id]||busy&&ask.includes(x.id); return `<div class="dh-row${s==='off'||s==='paused'?' dh-off':''}${dhDone===String(x.id)?' dh-done':''}"><div class="dh-line" style="justify-content:space-between;"><span style="flex:1 1 60%;"><button type="button" class="dh-a dh-n" onclick="showDashTab('recurring');editRecurringDeal('${x.id}')">${esc(rdLabel(x))}</button><span class="dh-m" style="display:block;margin:0;">${esc(dhWhen(x))}${s==='paused'?auto?'':'. '+dhT('dhPaused'):s==='off'?rests(x)?'':'. '+dhT('dhSwOff'):s==='due'?'. '+dhT('dhPausesOn',{day:day([x],CONFIRM_PAUSE_DAYS)}):''}</span>${auto?runs(x,s):''}</span>${s==='fresh'||rests(x)&&auto.over?'':`<button type="button" class="dh-a" ${w?'disabled':''} onclick="${rests(x)?'autoKeep':'dhYes'}('${x.id}')">${dhT(w?'dhSaving':rests(x)?'autoKeep':s==='off'?'cfTurnOn':'dhYes')}</button>`}</div>${dhBad[x.id]?`<div class="dh-m no" role="status">${dhT('dhNot')}</div>`:dhDone===String(x.id)&&!rests(x)?`<div class="dh-m dh-yes" role="status">${esc(t('profileSaved'))}</div>`:''}</div>`; }).join('');
+  h+=[...P,...D,...F,...by('off')].map(x=>{ const s=st(x), w=dhWait[x.id]||busy&&ask.includes(x.id); return `<div class="dh-row${s==='off'||s==='paused'?' dh-off':''}${dhDone===String(x.id)?' dh-done':''}"><div class="dh-line" style="justify-content:space-between;"><span style="flex:1 1 60%;"><button type="button" class="dh-a dh-n" onclick="showDashTab('recurring');editRecurringDeal('${x.id}')">${esc(rdLabel(x))}</button><span class="dh-m" style="display:block;margin:0;">${esc(dhWhen(x))}${s==='paused'?auto?'':'. '+dhT('dhPaused'):s==='off'?rests(x)?'':'. '+dhT('dhSwOff'):s==='due'?'. '+dhT('dhPausesOn',{day:day([x],CONFIRM_PAUSE_DAYS)}):''}${wkHalf.of[x.id]?'. '+dhT('dhHalf'):''}</span>${auto?runs(x,s):''}</span>${s==='fresh'||rests(x)&&auto.over?'':`<button type="button" class="dh-a" ${w?'disabled':''} onclick="${rests(x)?'autoKeep':'dhYes'}('${x.id}')">${dhT(w?'dhSaving':rests(x)?'autoKeep':s==='off'?'cfTurnOn':'dhYes')}</button>`}</div>${dhBad[x.id]?`<div class="dh-m no" role="status">${dhT('dhNot')}</div>`:dhDone===String(x.id)&&!rests(x)?`<div class="dh-m dh-yes" role="status">${esc(t('profileSaved'))}</div>`:''}</div>`; }).join('');
   if(tn.slots) dhLiveDraw(); el.innerHTML=h+(auto&&(auto.over||auto.kept)?'':`<button type="button" class="dh-a" style="margin-top:6px;" onclick="showDashTab('recurring')">${dhT('dhWkAdd')}</button>`);
 }
 async function dhYes(id,asleep){ // "still on", for one or for all that wait
@@ -5368,7 +5381,7 @@ async function dhYes(id,asleep){ // "still on", for one or for all that wait
 async function dhOff(id,on){ const form=wk, forId=currentRestaurant.id, here=()=>currentRestaurant&&currentRestaurant.id===forId; const {data,error}=await sb.from('recurring_deals').update({enabled:on}).eq('id',id).select('id').then(r=>r,error=>({error})); if(!here()) return; if(wk!==form||dhTab!=='recurring'){ loadRecurringList(); return; } if(error||!data||!data.length){ const s=document.getElementById('wkStatus'); s.textContent=t('dhNot'); s.className='status-msg err'; return; } resetRecurringForm(); await loadRecurringList(); if(here()&&dhTab==='recurring') dhHome(); }
 function rdActsDraw(sure){
   const el=document.getElementById('rdActs'), x=recurringDealsCache.find(x=>String(x.id)===String(editingRecurringId)); if(!el) return; if(!x){ el.innerHTML=''; return; }
-  el.innerHTML=(x.enabled===false?'':`<button type="button" class="dh-a" onclick="dhOff('${x.id}',false)">${dhT('dhTurnOff')}</button>`)+`<button type="button" class="dh-a" onclick="${sure?`dhDelete('${x.id}')`:'rdActsDraw(true)'}">${dhT(sure?'dhSure':'dhDelete')}</button>`;
+  el.innerHTML=(wkHalf.of[x.id]?`<button type="button" class="dh-a" onclick="wkDrop()">${dhT('hqNever')}</button>`:'')+(x.enabled===false?'':`<button type="button" class="dh-a" onclick="dhOff('${x.id}',false)">${dhT('dhTurnOff')}</button>`)+`<button type="button" class="dh-a" onclick="${sure?`dhDelete('${x.id}')`:'rdActsDraw(true)'}">${dhT(sure?'dhSure':'dhDelete')}</button>`;
 }
 async function dhDelete(id){ const form=wk, forId=currentRestaurant.id; await delRecurringDeal(id); if(!currentRestaurant||currentRestaurant.id!==forId||wk!==form||dhTab!=='recurring') return; if(recurringDealsCache.some(x=>String(x.id)===String(id))){ const s=document.getElementById('wkStatus'); s.textContent=t('dhNot'); s.className='status-msg err'; rdActsDraw(); } else dhHome(); }
 /* ---- one deal for every week: the same field, the days, one sentence for the time ---- */
@@ -5377,8 +5390,23 @@ function wkStart(x){
   const has=Array.isArray(currentRestaurant.hours_json)&&currentRestaurant.hours_json.length===7;
   wk=x?{id:x.id,days:new Set(x.days&&x.days.length?x.days:[0,1,2,3,4,5,6]),slots:new Set(slotKeysOf(x)||[]),a:(x.start_time||'').slice(0,5),b:(x.end_time||'').slice(0,5),open:!!(x.all_day||x.start_open),close:!!(x.all_day||x.end_close)}
     :{id:null,days:new Set(),slots:new Set(),a:'17:00',b:has?'':'21:00',open:false,close:has}; wk.own=!!x; wk.time=false; wk.busy=false; if(x) Object.assign(wk,{was:x,had:{days:[...wk.days],slots:[...wk.slots],a:wk.a,b:wk.b,open:wk.open,close:wk.close}});
-  document.getElementById('wkText').value=x?dhJoin(x):''; if(x) wk.had.text=document.getElementById('wkText').value.trim(); document.getElementById('wkStatus').textContent=''; wkSize(); wkMore();
+  document.getElementById('wkText').value=x?dhJoin(x):''; if(x) wk.had.text=document.getElementById('wkText').value.trim(); document.getElementById('wkStatus').textContent=''; wkSize(); wkMore(); if(x&&wkHalf.of[x.id]) wkBack(wkHalf.of[x.id]);
 }
+// A weekly deal half changed: it waits for whoever opens that deal again, with its photo as long as the page lives, over a reload without it
+let wkHalf={rid:null,of:{}}; const wkTimes=['a','b','open','close'];
+function wkTurned(){ // only what was changed, in the groups a save sends
+  const h={}, txt=document.getElementById('wkText').value; if(!wk.had) return null; if(txt.trim()!==wk.had.text) h.txt=txt; if(!sameSet(wk.days,wk.had.days)) h.days=[...wk.days]; if(wk.own&&!sameSet(wk.slots,wk.had.slots)) h.slots=[...wk.slots];
+  if(wkTimes.some(k=>wk[k]!==wk.had[k])) wkTimes.forEach(k=>h[k]=wk[k]); if(pendingRdPhoto) Object.assign(h,{photo:pendingRdPhoto,file:pendingRdPhotoFile}); else if(rdPhotoRemoved) h.bare=true; return Object.keys(h).length?h:null;
+}
+function wkHold(){
+  if(!wk.id||wk.busy||!currentRestaurant||String(editingRecurringId)!==String(wk.id)) return; const had=!!wkHalf.of[wk.id], h=wkTurned();
+  if(h) wkHalf.of[wk.id]=h; else delete wkHalf.of[wk.id]; if(had!==!!h) rdActsDraw();
+}
+function wkBack(h){ // over the deal as it stands now, so what somebody else changed meanwhile stays
+  if(h.days) wk.days=new Set(h.days); if(h.slots) wk.slots=new Set(h.slots); wkTimes.forEach(k=>{ if(k in h) wk[k]=h[k]; }); if('txt' in h) document.getElementById('wkText').value=h.txt;
+  pendingRdPhoto=h.photo||null; pendingRdPhotoFile=h.file||null; rdPhotoRemoved=!!h.bare; renderRdPhotoThumb(); wkSize(); wkMore();
+}
+function wkDrop(){ const id=wk.id; resetRecurringForm(); delete wkHalf.of[id]; document.getElementById('wkText').value=''; draftSoon(); dhHome(); }
 function wkSize(){ const ta=document.getElementById('wkText'); ta.placeholder=t('wkEg'); ta.setAttribute('aria-label',t('wkAsk')); dhTall(ta); }
 function wkSlots(){ // the part of the day follows the time until somebody picks it
   if(wk.own&&wk.slots.size) return wk.slots; if(wk.open&&wk.close) return new Set(['lunch','dinner']); const m=wk.open?12*60:dtMin(wk.a); if(m===null) return wk.slots; return new Set([m<630?'breakfast':m<870?'lunch':m<1020?'happy_hour':'dinner']);
@@ -5435,17 +5463,18 @@ const draftKey=()=>{ const u=savedLogin(); return u&&currentRestaurant?`dt_draft
 const menuTouched=()=>sameJson(menuFromForm())!==menuMine;
 function draftSoon(){ if(!draftOn) return; clearTimeout(draftT); draftT=setTimeout(draftKeep,300); }
 function draftKeep(){
-  clearTimeout(draftT); draftT=0; const k=draftKey(); if(!draftOn||!k||!tn.slots||!infoWas) return;
+  clearTimeout(draftT); draftT=0; wkHold(); const k=draftKey(); if(!draftOn||!k||!tn.slots||!infoWas) return;
   const f=id=>document.getElementById(id).value, d={}, now=infoNow(), week=readHoursFromForm(), days={}, put=(x,txt,photo)=>({...x,slots:[...x.slots],busy:false,txt,bare:!photo});
   now.days.forEach((x,i)=>{ if(x===infoWas.days[i]) return; const w=JSON.parse(infoWas.days[i]); days[i]=Object.fromEntries(Object.entries(week[i]).filter(([k,v])=>(v??null)!==(w[k]??null))); }); // of a day only what was changed, as in a save
   if(f('tnText').trim()) d.tn=put(tn,f('tnText'),pendingPhoto); if(dhDraft) d.next=put(dhDraft.tn,dhDraft.txt);
   if(f('wkText').trim()&&wk.days&&!wk.id) d.wk={...wk,days:[...wk.days],slots:[...wk.slots],busy:false,txt:f('wkText')};
+  const half=Object.entries(wkHalf.of).map(([k,{photo,file,...h}])=>[k,h]).filter(([,h])=>Object.keys(h).length); if(half.length) d.half=Object.fromEntries(half);
   if(now.phone!==infoWas.phone) d.phone=f('dpPhone'); if(now.address!==infoWas.address) d.address=f('dpAddress'); if(now.website!==infoWas.website) d.website=f('dpWebsite'); if(Object.keys(days).length) d.days=days;
   if(menuTouched()) d.menu={blocks:menuBlocks,was:menuWas};
   try{ if(Object.keys(d).length){ localStorage.setItem(k,JSON.stringify({at:Date.now(),...d})); draftMine=true; } else if(draftMine){ localStorage.removeItem(k); draftMine=false; } }catch(e){}
 }
 function draftBack(){
-  draftOn=true; const k=draftKey(), set=(id,v)=>{ document.getElementById(id).value=v; }; let d=null; try{ d=JSON.parse(localStorage.getItem(k)||'null'); }catch(e){} draftMine=!!d;
+  if(wkHalf.rid!==currentRestaurant.id) wkHalf={rid:currentRestaurant.id,of:{}}; draftOn=true; const k=draftKey(), set=(id,v)=>{ document.getElementById(id).value=v; }; let d=null; try{ d=JSON.parse(localStorage.getItem(k)||'null'); }catch(e){} draftMine=!!d;
   if(!d) return doorDeal(); if(Date.now()-d.at>7*864e5){ draftSoon(); return; }
   const up=txt=>{ const [title,text]=dhSplit(txt), all=dhJoin({title,text}); return p=>dhJoin(p)===all; };
   if(draftDay(d.at)===draftDay(Date.now())){
@@ -5457,16 +5486,18 @@ function draftBack(){
     else if(one){ tn=open(one); pendingPhoto=one.edit&&!one.bare?(now||one.was).photo_url||null:null; dhDraft=wait(next); set('tnText',one.txt); } // the photo of a deal that is being changed stays on it
   }
   if(d.wk&&!recurringDealsCache.some(x=>up(d.wk.txt)(x)&&sameSet(x.days&&x.days.length?x.days:[0,1,2,3,4,5,6],d.wk.days))){ wk={...d.wk,days:new Set(d.wk.days),slots:new Set(d.wk.slots)}; set('wkText',d.wk.txt); }
+  for(const [id,h] of Object.entries(d.half||{})) if(!wkHalf.of[id]&&recurringDealsCache.some(x=>String(x.id)===id)) wkHalf.of[id]=h;
   if('phone' in d) set('dpPhone',d.phone); if('address' in d) set('dpAddress',d.address); if('website' in d) set('dpWebsite',d.website); if(d.days) renderHoursEditor(readHoursFromForm().map((x,i)=>({...x,...d.days[i]})));
   if(d.menu){ menuBlocks=d.menu.blocks; menuWas=d.menu.was; if(menuTouched()) renderMenuBlocks(); else loadMenuForm(); }
 }
-function draftsGone(){ clearTimeout(draftT); draftOn=false; try{ Object.keys(localStorage).filter(k=>k.startsWith('dt_draft:')).forEach(k=>localStorage.removeItem(k)); }catch(e){} }
+function draftsGone(){ clearTimeout(draftT); draftOn=false; wkHalf={rid:null,of:{}}; halfGone('add'); halfGone('gate'); try{ Object.keys(localStorage).filter(k=>k.startsWith('dt_draft:')).forEach(k=>localStorage.removeItem(k)); }catch(e){} }
 ['input','change','click'].forEach(w=>document.getElementById('screenDashboard').addEventListener(w,draftSoon)); window.addEventListener('pagehide',()=>{ if(draftT) draftKeep(); });
 /* ---- opening one thing, and back ---- */
 const HQ_UP={recurring:'week',menu:'page',profile:'page',stats:'page'}, hqDeep=x=>x==='home'?0:HQ_UP[x]?2:1;
 function dhHome(){ if(!dhFrom&&window.history.state?.dash) window.history.back(); else showDashTab(dhFrom?'home':HQ_UP[dhTab]||'home'); } // the same way back as the Back button, so none is left over
 let dhFrom=false; // a weekly deal opened from the admin's list: one step back is the list
 function showDashTab(tab,part){
+  wkHold();
   try{ syncAllDayForms(); }catch(e){} try{ updateDeleteCards(); }catch(e){}
   draftSoon(); const was=dhTab, home=tab==='home'; if(was==='home'&&!home) dhY=scrollY; dhTab=tab; dhPart=tab==='profile'?part||'hours':''; if(!home&&tab!=='week') dhDone=null; if(was==='today'&&!home) return; if(!home&&hqAt){ hqLeave(); dhLiveDraw(); } if(tab==='profile') document.getElementById('profileStatus').textContent='';
   if(home&&dhFrom){ dhFrom=false; window.history.replaceState({navDepth:navStack.length},'',location.href); }
@@ -5612,7 +5643,7 @@ async function saveRecurring(){
   }
   const saveRd=(pl)=>editId
     ? sb.from('recurring_deals').update(pl).eq('id', editId).select('id')
-    : sb.from('recurring_deals').insert({ restaurant_id: forId, ...pl, enabled:true }).select('id');
+    : onePut('recurring_deals','rd'+forId,{ restaurant_id: forId, ...pl, enabled:true },true);
   const plc={...payload, confirmed_at:new Date().toISOString(), confirmed_by:cfAsAdmin()?'admin':'owner'};
   let {data:savedRows, error} = await saveRd(plc);
   for(let i=0;i<4&&error;i++){  // columns added by later SQL files may not exist yet: drop what the database doesn't know and retry
@@ -5625,7 +5656,7 @@ async function saveRecurring(){
   }
   if(error){ console.error(error); st.textContent=error.hint==='auto_one'?t('autoOne'):error.hint==='auto_over'?t('autoGone'):t('dhNot')+' ('+(error.message||'error')+')'; st.className='status-msg err'; return; }
   if(!savedRows || !savedRows.length){ st.textContent=t(editId?'dealGone':'notSavedDeal'); st.className='status-msg err'; if(editId&&open()) loadRecurringList(); return; }
-  if(!open()) return;
+  delete wkHalf.of[editId]; draftSoon(); if(!open()) return;
   const wasEditing = !!editId;
   if(wk===form) resetRecurringForm();
   touchActivity(); dhDone=String(savedRows[0].id);
@@ -5654,7 +5685,7 @@ function cancelEditRecurring(){
 }
 function editRecurringDeal(id){
   const rd=recurringDealsCache.find(x=>String(x.id)===String(id)); if(!rd) return;
-  editingRecurringId=id;
+  wkHold(); editingRecurringId=id;
   document.getElementById('rdTitle').value=rd.title||'';
   document.getElementById('rdText').value=rd.text||''; taFit(document.getElementById('rdText'));
   document.getElementById('rdStart').value=rd.start_time||'';
@@ -6198,7 +6229,7 @@ async function saveInfo(){
     if(p.url) continue;
     const path = `${rest.id}/profile-${Date.now()}-${safeFileName(p.file.name)}`;
     const {error:upErr} = await sb.storage.from('specials-photos').upload(path, p.file);
-    if(upErr){ console.error(upErr); return fail('loadError'); }
+    if(upErr){ console.error(upErr); return fail('dhNot'); }
     const {data} = sb.storage.from('specials-photos').getPublicUrl(path);
     p.url = data?.publicUrl||null;
   }
@@ -6213,7 +6244,7 @@ async function saveInfo(){
   } else if(Object.keys(put).length) answer=await sb.from('restaurants').update(put).eq('id', rest.id).select(cols);
   if(answer&&!answer.none){
     const {data:upd,error} = answer;
-    if(error){ console.error(error); return fail('loadError'); }
+    if(error){ console.error(error); return fail('dhNot'); }
     if(!upd || !upd.length) return fail('saveBlocked');
     Object.assign(rest,upd[0]); if(!here()) return; Object.assign(currentRestaurant,upd[0]);
     // The page shows what stands there now; what was typed while this was saving stays typed.
@@ -6248,6 +6279,10 @@ function updatePreview(){
   document.getElementById('pvMeta').innerHTML =
     `<span>${esc(startLabel)}</span>${until?`<span>${esc(until)}</span>`:''}`;
 }
+// A new deal carries its number from the first try on. When only the answer got lost on the way, the second try finds that number taken and puts the words there, so nobody sees the deal twice.
+// Another deal typed meanwhile has other letters and gets its own number, or it would lie over the one that did arrive; a price may change between the two tries.
+const oneIds={}, oneId=k=>{ if(!oneIds[k]||Date.now()-oneIds[k].at>36e5) oneIds[k]={at:Date.now(),id:crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16))}; return oneIds[k].id; };
+async function onePut(table,k,row,back){ k+=((row.title||'')+row.text).replace(/[^\p{L}]/gu,'').toLowerCase(); const id=oneId(k), ask=q=>back?q.select('id'):q; let r=await ask(sb.from(table).insert({id,...row})); if(r.error&&r.error.code==='23505'){ const {restaurant_id,...x}=row; r=await ask(sb.from(table).update(x).eq('id',id)); } if(!r.error) delete oneIds[k]; return r; }
 async function postSpecial(){
   try{ tmRefresh(); }catch(e){}
   const txt=document.getElementById('pText').value.trim();
@@ -6272,7 +6307,7 @@ async function postSpecial(){
   if(keep){ if(keep.text){ delete payload.text; delete payload.title; } else payload.title=ttl||null; if(keep.slots){ delete payload.slot; delete payload.slots; } if(keep.times) ['until','until_time','start_time','created_at'].forEach(k=>delete payload[k]); }
   const saveSp=(pl)=>editId
     ? (Object.keys(pl).length?sb.from('specials').update(pl):sb.from('specials').select('id')).eq('id', editId).select('id')
-    : sb.from('specials').insert({ restaurant_id: forId, photo_url:photoUrl, ...pl });
+    : onePut('specials','sp'+forId,{ restaurant_id: forId, photo_url:photoUrl, ...pl });
   let {data:rows,error} = await saveSp(payload);
   if(error && /slots/i.test(error.message||'')){ const pl2={...payload}; delete pl2.slots; ({data:rows,error} = await saveSp(pl2)); }  // before slots_migration.sql has been run
   if(error){ console.error(error); st.textContent=t('dhNot'); st.className='status-msg err'; return; }
@@ -7157,7 +7192,7 @@ if(sbReady()){
     if(event==='SIGNED_IN' && session && !isPasswordRecoveryLink && !joining) handleSession(session);
     // The login came back after the page couldn't load the account (a phone waking up): now it can.
     if(event==='TOKEN_REFRESHED' && session && !authRouted && !isPasswordRecoveryLink) handleSession(session);
-    if(event==='SIGNED_OUT') signedOutHere();
+    if(event==='SIGNED_IN') halfGone('gate'); if(event==='SIGNED_OUT') signedOutHere();
     // Supabase lands someone here with a temporary session after they click
     // the emailed reset link — show the "set a new password" step instead of
     // routing them into their dashboard right away. (Also shown synchronously
