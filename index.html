@@ -5817,7 +5817,7 @@ const dayWith=(theirs,was,mine)=>{ const d={...theirs}, w=JSON.parse(was); for(c
 async function restaurantNow(id,cols){ const {data,error}=await sb.from('restaurants').select(cols).eq('id',id).then(r=>r,error=>({error})); if(error) console.error(error); return error||!data.length?null:data[0]; }
 // Hours and photos are lists that two open pages can change. The change is made on the list as it stands there and goes in only if it still stands there, else it is made again on the newer one.
 async function restaurantPut(id,make,cols){ let was; for(let n=0;n<5;n++){ const now=await restaurantNow(id,'hours_json,photos'); if(!now) return {error:'no answer'}; const put=make(now), key=sameJson(now); if(!put) return {error:'no hours'}; if(!Object.keys(put).length) return {none:true}; if(key===was) return {data:[]}; was=key;
-  let q=sb.from('restaurants').update(put).eq('id',id); for(const c of ['hours_json','photos']) if(c in put) q=now[c]==null?q.is(c,null):q.eq(c,JSON.stringify(now[c])); const r=await q.select(cols).then(r=>r,error=>({error})); if(r.error||r.data.length) return r; } return {data:[]}; }
+  let q=sb.from('restaurants').update(put).eq('id',id); for(const c of ['hours_json','photos']) if(c in put) q=now[c]==null?q.is(c,null):q.eq(c,JSON.stringify(now[c])); const r=await q.select(cols).then(r=>r,error=>({error})); if(r.error||r.data.length) return r; } return {error:'busy'}; }
 function loadMenuForm(){
   const ms=normalizeMenus(currentRestaurant.menu);
   menuWas=sameJson(currentRestaurant.menu||{}); document.getElementById('menuOther').hidden=true;
