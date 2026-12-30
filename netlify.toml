@@ -1,6 +1,7 @@
 # Lets Netlify make phone-size copies of the restaurants' photos (see photoAt in index.html).
+# The last one is for pages and apps opened before December 31: they still ask the storage itself.
 [images]
-  remote_images = ['https://zqosmuwittjelbeggqdy\.supabase\.co/storage/v1/object/public/.*']
+  remote_images = ['https://www\.docktalk\.chat/photo/.*', 'https://deploy-preview-[0-9]+--docktalksf\.netlify\.app/photo/.*', 'https://zqosmuwittjelbeggqdy\.supabase\.co/storage/v1/object/public/.*']
 
 # docktalk shows inside its own pages only (the welcome page opens it unseen for signing up).
 [[headers]]
