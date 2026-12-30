@@ -514,11 +514,10 @@ function isleName(T,name){
   const N=ISLE_NAMES[name]; if(!N) return void(T.textContent=name); const [a,rim='#fff']=ISLE_TEAMS[name].split(','); T.innerHTML=`<span class="tn" role="img" aria-label="${name}" style="--team:${a};--rim:${rim}">${N()}</span>`;
   const e=T.firstChild; [...e.childNodes].forEach(n=>{ if(n.nodeType===3){ const b=document.createElement('b'); b.textContent=n.nodeValue; n.replaceWith(b); } }); [...e.children].forEach((b,i,l)=>{ b.style.zIndex=l.length-i; const c=['sea','bees'].find(c=>b.classList.contains(c)); if(!c) return; const x=b.querySelector('i')?.textContent||b.textContent, v=b.querySelector('svg'); b.classList.remove(c); b.innerHTML=`<i class="rim">${x}</i><i class="${c}">${x}</i>`; if(v) b.append(v); }); // each letter's rim lies under the one before it
 }
-// The same name on the whole map, small and at rest. A town without a look of its own stands in dark letters. The rim carries every one of them over land, water, sky and snow, at any hour.
-const ISLE_DEEP={Westhampton:'#0E5236','Hampton Bays':'#513B7B',Southampton:'#8F042A','Sag Harbor':'#931015',Montauk:'#970011'}; // a shade deeper than on the road, so that letters or rim stand three to one against any land, water or sky
-// By day dark letters with a white rim. When the land goes dark it turns round: light letters in the town's color with a thin dark rim, so that the lit windows stay the brightest thing on the map.
-const ISLE_NIGHT={Westhampton:'#45D48C',Riverhead:'#90B7FF','Hampton Bays':'#C6A7FE',Southampton:'#FD9EBF','Sag Harbor':'#FEA19B','East Hampton':'#EBACAC',Montauk:'#FEAC81',Bridgehampton:'#F3CA10'};
-const isleNamed=x=>{ const wear=(e,day,rim)=>{ e.style.cssText=`--day:${day};--edge:${rim};--night:${ISLE_NIGHT[x]||'#E4EAF0'}`; return e; }, e=document.createElement('span'); if(!ISLE_NAMES[x]){ e.innerHTML=`<span class="tn">${esc(x)}</span>`; wear(e.firstChild,'#22303C','#fff'); return e.innerHTML; } isleName(e,x); const n=e.firstChild, [day,rim='#fff']=ISLE_TEAMS[x].split(','); n.removeAttribute('role'); wear(n,ISLE_DEEP[x]||day,rim); if(x==='East Hampton') e.querySelector('.pound').textContent='H'; if(x==='Hampton Bays') e.querySelector('.own').textContent='t'; e.querySelectorAll('i.bees').forEach(i=>{ const b=i.parentNode, v=b.querySelector('svg'); b.textContent=i.textContent; if(v) b.append(v); }); /* one drawing for each name; its net, the rake and Bridgehampton's stripes are too fine for this size */ return e.innerHTML.replace(/<defs>.*?<\/defs>|<path class="beam"[^>]*>(<\/path>)?/g,''); };
+// The same name on the whole map, in small slim letters: there the lit windows and the red dots speak, and the names only say where one is.
+// Each keeps the color it has on the road, softened, dark over the land by day and pale once the land goes dark; under the mouse it shows in full. [by day, at night, in full by day, in full at night]
+const ISLE_SOFT={Westhampton:['#134A38','#85DBB5','#0E5236','#45D48C'],Riverhead:['#233A82','#B0CAF8','#233E99','#90B7FF'],'Hampton Bays':['#45386B','#D0C1F7','#513B7B','#C6A7FE'],Southampton:['#740F2E','#F0BCD3','#8F042A','#FD9EBF'],'Sag Harbor':['#77181F','#F0BEBE','#931015','#FEA19B'],'East Hampton':['#641416','#E5C4C8','#7A0A0A','#EBACAC'],Montauk:['#7A0C1C','#F0C4AF','#970011','#FEAC81'],Bridgehampton:['#594A0F','#EAD56D','#6B5200','#F3CA10']};
+const isleNamed=x=>{ const [day,night,full,lit]=ISLE_SOFT[x]||['#2C3A46','#D3DBE4','#141414','#fff']; return `<span class="tn" style="--day:${day};--night:${night};--full:${full};--lit:${lit}">${esc(x)}</span>`; };
 const isleSoon=town=>isleAllDay.reduce((a,d)=>d.from>isle.t.from&&(!town||roadTown(d.town)===town)&&(!a||d.from<a)?d.from:a,0); // nothing is on yet, but something comes: when. Only what this visitor may read
 function isleWords(){ // the hour, and how many deals are on
   isleKnob();   const c=isle.at.trim(), now=!!isle.t.nudge||isle.t.shown<=isle.t.from, clock=tmClock(now?isle.t.from:isle.t.shown), day=now?t('isleNow'):isleDay(isle.t.shown);
@@ -539,7 +538,7 @@ const isleShy=()=>{ isle.dots=isle.dots.filter(q=>!isle.shy.includes(q.m.id)||vo
 function islePlace(c=isleHome()){
   const key=isle.W+'/'+isle.full+Object.values(isle.labels).map(l=>l.w).join(); if(isle.laid===key) return isleShy(); isle.laid=key;
   let L=Object.entries(isle.labels).map(([x,l])=>({x,l,p:isleSee(c,...ISLE_TOWNS[x].at),own:[]})).filter(o=>o.p&&(isle.full>300&&isle.W>=350||isle.row[o.x]||isle.full>300&&o.x==='Montauk')); // where it's low or very narrow, only towns with a place have their name, and Montauk at the end
-  const tall=isle.W<isle.full*1.25, big=!tall&&isle.W>=900, high=isle.big?Math.round(document.getElementById('isleProbe').offsetHeight*.78):isle.W>=700?19:isle.W<350?16:18, over=(a,b)=>a[2]<=b[0]||b[2]<=a[0]||a[3]<=b[1]||b[3]<=a[1]?0:(Math.min(a[2],b[2])-Math.max(a[0],b[0]))*(Math.min(a[3],b[3])-Math.max(a[1],b[1])); // boxes: left, top, right, bottom
+  const tall=isle.W<isle.full*1.25, big=!tall&&isle.W>=900, high=isle.big?Math.round(document.getElementById('isleProbe').offsetHeight*.64):isle.W>=700?16:isle.W<350?14:15, over=(a,b)=>a[2]<=b[0]||b[2]<=a[0]||a[3]<=b[1]||b[3]<=a[1]?0:(Math.min(a[2],b[2])-Math.max(a[0],b[0]))*(Math.min(a[3],b[3])-Math.max(a[1],b[1])); // boxes: left, top, right, bottom
   const z=document.getElementById('isleZoom'), towns=Object.values(ISLE_TOWNS).map(q=>isleSee(c,...q.at)).filter(Boolean), bar=z&&z.offsetWidth?[[z.offsetLeft-4,z.offsetTop,z.offsetLeft+z.offsetWidth+4,z.offsetTop+z.offsetHeight]]:[]; // the handle that zooms
   const away=(x,y)=>Math.sqrt(x*x+y*y), gap=(X,Y,w,p)=>away(Math.max(0,Math.abs(X-p[0])-w/2+14),Y-p[1]), far=(q,p)=>{ const x=q.X-p[0], y=q.Y-p[1]; return Math.abs(y)*(tall?1:y<0?1.5:1.2)+x*x/(tall?150:200); }; // gap: from a town to the nearest letters of a name
   L.forEach(o=>{ const [x,y]=o.p; o.own.push([x-9,y-6,x+9,y+4]); isle.houses.forEach(h=>{ const q=h.town===o.x&&isleSee(c,...h.at); if(q){ const [a,b]=isleLamp(h,q); o.own.push([a-8,b-14,a+8,b+1]); } }); o.w=o.l.w-20; });
@@ -879,7 +878,7 @@ function isleLamps(g,c,C){ // the places on the map: a lamp where a deal is on
   const T=C.n, dots={}; isle.houses.map(o=>[o,isleSee(c,...o.at)]).filter(q=>q[1]).sort((a,b)=>b[1][3]-a[1][3]||b[0].m-a[0].m).forEach(([o,p])=>{ const w=isleMix(8,14+3*T,o.lit), [x,y]=isleLamp(o,p); const h=isleHouse(g,x,y,w,o.kind,o.lit,C,true); if(o.lit>.02) (dots[o.town]=dots[o.town]||[]).push([x,y-h,w,y,o.lit]); });
   Object.values(dots).forEach(L=>{ // one red dot for a town's lit houses, which stand too close here for one each; where a name lies it goes beside them
     const top=Math.min(...L.map(q=>q[1])), up=L.filter(q=>q[1]<top+3), x=up.reduce((a,q)=>a+q[0],0)/up.length, y=L.reduce((a,q)=>a+q[3],0)/L.length-6, l=Math.min(...L.map(q=>q[0]-q[2]/2)), e=Math.max(...L.map(q=>q[0]+q[2]/2)), free=([a,b])=>!(isle.named||[]).some(q=>a+5>q.x&&a-5<q.x+q.w&&Math.abs(b-q.y)<14)&&!(isle.dots||[]).some(({box:q})=>q&&a+5>q[0]&&a-5<q[0]+q[2]&&b+5>q[1]&&b-5<q[1]+q[3]), at=[[x,top-3.4],[e+6.5,y],[l-6.5,y]].find(free)||[x,top-3.4];
-    g.globalAlpha=Math.max(...L.map(q=>q[4])); [['#fff',4.3],['#e8402f',3]].forEach(([c,R])=>{ g.fillStyle=c; g.beginPath(); g.arc(at[0],at[1],R,0,7); g.fill(); }); g.globalAlpha=1; });
+    g.globalAlpha=Math.max(...L.map(q=>q[4])); [[C.n>.5?'rgba(255,255,255,.55)':'#fff',3.6],['#e8402f',2.7]].forEach(([c,R])=>{ g.fillStyle=c; g.beginPath(); g.arc(at[0],at[1],R,0,7); g.fill(); }); g.globalAlpha=1; });
   const q=isleSee(c,...ISLE_END); if(q) ISLE_DRAW.light(g,q[0],q[1],26,C,false);
 }
 // They rise from the horizon, wherever that lies now, to the same place on the screen: over the street as over the whole island
@@ -2045,14 +2044,12 @@ html[data-theme] body .isle-title{font:500 29px/1.05 'Newsreader',serif!importan
 .isle.light .isle-pill,.isle.light .isle-out{background:#fff;color:#141414;}
 .isle-towns{position:absolute;inset:0;z-index:1;list-style:none;margin:0;padding:0;pointer-events:none;overflow:hidden;}
 .isle-towns li{position:absolute;left:0;top:0;}
-.isle-town{pointer-events:auto;display:flex;align-items:center;gap:6px;min-height:var(--gap,36px);padding:0 10px;border:0;background:none;color:#fff;font:600 16px/1.1 'Libre Franklin',sans-serif;white-space:nowrap;cursor:pointer;}
-@media (max-width:349px){.isle-town{font-size:14px;gap:5px;}}
-.isle-town>b{color:var(--team);font-weight:700;font-variant-numeric:tabular-nums;-webkit-text-stroke:.17em var(--rim);paint-order:stroke fill;stroke-linejoin:round;transition:opacity .4s,--team .5s,--rim .5s;--day:#141414;--edge:#fff;--night:#F2EFE8;}
+.isle-town{pointer-events:auto;display:flex;align-items:center;gap:4px;min-height:var(--gap,36px);padding:0 10px;border:0;background:none;color:#fff;font:500 14px/1.1 'Libre Franklin',sans-serif;white-space:nowrap;cursor:pointer;}
+@media (max-width:349px){.isle-town{font-size:13px;}}
+.isle-town>b{color:var(--team);font-size:.8em;font-weight:600;font-variant-numeric:tabular-nums;-webkit-text-stroke:.2em var(--rim);paint-order:stroke fill;stroke-linejoin:round;transition:opacity .4s,--team .5s,--rim .5s;--day:#2C3A46;--night:#D3DBE4;}
 @property --team{syntax:'<color>';inherits:true;initial-value:#141414;}@property --rim{syntax:'<color>';inherits:true;initial-value:#fff;}
-.isle-town .tn,.isle-town>b{--team:var(--day);--rim:var(--edge);}.isle-towns.dusk .isle-town .tn,.isle-towns.dusk .isle-town>b{--team:var(--night);--rim:#0C1722;}.isle-town .tn{transition:--team .5s,--rim .5s;}
-.isle-town .fluke{fill:var(--team);}.isle-towns.dusk .tower{fill:#F4EFE6;stroke:none;}.isle-towns.dusk .band{fill:#D8402F;}.isle-towns.dusk .rib{stroke:#6E6656;}
-.isle-towns.dusk .sea{--w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100' preserveAspectRatio='none'%3E%3Cpath fill='%2393BAFF' d='M0 52C20 52 26 38 46 38C60 38 62 50 74 50C92 50 98 52 120 52V100H0Z'/%3E%3C/svg%3E");}
-html[data-theme] body .isle-town .tn,html[data-theme] body .isle-town .tn *{font-family:'Newsreader',serif!important;font-weight:600!important;animation:none!important;}.isle-town .tn{font-size:1.1em;line-height:1.1;-webkit-text-stroke-width:.15em;}.isle-town .tn .rim{-webkit-text-stroke-width:.15em;}@media (min-width:700px){.isle-town .tn{font-size:1.18em;}}
+.isle-town .tn,.isle-town>b{--team:var(--day);--rim:rgba(255,255,255,.8);}.isle-towns.dusk .isle-town .tn,.isle-towns.dusk .isle-town>b{--team:var(--night);--rim:rgba(12,23,34,.6);}@media (hover:hover){.isle-town:hover .tn{--team:var(--full);}.isle-towns.dusk .isle-town:hover .tn{--team:var(--lit);}}.isle-town .tn{transition:--team .5s,--rim .5s;}
+html[data-theme] body .isle-town .tn{font-family:'Newsreader',serif!important;font-weight:500!important;}.isle-town .tn{font-size:1.04em;line-height:1.1;letter-spacing:.01em;-webkit-text-stroke-width:.14em;}
 .isle-towns li{transition:opacity .4s,visibility .4s;}.isle-town.none>b{display:none;}.isle-town:disabled{cursor:default;pointer-events:none;}
 .isle-town:focus-visible,.isle-pill:focus-visible{outline:3px solid #fff;outline-offset:-3px;border-radius:10px;}
 /* pulling the sun: its own handle in the sky, and the red grip under it */
@@ -2076,14 +2073,14 @@ html[data-theme] body .isle-town .tn,html[data-theme] body .isle-town .tn *{font
 /* one deal, one line of three: small enough that the first one stands whole above the bottom bar */
 .feed-card.isle-here{animation:isleHere 1s ease;}
 @keyframes isleHere{0%,60%{outline:3px solid var(--accent);outline-offset:3px;}100%{outline:3px solid transparent;outline-offset:3px;}}
-@media (min-width:700px){.isle-top{left:32px;right:32px;top:20px;}html[data-theme] body .isle-title{font-size:42px!important;}.isle-town{font-size:17px;}}
+@media (min-width:700px){.isle-top{left:32px;right:32px;top:20px;}html[data-theme] body .isle-title{font-size:42px!important;}.isle-town{font-size:15px;}}
 @media (prefers-reduced-motion:reduce){.isle-hours,.isle-later,.isle-town>b,.isle-town .tn,.feed-card.isle-here{transition:none;animation:none;}}
 /* the row above holds every filter, so the cards follow at once; count and Refresh stand below them */
 #isleProbe{position:absolute;visibility:hidden;font:400 16px/1 'Libre Franklin',sans-serif;}
 /* large letters: everything still fits, because the words that repeat step back */
 html[data-theme] body .isle.big .isle-title{font-size:21px!important;}
 .isle.big .isle-pill{font-size:11px;padding:0 13px;}
-.isle.big .isle-town{font-size:10.5px;}
+.isle.big .isle-town{font-size:8.8px;}
 .isle.big .isle-sub{font-size:9.5px;}
 .isle-on .big~.isle-low .isle-hours{font-size:8px;}
 .isle.big .isle-pill span{display:none;}
@@ -2181,7 +2178,7 @@ html[data-theme] body .isle-title{font-size:15px!important;}.isle-sub{font-size:
 .isle-mark{position:absolute;display:block;padding:0;border:0;background:none;z-index:1;-webkit-tap-highlight-color:transparent;}
 button.isle-mark{cursor:pointer;touch-action:auto;}
 .isle-mark svg{display:block;width:100%;height:100%;overflow:visible;}
-.isle-marks .isle-mark:before{content:"";position:absolute;inset:-34% -16% -26%;background:radial-gradient(closest-side,rgba(255,206,132,.42),rgba(255,206,132,.16) 55%,transparent);opacity:0;transition:opacity .6s;}.isle:not(.light) .isle-marks .isle-mark:not(.bridge,.beacon):before{opacity:1;}.isle-marks svg{position:relative;}
+.isle-marks .isle-mark:before{content:"";position:absolute;inset:-34% -16% -26%;background:radial-gradient(closest-side,rgba(255,206,132,.2),rgba(255,206,132,.07) 55%,transparent);opacity:0;transition:opacity .6s;}.isle:not(.light) .isle-marks .isle-mark:not(.bridge,.beacon):before{opacity:1;}.isle-marks svg{position:relative;}
 .isle:not(.light) .isle-marks .isle-mark:not(.bridge){--m1:#E9EAE4!important;--m2:#AEB4BE!important;--m3:#8A7C6C!important;--m5:#A98C68!important;--m6:#8D96A6!important;--m8:#E08A32!important;--m9:#4A4C54!important;--m-wood:#B98A58!important;}
 .isle-mark .flash{transform-box:view-box;transform-origin:0 -41px;}.isle-mark :is(.trot,.wave,.claw,.spin,.sway,.note){transform-box:fill-box;transform-origin:50% 100%;}.isle-mark .wave{transform-origin:100% 100%;}.isle-mark .claw{transform-origin:0 100%;}.isle-mark .spin{transform-origin:50% 50%;}
 .isle-marks .fine{display:none;}.isle-marks .isle-mark{--m4:rgba(96,108,122,.8)!important;}
