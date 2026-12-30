@@ -4103,8 +4103,9 @@ function menuServingNow(m){
   const mt=menuTimes(m);
   if(!mt.start && !mt.end) return false;
   const n=new LIDate(), cur=n.getHours()*60+n.getMinutes();
-  const st=mt.start?hmMin(mt.start):0, en=mt.end?hmMin(mt.end):1440;
-  return st<=en ? (cur>=st && cur<en) : (cur>=st || cur<en);
+  const st=mt.start?hmMin(mt.start):0, en=mt.end?hmMin(mt.end):1440, h=detailR&&detailR.info&&detailR.info.hours_json, week=weekOf(h)&&hWeek(h);
+  const shut=back=>!!(week&&(week[(n.getDay()+6-back)%7]||{}).closed); // nothing is served on a day they're closed; past midnight it is still the evening before
+  return st<=en ? (cur>=st && cur<en && !shut(0)) : (cur>=st && !shut(0) || cur<en && !shut(1));
 }
 function menuTimeLabel(m){
   if(m.allDay){
