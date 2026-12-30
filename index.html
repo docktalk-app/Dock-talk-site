@@ -5134,7 +5134,7 @@ function hqTurn(d){ const s=hqAt.was%1?.5:1; hqAt.now=Math.max(s,hqAt.now+d*s); 
 const HQ_H='(\\d{1,2})(?:[:.h](\\d\\d))?\\s?(a\\.?m\\.?|p\\.?m\\.?|h|uhr|点)?', HQ_ENDS=[new RegExp('(?:^|[^\\d.:])'+HQ_H+'\\s?(?:-|–|—|to|till?|until|a|à|bis|到|至)\\s?(?:las\\s)?'+HQ_H+'(?=\\s*(?:$|\\n|[.,;!)]|tonight|today|only|daily|esta|hoy|ce soir|heute))','i'),new RegExp("(?:until|till|['’]til|hasta las|jusqu['’]à|bis|到)()()()\\s?"+HQ_H+'(?![\\d.,]*\\d)','i')];
 function hqWordEnd(p){
   const x=dhJoin(p).replace(/\$\s?\d[\d.,]*(?:\s?[-–\/]\s?\$?\d[\d.,]*)?|\d[\d.,]*\s?\$/g,' , '), m=HQ_ENDS.map(r=>r.exec(x)).find(Boolean); if(!m) return ''; let h=+m[4], n=+(m[5]||0); const am=/^a/i.test(m[6]||''), S=slotKeysOf(p), early=S.every(k=>k==='breakfast'||k==='lunch'), morning=!m[1]&&h>6&&S.every(k=>k==='breakfast'); if(h>24||n>59||!h&&!m[5]) return '';
-  if(h<12&&!am&&!morning&&!(m[6]&&/^[hu点]/i.test(m[6]))&&!(early&&m[1]&&+m[1]>6&&+m[1]<h)) h+=12; else if(h===12) h=am||!early&&!/^p/i.test(m[6]||'')&&m[1]&&+m[1]<12?0:12; const end=String(h%24).padStart(2,'0')+':'+String(n).padStart(2,'0'), had=p.until_time?hqDay(p.until_time):1441;
+  if(h<12&&!am&&!morning&&!(m[6]&&/^[hu]/i.test(m[6]))&&!(early&&m[1]&&+m[1]>6&&+m[1]<h)) h+=12; else if(h===12) h=am||!early&&!/^p/i.test(m[6]||'')&&m[1]&&+m[1]<12?0:12; const end=String(h%24).padStart(2,'0')+':'+String(n).padStart(2,'0'), had=p.until_time?hqDay(p.until_time):1441;
   return hqDay(end)>hqNow()&&hqDay(end)<had?end:''; }
 async function hqEndAt(id,end){
   const p=specialsCache.find(x=>String(x.id)===String(id)); if(!p||dhWait[id]||!sbReady()) return; const forId=currentRestaurant.id; dhWait[id]=1; delete dhBad[id]; dhLiveDraw();
