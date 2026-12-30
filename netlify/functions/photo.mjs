@@ -4,10 +4,12 @@
 // as can be; the phone-size copies are made from this one, too (photoAt in index.html), and kept a day. A photo
 // that is deleted there can still show for a few days. Pictures only, and only from that one folder.
 // (Not an edge function: only this kind can share its kept answer between all of Netlify's servers.)
+import { createHash } from "node:crypto";
 const STORE = "https://zqosmuwittjelbeggqdy.supabase.co/storage/v1/object/public/specials-photos/";
 const PATH = /^[0-9a-f-]{36}\/[^/\\\x00-\x1f]{1,200}$/i; // older files have spaces in their names
 const PICTURE = /^image\/(jpeg|png|webp|gif|avif|hei[cf])$/i; // no SVG: it could carry a program
 const DAY = 86400;
+const tagOf = (path) => "photo-" + createHash("sha256").update(path).digest("hex").slice(0, 32); // photo-gone.mjs throws one photo away by this name
 
 const none = (status, keep) => new Response(null, { status, headers: {
   "cache-control": "public, max-age=0, must-revalidate",
@@ -34,6 +36,8 @@ export default async (req) => {
     "content-security-policy": "default-src 'none'; sandbox",
     "cache-control": `public, max-age=${DAY}`,
     "netlify-vary": "query=none", // ?x=1 does not ask the storage again
+    "netlify-cache-tag": tagOf(path),
+    "cache-tag": tagOf(path), // for the small copies, which are made from this answer
     "netlify-cache-id": "restaurant-photos", // a new version of the site doesn't throw it away
     "netlify-cdn-cache-control": `public, durable, max-age=${DAY}`,
   } });
