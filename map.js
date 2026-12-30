@@ -2077,7 +2077,7 @@ function isleBanner(g,house,x,y,w,B,C,near=0,drop=1,t=0,dpr=2,gust=0){
 
 /* ---- to the page and away from it ---- */
 function isleScreen(id){ // the bars come back on every other page
-  const here=id==='screenDiner', half=!!isle.making; if(here&&!isle.open&&feedShown) half?requestAnimationFrame(()=>setTimeout(isleStart)):isleStart(); isleRoot.classList.toggle('isle-on',here&&!!isle.open); if(here&&isle.made){ if(!isleFits()) isleResize(); isleLive(); } if(here&&isle.open&&isle.v===undefined) isleTrail(); if(here) setTimeout(isleRun,0); if(id==='screenIntro') isleBefore();
+  const here=id==='screenDiner', half=!!isle.making; if(here&&!isle.open&&feedShown) half?requestAnimationFrame(()=>setTimeout(isleStart)):isleStart(); isleRoot.classList.toggle('isle-on',here&&!!isle.open); if(here&&isle.made){ if(!isleFits()){ isleResize(); isleAnew(); } isleLive(); } if(here&&isle.open&&isle.v===undefined) isleTrail(); if(here) setTimeout(isleRun,0); if(id==='screenIntro') isleBefore();
 }
 
 /* ---- into the page ---- */

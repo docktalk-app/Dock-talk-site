@@ -37,14 +37,127 @@ let introAsked=null;
 if(!document.documentElement.classList.contains('knows')){
   introAsked=[['recurring_deals',`${DEAL},restaurants!inner(${R_CARD})`,'restaurants.','order','id.asc'],['restaurants','id,name,town,photos,off_season',''],['specials',`${SPECIAL},restaurants!inner(${R_CARD})`,'restaurants.','order','created_at.desc']]
     .map(([from,select,of,...order])=>fetch(`${SUPABASE_URL}/rest/v1/${from}?${new URLSearchParams([['select',select],[of+'status','eq.approved'],[of+'region','eq.us'],...(order.length?[order]:[])])}`,{headers:{apikey:SUPABASE_ANON_KEY}}).then(async r=>r.ok?{data:await r.json()}:{error:r.status}).catch(error=>({error})));
+  fetch((/^https?:$/.test(location.protocol)?'':'https://www.docktalk.chat')+'/opening').then(r=>r.ok?r.json():Promise.reject(r.status)).then(introPhotos).catch(()=>{});
   document.head.append(Object.assign(document.createElement('link'),{rel:'preload',as:'font',type:'font/woff2',crossOrigin:'anonymous',href:'/fonts/newsreader-italic-latin.woff2'})); // the headline's red half: it stands in its own letters from the start
+}
+/* ══════════ LONG ISLAND TIME ══════════ */
+// Deals run on Long Island's clock, whatever the phone in the visitor's hand says.
+// LIDate is an ordinary Date whose year, day, hour and minute are read and set in
+// New York time, summer and winter time included. Use it for anything about when a
+// deal or a kitchen is on. (If Costa Rica comes back, it needs its own zone here.)
+const LI_ZONE='America/New_York', liKnown={};
+const liParts=new Intl.DateTimeFormat('en-US',{timeZone:LI_ZONE,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'});
+function liOffset(ms){ // New York minus UTC at that moment, in ms (asked once per quarter hour, then remembered)
+  const q=Math.floor(ms/900000)*900000; if(isNaN(q)) return 0;
+  if(liKnown[q]===undefined){ const v={}; liParts.formatToParts(q).forEach(x=>{ v[x.type]=+x.value; }); liKnown[q]=Date.UTC(v.year,v.month-1,v.day,v.hour,v.minute)-q; }
+  return liKnown[q];
+}
+function liMoment(wall){ // the moment at which New York's clocks show this time
+  const before=liOffset(wall-86400000), after=liOffset(wall+86400000);
+  for(const o of [before,after]) if(liOffset(wall-o)===o) return wall-o;
+  return wall-before; // 2:30 AM on the night the clocks jump forward: read as 3:30
+}
+class LIDate extends Date{
+  constructor(...a){ if(a.length>1) super(liMoment(Date.UTC(...a))); else super(...a); }
+  wall(){ return new Date(this.getTime()+liOffset(this.getTime())); }
+  setWall(change){ const w=this.wall(); change(w); return this.setTime(liMoment(w.getTime())); }
+  getFullYear(){ return this.wall().getUTCFullYear(); }
+  getMonth(){ return this.wall().getUTCMonth(); }
+  getDate(){ return this.wall().getUTCDate(); }
+  getDay(){ return this.wall().getUTCDay(); }
+  getHours(){ return this.wall().getUTCHours(); }
+  getMinutes(){ return this.wall().getUTCMinutes(); }
+  setDate(...a){ return this.setWall(w=>w.setUTCDate(...a)); }
+  setHours(...a){ return this.setWall(w=>w.setUTCHours(...a)); }
+  setSeconds(s=0,ms=0){ return this.setTime(Math.floor(this.getTime()/60000)*60000+s*1000+ms); } // the phone's own would jump back an hour in the night the clocks change
+  setMinutes(m){ return this.setTime(this.getTime()+(m-this.getMinutes())*60000); } // Long Island's minutes, also on a phone in a half-hour zone
+  toDateString(){ return this.wall().toUTCString().slice(0,16); }
+}
+function dtMin(x){ if(!x) return null; const p=String(x).split(':').map(Number); return isNaN(p[0])?null:p[0]*60+(p[1]||0); }
+function hLast(d){return (d&&d.open2&&d.close2)?d.close2:(d?d.close:null);}
+const hYmd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'), hOn=(k,at=new LIDate())=>new LIDate(at.getFullYear(),at.getMonth(),at.getDate()+k,12);
+const hOff=(h,date)=>{ const d=Array.isArray(h)&&h.length===7?h[(date.getDay()+6)%7]:null; return !!(d&&Array.isArray(d.off)&&d.off.includes(hYmd(date))); };
+function daysSince(iso){ if(!iso) return null; const x=new Date(iso).getTime(); return isNaN(x)?null:(Date.now()-x)/86400000; }
+function rdPaused(rd){ const d=daysSince(rd&&rd.confirmed_at); return d!==null && d>=CONFIRM_PAUSE_DAYS; }
+var CONFIRM_DUE_DAYS=5, CONFIRM_PAUSE_DAYS=10;
+function isExpired(untilTime, createdAt){
+  if(!untilTime) return false;
+  const created = new LIDate(createdAt);
+  const [h,m] = untilTime.split(':').map(Number);
+  const expiry = new LIDate(created.getFullYear(), created.getMonth(), created.getDate(), h, m, 0, 0);
+  if(expiry <= created) expiry.setDate(expiry.getDate()+1);
+  return new LIDate() > expiry;
+}
+// Start/end for a recurring deal on a given weekday (Mon=0). An "all day" deal follows the restaurant's own hours.
+function rdTimesForDay(rd,day){
+  const hh=Array.isArray(rd._hours)&&rd._hours.length===7?rd._hours[day]:null;
+  const hv=(hh&&!hh.closed&&hh.open&&hh.close)?hh:null;
+  if(rd.all_day) return hv?{start:hv.open,end:hLast(hv)}:null;
+  const start=rd.start_open?(hv&&hv.open):rd.start_time;
+  const end=rd.end_close?(hv&&hLast(hv)):rd.end_time;
+  return (start&&end)?{start,end}:null;
+}
+// The weekday (0 = Monday) whose run of this deal is on right now, or null. A deal from
+// 10 PM to 2 AM belongs to the evening it began: Friday's is still on at 1 AM Saturday.
+function rdLiveDay(rd,at){
+  if(!rd || rd.enabled===false || !rd.text || rdPaused(rd)) return null;
+  const now=at instanceof Date?at:new LIDate(), day=(now.getDay()+6)%7, cur=now.getHours()*60+now.getMinutes();
+  const auto=rd.all_day||rd.start_open||rd.end_close, anyDay=!rd.days||!rd.days.length;
+  const off=k=>hOff(rd._hours,hOn(-k,now));
+  if(!auto && (anyDay||!rd.start_time||!rd.end_time)) return off(0)?null:day;
+  const on=(d,m)=>{
+    const tm=(anyDay||rd.days.includes(d))&&rdTimesForDay(rd,d); if(!tm) return false;
+    const st=dtMin(tm.start); let en=dtMin(tm.end); if(en<=st) en+=1440;
+    return m>=st && m<en;
+  };
+  return on(day,cur)&&!off(0)?day:on((day+6)%7,cur+1440)&&!off(1)?(day+6)%7:null;
+}
+function isRecurringActive(rd,at){ return rdLiveDay(rd,at)!==null; }
+// A one-off special with a later start: when that is. Null once it is on.
+function specialStarts(s){
+  if(!s.start_time || !s.created_at) return null;
+  const created = new LIDate(s.created_at);
+  const [h,m] = s.start_time.split(':').map(Number);
+  const startsAt = new LIDate(created.getFullYear(), created.getMonth(), created.getDate(), h, m, 0, 0);
+  if(startsAt <= created) startsAt.setDate(startsAt.getDate()+1);
+  return startsAt > new LIDate() ? startsAt : null;
+}
+const PHOTO_SITE=/^https?:$/.test(location.protocol)?'':'https://www.docktalk.chat'; // inside an app there is no Netlify next door
+const PHOTO_WIDE=1200, PHOTO_TILE=800, PHOTO_SMALL=600; // the tiles on the opening page are narrow but tall; widest phone: 440 points at 3 pixels each
+const PHOTO_STORE=SUPABASE_URL+'/storage/v1/object/public/specials-photos/', PHOTO_KEPT='https://www.docktalk.chat/photo/';
+const photoWhole=url=>{ const u=String(url||''); return u.startsWith(PHOTO_STORE)?PHOTO_KEPT+u.slice(PHOTO_STORE.length).split('?')[0]:u; }; // as large as it was uploaded
+function photoSmall(u,width){ return PHOTO_SITE+'/.netlify/images?url='+encodeURIComponent(u).replace(/[()']/g,c=>'%'+c.charCodeAt(0).toString(16))+'&w='+width+'&q=85'; } // at Netlify's usual 75, food looked blocky up close
+/* ══════════ THE OPENING PAGE'S PLACES ══════════ */
+const introPhoto=r=>r.photos[r.photos.length>=4?1:0];
+// Who has something on stands first, the ones with a price before the others; whoever has nothing on fills up with name and town.
+// introFirst: the places whose photos stand there already (below); among their equals they stay in front.
+let introFirst=[];
+function introPlaces(rows,rs,sp){
+  const on=new Map(), away=new Set(rs.filter(r=>r.off_season).map(r=>r.id)), price=x=>/\$\s?\d/.test(x.text||'');
+  [...sp.filter(s=>!isExpired(s.until_time,s.created_at)&&!specialStarts(s)).map(s=>({...s,end:s.until_time})),...rows.filter(isRecurringActive).map(x=>({...x,end:(rdTimesForDay(x,rdLiveDay(x))||{end:x.end_time}).end}))]
+    .forEach(x=>{ const was=on.get(x.restaurant_id); if(!away.has(x.restaurant_id)&&(!was||!price(was)&&price(x))) on.set(x.restaurant_id,x); });
+  const kind=r=>on.has(r.id)?price(on.get(r.id))?0:1:2, early=r=>introFirst.findIndex(f=>f.id===r.id);
+  const door=rs.filter(r=>r.photos&&r.photos.length&&!away.has(r.id)).map(r=>({r,x:on.get(r.id),k:kind(r)*10+(early(r)<0?5+Math.random():early(r))})).sort((a,b)=>a.k-b.k).slice(0,8);
+  return {on,away,door};
+}
+// Its first three photos are on their way before the rest of the page is read: which ones, a kept answer of our own site says (netlify/functions/opening.mjs).
+// It may be some minutes old, so it only picks photos; names, words and numbers come from the database as ever, and so does the order if something has changed.
+function introPhotos([rows,rs,sp]){
+  rows.forEach(x=>{ x._hours=x.restaurants&&x.restaurants.hours_json; }); const {door}=introPlaces(rows,rs,sp); if(door.length<3) return;
+  introFirst=door.slice(0,3).map(({r})=>{ const u=photoWhole(introPhoto(r)), f={id:r.id,im:new Image(),src:u.startsWith(PHOTO_KEPT)?photoSmall(u,PHOTO_TILE):''}; if(f.src){ f.im.fetchPriority='high'; f.im.onload=()=>introLogo(f.im).then(logo=>{ if(logo){ f.src=''; introPut(); } }); f.im.src=f.src; } return f; }); introPut();
+}
+async function introLogo(im){ // a logo on a plain ground is set in its own way later (picGround): it doesn't stand here first. Looked at beside the page, not in its way
+  try{ const n=24, small=await createImageBitmap(im,{resizeWidth:n,resizeHeight:n}), c=document.createElement('canvas'), g=c.getContext('2d',{willReadFrequently:true}); c.width=c.height=n; g.fillStyle='#fff'; g.fillRect(0,0,n,n); g.drawImage(small,0,0); const d=g.getImageData(0,0,n,n).data; let same=0, all=0; for(let i=0;i<n*n;i++){ const x=i%n, y=i/n|0; if(x&&y&&x<n-1&&y<n-1) continue; all++; same+=Math.abs(d[i*4]-d[0])+Math.abs(d[i*4+1]-d[1])+Math.abs(d[i*4+2]-d[2])<48; } return same>all*.7; }catch(e){ return false; }
+}
+function introPut(){ // into the empty places, with the shade the names will stand on
+  const mos=document.getElementById('introMos'); if(mos) introFirst.forEach((f,i)=>{ const e=mos.children[i]; if(e&&e.tagName==='DIV') e.style.backgroundImage=f.src?`linear-gradient(to top,rgba(0,0,0,.84),rgba(0,0,0,.3) 48%,rgba(0,0,0,0) 70%),url("${f.src}")`:''; });
 }
 </script>
 <link rel="preload" href="/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/librefranklin-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link href="/fonts/fonts.css" rel="stylesheet">
 <script>/* whether it is dark out on Long Island: the map's place has the right light before the map is there */
-function mapLate(){ const p=new Date().toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit'}).split(':'), m=new Date().getMonth(), h=+p[0]+p[1]/60; return h<6.5||h>=[16.8,17.4,18.8,19.5,20,20.3,20.2,19.7,18.9,18,16.8,16.4][m]; }
+function mapLate(){ const d=new LIDate(), h=d.getHours()+d.getMinutes()/60; return h<6.5||h>=[16.8,17.4,18.8,19.5,20,20.3,20.2,19.7,18.9,18,16.8,16.4][d.getMonth()]; }
 function isleScreenKey(){ return [innerWidth,screen.width,screen.height,matchMedia('(min-width:900px)').matches?innerHeight:0].join(); }
 document.documentElement.classList.toggle('map-late',mapLate());</script>
 <style>
@@ -1541,7 +1654,7 @@ html[data-theme] .intro-mos button>b{font:600 19px/1.08 'Newsreader',serif!impor
 <div class="screen active" id="screenIntro">
   <div class="intro">
     <div class="eyebrow" data-i18n="region"></div>
-    <div class="intro-mos" id="introMos"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+    <div class="intro-mos" id="introMos"><div></div><div></div><div></div><div></div><div></div><div></div></div><script>introPut()</script>
     <div class="intro-headline" data-i18n="heroTitle"></div>
     <div class="intro-stats" id="introStats" data-wait="1"><span style="visibility:hidden">0</span></div>
     <div class="cta-block">
@@ -2387,40 +2500,6 @@ function taglineHTML(key){ return t(key).replace(/\*(.+?)\*/g, '<span class="tag
 /* ══════════ DATA ══════════ */
 function slotLabel(i){ return t('slots')[i]; }
 
-/* ══════════ LONG ISLAND TIME ══════════ */
-// Deals run on Long Island's clock, whatever the phone in the visitor's hand says.
-// LIDate is an ordinary Date whose year, day, hour and minute are read and set in
-// New York time, summer and winter time included. Use it for anything about when a
-// deal or a kitchen is on. (If Costa Rica comes back, it needs its own zone here.)
-const LI_ZONE='America/New_York', liKnown={};
-const liParts=new Intl.DateTimeFormat('en-US',{timeZone:LI_ZONE,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'});
-function liOffset(ms){ // New York minus UTC at that moment, in ms (asked once per quarter hour, then remembered)
-  const q=Math.floor(ms/900000)*900000; if(isNaN(q)) return 0;
-  if(liKnown[q]===undefined){ const v={}; liParts.formatToParts(q).forEach(x=>{ v[x.type]=+x.value; }); liKnown[q]=Date.UTC(v.year,v.month-1,v.day,v.hour,v.minute)-q; }
-  return liKnown[q];
-}
-function liMoment(wall){ // the moment at which New York's clocks show this time
-  const before=liOffset(wall-86400000), after=liOffset(wall+86400000);
-  for(const o of [before,after]) if(liOffset(wall-o)===o) return wall-o;
-  return wall-before; // 2:30 AM on the night the clocks jump forward: read as 3:30
-}
-class LIDate extends Date{
-  constructor(...a){ if(a.length>1) super(liMoment(Date.UTC(...a))); else super(...a); }
-  wall(){ return new Date(this.getTime()+liOffset(this.getTime())); }
-  setWall(change){ const w=this.wall(); change(w); return this.setTime(liMoment(w.getTime())); }
-  getFullYear(){ return this.wall().getUTCFullYear(); }
-  getMonth(){ return this.wall().getUTCMonth(); }
-  getDate(){ return this.wall().getUTCDate(); }
-  getDay(){ return this.wall().getUTCDay(); }
-  getHours(){ return this.wall().getUTCHours(); }
-  getMinutes(){ return this.wall().getUTCMinutes(); }
-  setDate(...a){ return this.setWall(w=>w.setUTCDate(...a)); }
-  setHours(...a){ return this.setWall(w=>w.setUTCHours(...a)); }
-  setSeconds(s=0,ms=0){ return this.setTime(Math.floor(this.getTime()/60000)*60000+s*1000+ms); } // the phone's own would jump back an hour in the night the clocks change
-  setMinutes(m){ return this.setTime(this.getTime()+(m-this.getMinutes())*60000); } // Long Island's minutes, also on a phone in a half-hour zone
-  toDateString(){ return this.wall().toUTCString().slice(0,16); }
-}
-
 /* ══════════ REGION DATA (towns + copy only — specials/restaurants come from Supabase) ══════════ */
 // Regions people can currently pick. Costa Rica ('cr') and Stowe ('vt') are paused —
 // add them back here to re-enable them everywhere (their data is untouched).
@@ -2710,25 +2789,19 @@ async function loadIntroHook(forRegion, rows, text){
       introAnswer(2,()=>sb.from('specials').select(`${SPECIAL},restaurants!inner(${R_CARD})`).eq('restaurants.status','approved').eq('restaurants.region',forRegion).order('created_at',{ascending:false}))]);
     if(forRegion!==region) return;
     const rs=data||[]; if(data) introRest={region:forRegion,list:data,at:Date.now()};
-    const pics=rs.filter(r=>r.photos&&r.photos.length).map(r=>r.photos[r.photos.length>=4?1:0]);
-    for(let i=pics.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pics[i],pics[j]]=[pics[j],pics[i]]; }
-    // Who has something on stands first, the ones with a price before the others; whoever has nothing on fills up with name and town.
-    const on=new Map(), away=new Set(rs.filter(r=>r.off_season).map(r=>r.id)), price=x=>/\$\s?\d/.test(x.text||'');
-    [...(sp||[]).filter(s=>!isExpired(s.until_time,s.created_at)&&!upcomingSpecialInfo(s)).map(s=>({...s,end:s.until_time})),...rows.filter(isRecurringActive).map(x=>({...x,end:(rdTimesForDay(x,rdLiveDay(x))||{end:x.end_time}).end}))]
-      .forEach(x=>{ const was=on.get(x.restaurant_id); if(!away.has(x.restaurant_id)&&(!was||!price(was)&&price(x))) on.set(x.restaurant_id,x); });
+    const {on,away,door}=introPlaces(rows,rs,sp||[]);
     if(!feedRows){ // a restaurant opened from here, before the list ever was: a guest sees the very next deal there too
       const till=aheadTill(), was=feedNextId;
       feedNextId=[...(sp||[]).filter(s=>!isExpired(s.until_time,s.created_at)).map(s=>[s,s.id,upcomingSpecialInfo(s,till)]),...rows.map(x=>[x,'rd-'+x.id,upcomingRecurringInfo(x,till)])]
         .filter(([x,,i])=>i&&!away.has(x.restaurant_id)).reduce((a,b)=>!a||b[2].sortKey<a[2].sortKey?b:a,null)?.[1]||'';
       if(was!==feedNextId&&detailR&&detailR.draw&&!tmUnlocked()) detailDraw();
     }
-    const door=rs.filter(r=>r.photos&&r.photos.length&&!away.has(r.id)).map(r=>({r,x:on.get(r.id),k:(on.has(r.id)?price(on.get(r.id))?0:1:2)+Math.random()})).sort((a,b)=>a.k-b.k).slice(0,8);
     // A single price goes to the headline only when the text is one long line that ends in it or says "for" it; else the line it stands in is shown, so "$5 off any burger" never reads "Burger Night $5".
     const words=x=>{ const n=dealName(x), L=dealLines(x,42), all=L.join('\n').match(/\$\s?\d[\d.,]*/g)||[], has=l=>/\$\s?\d/.test(l); if(has(n)||!L.length) return dealPrice(n); const sale=L.find(l=>WAS.test(l)&&has(l)); if(all.length>1&&!sale) return dealGist(x,42);
       const l=sale||L.find(has)||L[0]; if(all.length===1&&L.length===1&&(/^\$\s?\d[\d.,]*$/.test(l)||l.length>42&&/\b(for|only|just)\s+\$\s?\d|\$\s?\d[\d.,]*$/i.test(l))) return esc(n)+' '+dealPrice(all[0].replace(/[.,]+$/,''));
       return l.length>42&&!sale?dealPrice(n):`<span class="gl"><span>${dealPrice(n)}</span> <span>${dealPrice(l)}</span></span>`; };
     introDraw=()=>{ delete stats.dataset.wait;
-    mos.innerHTML = door.length>=3 ? door.map(({r,x})=>{ const p=r.photos[r.photos.length>=4?1:0]; picAsk(p,PHOTO_TILE); return `<button type="button" onclick="openDetail('${r.id}')" ${picFrame('',p,phBgStyle({rphotos:[p]},PHOTO_TILE))}>${x&&x.end?`<span class="on"><i></i>${esc(t('tmUntilWord'))} ${esc(formatTime12(x.end).replace(':00',''))}</span>`:''}<b>${esc(r.name)}</b><small>${x?words(x):esc(r.town||'')}</small></button>`; }).join('') : '';
+    mos.innerHTML = door.length>=3 ? door.map(({r,x})=>{ const p=introPhoto(r); picAsk(p,PHOTO_TILE); return `<button type="button" onclick="openDetail('${r.id}')" ${picFrame('',p,phBgStyle({rphotos:[p]},PHOTO_TILE))}>${x&&x.end?`<span class="on"><i></i>${esc(t('tmUntilWord'))} ${esc(formatTime12(x.end).replace(':00',''))}</span>`:''}<b>${esc(r.name)}</b><small>${x?words(x):esc(r.town||'')}</small></button>`; }).join('') : '';
     const live=on.size;
     const towns=new Set(rs.map(r=>r.town).filter(Boolean)).size;
     stats.innerHTML = rs.length ? [live?`<span><b>${live}</b> ${esc(t('introLive'))}</span>`:'', `<span><b>${rs.length}</b> ${esc(t('introRest'))}</span>`, towns>1?`<span><b>${towns}</b> ${esc(t('introTowns'))}</span>`:''].join('') : ''; };
@@ -2996,14 +3069,10 @@ function addChip(parent,label,active,fn){
 // Nothing is asked of our storage itself: /photo/ (netlify/functions/photo.mjs) hands the
 // original on and keeps it a day, so the storage gives out each one about once a day,
 // however many people look. The storage counts what it hands out, and that has a limit.
-const PHOTO_SITE=/^https?:$/.test(location.protocol)?'':'https://www.docktalk.chat'; // inside an app there is no Netlify next door
-const PHOTO_WIDE=1200, PHOTO_TILE=800, PHOTO_SMALL=600; // the tiles on the opening page are narrow but tall; widest phone: 440 points at 3 pixels each
-const PHOTO_STORE=SUPABASE_URL+'/storage/v1/object/public/specials-photos/', PHOTO_KEPT='https://www.docktalk.chat/photo/';
-const photoWhole=url=>{ const u=String(url||''); return u.startsWith(PHOTO_STORE)?PHOTO_KEPT+u.slice(PHOTO_STORE.length).split('?')[0]:u; }; // as large as it was uploaded
 const photoBad=new Set(), photoLost=new Set(), photoAsked=new Map(); // the pictures are held on to, so the page takes the same one instead of loading it again
 function photoAt(url,width){
   const u=photoWhole(url); if(photoBad.has(u) || !u.startsWith(PHOTO_KEPT)) return u;
-  const small=PHOTO_SITE+'/.netlify/images?url='+encodeURIComponent(u).replace(/[()']/g,c=>'%'+c.charCodeAt(0).toString(16))+'&w='+width+'&q=85'; // at Netlify's usual 75, food looked blocky up close
+  const small=photoSmall(u,width);
   if(!photoAsked.has(small)){ const i=new Image(); photoAsked.set(small,i); i.onerror=()=>{ if(navigator.onLine!==false) photoFailed(u); else { photoAsked.delete(small); photoLost.add(small); } }; i.src=small; }
   return small;
 }
@@ -3116,7 +3185,6 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeLightbox(); 
 const SLOT_KEYS=['breakfast','lunch','happy_hour','dinner'];      // chronological; position = index in t('slots')
 const SLOT_LEGACY=['lunch','happy_hour','dinner','dinner'];        // the old slot numbers 0-3 (old 3 = Late Night, now Dinner)
 const SLOT_LEGACY_NUM={breakfast:0,lunch:0,happy_hour:1,dinner:2}; // the old "slot" column stays filled so nothing else breaks
-function dtMin(x){ if(!x) return null; const p=String(x).split(':').map(Number); return isNaN(p[0])?null:p[0]*60+(p[1]||0); }
 function slotKeysOf(row){
   if(row && Array.isArray(row.slots) && row.slots.length) return SLOT_KEYS.filter(k=>row.slots.includes(k));
   if(row && row.slot!==null && row.slot!==undefined && SLOT_LEGACY[row.slot]) return [SLOT_LEGACY[row.slot]];
@@ -3150,14 +3218,6 @@ function spPick(k,i){ spSel[k].has(i)?spSel[k].delete(i):spSel[k].add(i); spRend
 document.addEventListener('click',e=>{ if(!e.target.isConnected) return;  /* an option was just re-drawn: that's still a click inside */ if(!e.target.closest('.sp')) document.querySelectorAll('.sp-menu').forEach(x=>x.hidden=true); });
 function updateSlotHints(){ spRender('p'); spRender('rd'); }
 setTimeout(updateSlotHints,300);
-function isExpired(untilTime, createdAt){
-  if(!untilTime) return false;
-  const created = new LIDate(createdAt);
-  const [h,m] = untilTime.split(':').map(Number);
-  const expiry = new LIDate(created.getFullYear(), created.getMonth(), created.getDate(), h, m, 0, 0);
-  if(expiry <= created) expiry.setDate(expiry.getDate()+1);
-  return new LIDate() > expiry;
-}
 
 // The deal in one breath: the restaurant's own lines, in its own order, with the prices set bold. Nothing is reworded:
 // a line that ends in + or a colon belongs to the next one, and only when no price would be seen do the lines with a price come first.
@@ -3967,7 +4027,6 @@ function hFmt(h){
 function hDayName(i){
   try{return new Intl.DateTimeFormat(lang,{weekday:'short'}).format(new Date(2024,0,1+i));}catch(e){return ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i];}
 }
-function hLast(d){return (d&&d.open2&&d.close2)?d.close2:(d?d.close:null);}
 function tmResolve(kind,day){
   const h=currentRestaurant&&currentRestaurant.hours_json; if(!Array.isArray(h)||h.length!==7) return null;
   const d=hWeek(h)[day==null?(new LIDate().getDay()+6)%7:day]; if(!d||d.closed||!d.open||!d.close) return null;
@@ -4025,8 +4084,6 @@ document.addEventListener('DOMContentLoaded',tmInit);
 document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#rdDays')) setTimeout(tmRefresh,0); });
 function hSplit(d){return !!(d&&!d.closed&&d.open&&d.close&&d.open2&&d.close2);}
 // A day a restaurant is closed for once, New Year's Day say, is kept with the hours of its weekday: off:["2027-01-01"]. It counts on that date alone, so nobody has to switch anything back.
-const hYmd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'), hOn=(k,at=new LIDate())=>new LIDate(at.getFullYear(),at.getMonth(),at.getDate()+k,12);
-const hOff=(h,date)=>{ const d=Array.isArray(h)&&h.length===7?h[(date.getDay()+6)%7]:null; return !!(d&&Array.isArray(d.off)&&d.off.includes(hYmd(date))); };
 const hWeek=(h,at=new LIDate())=>h.map((d,i)=>{ if(!d||!Array.isArray(d.off)||!d.off.length) return d; const k=(i-(at.getDay()+6)%7+7)%7, x=hOn(k===6?-1:k,at); return hOff(h,x)?{...d,closed:true,date:x}:d; }); // yesterday, today and the five days to come
 function hoursStatus(days,day,m){
   const shut=hOff(days,hOn(0)); days=hWeek(days);
@@ -4985,31 +5042,6 @@ function daysSummary(days){
   }
   return out.join(', ');
 }
-// Start/end for a recurring deal on a given weekday (Mon=0). An "all day" deal follows the restaurant's own hours.
-function rdTimesForDay(rd,day){
-  const hh=Array.isArray(rd._hours)&&rd._hours.length===7?rd._hours[day]:null;
-  const hv=(hh&&!hh.closed&&hh.open&&hh.close)?hh:null;
-  if(rd.all_day) return hv?{start:hv.open,end:hLast(hv)}:null;
-  const start=rd.start_open?(hv&&hv.open):rd.start_time;
-  const end=rd.end_close?(hv&&hLast(hv)):rd.end_time;
-  return (start&&end)?{start,end}:null;
-}
-// The weekday (0 = Monday) whose run of this deal is on right now, or null. A deal from
-// 10 PM to 2 AM belongs to the evening it began: Friday's is still on at 1 AM Saturday.
-function rdLiveDay(rd,at){
-  if(!rd || rd.enabled===false || !rd.text || rdPaused(rd)) return null;
-  const now=at instanceof Date?at:new LIDate(), day=(now.getDay()+6)%7, cur=now.getHours()*60+now.getMinutes();
-  const auto=rd.all_day||rd.start_open||rd.end_close, anyDay=!rd.days||!rd.days.length;
-  const off=k=>hOff(rd._hours,hOn(-k,now));
-  if(!auto && (anyDay||!rd.start_time||!rd.end_time)) return off(0)?null:day;
-  const on=(d,m)=>{
-    const tm=(anyDay||rd.days.includes(d))&&rdTimesForDay(rd,d); if(!tm) return false;
-    const st=dtMin(tm.start); let en=dtMin(tm.end); if(en<=st) en+=1440;
-    return m>=st && m<en;
-  };
-  return on(day,cur)&&!off(0)?day:on((day+6)%7,cur+1440)&&!off(1)?(day+6)%7:null;
-}
-function isRecurringActive(rd,at){ return rdLiveDay(rd,at)!==null; }
 // Minutes-until duration, formatted the way the mock shows it: "2h 10m",
 // "45m", or "2 days" once it's a full day or more out.
 function formatDurationUntil(ms){
@@ -5024,13 +5056,7 @@ function formatDurationUntil(ms){
 // the future). Not "upcoming" at all if it has no start_time (live the
 // instant it was posted) or its start_time has already passed.
 function upcomingSpecialInfo(s, cutoff){
-  if(!s.start_time || !s.created_at) return null;
-  const created = new LIDate(s.created_at);
-  const [h,m] = s.start_time.split(':').map(Number);
-  const startsAt = new LIDate(created.getFullYear(), created.getMonth(), created.getDate(), h, m, 0, 0);
-  if(startsAt <= created) startsAt.setDate(startsAt.getDate()+1);
-  const now = new LIDate();
-  if(startsAt <= now) return null;
+  const startsAt = specialStarts(s), now = new LIDate(); if(!startsAt) return null;
   if(cutoff && startsAt > cutoff) return null;
   const whenHTML = `<span>${t('upcomingToday').replace('{time}', esc(formatTime12(s.start_time)))}</span><span class="up-pill">${t('upcomingIn').replace('{dur}', formatDurationUntil(startsAt-now))}</span>`;
   return { sortKey: startsAt.getTime(), whenHTML, startMs: startsAt.getTime() }; // the hour itself: with each deal's own "now" in it, two that start together swapped places
@@ -6452,10 +6478,7 @@ async function delPost(id){
   await loadPosted();
 }
 /* ══════════ CONFIRM DEALS + PUSH ALERTS ══════════ */
-var CONFIRM_DUE_DAYS=5, CONFIRM_PAUSE_DAYS=10;
 const PUSH_PUBLIC_KEY='BN-KESvGYN3N3Yv39-HuhsGjcJqJAWNKPtqa8vzmE5BBhaFhlpVmyWsCX2wFXPdZXgaaNirKM-sKfmUZhSewqKo';
-function daysSince(iso){ if(!iso) return null; const x=new Date(iso).getTime(); return isNaN(x)?null:(Date.now()-x)/86400000; }
-function rdPaused(rd){ const d=daysSince(rd&&rd.confirmed_at); return d!==null && d>=CONFIRM_PAUSE_DAYS; }
 function rdState(rd){ if(rd.enabled===false) return 'off'; const d=daysSince(rd.confirmed_at); if(d===null||d<CONFIRM_DUE_DAYS) return 'fresh'; return d>=CONFIRM_PAUSE_DAYS?'paused':'due'; }
 function cfAsAdmin(){ return !!(isAdmin||adminMode); }
 function cfViaLabel(v){ return ({text:t('cfText'),call:t('cfCall'),person:t('cfPerson'),email:t('cfEmail')}[v]||'').toLowerCase(); }
