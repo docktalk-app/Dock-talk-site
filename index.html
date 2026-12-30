@@ -4552,10 +4552,13 @@ async function adminSelectRestaurant(id){
   if(r.region && REGIONS[r.region]) setRegion(r.region);
   goScreen('screenDashboard'); await loadDashboard();
 }
+// Photos that were just deleted leave the copies docktalk.chat keeps, too (netlify/functions/photo-gone.mjs). Nobody waits for it
+function photoCopiesGo(names){ const ask=(some,again)=>fetch(PHOTO_KEPT.replace(/photo\/$/,'photo-gone'),{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify(some)}).then(r=>{ if(r.status>=500) throw r.status; }).catch(()=>{ if(again) setTimeout(()=>ask(some,again-1),4000); });
+  for(let i=0;i<names.length;i+=100) ask(names.slice(i,i+100),2); }
 async function photosGo(id){ // the photos of a restaurant an admin has just removed: all of its folder, nothing else. False: some are still there
   if(!id) return false; const box=sb.storage.from('specials-photos'), soon=q=>Promise.race([q.then(r=>r,error=>({error})),new Promise(ok=>setTimeout(()=>ok({error:'no answer'}),15000))]); let last='', miss=0;
   for(;;){ const {data,error}=await soon(box.list(id,{limit:1000})); let bad=error; if(!bad){ const names=data.map(f=>`${id}/${f.name}`), key=names.join(); if(!names.length) return true;
-    if(key===last){ console.error('photos the login may not remove',id); return false; } last=key; bad=(await soon(box.remove(names))).error; }
+    if(key===last){ console.error('photos the login may not remove',id); return false; } last=key; bad=(await soon(box.remove(names))).error; if(!bad) photoCopiesGo(names); }
     if(bad){ if(++miss===3) return false; last=''; await new Promise(ok=>setTimeout(ok,600*miss)); } } // an answer that got lost: look again, three times. The restaurant is off the page by now, so nobody could press a second time
 }
 async function adminDeleteRestaurant(id, btn){
@@ -6883,7 +6886,7 @@ async function doDeleteAccount(){
       for(const r of mine.data) for(let last='';;){
         const files=await sure(()=>box.list(r.id,{limit:1000})), names=files.map(f=>f.name).join('/'); if(!files.length) break;
         if(names===last){ console.error('photos the login may not remove',r.id); break; } // that never keeps an account from going
-        last=names; await sure(()=>box.remove(files.map(f=>`${r.id}/${f.name}`)));
+        last=names; const paths=files.map(f=>`${r.id}/${f.name}`); await sure(()=>box.remove(paths)); photoCopiesGo(paths);
       }
     }
     on();
