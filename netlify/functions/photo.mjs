@@ -1,0 +1,42 @@
+// Netlify Function: a restaurant's photo as it was uploaded (/photo/<restaurant>/<file>).
+// It is fetched from our storage once and then kept a day for everybody, on all of Netlify's servers and
+// through every new version of the site. The storage counts each byte it hands out, so it is asked as rarely
+// as can be; the phone-size copies are made from this one, too (photoAt in index.html). A photo that is
+// deleted there is gone here a day later at the latest. Pictures only, and only from that one folder.
+// (Not an edge function: only this kind can share its kept answer between all of Netlify's servers.)
+const STORE = "https://zqosmuwittjelbeggqdy.supabase.co/storage/v1/object/public/specials-photos/";
+const PATH = /^[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,120}$/i;
+const PICTURE = /^image\/(jpeg|png|webp|gif|avif|hei[cf])$/i; // no SVG: it could carry a program
+const DAY = 86400;
+
+const none = (status, keep) => new Response(null, { status, headers: {
+  "cache-control": "public, max-age=0, must-revalidate",
+  "netlify-vary": "query=none",
+  "netlify-cdn-cache-control": keep ? `public, durable, max-age=${keep}` : "no-store",
+} });
+
+export default async (req) => {
+  let path = "";
+  try { path = decodeURIComponent(new URL(req.url).pathname.replace(/^\/photo\//, "")); } catch (_) { /* not an address */ }
+  if (!PATH.test(path) || path.includes("..")) return none(404, DAY);
+  let r;
+  try { r = await fetch(STORE + path, { signal: AbortSignal.timeout(9000) }); } catch (_) { return none(504, 0); }
+  const type = (r.headers.get("content-type") || "").split(";")[0].trim();
+  if (!r.ok || !PICTURE.test(type)) {
+    if (r.body) r.body.cancel().catch(() => {});
+    return r.ok ? none(415, DAY) : r.status === 400 || r.status === 404 ? none(404, 300) : none(502, 0); // the storage says 400 for a file that isn't there
+  }
+  const size = r.headers.get("content-length");
+  return new Response(r.body, { headers: {
+    "content-type": type,
+    ...(size ? { "content-length": size } : {}),
+    "x-content-type-options": "nosniff",
+    "content-security-policy": "default-src 'none'; sandbox",
+    "cache-control": `public, max-age=${DAY}`,
+    "netlify-vary": "query=none", // ?x=1 does not ask the storage again
+    "netlify-cache-id": "restaurant-photos", // a new version of the site doesn't throw it away
+    "netlify-cdn-cache-control": `public, durable, max-age=${DAY}`,
+  } });
+};
+
+export const config = { path: "/photo/*", method: "GET" };
