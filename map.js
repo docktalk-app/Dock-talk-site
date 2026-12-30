@@ -1155,11 +1155,11 @@ const ISLE_MARKS=[
   {id:'bridge', name:'Ponquogue Bridge, Hampton Bays', say:'isleTowels',at:[.11,-4.96], from:[-.27,-4.16], w:264, small:36, box:[-122,-52,244,56], bay:true},
   {id:'museum', name:'Parrish Art Museum, Water Mill', say:'isleArt',   at:[11.3,2.19], w:176, up:6, small:0, box:[-92,-38,186,40]},
   {id:'mill',   name:'The water mill, Water Mill',     say:'isleMill',  at:[12.06,2.69], w:122, up:13, small:0, box:[-66,-64,122,76], tiny:[-34,-46,66,54]},
-  {id:'rider',  name:'The man on the lobster', say:'isleRider', at:[3.05,.18],   map:true, w:104, up:2, small:36, tall:[26,-6,4], step:[.85,.7], box:[-56,-70,116,74]}, // our own joke, after nobody
+  {id:'rider',  name:'The man on the lobster', say:'isleRider', at:[3.05,.18],   map:true, w:104, up:2, small:36, tall:[28,-8,4], step:[.85,.78], box:[-56,-70,116,74]}, // our own joke, after nobody
   {id:'talkhouse', name:'Stephen Talkhouse, Amagansett', say:'isleSong', at:[29.96,9.85], map:true, w:82, up:1, small:22, nudge:[5,-4], tall:[17,8,-3], step:[.85,.7], box:[-30,-77,68,80]},
   {id:'beacon', name:'Montauk Point Lighthouse', say:'isleBeacon', at:ISLE_END, map:true, small:17, box:[-12,-50,24,52]},
   {id:'steel',  name:'The steel giants', say:'isleSteel', at:[13.9,8.3],   map:true, w:104, up:2, small:32, room:300, phone:350, step:[.8,.65], box:[-36,-64,80,66]},
-  {id:'swords', name:'Casa Basso Musketeers', say:'isleSwords', at:[-13.96,-6.7], map:true, small:27, step:[.8,.65], room:300, box:[-24,-74,106,80]}];
+  {id:'swords', name:'Casa Basso Musketeers', say:'isleSwords', at:[-13.96,-6.7], map:true, small:24, nudge:[-6,-2], step:[.8,.65], room:300, box:[-24,-74,106,80]}];
 const isleDeck=(()=>{ const P=[[[-120,-8],[-94,-12],[-70,-25],[-30,-26]],[[-30,-26],[20,-27],[66,-15],[120,-8]]], o=[]; P.forEach(p=>{ for(let i=o.length?1:0;i<=20;i++){ const t=i/20, u=1-t, q=j=>u*u*u*p[0][j]+3*u*u*t*p[1][j]+3*u*t*t*p[2][j]+t*t*t*p[3][j]; o.push([q(0),q(1)]); } }); return o; })(); // the road over the bridge, as points
 const isleDeckY=x=>{ let i=1; while(i<isleDeck.length-1&&isleDeck[i][0]<x) i++; const a=isleDeck[i-1], b=isleDeck[i]; return isleMix(a[1],b[1],(x-a[0])/(b[0]-a[0])); };
 const ISLE_ART={ // drawn after photographs from several sides
