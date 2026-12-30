@@ -4365,7 +4365,7 @@ async function submitRestaurantSignup(){
   known=known||!!signUpData?.user&&Array.isArray(signUpData.user.identities)&&!signUpData.user.identities.length;
   const back=known&&await cameAgain(email,password,name,town); if(known&&!back){ st.textContent=t('emailInUse'); st.className='status-msg err'; return; }
   const {error:insertError} = back==='here'?{}:await sb.from('restaurants').insert({region:rsRegion, name, town, phone: phone||null, email, status:'pending'});
-  if(insertError&&!waits(await Promise.resolve(myRestaurants(email)).catch(()=>null),name,town)){ console.error(insertError); await outKeeping(); /* a login without a restaurant would only be in the way of the next press */ st.textContent=t('dhNot'); st.className='status-msg err'; return; }
+  if(insertError&&!waits(await Promise.race([myRestaurants(email),new Promise(ok=>setTimeout(ok,8000))]).catch(()=>null),name,town)){ console.error(insertError); await outKeeping(); /* a login without a restaurant would only be in the way of the next press */ st.textContent=t('dhNot'); st.className='status-msg err'; return; }
   st.textContent=''; signedShow({name,town,region:rsRegion,phone,email});
   await endLogin('stay'); showStep('stepRestaurantWelcome');
   }finally{ joining=false; }
