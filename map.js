@@ -25,9 +25,9 @@ function tmEvening(){
   (tmSrc.sp||[]).forEach(s=>{ mark(s.start_time); mark(s.until_time); });
   (tmSrc.rd||[]).forEach(rd=>{ for(let d=0;d<7;d++){ const x=rdTimesForDay(rd,d); if(x){ mark(x.start); mark(x.end); } } });
   const on={}, out=[]; // only at these turns can anything change, so nothing in between is looked at
-  [...turns].sort((a,b)=>a-b).forEach(ms=>{
+  [...turns].sort((a,b)=>a-b).forEach(ms=>{ // now is this whole minute: a deal posted a moment ago is on at once
     const live=new Set();
-    tmDealsAt(new LIDate(ms)).forEach(d=>{ live.add(d.id); if(!on[d.id]) out.push(on[d.id]=Object.assign(d,{from:ms,to:end+864e5})); }); // still on where the handle ends: its end lies beyond, or the last hour would be dark
+    tmDealsAt(new LIDate(ms===now?now+59999:ms)).forEach(d=>{ live.add(d.id); if(!on[d.id]) out.push(on[d.id]=Object.assign(d,{from:ms,to:end+864e5})); }); // still on where the handle ends: its end lies beyond, or the last hour would be dark
     Object.keys(on).forEach(id=>{ if(!live.has(on[id].id)){ on[id].to=ms; delete on[id]; } });
   });
   return out;
