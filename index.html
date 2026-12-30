@@ -5801,7 +5801,8 @@ function menuToText(menu){
 }
 const priced = l => l.includes(' — ') || /\s\$?\d+(?:\.\d{1,2})?$/.test(l);
 // What the scanner read, as the box wants it: an empty line before a heading, its items right below. A short line without a price counts as a heading when prices follow it and it stands apart or in capitals; "Served with fries" doesn't.
-const headLike = l => !priced(l) && l.length<=40 && l.split(/\s+/).length<=5 && /^[\p{Lu}\d]/u.test(l) && !/,|[.;]$|^(with|served|add|choice|choose|includes|all)\b/i.test(l);
+const hasPrice = l => priced(l) || /[$€]|\d[.\/]\d|\d\*|\d\s?(ea|each|pp|pcs?|lb|doz|dozen)\b|\b(m\.?p\.?|mkt\.?|market price)\)?$/i.test(l); // "Oysters MP", "3.50 ea", "16/22": a dish too
+const headLike = l => !hasPrice(l) && l.length<=40 && l.split(/\s+/).length<=5 && /^[\p{Lu}\d]/u.test(l) && !/[.;]$|^(with|served|add|choice|choose|includes|all)\b/i.test(l) && (!l.includes(',') || /^\p{Lu}[\p{L}'’]*(, \p{Lu}[\p{L}'’]*)+,? (&|and|AND) \p{Lu}[\p{L}'’]*$/u.test(l)); // "Burgers, Wraps & Sandwiches", but no other commas
 // Rows as they stand on the page: an empty line goes before one that looks like a heading and is set bigger or further down than the rest.
 function spaced(rows){
   const mid=a=>a.sort((x,y)=>x-y)[a.length>>1]||0, size=mid(rows.map(r=>r.h)), step=mid(rows.slice(1).map((r,i)=>r.y-rows[i].y));
@@ -5810,7 +5811,7 @@ function spaced(rows){
 const photoText = d => (d.lines&&d.lines.length&&d.lines[0].rowAttributes ? spaced(d.lines.map(l=>({y:l.baseline.y0,h:l.rowAttributes.row_height,l:l.text.trim()})).filter(r=>r.l)) : d.text||'').trim();
 function scanTidy(text){
   const blocks=String(text||'').split(/\n\s*\n/).map(b=>b.split('\n').map(l=>l.trim()).filter(Boolean)).filter(b=>b.length)
-    .flatMap(b=>b.reduce((a,l,i)=>{ if(i && b[i+1] && priced(b[i-1]) && priced(b[i+1]) && headLike(l) && l===l.toUpperCase()) a.push([l]); else a[a.length-1].push(l); return a; },[[]]));
+    .flatMap(b=>b.reduce((a,l,i)=>{ if(i && b[i+1] && priced(b[i-1]) && priced(b[i+1]) && headLike(l) && !l.includes(',') && l===l.toUpperCase()) a.push([l]); else a[a.length-1].push(l); return a; },[[]]));
   return blocks.reduce((a,b)=>{ const last=a[a.length-1]; if(last && last.length===1 && headLike(last[0]) && priced(b[0])) last.push(...b); else a.push([...b]); return a; },[]).map(b=>b.join('\n')).join('\n\n');
 }
 function parseMenuText(text){
