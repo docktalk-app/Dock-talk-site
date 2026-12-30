@@ -220,7 +220,8 @@ function isleBuild(by){
   Object.keys(town).forEach(name=>{ const near=isle.houses.filter(h=>h.town===name&&Math.hypot(h.at[0]-ISLE_TOWNS[name].at[0],h.at[1]-ISLE_TOWNS[name].at[1])<1); near.forEach((h,i)=>{ h.of=near.length; h.m=i; h.at=ISLE_TOWNS[name].at; }); });
 }
 
-const isleSpotOf=(label,town)=>ISLE_SPOTS[label.replace(/\u2019/g,"'")+'|'+town];
+const isleSpotOf=(label,town)=>ISLE_SPOTS[isleFullName(label,town).replace(/\u2019/g,"'")+'|'+town];
+const isleFullName=(name,town)=>town==='Southampton'&&/^la hacienda\b/i.test(String(name||'').trim())?'La Hacienda Mexican Grill':name; // a place whose owner may write its name shorter
 
 const isleCols=n=>n<3?n:Math.min(3,Math.ceil(n/2));
 function isleLamp(h,p){ // where on the screen a house stands on the map: a village's houses in a small cluster, never out towards the beach
@@ -1962,7 +1963,7 @@ const ISLE_REAL={
   },{hang:[-50,-40,52,-40],tall:12,top:52,from:'a photo Matthew took, 2026-12-29'}),
 };
 // Two restaurants can share a name; then the town belongs to it ('Funchos, Riverhead' would be the one there alone).
-function isleRealName(name,town){ const plain=x=>String(x||'').toLowerCase().replace(/[’']/g,"'").trim(), n=plain(name); return Object.keys(ISLE_REAL).find(k=>plain(k)===n+', '+plain(town))||Object.keys(ISLE_REAL).find(k=>plain(k)===n); }
+function isleRealName(name,town){ const plain=x=>String(x||'').toLowerCase().replace(/[’']/g,"'").trim(), n=plain(isleFullName(name,town)); return Object.keys(ISLE_REAL).find(k=>plain(k)===n+', '+plain(town))||Object.keys(ISLE_REAL).find(k=>plain(k)===n); }
 /* A house is painted once for each size and light and then only copied, so forty of them cost what forty plain ones do.
    x, y: the middle of its foot, w: its width in points. Gives back its height. */
 const isleShots=new Map(), ISLE_SIZES=[16,26,40,58,84,120,180];
