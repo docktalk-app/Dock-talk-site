@@ -1493,7 +1493,7 @@ function isleBays(){
   const k=isle.k, D=isle.f-isle.hy, A=isleSecAt('Riverhead'), H=isleSecAt('Hampton Bays'), S=isleSecAt('Sag Harbor'), E=isleSecAt('East Hampton'), B=[];
   if(H){ const a=A&&A.way&&A.i===H.i-1?A.x+A.tw:H.x+30*k, c=H.x+H.tw+95*k, e=H.x+H.w; B.push([[a,0],[a+50*k,.03],[a+110*k,.052],[Math.max(a+111*k,c-150*k),.058],[c-40*k,.066],[c,.085],[c+44*k,.066],[c+150*k,.05],[e-20*k,.03],[e+60*k,0]]); }
   if(S){ const a=S.x, b=S.x+S.tw, f=(D-52*k)/D; B.push([[a-300*k,0],[a-190*k,.022],[a-70*k,.05],[a-14*k,.11],[a+18*k,.24],[a+42*k,.5],[a+62*k,f],[b-66*k,f],[b-46*k,.5],[b-20*k,.24],[b+18*k,.11],[b+90*k,.055],[b+210*k,.03],[b+340*k,0]]); }
-  if(E&&E.way&&E.way.end){ const a=E.x+E.tw; B.push([[a+106*k,0],[a+146*k,.034],[a+192*k,.066],[a+240*k,.086],[a+290*k,.07],[a+330*k,0]]); }
+  { const a=E&&isleOn('East Hampton',240)-240*k; if(a>0) B.push([[a+106*k,0],[a+146*k,.034],[a+192*k,.066],[a+240*k,.086],[a+290*k,.07],[a+330*k,0]]); } // Napeague, also behind a new restaurant's houses
   return B;
 }
 function isleShoreAt(x){ // how far down towards the road the water reaches at this spot: 0 the horizon, 1 the road
