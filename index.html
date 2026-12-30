@@ -1213,7 +1213,7 @@ html[data-theme] body #dashTabWeek h2,html[data-theme] body #dashTabPage h2{disp
 html[data-theme] body .r-signin.dusk .r-card{position:relative;max-width:460px;margin-top:-22px;padding:22px 24px 26px!important;border:0!important;border-radius:24px 24px 0 0!important;box-shadow:none!important;flex:1 0 auto;} @media(min-width:520px){html[data-theme] body .r-signin.dusk .r-card{flex:none;margin-bottom:40px;border-radius:24px!important;} .r-signin.dusk #hqDusk{height:380px;}} @media(max-height:600px){.r-signin.dusk #hqDusk{height:calc(248px + env(safe-area-inset-top,0px));}}
 .r-signin.dusk #rsCard,.r-signin.dusk #rsPhoneBox,.r-signin.dusk #stepSignup .r-sub,.r-signin.dusk #stepSignup>br{display:none!important;} .r-signin.dusk #stepSignup.active{display:flex;flex-direction:column;} .r-signin.dusk #stepSignup>:is(.btn,.agree,.agree~p){order:1;} .r-signin.dusk #stepSignup .field{margin-bottom:12px;} .r-signin.dusk #restaurantSignupStatus{min-height:0;margin:0 0 8px;font-size:15px;font-weight:600;} .r-signin.dusk #restaurantSignupStatus:empty{display:none;} .r-signin.dusk #rsHow{display:block;order:-1;margin:0 0 12px;font-size:15px;line-height:1.4;color:var(--muted);} .r-signin.dusk #stepSignup h2{order:-2;} html[data-theme] body .r-signin.dusk #rsGo{margin-top:6px;border-color:#D5311F!important;background:#D5311F!important;color:#fff!important;}
 html[data-theme] body :is(#stepPending h2,.r-signin.dusk #stepSignup h2){font:600 25px/1.2 'Newsreader',serif!important;margin:0 0 6px;text-wrap:balance;overflow-wrap:break-word;hyphens:auto;} #stepPending p{font-size:16px;line-height:1.5;color:var(--muted);margin:0;}
-#stepPending.in :is(p,#hqPDeal span){display:none;} #hqPDeal:not(:empty){margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line);} html[data-theme] body #hqPDeal b{display:block;font-size:18px;line-height:1.3;color:var(--ink);} #hqPDeal b i{font-style:normal;color:var(--accent);} #hqPDeal span{font-size:15px;color:var(--muted);}
+#stepPending.in :is(p,.rs-as,#hqPDeal span){display:none;} .rs-as{display:flex;align-items:center;gap:12px;margin:16px 0 0;padding:12px 0 0;border-top:1px solid var(--line);text-align:left;} .rs-as[hidden]{display:none;} .rs-as span{flex:1 1 0;min-width:0;} .rs-as small{display:block;font-size:15px;line-height:1.4;color:var(--muted);} .rs-as b{display:block;font-size:17px;line-height:1.35;color:var(--ink);overflow-wrap:anywhere;} .rs-as button{flex:none;min-width:44px;min-height:44px;padding:0 0 0 8px;border:0;background:none;color:var(--accent);font:600 15px/1.2 'Libre Franklin',sans-serif;cursor:pointer;} #stepRestaurantWelcome .rs-as{margin:0 0 16px;padding:12px 0;border-bottom:1px solid var(--line);} #hqPDeal:not(:empty){margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line);} html[data-theme] body #hqPDeal b{display:block;font-size:18px;line-height:1.3;color:var(--ink);} #hqPDeal b i{font-style:normal;color:var(--accent);} #hqPDeal span{font-size:15px;color:var(--muted);}
 #stepSignup.short [data-door],#stepSignup.short .r-sub{display:none!important;}
 .hq-put{display:flex;gap:10px;align-items:stretch;} .hq-put .btn{flex:1 1 auto;margin:0!important;min-height:58px;font-size:17px;}
 .hq-cam{flex:none;display:grid;place-items:center;width:72px;min-height:58px;border:0;border-radius:18px;background:var(--hq-key) center/cover;color:var(--ink);cursor:pointer;} .hq-cam svg{width:26px;height:26px;}
@@ -1827,6 +1827,7 @@ try{ const e=document.getElementById('isle'), v=JSON.parse(localStorage.getItem(
         <h3 data-i18n="restaurantWelcomeTitle"></h3>
         <p data-i18n="restaurantWelcomeBody"></p>
       </div>
+      <div class="rs-as" hidden><span><small data-i18n="email"></small><b></b></span><button type="button" onclick="signAgain()" data-i18n="drEdit"></button></div>
       <button class="btn btn-sea" style="margin-top:6px;" onclick="showStep('stepLogin')" data-i18n="restaurantWelcomeCta"></button>
     </div>
 
@@ -1839,6 +1840,7 @@ try{ const e=document.getElementById('isle'), v=JSON.parse(localStorage.getItem(
     <div class="r-card step" id="stepPending">
       <h2 id="hqPName" role="status"></h2>
       <p data-i18n="hqWait"></p>
+      <div class="rs-as" hidden><span><small data-i18n="email"></small><b></b></span><button type="button" onclick="signAgain()" data-i18n="drEdit"></button></div>
       <div id="hqPDeal"></div>
     </div>
   </div>
@@ -4358,10 +4360,15 @@ async function submitRestaurantSignup(){
   if(known&&!await cameAgain(email,password)){ st.textContent=t('emailInUse'); st.className='status-msg err'; return; }
   const {error:insertError} = await sb.from('restaurants').insert({region:rsRegion, name, town, phone: phone||null, email, status:'pending'});
   if(insertError){ console.error(insertError); if(known) await outKeeping(); st.textContent=t('dhNot'); st.className='status-msg err'; return; }
-  st.textContent='';
+  st.textContent=''; signedShow({name,town,region:rsRegion,phone,email});
   const s=(await sb.auth.getSession()).data.session; if(!s||savedLogin()!==s.user.id){ await endLogin('stay'); showStep('stepRestaurantWelcome'); return; }
   if(window.trackEvent) trackEvent('signup_done',{meta:{r:'restaurant'}}); document.getElementById('rsPassword').value=''; authRouted=false; routedUid=null; await handleSession(s); // signed in already: straight to the house, nothing asked twice
   }finally{ joining=false; }
+}
+// Nothing goes out when somebody signs up, so a wrong letter in the email never comes back: the page after it says which one it was, and leads back to the form.
+let signedAs=null; const signedShow=x=>{ signedAs=x; document.querySelectorAll('.rs-as').forEach(e=>{ e.hidden=!x.email; e.querySelector('b').textContent=x.email||''; }); };
+function signAgain(){ // both sign-ups then stand together on the admin's page
+  const x=signedAs; if(!x) return; doorBox('drName').value=x.name; door.town=x.town; doorSignup(); if(REGIONS[x.region]&&doorBox('rsRegion').value!==x.region){ doorBox('rsRegion').value=x.region; onSignupRegionChange(); doorBox('rsTown').value=x.town; } doorBox('rsPhone').value=x.phone||''; doorBox('rsEmail').value=x.email; doorBox('rsEmail').focus();
 }
 // For join.js, which draws the last step into another page: it hands over what was typed, the form here does the rest with all its checks, and the answer goes back.
 if(behind) window.dockUp={ onIn:null, towns:()=>REGIONS[region]?.towns||[], async up(x){
@@ -5189,7 +5196,7 @@ const hqStand=(name,town,id,lit)=>{ // '3' draws the plain house with one gable,
   const cv=document.getElementById('hqPorch'); hqPorch?.stop(); hqPorch=null; hqHouses().then(H=>{ hqPorch?.stop(); hqPorch=H.stage(cv,{name,town,id,B:hqBare,time:'dusk',foot:42,over:lit?160:76,sun:-4,lit}); }).catch(()=>{}); };
 const hqLater=()=>{ clearTimeout(hqWaitT); const m=(Date.now()-hqSince)/6e4; hqWaitT=setTimeout(hqLetIn,m<5?15e3:m<30?6e4:3e5); };
 function hqWaits(){ // looks again every quarter of a minute, slower after a while, only while the page is in sight, and at once when it comes back
-  const r=ownerRestaurants[0], kept=doorKept(), deal=kept&&r&&doorPlain(kept.name)===doorPlain(r.name)&&kept.deal; if(!r) return;
+  const r=ownerRestaurants[0], kept=doorKept(), deal=kept&&r&&doorPlain(kept.name)===doorPlain(r.name)&&kept.deal; if(!r) return; signedShow(r);
   document.getElementById('hqPName').textContent=t('hqLine').replace('{n}',()=>r.name); document.getElementById('hqPDeal').innerHTML=deal?`<span>${dhT('hqThen')}</span><b>${hqRed(deal)}</b>`:'';
   document.getElementById('stepPending').classList.remove('in'); document.getElementById('hqSaid').innerHTML=''; hqStand(r.name,r.town,door.last?'3':r.id,0); hqSince=Date.now(); hqLater();
 }
