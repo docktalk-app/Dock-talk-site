@@ -930,7 +930,8 @@ const ISLE_DRAW={
    A tap on a house lets a small card grow out of its roof: what is on there, until when, and the way to the full page.
    The map stays where it is. A tap beside the card or a pull down puts it away. Only one card at a time. */
 function isleHouseAt(x,y){ // the lit house a finger means on the still map
-  const town=isleNear(x,y), c=isleHome(); let best=null, d=1e9; if(town) isle.houses.forEach(h=>{ if(h.town!==town||!h.want) return; const p=isleSee(c,...h.at), q=isleLamp(h,p), k=Math.hypot(q[0]-x,(q[1]-5-y)*.6); if(k<d){ d=k; best=h; } }); return best;
+  const c=isleHome(); let best=null, d=1e9; isle.houses.forEach(h=>{ if(!h.want) return; const q=isleLamp(h,isleSee(c,...h.at)), k=Math.hypot(q[0]-x,q[1]-5-y); if(k<11&&k<d){ d=k; best=h; } }); if(best) return best; // right on it: that one, whichever town's middle is nearest
+  const town=isleNear(x,y); if(town) isle.houses.forEach(h=>{ if(h.town!==town||!h.want) return; const p=isleSee(c,...h.at), q=isleLamp(h,p), k=Math.hypot(q[0]-x,(q[1]-5-y)*.6); if(k<d){ d=k; best=h; } }); return best;
 }
 function isleOpen(rid){ const h=isle.houses.find(q=>q.rid===rid); if(!h) return; if(isle.mid) return isleZoomGo(0,isle.secs.find(s=>s.name===h.town).x+h.x,()=>isleOpen(rid)); const again=isle.card&&isle.card.h.rid===rid; isleShut(); if(!again) isleGrow(h); }
 // the picture beside a deal: its own photo, else the restaurant's, as on the cards of the list
