@@ -538,7 +538,7 @@ const isleShy=()=>{ isle.dots=isle.dots.filter(q=>!isle.shy.includes(q.m.id)||vo
 function islePlace(c=isleHome()){
   const key=isle.W+'/'+isle.full+Object.values(isle.labels).map(l=>l.w).join(); if(isle.laid===key) return isleShy(); isle.laid=key;
   let L=Object.entries(isle.labels).map(([x,l])=>({x,l,p:isleSee(c,...ISLE_TOWNS[x].at),own:[]})).filter(o=>o.p&&(isle.full>300&&isle.W>=350||isle.row[o.x]||isle.full>300&&o.x==='Montauk')); // where it's low or very narrow, only towns with a place have their name, and Montauk at the end
-  const tall=isle.W<isle.full*1.25, big=!tall&&isle.W>=900, high=isle.big?Math.round(document.getElementById('isleProbe').offsetHeight*.64):isle.W>=700?16:isle.W<350?14:15, over=(a,b)=>a[2]<=b[0]||b[2]<=a[0]||a[3]<=b[1]||b[3]<=a[1]?0:(Math.min(a[2],b[2])-Math.max(a[0],b[0]))*(Math.min(a[3],b[3])-Math.max(a[1],b[1])); // boxes: left, top, right, bottom
+  const tall=isle.W<isle.full*1.25, big=!tall&&isle.W>=900, high=isle.big?Math.round(document.getElementById('isleProbe').offsetHeight*.64):isle.W>=700?16:14, over=(a,b)=>a[2]<=b[0]||b[2]<=a[0]||a[3]<=b[1]||b[3]<=a[1]?0:(Math.min(a[2],b[2])-Math.max(a[0],b[0]))*(Math.min(a[3],b[3])-Math.max(a[1],b[1])); // boxes: left, top, right, bottom
   const z=document.getElementById('isleZoom'), towns=Object.values(ISLE_TOWNS).map(q=>isleSee(c,...q.at)).filter(Boolean), bar=z&&z.offsetWidth?[[z.offsetLeft-4,z.offsetTop,z.offsetLeft+z.offsetWidth+4,z.offsetTop+z.offsetHeight]]:[]; // the handle that zooms
   const away=(x,y)=>Math.sqrt(x*x+y*y), gap=(X,Y,w,p)=>away(Math.max(0,Math.abs(X-p[0])-w/2+14),Y-p[1]), far=(q,p)=>{ const x=q.X-p[0], y=q.Y-p[1]; return Math.abs(y)*(tall?1:y<0?1.5:1.2)+x*x/(tall?150:200); }; // gap: from a town to the nearest letters of a name
   L.forEach(o=>{ const [x,y]=o.p; o.own.push([x-9,y-6,x+9,y+4]); isle.houses.forEach(h=>{ const q=h.town===o.x&&isleSee(c,...h.at); if(q){ const [a,b]=isleLamp(h,q); o.own.push([a-8,b-14,a+8,b+1]); } }); o.w=o.l.w-20; });
@@ -917,7 +917,7 @@ function isleLand(g,c,C,H){ // the fork itself: coast, land and roads, the way t
   const line=(r,col,w)=>{ g.beginPath(); let on=false; r.forEach(p=>{ const v=isleSee(c,...p); if(!v){ on=false; return; } on?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]); on=true; }); g.strokeStyle=col; g.lineWidth=w; g.stroke(); };
   g.lineCap='round'; line(ISLE_CANAL,isleRgb(isleBlend(C.w0,C.w1,.6)),isleClamp(c.s*.05,1.1,5));
   // no road is drawn: the roads give the towns, the places and the lights of homes their spots
-  if(C.n>.25){ isle.homes.forEach(h=>{ const v=isleSee(c,h[0],h[1]); if(!v||v[0]<-80||v[0]>W||v[1]>H||v[1]<hy) return; const r=isleClamp(v[2]*.05,1.1,2.6); g.fillStyle=`rgba(255,214,150,${Math.min(.8,(C.n-.2)*(.16+.4*h[2])*isleMix(1.5,1,far))})`; g.fillRect(v[0],v[1]-r,r,r); });
+  if(C.n>.25){ isle.homes.forEach(h=>{ const v=isleSee(c,h[0],h[1]); if(!v||v[0]<-80||v[0]>W||v[1]>H||v[1]<hy) return; const r=isleClamp(v[2]*.05,1.1,2.6); g.fillStyle=`rgba(255,214,150,${Math.min(.8,(C.n-.2)*(.16+.4*h[2])*isleMix(.9,1,far))})`; g.fillRect(v[0],v[1]-r,r,r); });
     // from far away a town at night is a soft shine on the land; the bright lamp stays the sign for a deal
     if(far<1) Object.values(ISLE_TOWNS).forEach(t=>{ const v=isleSee(c,...t.at); if(!v||v[1]<hy) return; const r=isleClamp(c.s*3.2,16,34), q=g.createRadialGradient(0,0,0,0,0,r), k=(C.n-.25)*.42*(1-far); q.addColorStop(0,isleRgb([255,200,128],k)); q.addColorStop(.45,isleRgb([255,186,110],k*.4)); q.addColorStop(1,isleRgb([255,180,100],0));
       g.save(); g.translate(v[0],v[1]); g.scale(1,.5); g.fillStyle=q; g.fillRect(-r,-r,2*r,2*r); g.restore(); }); }
@@ -2044,8 +2044,8 @@ html[data-theme] body .isle-title{font:500 29px/1.05 'Newsreader',serif!importan
 .isle.light .isle-pill,.isle.light .isle-out{background:#fff;color:#141414;}
 .isle-towns{position:absolute;inset:0;z-index:1;list-style:none;margin:0;padding:0;pointer-events:none;overflow:hidden;}
 .isle-towns li{position:absolute;left:0;top:0;}
-.isle-town{pointer-events:auto;display:flex;align-items:center;gap:4px;min-height:var(--gap,36px);padding:0 10px;border:0;background:none;color:#fff;font:500 14px/1.1 'Libre Franklin',sans-serif;white-space:nowrap;cursor:pointer;}
-@media (max-width:349px){.isle-town{font-size:13px;}}
+.isle-town{pointer-events:auto;display:flex;align-items:center;gap:4px;min-height:var(--gap,36px);padding:0 10px;border:0;background:none;color:#fff;font:500 13px/1.1 'Libre Franklin',sans-serif;white-space:nowrap;cursor:pointer;}
+@media (max-width:349px){.isle-town{font-size:12.5px;}}
 .isle-town>b{color:var(--team);font-size:.8em;font-weight:600;font-variant-numeric:tabular-nums;-webkit-text-stroke:.2em var(--rim);paint-order:stroke fill;stroke-linejoin:round;transition:opacity .4s,--team .5s,--rim .5s;--day:#2C3A46;--night:#D3DBE4;}
 @property --team{syntax:'<color>';inherits:true;initial-value:#141414;}@property --rim{syntax:'<color>';inherits:true;initial-value:#fff;}
 .isle-town .tn,.isle-town>b{--team:var(--day);--rim:rgba(255,255,255,.8);}.isle-towns.dusk .isle-town .tn,.isle-towns.dusk .isle-town>b{--team:var(--night);--rim:rgba(12,23,34,.6);}@media (hover:hover){.isle-town:hover .tn{--team:var(--full);}.isle-towns.dusk .isle-town:hover .tn{--team:var(--lit);}}.isle-town .tn{transition:--team .5s,--rim .5s;}
