@@ -71,6 +71,9 @@ html[data-theme] .nav.back .lang-select{padding-left:8px;}
 html[data-theme] .nav.tight .lang-select{padding-left:4px;padding-right:0;}
 .nav.tight .wordmark{margin-left:0!important;}
 .nav.tight .nav-back span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);} /* no room for the word: still read aloud */
+.nav.tighter .nav-login:not(.nav-avatar){flex:none;width:44px;height:44px;padding:0!important;font-size:0!important;}
+.nav.tighter .nav-login:not(.nav-avatar):before{content:"";display:block;width:24px;height:24px;margin:0 auto;background:currentColor;-webkit-mask:var(--who) center/contain no-repeat;mask:var(--who) center/contain no-repeat;--who:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 20.5c1-4 4-6 8-6s7 2 8 6'/%3E%3C/svg%3E");}
+.nav.tightest .wordmark{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:34px!important;} .nav.tightest .wordmark em{font-size:inherit!important;} /* the last step: the name gives way too, still half as large again as usual */
 .nav.fit>*{flex:none;white-space:nowrap;}
 .nav-login{font-size:13px;color:var(--sea);background:none;border:1px solid var(--line);padding:7px 16px;
   border-radius:20px;cursor:pointer;font-family:inherit;font-weight:600;display:none;}
@@ -2819,8 +2822,8 @@ function navBackTap(){
   }
   window.history.back();
 }
-// Where a long language or large letters leave no room for the word, the arrow stands alone.
-function navFit(){ const n=document.getElementById('nav'); n.classList.remove('tight'); n.classList.add('fit'); const over=n.lastElementChild.getBoundingClientRect().right>n.getBoundingClientRect().right-parseFloat(getComputedStyle(n).paddingRight)+.5; n.classList.remove('fit'); n.classList.toggle('tight',over); }
+// Where a long language or large letters leave no room for the word, the arrow stands alone; where that isn't enough, "Log in" becomes the small person.
+function navFit(){ const n=document.getElementById('nav'); n.classList.remove('tight'); n.classList.add('fit'); const over=n.lastElementChild.getBoundingClientRect().right>n.getBoundingClientRect().right-parseFloat(getComputedStyle(n).paddingRight)+.5; n.classList.remove('fit','tighter','tightest'); n.classList.toggle('tight',over); if(!over) return; const short=()=>[...n.querySelectorAll('.lang-select')].some(s=>s.offsetWidth&&(s.offsetWidth<44||s.getBoundingClientRect().right>innerWidth)); if(short()){ n.classList.add('tighter'); if(short()) n.classList.add('tightest'); } }
 window.addEventListener('resize',navFit); if(document.fonts) document.fonts.ready.then(()=>navFit());
 // Safari's "aA" makes the letters bigger on a page that is open already: then the bar and the restaurant's fields are measured again.
 if(window.ResizeObserver){ let tall=0; new ResizeObserver(()=>{ const x=document.getElementById('navWordmark').offsetHeight; if(x===tall) return; tall=x; navFit(); ['tnText','wkText'].forEach(i=>{ const ta=document.getElementById(i); if(ta.offsetHeight) dhTall(ta); }); }).observe(document.getElementById('navWordmark')); }
@@ -6902,7 +6905,7 @@ function listRest(){ // the page has come to rest and no finger is on it
 }
 function listWait(){ clearTimeout(listIdle); listIdle=setTimeout(listRest,140); }
 function listLook(){ // the tab's words, and the bar on top once the list has come up to it
-  const R=document.documentElement, on=listHere(), y=on?scrollY:0, Y=on?listTop():1, part=on&&!listBeside()&&(listUp||y>Y*.5), tab=document.getElementById('listTab'), w=part?t('tnMap'):tonightTab(); R.classList.toggle('list-part',part); R.classList.toggle('list-up',on&&y>Y+18); R.classList.toggle('list-shut',on&&!listBeside()&&!listUp&&y<6); if(listDue&&!R.classList.contains('list-shut')) tonightFrom(tonight.at,tonight.on,tonight.town,true);
+  const R=document.documentElement, on=listHere(), y=on?scrollY:0, Y=on?listTop():1, part=on&&!listBeside()&&(listUp||y>Y*.5), tab=document.getElementById('listTab'), w=part?t('tnMap'):tonightTab(); R.classList.toggle('list-part',part); const up=on&&y>Y+18; if(up!==R.classList.contains('list-up')){ R.classList.toggle('list-up',up); navFit(); } R.classList.toggle('list-shut',on&&!listBeside()&&!listUp&&y<6); if(listDue&&!R.classList.contains('list-shut')) tonightFrom(tonight.at,tonight.on,tonight.town,true);
   if(tab.firstElementChild.textContent!==w) tab.firstElementChild.textContent=w; tab.setAttribute('aria-expanded',part); tab.setAttribute('aria-label',part?w:!feedRows||!feedShown?(feedLost?t('loadError')+' '+w:t('checking')):tonight.at||selSlots.size||showFavoritesOnly?tonightSays():w);
 }
 function tonightTab(){ // what is on, or when it starts again; nothing before the deals are here
