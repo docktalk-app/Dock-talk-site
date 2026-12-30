@@ -4553,7 +4553,7 @@ async function adminSelectRestaurant(id){
   goScreen('screenDashboard'); await loadDashboard();
 }
 // Photos that were just deleted leave the copies docktalk.chat keeps, too (netlify/functions/photo-gone.mjs). Nobody waits for it
-function photoCopiesGo(names){ const ask=(some,again)=>fetch(PHOTO_KEPT.replace(/photo\/$/,'photo-gone'),{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify(some)}).then(r=>{ if(r.status>=500) throw r.status; }).catch(()=>{ if(again) setTimeout(()=>ask(some,again-1),4000); });
+function photoCopiesGo(names){ const ask=(some,again)=>fetch(PHOTO_KEPT.replace(/photo\/$/,'photo-gone'),{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify(some)}).then(r=>{ if(r.status>=429) throw r.status; }).catch(()=>{ if(again) setTimeout(()=>ask(some,again-1),4000); });
   for(let i=0;i<names.length;i+=100) ask(names.slice(i,i+100),2); }
 async function photosGo(id){ // the photos of a restaurant an admin has just removed: all of its folder, nothing else. False: some are still there
   if(!id) return false; const box=sb.storage.from('specials-photos'), soon=q=>Promise.race([q.then(r=>r,error=>({error})),new Promise(ok=>setTimeout(()=>ok({error:'no answer'}),15000))]); let last='', miss=0;

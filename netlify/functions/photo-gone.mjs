@@ -2,6 +2,7 @@
 // ["<restaurant>/<file>", ...]). photo.mjs keeps an original a day, and the phone-size copies made from it stay
 // until the next version of the site; this throws both away at once.
 // Anybody may ask: it looks whether the storage still has each photo, and only the ones it hasn't are thrown away.
+// (If that folder in the storage is ever made private, it answers "not there" for every photo: then this has to go first.)
 // By hand, once a photo is deleted in the storage: curl -X POST https://www.docktalk.chat/photo-gone -d '["<restaurant>/<file>"]'
 import { createHash } from "node:crypto";
 const STORE = "https://zqosmuwittjelbeggqdy.supabase.co/storage/v1/object/public/specials-photos/";
@@ -39,4 +40,5 @@ export default async (req, context) => {
   return r && r.ok ? say(200, `${tags.length} gone`) : say(503, "not now");
 };
 
-export const config = { path: "/photo-gone", method: "POST" };
+// One address may ask 30 times a minute; an account with 1,500 photos asks 15 times.
+export const config = { path: "/photo-gone", method: "POST", rateLimit: { windowLimit: 30, windowSize: 60, aggregateBy: ["ip", "domain"] } };
