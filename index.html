@@ -4365,7 +4365,7 @@ async function submitRestaurantSignup(){
   }finally{ joining=false; }
 }
 // Nothing goes out when somebody signs up, so a wrong letter in the email never comes back: the page after it says which one it was, and leads back to the form.
-let signedAs=null; const signedShow=x=>{ signedAs=x; document.querySelectorAll('.rs-as').forEach(e=>{ e.hidden=!x.email; e.querySelector('b').textContent=x.email||''; }); };
+let signedAs=null; const signedShow=x=>{ signedAs=x; document.querySelectorAll('.rs-as').forEach(e=>{ e.hidden=!x.email; e.querySelector('b').innerHTML=esc(x.email||'').replace('@','@<wbr>'); /* a long one breaks after the @, so every word stays whole to read */ }); };
 function signAgain(){ // both sign-ups then stand together on the admin's page
   const x=signedAs; if(!x) return; doorBox('drName').value=x.name; door.town=x.town; doorSignup(); if(REGIONS[x.region]&&doorBox('rsRegion').value!==x.region){ doorBox('rsRegion').value=x.region; onSignupRegionChange(); doorBox('rsTown').value=x.town; } doorBox('rsPhone').value=x.phone||''; doorBox('rsEmail').value=x.email; doorBox('rsEmail').focus();
 }
