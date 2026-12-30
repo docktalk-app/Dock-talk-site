@@ -289,7 +289,7 @@ function isleSwap(go){ const e=isle.ride, a=e.animate([{opacity:1},{opacity:0}],
    finger moves. From there on the still map comes up over it. Let go, it settles on the nearest of the three. */
 const ISLE_OUT=.42; // the size of the street in the middle
 // On the street the picture stands lower than on the whole map, down where the thumb is: isle.down. The street itself always lies that much lower; sky and sea go along.
-function isleSky(y,still){ isle.skyY=y; [isle.air,isle.far,isle.el.querySelector('.isle-heaven')].forEach(e=>{ e.style.transition=still||isleStill()?'none':''; e.style.transform=y?`translate3d(0,${y.toFixed(2)}px,0)`:''; }); if(isle.orbs) isleOrbs(); }
+function isleSky(y,still){ isle.skyY=y; if(y&&isle.sky0) isle.el.style.backgroundColor=isle.sky0; [isle.air,isle.far,isle.el.querySelector('.isle-heaven')].forEach(e=>{ e.style.transition=still||isleStill()?'none':''; e.style.transform=y?`translate3d(0,${y.toFixed(2)}px,0)`:''; }); if(isle.orbs) isleOrbs(); }
 // How far the ride has gone. Asked in the middle of a frame the phone would lay the whole page out again, so each frame asks once; on the way between two distances it stands still.
 const isleGone=()=>isle.mid&&isle.v!==undefined&&isle.wideX!==undefined?isle.wideX:isle.sx!==undefined?isle.sx:isle.ride.scrollLeft;
 const isleSeen=()=>isle.mid?{x:isleGone()+isle.W,w:isle.W/ISLE_OUT}:{x:isleGone(),w:isle.W}; // what part of the road is in sight, counted as on the street
@@ -860,7 +860,7 @@ function isleOrbs(){
   put(isle.sunEl,sun,a>-3); put(isle.moonEl,moon,up>0&&!dawn); isle.orbAt=[mx,Math.min(a>-1.2||dawn?sun:moon,hy)-y];
 }
 function isleAir(C){ // sky and sea; soft all over, so it needs no more than one point a dot
-  const g=isle.air.getContext('2d'), W=isle.W, hy=isle.hy, H=isle.H, T=isle.t; g.setTransform(1,0,0,1,0,isle.down); let q=g.createLinearGradient(0,Math.min(0,hy-160),0,hy); q.addColorStop(0,isleRgb(C.sky[0])); q.addColorStop(.55,isleRgb(C.sky[1])); q.addColorStop(1,isleRgb(C.sky[2])); g.fillStyle=q; g.fillRect(0,-isle.down,4,isle.down+hy+1); if(!T.busy||T.nudge) isle.el.style.backgroundColor=isleRgb(C.sky[0]); isle.starsEl.style.opacity=isleClamp((C.n-.3)*1.4)*(C.stars===undefined?1:C.stars);
+  const g=isle.air.getContext('2d'), W=isle.W, hy=isle.hy, H=isle.H, T=isle.t; g.setTransform(1,0,0,1,0,isle.down); let q=g.createLinearGradient(0,Math.min(0,hy-160),0,hy); q.addColorStop(0,isleRgb(C.sky[0])); q.addColorStop(.55,isleRgb(C.sky[1])); q.addColorStop(1,isleRgb(C.sky[2])); g.fillStyle=q; g.fillRect(0,-isle.down,4,isle.down+hy+1); isle.sky0=isleRgb(C.sky[0]); if(!T.busy||T.nudge||isle.skyY) isle.el.style.backgroundColor=isle.sky0; isle.starsEl.style.opacity=isleClamp((C.n-.3)*1.4)*(C.stars===undefined?1:C.stars);
   // the sun, and the moon that comes up as it goes down: both stand over the red grip below, so there is always one to pull
   const set=T.sun.set, k=isleClamp((T.cur-set-300000)/144e5), a=C.a, dawn=a>-3&&(T.cur<set-432e5||T.cur>set+216e5), mr=W>700?19:13; // the moon goes before the sun comes
   if(a>-3){ const s=isleSunlit(isleBlend([222,66,48],[244,132,66],isleClamp(a/22)),C,'sun'); isle.sunEl.style.background=isleRgb(s); isle.sunEl.style.boxShadow=C.day?`0 0 ${mr*1.6}px ${mr*.5}px ${isleRgb(s,.5*C.day)}`:'none'; }
