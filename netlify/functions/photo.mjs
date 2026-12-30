@@ -1,8 +1,9 @@
 // Netlify Function: a restaurant's photo as it was uploaded (/photo/<restaurant>/<file>).
 // It is fetched from our storage once and then kept a day for everybody, on all of Netlify's servers and
 // through every new version of the site. The storage counts each byte it hands out, so it is asked as rarely
-// as can be; the phone-size copies are made from this one, too (photoAt in index.html), and kept a day. A photo
-// that is deleted there can still show for a few days. Pictures only, and only from that one folder.
+// as can be; the phone-size copies are made from this one, too (photoAt in index.html), and kept until
+// the next version of the site. A photo that is deleted leaves both by photo-gone.mjs, which the page asks; a phone
+// that has seen it may still show it for a day. Pictures only, and only from that one folder.
 // (Not an edge function: only this kind can share its kept answer between all of Netlify's servers.)
 import { createHash } from "node:crypto";
 const STORE = "https://zqosmuwittjelbeggqdy.supabase.co/storage/v1/object/public/specials-photos/";
