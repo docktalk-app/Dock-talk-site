@@ -5847,6 +5847,9 @@ const sameJson=x=>JSON.stringify(x??null,(k,v)=>v&&typeof v==='object'&&!Array.i
 const weekOf=h=>Array.isArray(h)&&h.length===7?h:null;
 const dayWith=(theirs,was,mine)=>{ const d={...theirs}, w=JSON.parse(was); for(const k in mine) if((mine[k]??null)!==(w[k]??null)) d[k]=mine[k]; return d; }; // of a day, too, only what was changed here
 async function restaurantNow(id,cols){ const {data,error}=await sb.from('restaurants').select(cols).eq('id',id).then(r=>r,error=>({error})); if(error) console.error(error); return error||!data.length?null:data[0]; }
+// Hours and photos are lists that two open pages can change. The change is made on the list as it stands there and goes in only if it still stands there, else it is made again on the newer one.
+async function restaurantPut(id,make,cols){ let was; for(let n=0;n<5;n++){ const now=await restaurantNow(id,'hours_json,photos'); if(!now) return {error:'no answer'}; const put=make(now), key=sameJson(now); if(!put) return {error:'no hours'}; if(!Object.keys(put).length) return {none:true}; if(key===was) return {data:[]}; was=key;
+  let q=sb.from('restaurants').update(put).eq('id',id); for(const c of ['hours_json','photos']) if(c in put) q=now[c]==null?q.is(c,null):q.eq(c,JSON.stringify(now[c])); const r=await q.select(cols).then(r=>r,error=>({error})); if(r.error||r.data.length) return r; } return {error:'busy'}; }
 function loadMenuForm(){
   const ms=normalizeMenus(currentRestaurant.menu);
   menuWas=sameJson(currentRestaurant.menu||{}); document.getElementById('menuOther').hidden=true;
@@ -6196,9 +6199,8 @@ function odDraw(){
 // An iPhone fills in today the moment its calendar opens and reports every day one passes, so there the day counts once the calendar is closed. Today has its own button. A year being typed begins as 0002.
 function odPick(el,left){ if(!left&&/iP(hone|ad|od)/.test(navigator.userAgent)||!left&&/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1||!left&&el.value[0]==='0') return; const x=el.value; el.value=''; if(x>hYmd(new LIDate())) odTap(x,true); }
 async function odTap(x,only){ // on the hours as they stand there now; one day changes, and those that are over go (yesterday's still counts for a deal that runs past midnight)
-  const r=currentRestaurant; if(!r||odBusy||!sbReady()) return; const on=odSet(r.hours_json).includes(x); if(on&&only) return; odBusy=x; odBad=odDone=false; odDraw(); const now=await restaurantNow(r.id,'hours_json'), week=now&&weekOf(now.hours_json), i=(odDay(x).getDay()+6)%7; let got=null;
-  if(week){ const last=hYmd(hOn(-1)), next=week.map((d,k)=>{ const off=(d&&Array.isArray(d.off)?d.off:[]).filter(y=>y>=last&&y!==x); if(k===i&&!on) off.push(x); const {off:_,...rest}=d||{}; return off.length?{...rest,off:off.sort()}:rest; });
-    const {data,error}=await sb.from('restaurants').update({hours_json:next}).eq('id',r.id).select('hours_json').then(r=>r,error=>({error})); if(error) console.error(error); got=data&&data[0]; }
+  const r=currentRestaurant; if(!r||odBusy||!sbReady()) return; const on=odSet(r.hours_json).includes(x); if(on&&only) return; odBusy=x; odBad=odDone=false; odDraw(); const i=(odDay(x).getDay()+6)%7, last=hYmd(hOn(-1));
+  const {data,error}=await restaurantPut(r.id,now=>{ const week=weekOf(now.hours_json); return week&&{hours_json:week.map((d,k)=>{ const off=(d&&Array.isArray(d.off)?d.off:[]).filter(y=>y>=last&&y!==x); if(k===i&&!on) off.push(x); const {off:_,...rest}=d||{}; return off.length?{...rest,off:off.sort()}:rest; })}; },'hours_json'); if(error) console.error(error); const got=data&&data[0];
   odBusy=''; odBad=!got; if(got) r.hours_json=got.hours_json; if(!currentRestaurant||currentRestaurant.id!==r.id) return; if(got){ currentRestaurant.hours_json=got.hours_json; recurringDealsCache.forEach(d=>{ d._hours=got.hours_json; }); odDone=true; setTimeout(()=>{ odDone=false; odDraw(); },2500); touchActivity(); dhPageDraw(); renderDashHome(); dhHead(); } odDraw();
 }
 function loadProfileForm(){
@@ -6264,17 +6266,16 @@ async function saveInfo(){
     p.url = data?.publicUrl||null;
   }
   // Only what was changed here goes out. Photos and days are put into the list as it stands there now.
-  const urls=photos.map(p=>p.url).filter(Boolean), gone=was.photos.filter(u=>!urls.includes(u)), added=urls.filter(u=>!was.photos.includes(u)), days=now.days.map((d,i)=>d!==was.days[i]), put={};
+  const urls=photos.map(p=>p.url).filter(Boolean), gone=was.photos.filter(u=>!urls.includes(u)), added=urls.filter(u=>!was.photos.includes(u)), days=now.days.map((d,i)=>d!==was.days[i]), put={}, cols='hours,hours_json,phone,address,photos'+(webOpen(rest)?',website':''); let answer;
   if(now.phone!==was.phone) put.phone=now.phone;
   if(now.address!==was.address) put.address=now.address;
   if(web) put.website=webOf(now.website)||null;
   if(gone.length||added.length||days.includes(true)||!weekOf(rest.hours_json)){
-    const r=await restaurantNow(rest.id,'hours_json,photos'); if(!r) return fail('dhNot');
-    if(gone.length||added.length) put.photos=[...(r.photos||[]).filter(u=>!gone.includes(u)),...added];
-    const week=weekOf(r.hours_json); if(week?days.includes(true):hoursDays.some(d=>d.closed||d.open||d.close)){ put.hours_json=week?week.map((d,i)=>dayWith(d,was.days[i],hoursDays[i])):hoursDays; put.hours=summarizeHours(put.hours_json); }
-  }
-  if(Object.keys(put).length){
-    const {data:upd,error} = await sb.from('restaurants').update(put).eq('id', rest.id).select('hours,hours_json,phone,address,photos'+(webOpen(rest)?',website':''));
+    answer=await restaurantPut(rest.id,r=>{ const all={...put}; if(gone.length||added.length) all.photos=[...(r.photos||[]).filter(u=>!gone.includes(u)&&!added.includes(u)),...added];
+      const week=weekOf(r.hours_json); if(week?days.includes(true):hoursDays.some(d=>d.closed||d.open||d.close)){ all.hours_json=week?week.map((d,i)=>dayWith(d,was.days[i],hoursDays[i])):hoursDays; all.hours=summarizeHours(all.hours_json); } return all; },cols);
+  } else if(Object.keys(put).length) answer=await sb.from('restaurants').update(put).eq('id', rest.id).select(cols);
+  if(answer&&!answer.none){
+    const {data:upd,error} = answer;
     if(error){ console.error(error); return fail('dhNot'); }
     if(!upd || !upd.length) return fail('saveBlocked');
     Object.assign(rest,upd[0]); if(!here()) return; Object.assign(currentRestaurant,upd[0]);
