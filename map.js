@@ -855,7 +855,7 @@ function isleLook(i,white=0){ const at=i+white*20, C=isleColours(ISLE_SKY[i][0],
 const n0=()=>performance.now();
 function isleDraw(){
   isleParty(); const T=isle.t, C=isleSkyOf(isleColours()), light=C.n<.12, now=T.cur+'/'+isle.W+isle.full+(isle.at?1:0); { const white=isleLight(isleRoadOf(C))>.2, bare=C.snow<.3; if(white!==!!isle.white){ isle.white=white; isle.el.classList.toggle('snowed',white); } if(bare===!!isle.wintry){ isle.wintry=!bare; isle.el.classList.toggle('wintry',!bare); } } if(light!==isle.wasLight){ isle.wasLight=light; isle.el.classList.toggle('light',light); isleRoot.classList.toggle('isle-dark',!light); }
-  { const dusk=isleLight(C.land)<(isle.dusk?.08:.07); if(dusk!==!!isle.dusk){ isle.dusk=dusk; document.getElementById('isleTowns').classList.toggle('dusk',dusk); } } // the names turn with the land
+  { const dusk=isleLight(C.land)<(isle.dusk?.11:.06); if(dusk!==!!isle.dusk){ isle.dusk=dusk; document.getElementById('isleTowns').classList.toggle('dusk',dusk); } } // the names turn with the land
   if(isle.sky!==now){ isle.sky=now; isleAir(C); isle.farStale=true; const tone=[C.a,...C.sky,C.land,isle.dress].join(); if(isle.lit0!==tone){ isle.lit0=tone; isle.secs.forEach(s=>s.dirty=true); isle.drawn=null; isle.tintLate=true; } }
   if(isle.tintLate&&(!T.busy||n0()>(isle.tintAt||0))){ isle.tintLate=false; isle.tintAt=n0()+300; isleMarksTint(C,T.busy||!!(isle.lent&&isle.lent.size)); }
   if(!isle.mid&&isleGone()<isle.W&&isle.drawn!==now){ isle.drawn=now; isleMapNow(C); }
