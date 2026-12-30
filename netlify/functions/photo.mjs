@@ -2,7 +2,7 @@
 // It is fetched from our storage once and then kept a day for everybody, on all of Netlify's servers and
 // through every new version of the site. The storage counts each byte it hands out, so it is asked as rarely
 // as can be; the phone-size copies are made from this one, too (photoAt in index.html), and kept a day. A photo
-// that is deleted there is gone here within a day or two, and from phones within three. Pictures only, and only from that one folder.
+// that is deleted there can still show for a few days. Pictures only, and only from that one folder.
 // (Not an edge function: only this kind can share its kept answer between all of Netlify's servers.)
 const STORE = "https://zqosmuwittjelbeggqdy.supabase.co/storage/v1/object/public/specials-photos/";
 const PATH = /^[0-9a-f-]{36}\/[^/\\\x00-\x1f]{1,200}$/i; // older files have spaces in their names
