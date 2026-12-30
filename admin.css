@@ -88,6 +88,7 @@ html[data-theme] body #desk .dk-find input,html[data-theme] body #desk .dk-form 
 html[data-theme] body #desk .dk-find input{border-radius:26px!important}
 html[data-theme="light"] body #desk input:focus,html[data-theme="light"] body #desk select:focus{border-color:var(--ink)!important;background:#fff!important;box-shadow:none}
 html[data-theme="dark"] body #desk input:focus,html[data-theme="dark"] body #desk select:focus{border-color:var(--ink)!important;background:#26231e!important;box-shadow:none}
+html[data-theme="dark"] body #desk .dk-form :is(input:not([type=checkbox]),select){border:1.5px solid #5b564d;background-color:#26231e!important}
 .dk-form{display:grid;gap:10px}
 .dk-form .dk-b{margin-top:0}
 [data-part=hello]>.dk-b{margin-top:18px}
