@@ -5,7 +5,7 @@
 // deleted there is gone here a day later at the latest. Pictures only, and only from that one folder.
 // (Not an edge function: only this kind can share its kept answer between all of Netlify's servers.)
 const STORE = "https://zqosmuwittjelbeggqdy.supabase.co/storage/v1/object/public/specials-photos/";
-const PATH = /^[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,120}$/i;
+const PATH = /^[0-9a-f-]{36}\/[^/\\\x00-\x1f]{1,200}$/i; // older files have spaces in their names
 const PICTURE = /^image\/(jpeg|png|webp|gif|avif|hei[cf])$/i; // no SVG: it could carry a program
 const DAY = 86400;
 
@@ -18,9 +18,9 @@ const none = (status, keep) => new Response(null, { status, headers: {
 export default async (req) => {
   let path = "";
   try { path = decodeURIComponent(new URL(req.url).pathname.replace(/^\/photo\//, "")); } catch (_) { /* not an address */ }
-  if (!PATH.test(path) || path.includes("..")) return none(404, DAY);
+  if (!PATH.test(path) || /\/\.+$/.test(path)) return none(404, DAY);
   let r;
-  try { r = await fetch(STORE + path, { signal: AbortSignal.timeout(9000) }); } catch (_) { return none(504, 0); }
+  try { r = await fetch(STORE + path.split("/").map(encodeURIComponent).join("/"), { signal: AbortSignal.timeout(9000) }); } catch (_) { return none(504, 0); }
   const type = (r.headers.get("content-type") || "").split(";")[0].trim();
   if (!r.ok || !PICTURE.test(type)) {
     if (r.body) r.body.cancel().catch(() => {});
