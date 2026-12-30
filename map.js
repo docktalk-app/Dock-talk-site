@@ -2138,7 +2138,7 @@ html.isle-on,html.isle-on body{overscroll-behavior-x:none;}/* a swipe at the end
 /* what lives along the road: only in the town one looks at */
 .isle-life,.isle-bee{position:absolute;pointer-events:none;visibility:hidden;}.near .isle-life,.near .isle-bee{visibility:visible;}
 .isle-life{z-index:0;}.isle-life svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;}
-.isle:not(.light) .isle-life{filter:brightness(.74) saturate(.92);}.isle.light .isle-life .pane{fill:#8FB2C6;}
+.isle:not(.light) .isle-life{filter:brightness(.74) saturate(.92);}.isle-life:before{content:'';position:absolute;inset:-40px -14px 0;pointer-events:none;}.isle.light .isle-life .pane{fill:#8FB2C6;}
 .isle-life svg[class],.isle-bee,.isle-bee .wing{animation:7s ease-in-out infinite paused;}
 .near .isle-life svg[class],.near .isle-bee,.near .isle-bee .wing{animation-play-state:running;will-change:transform;}
 .isle-bee{width:15px;height:13px;margin:-7px 0 0 -7px;z-index:2;animation-name:isleBee;animation-duration:var(--go,7s);}
