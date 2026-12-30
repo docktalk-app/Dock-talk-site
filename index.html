@@ -6872,7 +6872,7 @@ function listRest(){ // the page has come to rest and no finger is on it
 }
 function listWait(){ clearTimeout(listIdle); listIdle=setTimeout(listRest,140); }
 function listLook(){ // the tab's words, and the bar on top once the list has come up to it
-  const R=document.documentElement, on=listHere(), y=on?scrollY:0, Y=on?listTop():1, part=on&&!listBeside()&&(listUp||y>Y*.5), tab=document.getElementById('listTab'), w=part?t('tnMap'):tonightTab(); R.classList.toggle('list-part',part); R.classList.toggle('list-up',on&&y>Y+18); R.classList.toggle('list-shut',on&&!listBeside()&&!listUp&&y<6); if(listDue&&!R.classList.contains('list-shut')) tonightFrom(tonight.at,tonight.on,tonight.town,true);
+  const R=document.documentElement, on=listHere(), y=on?scrollY:0, Y=on?listTop():1, part=on&&!listBeside()&&(listUp||y>Y*.5), tab=document.getElementById('listTab'), w=part?t('tnMap'):tonightTab(); R.classList.toggle('list-part',part); const up=on&&y>Y+18; if(up!==R.classList.contains('list-up')){ R.classList.toggle('list-up',up); navFit(); } R.classList.toggle('list-shut',on&&!listBeside()&&!listUp&&y<6); if(listDue&&!R.classList.contains('list-shut')) tonightFrom(tonight.at,tonight.on,tonight.town,true);
   if(tab.firstElementChild.textContent!==w) tab.firstElementChild.textContent=w; tab.setAttribute('aria-expanded',part); tab.setAttribute('aria-label',part?w:!feedRows?(feedLost?t('loadError')+' '+w:t('checking')):tonight.at||selSlots.size||showFavoritesOnly?tonightSays():w);
 }
 function tonightTab(){ // what is on, or when it starts again; nothing before the deals are here
