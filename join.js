@@ -23,6 +23,7 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 // Over the iPhone's keyboard Safari lays its address in a small bubble, just where it brings a field to: once the keyboard stands, the field goes up out of its way
 const LIFT=64; let lifting=0, lifted=null; const lift=f=>{ const v=window.visualViewport; if(!v||f.tagName!=='INPUT'||!matchMedia('(pointer:coarse)').matches) return; lifted=f; clearTimeout(lifting); lifting=setTimeout(()=>{ const free=v.offsetTop+v.height-f.getBoundingClientRect().bottom; if(document.activeElement===f&&v.height<innerHeight*.8&&free<LIFT) scrollBy({top:LIFT-free,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'}); },250); };
 window.visualViewport&&visualViewport.addEventListener('resize',()=>{ if(lifted&&document.activeElement===lifted) lift(lifted); }); // the keyboard takes its time: once it stands
+addEventListener('touchmove',()=>{ clearTimeout(lifting); lifted=null; },{passive:true}); // whoever moves the page by hand keeps it where they put it, until the next field
 window.dockJoin=(box,o)=>{
   const page=o.page||'/', at=q=>page+(page.includes('?')?'&':'?')+q; let W=WORDS[o.lang]||WORDS.en, coming=null, busy=false, sure=false, sees=t=>o.sees?t.replace(/^[^.。]*[.。] ?/,()=>o.sees+(/。$/.test(o.sees)?'':' ')).trim():t, towns=null, said='', form=null; const me={state:'form'};
   if(!document.getElementById('dj-css')){ const s=document.createElement('style'); s.id='dj-css'; s.textContent=CSS; document.head.append(s); }
