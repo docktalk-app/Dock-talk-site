@@ -575,7 +575,8 @@ const isleEast=x=>x==='Riverhead'?-7:x==='East Quogue'?-9:ISLE_TOWNS[x].at[0]; /
 const isleOnePost=s=>!!s.way&&(s.way.sign||0)>s.way.w-90; // the next town begins right behind: both names on one post, as between two streets
 function isleMid(s){ return s.way?s.mid:s.tw/2; } // where a town's restaurants stand; the first town has half a screen of open road before it
 function isleRoad(){
-  const k=isle.k, W=isle.W, key=[W,isle.full,isle.big,k,isle.key].join(); if(key===isle.laidRoad) return; isle.laidRoad=key; const box=isle.map.nextElementSibling;
+  const k=isle.k, W=isle.W, key=[W,isle.full,isle.big,k,isle.key].join(); if(key===isle.laidRoad) return; isle.laidRoad=key; const box=isle.map.nextElementSibling; box.querySelectorAll('.isle-slip').forEach(e=>e.remove()); // the road is laid anew: a boat on its way would stand in the wrong place
+ 
   const names=Object.keys(ISLE_TOWNS).filter(x=>isle.row[x]&&TOWNS.includes(x)).sort((a,b)=>isleEast(a)-isleEast(b)), pitch=Math.round((isle.big?128:112)*Math.min(k,1.2)); let x=W;
   isle.scenes=isleScenes(names); isle.secs=names.map((name,i)=>{ const n=isle.row[name], S=isle.scenes[name], near=S&&(S.way?S.way.to===names[i+1]:S.last&&i===names.length-1), w=near?Math.max(n*pitch+Math.round(18*k),i?0:Math.round((W+n*pitch)/2+9*k)):Math.round(Math.max(Math.max(Math.min(W*.72,560),n*pitch+(W>700?150:40)*k)+(i&&i<names.length-1?0:60),i||!S&&names.length>1?0:W+16)), s={name,n,x,w,tw:w,i,dirty:true}; isleVerge(s,names); x+=s.w; return s; }); isle.end=x-W;
   const post=(a,go,left)=>`<button type="button" class="${left?'back':'on'}" onclick="isleGo('${esc(go)}')">${left?'<i aria-hidden="true">‹</i>':''}${esc(a)}${left?'':'<i aria-hidden="true">›</i>'}</button>`, sign=(x,c,b)=>`<div class="isle-post${c}" style="left:${x}px">${b}</div>`;
