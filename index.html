@@ -2812,7 +2812,7 @@ try{ history.scrollRestoration='manual'; }catch(e){} // goBack puts the reader b
 function mayOpen(id){ return id==='screenAdmin'?isAdmin : id==='screenDashboard'?!!currentRestaurant : id==='screenPicker'?ownerRestaurants.length>0 : id==='screenAddRest'?(isAdmin?adminMode&&!!currentRestaurant:!!ownerEmail) : true; }
 let cameBack=false; // somebody went back to the first page themselves: the login that arrives later leaves them there
 function goScreen(id,push=true){
-  cameBack=!push&&id==='screenIntro';
+  cameBack=!push&&id==='screenIntro'; if(id!=='screenDetail') placing=0; // they went on themselves: the old place waits no longer
   if(document.getElementById('acctAgain').dataset.ended) accountMissing(false);
   if(!mayOpen(id)){ id=isAdmin?'screenAdmin':'screenIntro'; navStack=isAdmin?['screenIntro',id]:[id]; push=false; }
   try{ while(layers.length&&![window.isleShut,window.isleOut].includes(layers[layers.length-1])) layers[layers.length-1](); layers.length=0; closePreview(); }catch(e){} // the map's street and its open card stay, for whoever comes back
@@ -2858,7 +2858,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden) placeKeep
 function placeBack(lost){ // true: it opens there, or is about to; lost() if that comes to nothing
   placeOn=true; let x=null; try{ x=JSON.parse(halfBox().getItem('dt_place')||'null'); }catch(e){}
   const n=Date.now(), came=performance.getEntriesByType?.('navigation')[0]?.type, q=location.search;
-  if(!x||behind||n-x.at>18e5||x.day!==placeDay(n)||x.who!==(savedLogin()||'')||screenNow()!=='screenIntro'||!/^\/?(index\.html)?$/.test(location.pathname)||location.hash.length>1||/[?&](join|confirm)=/.test(q)||q&&came==='navigate') return false;
+  if(!x||behind||n-x.at>18e5||x.day!==placeDay(n)||x.who!==(savedLogin()||'')||screenNow()!=='screenIntro'||!/^\/?(index\.html)?$/.test(location.pathname)||location.hash.length>1||/[?&](join|confirm)=/.test(q)||came==='navigate'&&(q||document.referrer.startsWith(location.origin+'/'))) return false; // from About or another page of ours: "Show me tonight's deals" means tonight's deals
   const go=s=>{ navStack=['screenIntro']; goScreen(s); };
   if(x.s==='screenDiner'){ selSlots=new Set((x.kind||[]).filter(k=>SLOT_KEYS.includes(k))); showFavoritesOnly=!!x.fav&&!!x.who; go(x.s); if(x.list||listBeside()&&x.y) placeY(x.y,()=>feedRows&&feedShown,()=>{ if(!listBeside()&&!listUp){ listUp=true; listEntry(true); } }); }
   else if(x.s==='screenExplore'){ [exploreTown,exploreDeal,exploreOpen]=x.ex||['',false,false]; go(x.s); placeY(x.y,()=>exploreData.length); }
@@ -2868,7 +2868,7 @@ function placeBack(lost){ // true: it opens there, or is about to; lost() if tha
   else if(x.s==='screenDetail'&&x.rid){
     const me=placing=n, say=document.createElement('p'), end=()=>{ if(placing!==me) return; placing=0; if(screenNow()==='screenIntro') lost(); }; setTimeout(end,9000);
     say.className='place-wait'; say.setAttribute('role','status'); document.body.append(say); setTimeout(()=>{ if(placing===me) say.textContent=t('tnSlow'); },900); // seen only while the page is empty (.knows); the logo leads to the list meanwhile
-    detailAsk(x.rid).then(async([{data,error}])=>{ if(placing!==me) return; if(error||!data||data.status&&data.status!=='approved'||screenNow()!=='screenIntro') return end(); trk.open=String(x.rid); navStack=['screenIntro']; await openDetail(x.rid); placing=0; placeKeep(); placeY(x.y,()=>screenNow()==='screenDetail'); },end);
+    detailAsk(x.rid).then(async([{data,error}])=>{ if(placing!==me) return; if(error||!data||data.status&&data.status!=='approved'||screenNow()!=='screenIntro') return end(); trk.cur='screenDetail'; trk.open=String(x.rid); /* the same visit: not counted again */ navStack=['screenIntro']; await openDetail(x.rid); placing=0; placeKeep(); placeY(x.y,()=>screenNow()==='screenDetail'); },end);
   } else return false;
   return true;
 }
@@ -7179,7 +7179,7 @@ if(isPasswordRecoveryLink){
   goScreen('screenGate'); showStep('stepSetNewPassword');
 }
 // Link from the About page ("Put my restaurant on"): open straight to restaurant sign-up.
-try{ if(!isPasswordRecoveryLink && new URLSearchParams(location.search).get('join')==='login'){ history.replaceState(null,'','/'); if(!savedLogin()){ goScreen('screenGate'); showStep('stepLogin'); } } }catch(e){} // from the page they signed up on
+try{ if(!isPasswordRecoveryLink && new URLSearchParams(location.search).get('join')==='login'){ history.replaceState(null,'','/'); try{ halfBox().removeItem('dt_place'); }catch(e){} if(!savedLogin()){ goScreen('screenGate'); showStep('stepLogin'); } } }catch(e){} // from the page they signed up on
 try{ if(!isPasswordRecoveryLink && new URLSearchParams(location.search).get('join')==='restaurant'){
   history.replaceState(null,'','/'); const d=doorKept(); openDoor();
   // Whoever has already put their name, town and special on their house elsewhere on docktalk ("go") isn't asked again: straight to the last step. A name that is here already stays at the door, which says so.
