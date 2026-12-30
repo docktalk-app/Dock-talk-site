@@ -412,7 +412,7 @@ const ISLE_SIGHTS=[
   {id:'museum',  at:['Southampton',161], own:'.isle-mark.museum', big:1.12},
   {id:'windmill',at:['Southampton',445], w:150, h:200, art:'mill'}, // built about 1800 on North Haven, moved by oxen: theclio.com 135694, the marker (hmdb.org 111157)
   {id:'gardiner',at:['Sag Harbor',335],  w:150, h:200, art:'mill'}, // 1804, on James Lane, across from Town Pond: aaqeastend.com (Gardiner Mill); Hook Mill stands at the other end of the village
-  {id:'dunes',   at:['East Hampton',118],w:210, h:96, art:'dunes'}, // the Walking Dunes of Napeague: easthamptonstar.com, montauklibrary.org
+  {id:'dunes',   at:['East Hampton',156],w:158, h:72, art:'dunes'}, // the Walking Dunes of Napeague: easthamptonstar.com, montauklibrary.org
   {id:'light',   at:['East Hampton',288],w:150, h:290, art:'light', off:42}, // finished 1796, first lit 1797: history.uscg.mil, montauklighthouse.com
   {id:'bridge2', draw:true}]; // Beach Lane, a bridge that opens: OpenStreetMap, 27east.com
 const ISLE_TALES={ // name, joke, and one sentence that is true
