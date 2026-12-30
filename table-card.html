@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>docktalk. The card for the tables</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+*{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%;background:#16224A}body{font:400 1.0625rem/1.4 'Libre Franklin',Arial,sans-serif;color:#10151F;min-height:100vh;background:linear-gradient(#0B1435,#2B3B75 70%,#8a5a58) fixed;padding:calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+header{max-width:58rem;margin:0 auto 22px;color:#fff;padding:0 4px}h1{font:500 clamp(1.9rem,6vw,3rem)/1.05 Newsreader,Georgia,serif;letter-spacing:-.022em;text-wrap:balance}header p{margin-top:.4rem;color:#E6EAF7;max-width:38rem;text-wrap:pretty}
+.do{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}button{min-height:48px;border:0;border-radius:99px;padding:.6rem 1.3rem;font:700 1rem/1.2 'Libre Franklin',Arial,sans-serif;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}button.go{background:#D4321F}
+main{max-width:58rem;margin:0 auto;display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start}
+.card,.slip{width:min(100%,26rem);background:#FFFDF8;border-radius:22px;box-shadow:0 30px 80px rgba(3,7,26,.55)}.card{padding:18px}
+.edge{border:4px solid #D4321F;border-radius:10px;padding:6% 7% 7%;text-align:center;container-type:inline-size}.logo{font:600 17cqw/1 Newsreader,Georgia,serif;letter-spacing:-.02em}.logo i,.slip i{font-style:normal;color:#D4321F}
+.edge svg{display:block;width:100%;height:auto;margin:5% 0 4%}.edge h2{font:500 12.5cqw/1 Newsreader,Georgia,serif;letter-spacing:-.02em}.edge p{font-weight:700;font-size:6.4cqw;color:#D4321F;margin-top:2.5%}.edge small{display:block;margin-top:4%;font-size:max(4.4cqw,11px);line-height:1.35;color:#565E6C;font-weight:600;text-wrap:balance}
+.slip{padding:26px 26px 28px}.slip h2{font:500 1.7rem/1.1 Newsreader,Georgia,serif;letter-spacing:-.02em}.slip b.say{display:block;margin:10px 0 4px;font:600 2.7rem/1.05 Newsreader,Georgia,serif;letter-spacing:-.02em;overflow-wrap:break-word}.slip p{margin-top:8px;line-height:1.42;text-wrap:pretty}.slip section+section{margin-top:18px;padding-top:18px;border-top:2px dashed #C3C8D1}.slip .es{color:#565E6C}
+.slip .no{display:block;margin-top:10px;padding:10px 14px;border:2px solid #10151F;border-radius:12px;font-weight:700}
+:focus-visible{outline:3px solid #7FB0FF;outline-offset:3px}
+@media print{@page{margin:12mm}html,body{background:none!important;padding:0}header{display:none}main{display:block}.card,.slip{box-shadow:none;border-radius:0;break-after:page;break-inside:avoid;margin:0 auto;width:120mm;padding:0}.slip{width:130mm;break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<header><h1 id="t">The card for the tables</h1><p id="s"></p><div class="do" id="do"></div></header><main id="m"></main>
+<script src="/vendor/qrcode-2.0.4.js"></script><script>
+// Everything on this page comes from what stands after the # in its address, and that part never goes over the net.
+let x=null; try{ x=JSON.parse(decodeURIComponent(location.hash.slice(1))); }catch(e){}
+const $=id=>document.getElementById(id), el=(tag,cls,text)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; };
+if(!x||!/^[a-z2-9]{12}$/.test(x.c)) $('s').textContent='Please open this page from the admin page: Places, the restaurant, Print the card.';
+else { const name=String(x.n||''), town=String(x.t||''), tail='M-17 50C-10 30-8 18-10 8C-26-2-52-8-82-2C-72-26-40-44 0-20C40-44 72-26 82-2C52-8 26-2 10 8C8 18 10 30 17 50C6 44-6 44-17 50z';
+  document.title='docktalk. '+name; $('s').textContent='The first page is for the tables, as often as you like. The second hangs by the register, where guests don’t see it.';
+  const q=qrcode(0,'Q'); q.addData('https://www.docktalk.chat/?here='+x.c); q.make(); const n=q.getModuleCount(), a=(n-7)/2; let d=''; for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(q.isDark(r,c)&&!(c>=a&&c<a+7&&r>=a&&r<a+7)) d+=`M${c} ${r}h1v1h-1z`;
+  const card=el('section','card'), e=el('div','edge'), l=el('div','logo','dock'); l.append(el('i','','talk.')); e.append(l); e.insertAdjacentHTML('beforeend',`<svg viewBox="-1 -1 ${n+2} ${n+2}" shape-rendering="crispEdges" role="img" aria-label="The code"><path fill="#10151F" d="${d}"/><path fill="#D4321F" shape-rendering="auto" transform="translate(${n/2} ${n/2-.1}) scale(.036)" d="${tail}"/></svg>`); e.append(el('h2','','Here tonight?'),el('p','','Scan me'),el('small','',[name,town].filter(Boolean).join(', '))); card.append(e); $('m').append(card);
+  const s=el('section','slip'), A=el('section'), B=el('section'); A.append(el('h2','','A guest asks: “What’s the code word for docktalk?”'),el('p','','Say:'),el('b','say',x.w||'…'),el('p','es','Un cliente pregunta por la palabra clave de docktalk: dile esta.'));
+  B.append(el('h2','','A guest’s phone says: “One dessert, please!”'),el('p','','The clock on it has to be running. Bring a dessert and write the number from the screen on the check:'),el('span','no','docktalk dessert no. ____'),el('p','','docktalk pays for it. It’s for guests, not for the team.'),el('p','es','Si el reloj está en marcha, sirve un postre y escribe el número en la cuenta. Lo paga docktalk. Es para clientes, no para el equipo.')); s.append(A,B); $('m').append(s);
+  const b=el('button','go','Print'); b.type='button'; b.onclick=()=>print(); $('do').append(b); }
+</script></body></html>

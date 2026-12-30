@@ -176,6 +176,8 @@ html[data-theme] body #desk #dkPush .card{margin:0;padding:6px 4px 0;border:0!im
 .dk-bar i{position:absolute;top:3px;left:calc(50% + 7px);min-width:20px;padding:0 5px;border-radius:10px;background:var(--accent);color:#fff;font:700 12px/20px 'Libre Franklin',sans-serif;font-style:normal;text-align:center;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html[data-theme="dark"] .dk-bar i{color:#14130f}
 .dk-toast{position:fixed;z-index:95;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100% - 36px);margin:0;padding:13px 20px;border-radius:22px;background:var(--ink);color:var(--onink);font-size:15.5px;font-weight:600;line-height:1.35;animation:dkIn .22s ease-out}
+/* the check-in at the table */
+.dk-fine{font-size:14.5px;margin-top:10px} .dk-fine a{color:inherit} .dk-tb{margin-top:14px;border-color:var(--line)} [data-part=table] .dk-say{margin:12px 0 0} [data-part=table] .dk-h4{margin:22px 0 0} .dk-tbs{list-style:none;margin:0;padding:0} .dk-tbs li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
 @media(prefers-reduced-motion:reduce){#desk *,.dk-b{animation:none!important;transition:none!important}.dk-b:active{transform:none}}
 #desk .dk-rest{margin:8px 0 0;padding:0}
 #desk:has(.dk-more:not([hidden])) .dk-bar::before{display:none}
