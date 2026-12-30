@@ -256,11 +256,11 @@ const isleOn=(of,x)=>{ const q=isle.secs.find(q=>q.way&&(q.way.of||q.name)===of&
 const isleFurther=x=>{ const v=ISLE_ON_THE_WAY[x]; return !!v&&!isle.row[x]&&!!isle.row[v[0]]&&(x!=='Water Mill'||!!isle.row['Sag Harbor']); };
 const isleTail=()=>{ const q=isle.secs[isle.secs.length-1]; return q&&q.way&&q.way.end?q:null; };
 // A restaurant opens in one of them: the way before it ends there, and the rest of it begins behind the new houses.
-const ISLE_CUTS=[['Water Mill',283,{homes:['white','shingle','grey','white'],shops:['shingle','white','cream']}],['Amagansett',30,{homes:['shingle','white','shingle','grey'],shops:['shingle','white','cream']}],['Montauk',200,{homes:['shingle','white','grey','shingle'],shops:['white','shingle','cream']}]];
+const ISLE_CUTS=[['Water Mill',283,{homes:['white','shingle','grey','white'],shops:['shingle','white','cream']}],['Amagansett',130,{homes:['shingle','white','shingle','grey'],shops:['shingle','white','cream']}],['Montauk',300,{homes:['shingle','white','grey','shingle'],shops:['white','shingle','cream']}]];
 function isleScenes(names){
   const S={...ISLE_SCENES}; ISLE_CUTS.forEach(([b,x,looks])=>{ const j=names.indexOf(b), a=names[j-1], v=ISLE_ON_THE_WAY[b][0]; if(j<1||!S[a]||S[b]) return; const w=S[a].last||S[a].way; if(!w||(w.of||a)!==v) return; const c=x-(w.cut||0), in1=q=>q<c, of=(A,f)=>(A||[]).filter(f), by=A=>(A||[]).map(([q,...o])=>[q-c,...o]), span=(A,l)=>(A||[]).map(([p,q])=>l?[p,Math.min(q,c)]:[Math.max(0,p-c),q-c]).filter(([p,q])=>q>p), {end,...open}=w;
     const west={...open,of:v,to:b,w:c,clear:span(w.clear,1),deep:span(w.deep,1),bare:span(w.bare,1),marks:of(w.marks,q=>q[1]<c),life:of(w.life,q=>q[1]<c),stops:of(w.stops,in1),lamps:of(w.lamps,in1),names:of(w.names,q=>q[0]<c&&q[1]!==b)};
-    const east={...w,of:v,cut:x,w:w.w-c,paint:w.paint.map(([f,q])=>[f,q-c]),clear:span(w.clear),deep:span(w.deep),bare:span(w.bare),marks:of(w.marks,q=>q[1]>=c).map(([n,q])=>[n,q-c]),life:of(w.life,q=>q[1]>=c).map(([n,q])=>[n,q-c]),stops:of(w.stops,q=>q>=c).map(q=>q-c),lamps:of(w.lamps,q=>q>=c).map(q=>q-c),names:by(of(w.names,q=>q[0]>=c&&q[1]!==b))};
+    const east={...w,of:v,cut:x,w:w.w-c,paint:w.paint.filter(([f])=>f!==isleHookMill||c<52).map(([f,q])=>[f,q-c]),clear:span(w.clear),deep:span(w.deep),bare:span(w.bare),marks:of(w.marks,q=>q[1]>=c).map(([n,q])=>[n,q-c]),life:of(w.life,q=>q[1]>=c).map(([n,q])=>[n,q-c]),stops:of(w.stops,q=>q>=c).map(q=>q-c),lamps:of(w.lamps,q=>q>=c).map(q=>q-c),names:by(of(w.names,q=>q[0]>=c&&q[1]!==b))};
     S[a]={...S[a],way:west,last:undefined}; S[b]={...looks,[w.end?'last':'way']:east}; }); return S;
 }
 function isleSpot(name){ // how far along the road a town is
