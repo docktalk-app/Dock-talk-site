@@ -5241,7 +5241,8 @@ const dhAsk=()=>{ const h=new LIDate().getHours(); return tn.on&&!tn.edit?'dhAsk
 function tnStart(){ draftSoon();
   const n=new LIDate(), m=n.getHours()*60+n.getMinutes(), old=[...specialsCache,...specialsOld].filter(p=>daysSince(p.created_at)<45);
   const now=m<300?'dinner':m<630?'breakfast':m<840?'lunch':'dinner', off=p=>{ const c=new LIDate(p.created_at), x=Math.abs(c.getHours()*60+c.getMinutes()-m); return Math.min(x,1440-x); };
-  const last=old.find(p=>off(p)<=120)||old.slice(0,1).find(p=>(slotKeysOf(p)||[]).some(k=>SLOT_KEYS.indexOf(k)>=SLOT_KEYS.indexOf(now))); // what was posted about this time of day, else the last one's meal while it is still to come
+  const next=dhShift(currentRestaurant), hm=x=>{ const c=new LIDate(x); return c.getHours()*60+c.getMinutes(); }; // what is written for another day carries that morning's hour, so the last one of that kind lends its meal
+  const last=next&&next.on&&old.find(p=>p.start_time&&hm(p.created_at)===hm(next.on))||old.find(p=>off(p)<=120)||old.slice(0,1).find(p=>(slotKeysOf(p)||[]).some(k=>SLOT_KEYS.indexOf(k)>=SLOT_KEYS.indexOf(now))); // what was posted about this time of day, else the last one's meal while it is still to come
   tn={slots:new Set(last&&slotKeysOf(last)||[now]),from:'',until:'',close:false,on:0,auto:true,time:false,open:false,busy:false}; tnTimes(); if(!last&&tn.on&&dtMin(tn.until)>dtMin(tn.from)&&dtMin(tn.until)<=990) tn.slots=new Set(['lunch']); // closed for the day at three: tomorrow's is lunch again
 }
 function tnDraw(focus){
@@ -5293,8 +5294,8 @@ let dhDraft=null, dhLost={}; // a new one begun before "Change" was tapped comes
 function tnBack(){ if(!dhDraft) return; const d=dhDraft; dhDraft=null; tn=d.tn; document.getElementById('tnText').value=d.txt; pendingPhoto=d.photo; pendingPhotoFile=d.file; renderPhotoThumb(); tnMore(); }
 function tnUp(){ const ta=document.getElementById('tnText'), nav=document.querySelector('.nav').offsetHeight; setTimeout(()=>{ if(document.activeElement===ta) window.scrollTo({top:ta.getBoundingClientRect().top+scrollY-nav-12,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}); },260); } // with the keyboard up, the button stays in sight
 function tnSee(){
-  const txt=document.getElementById('tnText').value.trim(); if(!txt){ dhSay(t('writeFirst'),true); return; } dhSay('');
-  openPreview({id:null,rid:currentRestaurant.id,restaurant:currentRestaurant.name,town:currentRestaurant.town,title:dhSplit(txt)[0]||null,text:dhSplit(txt)[1],photo:pendingPhoto,rphotos:currentRestaurant.photos||[],slotKeys:SLOT_KEYS.filter(k=>tn.slots.has(k)),until:tn.until?formatTime12(tn.until):'',until_time:tn.until||null,created_at:new Date().toISOString()},{hideGo:true});
+  const txt=document.getElementById('tnText').value.trim(); if(!txt){ dhSay(t('writeFirst'),true); return; } dhSay(''); const at=new Date(Math.max(tn.on||0,Date.now())).toISOString(), later=upcomingSpecialInfo({start_time:tn.from,created_at:at},null);
+  openPreview({id:null,rid:currentRestaurant.id,restaurant:currentRestaurant.name,town:currentRestaurant.town,title:dhSplit(txt)[0]||null,text:dhSplit(txt)[1],photo:pendingPhoto,rphotos:currentRestaurant.photos||[],slotKeys:SLOT_KEYS.filter(k=>tn.slots.has(k)),until:tn.until?formatTime12(tn.until):'',until_time:tn.until||null,created_at:at,whenHTML:later?later.whenHTML:''},{hideGo:true});
 }
 function tnSlot(k){ tn.slots.has(k)?tn.slots.delete(k):tn.slots.add(k); tnMore(); }
 function dhSay(txt,err){ const s=document.getElementById('tnStatus'); s.textContent=txt||''; s.className='status-msg'+(err?' err':''); }
