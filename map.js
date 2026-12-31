@@ -732,7 +732,7 @@ function isleBefore(){
   const later=(f,ms)=>{ isle.before=setTimeout(()=>{ isle.before=0; f(); },ms); }, rest=f=>{ isle.before=1; const go=()=>{ isle.before=0; f(); }; window.requestIdleCallback?requestIdleCallback(go,{timeout:400}):setTimeout(go,24); };
   if(!isle.weather){ isle.before=1; Promise.race([isleAskSky(),new Promise(ok=>setTimeout(ok,1500))]).then(()=>{ isle.before=0; isleBefore(); }); return; } // first the weather: the map is painted once, in its light
   const step=()=>{ if(isle.open||!here()) return; if(document.hidden) return later(step,700); if(isleFinger||performance.now()-lastScrollAt<250) return later(step,120);
-    if(!isle.making){ screen.classList.add('early'); isleRoot.classList.add('isle-on'); isle.making={lang,rows:feedRows,steps:isleEarly()}; }
+    screen.classList.add('early'); isleRoot.classList.add('isle-on'); /* at every step: whoever was on another page meanwhile took them away */ if(!isle.making) isle.making={lang,rows:feedRows,steps:isleEarly()};
     let done; try{ done=isle.making.steps.next().done; }catch(e){ console.error(e); isle.making=null; return; } if(!done) return rest(step); /* a fault: it is made at the tap, as ever */ const {rows,lang:l}=isle.making; isle.making=null; isle.open=isle.made=true; isle.el.querySelector('.map-fork')?.remove(); ['Image','Size','Repeat'].forEach(k=>isle.el.style['background'+k]=''); delete isle.el.dataset.was; if(rows!==feedRows||l!==lang) isleSync(); };
   rest(step);
 }
@@ -753,7 +753,7 @@ const isleLit=()=>isle.houses.filter(h=>h.want&&h.x!==undefined).map(h=>({h,X:is
 // The list follows the hour and the town. While the hour is pulled, four times a second is enough. The moon's little start by itself is only a hint: the list stays at now.
 let isleTold=0;
 function isleTell(now){
-  if(isle.quiet||!isle.open) return; if(isle.t.busy&&!now){ if(!isleTold) isleTold=setTimeout(()=>{ isleTold=0; isleTell(true); },240); return; }
+  if(isle.quiet||!isle.open||isle.made) return; if(isle.t.busy&&!now){ if(!isleTold) isleTold=setTimeout(()=>{ isleTold=0; isleTell(true); },240); return; }
   const T=isle.t, at=!T.nudge&&T.shown>T.from?T.shown:0, town=isle.at||'', key=[at,town,lang,isle.live.map(d=>d.id).join()].join('|'), moved=isle.toldTown!==undefined&&isle.toldTown!==town; isleSaying();
   if(key!==isle.toldKey||!at&&tonight.at||isle.toldRows!==feedCache){ isle.toldKey=key; isle.toldRows=feedCache; isle.toldTown=town; tonightFrom(at,at?isle.live:null,town); if(moved&&!isleCalm()&&(listUp||listBeside())) document.getElementById('feed').animate([{opacity:.2},{opacity:1}],{duration:260,easing:'ease-out'}); }
 }

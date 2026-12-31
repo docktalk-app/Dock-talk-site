@@ -143,7 +143,7 @@ function introPlaces(rows,rs,sp){
 // Its first three photos are on their way before the rest of the page is read: which ones, a kept answer of our own site says (netlify/functions/opening.mjs).
 // It may be some minutes old, so it only picks photos; names, words and numbers come from the database as ever, and so does the order if something has changed.
 function introPhotos([rows,rs,sp]){
-  rows.forEach(x=>{ x._hours=x.restaurants&&x.restaurants.hours_json; }); const {door}=introPlaces(rows,rs,sp); if(door.length<3) return;
+  rows.forEach(x=>{ x._hours=x.restaurants&&x.restaurants.hours_json; }); const {door}=introPlaces(rows,rs,sp); if(door.length<3||document.querySelector('#introMos button')) return; // too late: the places stand already
   introFirst=door.slice(0,3).map(({r})=>{ const u=photoWhole(introPhoto(r)), f={id:r.id,im:new Image(),src:u.startsWith(PHOTO_KEPT)?photoSmall(u,PHOTO_TILE):''}; if(f.src){ f.im.fetchPriority='high'; f.im.onload=()=>introLogo(f.im).then(logo=>{ if(logo){ f.src=''; introPut(); } }); f.im.src=f.src; } return f; }); introPut();
 }
 async function introLogo(im){ // a logo on a plain ground is set in its own way later (picGround): it doesn't stand here first. Looked at beside the page, not in its way
@@ -3421,7 +3421,7 @@ function laterRows(){
 // The map moved: another hour or another town.
 let listDue=0; // the shut list is written once the hour rests
 // The first time the map goes first: the shut list is written, and its photos are fetched, once the road stands (tonightFrom, from isleTell), when somebody opens it, or after six seconds without a map.
-function listCanWait(){ const s=document.getElementById('screenDiner').classList; return !(window.isle&&isle.open&&!isle.made)&&(!!document.querySelector('#feed>.empty-feed')||!document.getElementById('feed').firstElementChild)&&!listBeside()&&(s.contains('early')||document.documentElement.classList.contains('list-shut')&&s.contains('active')); }
+function listCanWait(){ const s=document.getElementById('screenDiner').classList; return !(window.isle&&isle.open&&!isle.made)&&(!!document.querySelector('#feed>.empty-feed')||!document.getElementById('feed').firstElementChild)&&(s.contains('early')||!listBeside()&&document.documentElement.classList.contains('list-shut')&&s.contains('active')); }
 function tonightFrom(at,on,town,now){
   tonight={at,on,town}; clearTimeout(listDue); listDue=0; if(!now&&!listBeside()&&document.documentElement.classList.contains('list-shut')){ const e=document.getElementById('listTab').firstElementChild, w=tonightTab(), rest=()=>{ const i=window.isle; if(i&&(i.held||i.t.busy||i.v!==undefined||scrollY>0)) return void(listDue=setTimeout(rest,300)); tonightFrom(at,on,town,true); }; if(e.textContent!==w) e.textContent=w; listDue=setTimeout(rest,900); return; } // only the tab's words while the map moves
   keepPlace(()=>{
@@ -3550,7 +3550,7 @@ function drawFeedNow(){
   let upcomingAll=[...upcomingSpecials, ...upcomingRecurring];
   if(selSlots.size) upcomingAll=upcomingAll.filter(matchSlots);
   if(showFavoritesOnly) upcomingAll=upcomingAll.filter(s=>favoritesSet.has(s.rid));
-  if(later){ tmUpcomingCache=upcomingAll.sort(nextUp); quietHour(upGroupBy(tmUpcomingCache)[0]); if(!listDue) listDue=setTimeout(()=>tonightFrom(tonight.at,tonight.on,tonight.town,true),6000); listLook(); }
+  if(later){ tmUpcomingCache=upcomingAll.sort(nextUp); quietHour(upGroupBy(tmUpcomingCache)[0]); if(!listDue){ const wait=()=>{ listDue=setTimeout(()=>listHere()?tonightFrom(tonight.at,tonight.on,tonight.town,true):wait(),6000); }; wait(); } listLook(); } // nobody is on this page yet: its photos wait for them
   else renderUpcomingSectionInto('feedUpcoming', upcomingAll);
   try{ mapDrawn(); }catch(e){ console.error(e); } // the list stands, whatever the map does
 }
@@ -7178,7 +7178,7 @@ function listRest(){ // the page has come to rest and no finger is on it
 }
 function listWait(){ clearTimeout(listIdle); listIdle=setTimeout(listRest,140); }
 function listLook(){ // the tab's words, and the bar on top once the list has come up to it
-  const R=document.documentElement, on=listHere(), y=on?scrollY:0, Y=on?listTop():1, part=on&&!listBeside()&&(listUp||y>Y*.5), tab=document.getElementById('listTab'), w=part?t('tnMap'):tonightTab(); R.classList.toggle('list-part',part); const up=on&&y>Y+18; if(up!==R.classList.contains('list-up')){ R.classList.toggle('list-up',up); navFit(); } R.classList.toggle('list-shut',on&&!listBeside()&&!listUp&&y<6); if(listDue&&!R.classList.contains('list-shut')) tonightFrom(tonight.at,tonight.on,tonight.town,true);
+  const R=document.documentElement, on=listHere(), y=on?scrollY:0, Y=on?listTop():1, part=on&&!listBeside()&&(listUp||y>Y*.5), tab=document.getElementById('listTab'), w=part?t('tnMap'):tonightTab(); R.classList.toggle('list-part',part); const up=on&&y>Y+18; if(up!==R.classList.contains('list-up')){ R.classList.toggle('list-up',up); navFit(); } R.classList.toggle('list-shut',on&&!listBeside()&&!listUp&&y<6); if(listDue&&on&&!R.classList.contains('list-shut')) tonightFrom(tonight.at,tonight.on,tonight.town,true);
   if(tab.firstElementChild.textContent!==w) tab.firstElementChild.textContent=w; tab.setAttribute('aria-expanded',part); tab.setAttribute('aria-label',part?w:!feedRows||!feedShown?(feedLost?t('loadError')+' '+w:t('checking')):tonight.at||selSlots.size||showFavoritesOnly?tonightSays():w);
 }
 function tonightTab(){ // what is on, or when it starts again; nothing before the deals are here
