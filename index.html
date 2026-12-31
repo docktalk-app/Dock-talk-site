@@ -7251,7 +7251,7 @@ try{ if(!isPasswordRecoveryLink && new URLSearchParams(location.search).get('joi
 try{ if(!isPasswordRecoveryLink && new URLSearchParams(location.search).get('join')==='restaurant'){
   history.replaceState(null,'','/'); const d=doorKept(); openDoor();
   // Whoever has already put their name, town and special on their house elsewhere on docktalk ("go") isn't asked again: straight to the last step. A name that is here already stays at the door, which says so.
-  if(d&&d.go&&d.name&&d.town){ doorKeep(); Promise.race([door.asked,new Promise(ok=>setTimeout(ok,2500))]).then(()=>{ if(document.querySelector('.screen.active')?.id==='screenDoor'&&!doorLike()){ door.last=true; doorSignup(); } }); }
+  if(d&&d.go&&d.name&&d.town){ doorKeep(); Promise.race([door.asked,new Promise(ok=>setTimeout(ok,2500))]).then(()=>{ if(document.querySelector('.screen.active')?.id==='screenDoor'&&!doorLike()){ door.last=true; doorSignup(); const e=document.getElementById('rsEmail'), was=halfRead('join'); /* typed on the welcome page already */ if(e&&!e.value&&typeof was?.v==='string') e.value=was.v; } }); }
 } }catch(e){}
 // Re-checks every minute for specials whose "valid until" time has passed, so a
 // tile disappears from the feed (and from the restaurant's own list) on its own
