@@ -29,6 +29,7 @@ export default async (req, context) => {
     some.forEach((p, k) => { if (are[k]) tags.push(tagOf(p)); });
   }
   if (!tags.length) return say(200, "0 gone");
+  tags.push("opening"); // the kept answer that says which photos stand first may name it: it is asked for anew
   const token = process.env.NETLIFY_PURGE_API_TOKEN, site = context?.site?.id || process.env.SITE_ID; // Netlify's own, for this site alone
   if (!token || !site) return say(503, "not now");
   const alias = /^(deploy-preview-\d+)--/.exec(new URL(req.url).host)?.[1]; // on a preview only the preview's own copies
@@ -37,7 +38,7 @@ export default async (req, context) => {
     headers: { "content-type": "application/json; charset=utf8", authorization: `Bearer ${token}` },
     body: JSON.stringify({ site_id: site, cache_tags: tags, deploy_alias: alias }),
   }).catch(() => null);
-  return r && r.ok ? say(200, `${tags.length} gone`) : say(503, "not now");
+  return r && r.ok ? say(200, `${tags.length - 1} gone`) : say(503, "not now");
 };
 
 // One address may ask 30 times a minute; an account with 1,500 photos asks 15 times.
