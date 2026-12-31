@@ -739,7 +739,7 @@ function isleBefore(){
 function* isleEarly(){
   if(!isle.who&&introRest&&introRest.region===region){ isle.who={region,list:introRest.list.filter(r=>!r.off_season).sort((a,b)=>a.name<b.name?-1:1).map(({id,name,town,off_season})=>[String(id),{id,name,town,off_season}])}; isle.whoAsked={region,at:introRest.at}; } // the opening page has just asked for them
   if(feedShown!==feedLook()){ buildFilters(); drawFeed(); } yield;
-  const lent=f=>{ const bar=document.getElementById('tabbar').classList, had=bar.contains('show'); bar.add('show'); f(); bar.toggle('show',had); }; // measured with the bar below, which stays as it was: after a tap in between it's there for good
+  const lent=f=>{ const bar=document.getElementById('tabbar').classList, had=bar.contains('show'); bar.add('show'); try{ f(); }finally{ bar.toggle('show',had); } }; // measured with the bar below, which stays as it was: after a tap in between it's there for good
   lent(()=>{ barSize(); if(!isle.cv) isleSetUp(); }); yield;
   { const g=isleMake(); g.next(); lent(()=>g.next()); yield; yield* g; } yield; isleAnew(); isleDraw();
 }
