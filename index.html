@@ -4472,6 +4472,7 @@ function doorSignup(){
   if(!doorName()){ doorBox('drName').focus(); return; } const deal=doorBox('drDeal').value.trim();
   goScreen('screenGate'); showStep('stepSignup'); doorCalm(); const reg=doorBox('rsRegion'); if(reg.value!==region){ reg.value=region; onSignupRegionChange(); }
   doorBox('rsName').value=doorName(); if(door.town) doorBox('rsTown').value=door.town; doorBox('stepSignup').classList.toggle('short',!!door.town&&doorBox('rsTown').value===door.town);
+  { const e=doorBox('rsEmail'), was=halfRead('join'); if(!e.value&&typeof was?.v==='string') e.value=was.v; } // typed on the welcome page already
   [[document.querySelector('#stepSignup h2'),'rsLast','claimSpot'],[doorBox('rsGo'),'rsGo','restaurantSignupCta']].forEach(([e,last,k])=>{ e.dataset.i18n=door.last?last:k; e.textContent=t(e.dataset.i18n); }); // whoever comes from their house on another page stays in that evening: the house over the sheet, its lights on, the special kept
   if(door.last){ doorBox('hqSaid').innerHTML=`<b>${esc(doorName())}</b>${deal?`<span>${hqRed(deal)}</span><small data-i18n="rsKept">${esc(t('rsKept'))}</small>`:`<small>${esc(door.town)}</small>`}`; hqStand(doorName(),door.town,'3',1); }
   const card=doorBox('rsCard'); card.hidden=false; card.innerHTML=`<canvas aria-hidden="true"></canvas><div><b>${esc(doorName())}</b><small>${esc([deal,door.town].filter(Boolean).join(' · '))}</small></div><button type="button" onclick="goBack()" data-i18n="drEdit">${esc(t('drEdit'))}</button>`; // their house comes along, lights on
@@ -4695,7 +4696,7 @@ function showStep(id){
 }
 
 // Over the iPhone's keyboard Safari lays its address in a small bubble, and a tap on a field under it only puts the keyboard away. So the field somebody types in and the one after it stay clear of it.
-{ const v=window.visualViewport, ROOM=116; let field=null, late=0; const clear=()=>{ clearTimeout(late); late=setTimeout(()=>{ if(!field||document.activeElement!==field||v.height>innerHeight*.8) return; const all=[...field.closest('.r-card').querySelectorAll('input:not([type=checkbox])')].filter(x=>x.offsetParent), next=all[all.indexOf(field)+1]||field, up=Math.min(ROOM-(v.offsetTop+v.height-next.getBoundingClientRect().bottom),field.getBoundingClientRect().top-v.offsetTop-90); if(up>0) window.scrollBy({top:up,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'}); },250); };
+{ const v=window.visualViewport, ROOM=116; let field=null, late=0; const clear=()=>{ clearTimeout(late); late=setTimeout(()=>{ if(!field||document.activeElement!==field||v.height>innerHeight*.8) return; const all=[...field.closest('.r-card').querySelectorAll('input:not([type=checkbox])')].filter(x=>x.offsetParent), next=all[all.indexOf(field)+1]||field, own=field.getBoundingClientRect(), up=Math.max(Math.min(ROOM-(v.offsetTop+v.height-next.getBoundingClientRect().bottom),own.top-v.offsetTop-90),64-(v.offsetTop+v.height-own.bottom)); if(up>0) window.scrollBy({top:up,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'}); },250); };
   if(v&&matchMedia('(pointer:coarse)').matches){ document.addEventListener('focusin',e=>{ field=e.target.matches('#screenGate .r-card.step input')?e.target:null; clear(); }); v.addEventListener('resize',clear); addEventListener('touchmove',()=>{ field=null; },{passive:true}); } }
 function signSaid(){ ['dinerStatus','loginStatus'].forEach(id=>{ document.getElementById(id).textContent=''; }); }
 async function submitLogin(){
@@ -5573,7 +5574,7 @@ function draftBack(){
   if('phone' in d) set('dpPhone',d.phone); if('address' in d) set('dpAddress',d.address); if('website' in d) set('dpWebsite',d.website); if(d.days) renderHoursEditor(readHoursFromForm().map((x,i)=>({...x,...d.days[i]})));
   if(d.menu){ menuBlocks=d.menu.blocks; menuWas=d.menu.was; if(menuTouched()) renderMenuBlocks(); else loadMenuForm(); }
 }
-function draftsGone(){ clearTimeout(draftT); draftOn=false; wkHalf={rid:null,of:{}}; halfGone('add'); halfGone('gate'); try{ Object.keys(localStorage).filter(k=>k.startsWith('dt_draft:')).forEach(k=>localStorage.removeItem(k)); }catch(e){} }
+function draftsGone(){ clearTimeout(draftT); draftOn=false; wkHalf={rid:null,of:{}}; halfGone('add'); halfGone('gate'); halfGone('join'); try{ Object.keys(localStorage).filter(k=>k.startsWith('dt_draft:')).forEach(k=>localStorage.removeItem(k)); }catch(e){} }
 ['input','change','click'].forEach(w=>document.getElementById('screenDashboard').addEventListener(w,draftSoon)); window.addEventListener('pagehide',()=>{ if(draftT) draftKeep(); });
 /* ---- opening one thing, and back ---- */
 const HQ_UP={recurring:'week',menu:'page',profile:'page',stats:'page'}, hqDeep=x=>x==='home'?0:HQ_UP[x]?2:1;
@@ -6934,7 +6935,7 @@ async function doDeleteAccount(){
     }
     on();
     const {error}=await sb.rpc('delete_my_account');
-    if(error) throw error;
+    if(error) throw error; try{ localStorage.removeItem('dt_joined'); }catch(e){}
   }catch(err){
     if(run!==delRun) return;
     console.error(err); delTell('account_stays');
@@ -7251,7 +7252,7 @@ try{ if(!isPasswordRecoveryLink && new URLSearchParams(location.search).get('joi
 try{ if(!isPasswordRecoveryLink && new URLSearchParams(location.search).get('join')==='restaurant'){
   history.replaceState(null,'','/'); const d=doorKept(); openDoor();
   // Whoever has already put their name, town and special on their house elsewhere on docktalk ("go") isn't asked again: straight to the last step. A name that is here already stays at the door, which says so.
-  if(d&&d.go&&d.name&&d.town){ doorKeep(); Promise.race([door.asked,new Promise(ok=>setTimeout(ok,2500))]).then(()=>{ if(document.querySelector('.screen.active')?.id==='screenDoor'&&!doorLike()){ door.last=true; doorSignup(); const e=document.getElementById('rsEmail'), was=halfRead('join'); /* typed on the welcome page already */ if(e&&!e.value&&typeof was?.v==='string') e.value=was.v; } }); }
+  if(d&&d.go&&d.name&&d.town){ doorKeep(); Promise.race([door.asked,new Promise(ok=>setTimeout(ok,2500))]).then(()=>{ if(document.querySelector('.screen.active')?.id==='screenDoor'&&!doorLike()){ door.last=true; doorSignup(); } }); }
 } }catch(e){}
 // Re-checks every minute for specials whose "valid until" time has passed, so a
 // tile disappears from the feed (and from the restaurant's own list) on its own
