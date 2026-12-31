@@ -5865,7 +5865,8 @@ function parseMenuText(text){
   // heading, every other line is an item (price optional). Nothing is ever
   // dropped: text that can't be placed under a heading goes under "Menu".
   const menu = {};
-  const kept = new Set(normalizeMenus(currentRestaurant&&currentRestaurant.menu).flatMap(m=>Object.values(m.items).flat()));
+  const was = normalizeMenus(menuFrom).map(m=>m.items), heads = new Set(was.flatMap(m=>Object.keys(m).map(k=>k.trim())));
+  const kept = new Set(was.flatMap(m=>Object.values(m).flat()).map(l=>l.trim()));
   const norm = l => {
     if(kept.has(l)) return l; // a line nobody touched stays as it stands
     const at = l.lastIndexOf(' — '); // the long dash stands before the price; "Fri – Sun only" is part of the name
@@ -5882,7 +5883,7 @@ function parseMenuText(text){
   const blocks = String(text||'').split(/\n\s*\n/).map(b=>b.split('\n').map(l=>l.trim()).filter(Boolean)).filter(b=>b.length);
   for(const lines of blocks){
     let rest = lines;
-    if(priced(lines[0])){
+    if(priced(lines[0]) && !(lines.length>1 && heads.has(lines[0]))){ // "Tequila — Blanco" is a heading if it was one
       // block starts with an item: keep adding to the current category
       if(!cur) cur = 'Menu';
     } else if(lines.length>1 || !cur){
@@ -5906,7 +5907,7 @@ function normalizeMenus(menu){
   if(menu && typeof menu==='object' && Object.keys(menu).length) return [{name:'',start:'',end:'',allDay:false,items:menu}];
   return [];
 }
-let menuBlocks=[], menuScanTarget=0;
+let menuBlocks=[], menuScanTarget=0, menuFrom=null; // menuFrom: the menu the form was filled from; what is typed is read against that one, whatever comes in meanwhile
 // Two people can have the same restaurant open. A save sends only what was changed on this page, so what somebody else saved meanwhile stays.
 let infoWas=null, infoOf=null, menuWas='', menuMine=''; // what the forms were filled with
 const sameJson=x=>JSON.stringify(x??null,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(i=>[i,v[i]])):v);
@@ -5917,7 +5918,7 @@ async function restaurantNow(id,cols){ const {data,error}=await sb.from('restaur
 async function restaurantPut(id,make,cols){ let was; for(let n=0;n<5;n++){ const now=await restaurantNow(id,'hours_json,photos'); if(!now) return {error:'no answer'}; const put=make(now), key=sameJson(now); if(!put) return {error:'no hours'}; if(!Object.keys(put).length) return {none:true}; if(key===was) return {data:[]}; was=key;
   let q=sb.from('restaurants').update(put).eq('id',id); for(const c of ['hours_json','photos']) if(c in put) q=now[c]==null?q.is(c,null):q.eq(c,JSON.stringify(now[c])); const r=await q.select(cols).then(r=>r,error=>({error})); if(r.error||r.data.length) return r; } return {error:'busy'}; }
 function loadMenuForm(){
-  const ms=normalizeMenus(currentRestaurant.menu);
+  const ms=normalizeMenus(menuFrom=currentRestaurant.menu);
   menuWas=sameJson(currentRestaurant.menu||{}); document.getElementById('menuOther').hidden=true;
   menuBlocks=(ms.length?ms:[{name:'',start:'',end:'',allDay:false,items:{}}]).map(m=>({name:m.name,start:m.start,end:m.end,startOpen:!!m.startOpen,endClose:!!m.endClose,allDay:m.allDay,text:menuToText(m.items)}));
   menuMine=sameJson(menuFromForm()); renderMenuBlocks(); draftSoon();
