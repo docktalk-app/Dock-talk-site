@@ -3981,7 +3981,7 @@ async function openDetail(rid,again,from){
   const upcomingHere=[
     ...notExpiredSpecials.map(s=>{
       const info=upcomingSpecialInfo(s); if(!info) return null;
-      return { id:s.id, rid, restaurant:info.name, text:s.text, title:s.title||null, sortKey:info.sortKey, whenHTML:info.whenHTML };
+      return { id:s.id, rid, restaurant:info.name, text:s.text, title:s.title||null, slot:s.slot, slots:s.slots, sortKey:info.sortKey, whenHTML:info.whenHTML };
     }).filter(Boolean),
     ...(rdRows||[]).map(rd=>{
       const info=upcomingRecurringInfo(rd); if(!info) return null;
