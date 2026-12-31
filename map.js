@@ -739,11 +739,12 @@ function isleBefore(){
 function* isleEarly(){
   if(!isle.who&&introRest&&introRest.region===region){ isle.who={region,list:introRest.list.filter(r=>!r.off_season).sort((a,b)=>a.name<b.name?-1:1).map(({id,name,town,off_season})=>[String(id),{id,name,town,off_season}])}; isle.whoAsked={region,at:introRest.at}; } // the opening page has just asked for them
   if(feedShown!==feedLook()){ buildFilters(); drawFeed(); } yield;
-  const bar=document.getElementById('tabbar'), had=bar.classList.contains('show'); bar.classList.add('show'); barSize(); if(!isle.cv) isleSetUp(); bar.classList.toggle('show',had); yield;
-  { const g=isleMake(); g.next(); bar.classList.add('show'); g.next(); bar.classList.toggle('show',had); yield; yield* g; } yield; isleAnew(); isleDraw();
+  const lent=f=>{ const bar=document.getElementById('tabbar').classList, had=bar.contains('show'); bar.add('show'); f(); bar.toggle('show',had); }; // measured with the bar below, which stays as it was: after a tap in between it's there for good
+  lent(()=>{ barSize(); if(!isle.cv) isleSetUp(); }); yield;
+  { const g=isleMake(); g.next(); lent(()=>g.next()); yield; yield* g; } yield; isleAnew(); isleDraw();
 }
 let isleFinger=false; addEventListener('touchstart',()=>{ isleFinger=true; },{passive:true,capture:true}); ['touchend','touchcancel'].forEach(n=>addEventListener(n,e=>{ isleFinger=e.touches.length>0; },{passive:true,capture:true}));
-const isleFits=()=>isle.el.offsetWidth===isle.W&&Math.abs(isle.el.offsetHeight-isle.tall)<2&&Math.abs((isle.el.nextElementSibling.offsetTop-isle.el.offsetTop+22|0)-isle.full)<2; // made for a page of this size
+const isleFits=()=>{ barSize(); return Math.abs(document.querySelector('.isle-top').offsetTop-(isle.W>700?20:11)-isle.inset)<2&&isle.el.offsetWidth===isle.W&&Math.abs(isle.el.offsetHeight-isle.tall)<2&&Math.abs((isle.el.nextElementSibling.offsetTop-isle.el.offsetTop+22|0)-isle.full)<2; }; // made for a page of this size, and for a bar above as tall as this: with large letters "Log in" makes it taller
 // The next start shows the whole South Fork at once, before this file and the deals are there: the land and the sea as they stand now, without a name or a deal.
 function isleView(n){
   if(isle.at||isle.mid||isle.v!==undefined||isle.t.busy||tmAt!==null||isle.sky===''||!isleActive()){ if(n) setTimeout(isleView,3000,n-1); return; }
