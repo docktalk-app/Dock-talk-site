@@ -4507,9 +4507,9 @@ async function submitRestaurantSignup(){
   // diner who mistypes into (or is directed to) the restaurant form would get a stray pending
   // restaurants row created against their existing login, and be stuck on "pending" forever.
   known=known||!!signUpData?.user&&Array.isArray(signUpData.user.identities)&&!signUpData.user.identities.length;
-  if(known&&!await cameAgain(email,password)){ st.textContent=t('emailInUse'); st.className='status-msg err'; return; }
-  const {error:insertError} = await sb.from('restaurants').insert({region:rsRegion, name, town, phone: phone||null, email, status:'pending'});
-  if(insertError){ console.error(insertError); if(known) await outKeeping(); st.textContent=t('dhNot'); st.className='status-msg err'; return; }
+  const back=known&&await cameAgain(email,password,name,town); if(known&&!back){ st.textContent=t('emailInUse'); st.className='status-msg err'; return; }
+  const {error:insertError} = back==='here'?{}:await sb.from('restaurants').insert({region:rsRegion, name, town, phone: phone||null, email, status:'pending'});
+  if(insertError&&!waits(await Promise.race([myRestaurants(email),new Promise(ok=>setTimeout(ok,8000))]).catch(()=>null),name,town)){ console.error(insertError); await outKeeping(); /* a login without a restaurant would only be in the way of the next press */ st.textContent=t('dhNot'); st.className='status-msg err'; return; }
   st.textContent=''; signedShow({name,town,region:rsRegion,phone,email});
   await endLogin('stay'); showStep('stepRestaurantWelcome');
   }finally{ joining=false; }
@@ -4527,13 +4527,15 @@ if(behind) window.dockUp={ onIn:null, wait(){ if(!ownerRestaurants.length) retur
   const on=id=>doorBox(id).classList.contains('active'), said=doorBox('restaurantSignupStatus').textContent; return on('stepPending')?{ok:'wait'}:on('stepRestaurantWelcome')?{ok:'login'}:{said:said||t('dhNot')}; },
   async post(){ for(let i=0;i<80&&!(currentRestaurant&&tn.slots);i++) await new Promise(ok=>setTimeout(ok,150)); if(!currentRestaurant||!tn.slots||!doorBox('tnText').value.trim()) return false; await tnPost(); const p=specialsCache[0], later=p&&specialStarts(p); return !doorBox('tnText').value.trim()&&!!p&&{later:!!later,till:later?dhCap(dhSpanOn(later,p.start_time,p.until_time)):p.until_time?t('dhUntil').replace('{t}',dhHm(p.until_time)):t('dhNoEnd')}; } }; // their first special, once they are in
 let joining=false; // while the account is being made, a login without a restaurant isn't a guest's
+// On a bad line a restaurant can be saved and only the answer gets lost: then it is signed up, and that's what it reads, at once or on the next press.
+const waits=(own,name,town)=>!!own&&!own.error&&!!own.data?.some(r=>r.status==='pending'&&r.name===name&&r.town===town);
 // A restaurant that was taken off docktalk still has its login. With the right password it may sign up again; a guest's login, or one that has a restaurant, stays what it is.
-async function cameAgain(email,password){
+async function cameAgain(email,password,name,town){
   const {data,error}=await sb.auth.signInWithPassword({email,password}).then(r=>r,error=>({error})); if(error||!data?.session) return false;
-  const own=data.user?.user_metadata?.region?await Promise.resolve(myRestaurants(data.user.email)).then(r=>r,error=>({error})):null; if(own&&!own.error&&own.data&&!own.data.length) return true;
+  const own=data.user?.user_metadata?.region?await Promise.resolve(myRestaurants(data.user.email)).then(r=>r,error=>({error})):null; if(own&&!own.error&&own.data&&!own.data.length) return true; if(waits(own,name,town)) return 'here';
   await outKeeping(); return false;
 }
-async function outKeeping(){ const typed=['rsName','rsPhone','rsEmail','rsPassword'].map(id=>[id,document.getElementById(id).value]); await endLogin('stay'); typed.forEach(([id,x])=>{ document.getElementById(id).value=x; }); } // signed out, and the form stays as it was typed
+async function outKeeping(){ const typed=['rsName','rsPhone','rsEmail','rsPassword'].map(id=>[id,document.getElementById(id).value]); await endLogin('stay'); typed.forEach(([id,x])=>{ document.getElementById(id).value=x; }); halfKeep('gate',HALF_GATE); } // signed out, and the form stays as it was typed, over a page loaded anew too
 const atJoin=()=>!joining&&document.querySelector('.screen.active')?.id==='screenGate'&&document.getElementById('stepSignup').classList.contains('active'); // somebody is filling in the last step: a login this phone already had, arriving now, leaves them there
 
 
